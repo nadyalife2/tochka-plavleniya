@@ -2047,9 +2047,13 @@
               <option value="9:16">📱 9:16 (Shorts / Reels 1080×1920)</option>
               <option value="16:9">🖥️ 16:9 (YouTube 1920×1080)</option>
             </select>
+            <button class="btn btn--xs btn--ghost" id="btnEvalRemotionNeed" type="button" onclick="evaluateDrawerVideoNeed()" style="border:1px solid #F59E0B;background:#FFF;color:#92400E;font-weight:700;padding:5px 10px;">🔍 Нужно ли видео?</button>
             <button class="btn btn--xs btn--primary" id="btnRunRemotionAgent" type="button" onclick="generateRemotionVideoCode()" style="background:#D97706;border:none;font-weight:700;padding:5px 10px;">⚡ Сгенерировать видео-код</button>
           </div>
           <button class="btn btn--xs btn--ghost" type="button" onclick="toggleDrawerRemotionBox()" style="border:1px solid #FCD34D;">✕ Скрыть</button>
+        </div>
+        <div id="drawerRemotionVerdictBox" style="display:none;background:#FFFFFF;border:1px solid #FCD34D;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.45;">
+          <!-- Заполняется автоматически оценкой целесообразности видео -->
         </div>
         <div id="drawerRemotionStatus" style="font-size:11.5px;color:#92400E;margin-bottom:8px;">
           Превращает текущий текст статьи (особенно в голосе Practico 3) в раскадровку и готовый React/TSX проект Remotion (<code>projects/article-ID/src/</code>).

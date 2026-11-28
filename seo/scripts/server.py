@@ -2947,6 +2947,113 @@ class DashboardHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # 1.8.2b. Оценка целесообразности видео для статьи (нужно ли вообще снимать/рендерить видео)
+        if path == "/api/topics/evaluate-video":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            article_text = (payload.get("text") or "").strip()
+
+            with get_connection() as conn:
+                row = conn.execute(
+                    "SELECT id, title, cluster, type, priority, priority_score, seo_priority, content_markdown FROM topics WHERE id = ?",
+                    (tid,),
+                ).fetchone()
+                if not row:
+                    self.send_json({"status": "error", "message": "Тема не найдена"}, 404)
+                    return
+                if not article_text:
+                    article_text = (row["content_markdown"] or "").strip()
+
+            title_low = (row["title"] or "").lower()
+            type_low = (row["type"] or "").lower()
+            text_low = article_text.lower()
+            combined = f"{title_low} {text_low}"
+
+            reasons = []
+
+            # 1. Динамика процесса и визуальность (0..40)
+            dynamic_kw = [
+                "как паять", "как залудить", "смачива", "реакц", "оксид", "пиролиз",
+                "демонтаж", "термопрофил", "ошибк", "почему", "механизм", "сравнени",
+                "тест", "проверк", "нагар", "холодная пайка", "флюс", "отмыть", "смыва"
+            ]
+            static_kw = [
+                "таблица", "расшифровка", "маркировка", "гост ", "срок годности",
+                "вес катушки", "словарь", "термины"
+            ]
+            dyn_hits = sum(1 for k in dynamic_kw if k in combined)
+            stat_hits = sum(1 for k in static_kw if k in title_low)
+
+            if dyn_hits >= 3 and stat_hits == 0:
+                score_dyn = 40
+                reasons.append("🟢 Высокая динамика (+40): в теме есть физико-химический процесс или техника руками, которую важно показать в движении.")
+            elif dyn_hits >= 1 and stat_hits == 0:
+                score_dyn = 25
+                reasons.append("🟡 Умеренная динамика (+25): есть наглядные моменты, но базовую суть можно передать и текстом.")
+            else:
+                score_dyn = 10
+                reasons.append("🔴 Статичный справочник (+10): читателю проще и быстрее найти цифру в таблице, чем смотреть ролик.")
+
+            # 2. Поисковый спрос / Приоритет темы (0..30)
+            prio_val = row["priority_score"] or row["seo_priority"] or 0
+            prio_str = (row["priority"] or "").lower()
+            if prio_val >= 70 or "высок" in prio_str or "p0" in prio_str or "p1" in prio_str:
+                score_seo = 30
+                reasons.append("🟢 Высокий трафик-потенциал (+30): флагманская тема — ролик 9:16/16:9 принесёт внешний трафик и снизит отказы.")
+            elif prio_val >= 40 or "средн" in prio_str:
+                score_seo = 18
+                reasons.append("🟡 Средний спрос (+18): трафик умеренный, видео окупится только при простой сборке по шаблону.")
+            else:
+                score_seo = 8
+                reasons.append("🔴 Узкий спрос (+8): тратить ресурсы на отдельный ролик под микро-запрос нецелесообразно.")
+
+            # 3. Пригодность для Code-as-Video / Remotion (формулы, температуры, чек-листы) (0..30)
+            has_formula = any(x in article_text for x in ["COOH", "CuO", "->", "\\rightarrow", "$$"])
+            has_temps = len(re.findall(r"\d{2,3}\s*°?\s*[CС]", article_text)) >= 2
+            has_steps = len(re.findall(r"(?m)^\s*(?:\d+\.|-|\*)\s+", article_text)) >= 4
+
+            score_code = 0
+            if has_formula:
+                score_code += 12
+            if has_temps:
+                score_code += 10
+            if has_steps:
+                score_code += 8
+            if score_code == 0:
+                score_code = 8
+
+            if score_code >= 20:
+                reasons.append(f"🟢 Идеально для Remotion (+{score_code}): есть химические формулы, температуры и пошаговые проверки для ChecklistShot.")
+            else:
+                reasons.append(f"🟡 Базовая пригодность для Remotion (+{score_code}): мало формул/шагов для наглядной анимации.")
+
+            total_video_score = min(100, score_dyn + score_seo + score_code)
+
+            if total_video_score >= 70:
+                verdict = "recommended"
+                verdict_label = "🟢 РЕКОМЕНДОВАНО: видео даст высокий эффект"
+                rec_format = "9:16 (Shorts/Reels — динамика процесса + формула)"
+            elif total_video_score >= 45:
+                verdict = "optional"
+                verdict_label = "🟡 ОПЦИОНАЛЬНО: достаточно таблицы/схемы"
+                rec_format = "Делать только если статья станет флагманом кластера"
+            else:
+                verdict = "skip"
+                verdict_label = "🔴 НЕ НУЖНО: здесь видео будет перебором"
+                rec_format = "Оставьте чистый текст, таблицу и блок FAQ"
+
+            self.send_json({
+                "status": "ok",
+                "id": tid,
+                "video_score": total_video_score,
+                "verdict": verdict,
+                "verdict_label": verdict_label,
+                "recommended_format": rec_format,
+                "reasons": reasons,
+            })
+            return
+
         # 1.8.3. Генерация сценария и Remotion TSX-кода сабагентом remotion_scaffolder
         if path == "/api/topics/generate-remotion":
             tid = self.require_id(payload)

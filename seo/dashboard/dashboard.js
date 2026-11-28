@@ -6535,7 +6535,46 @@ async function selectThreeVoicesDraft(topicId, voiceKey) {
 function toggleDrawerRemotionBox() {
   const box = document.getElementById('drawerRemotionBox');
   if (!box) return;
-  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  const willOpen = box.style.display === 'none';
+  box.style.display = willOpen ? 'block' : 'none';
+  if (willOpen) {
+    evaluateDrawerVideoNeed();
+  }
+}
+
+async function evaluateDrawerVideoNeed() {
+  const topicId = CURRENT_DRAWER_TOPIC_ID;
+  if (!topicId) return;
+  const vBox = document.getElementById('drawerRemotionVerdictBox');
+  const articleText = (document.getElementById('drawerArticleText') || {}).value?.trim() || '';
+  if (!vBox) return;
+
+  vBox.style.display = 'block';
+  vBox.innerHTML = '<span style="color:#64748B;">⏳ Оцениваем целесообразность видео для этой статьи...</span>';
+
+  try {
+    const res = await apiPost('/api/topics/evaluate-video', { id: topicId, text: articleText });
+    if (res && res.status === 'ok') {
+      const color = res.verdict === 'recommended' ? '#047857' : res.verdict === 'optional' ? '#D97706' : '#DC2626';
+      const bg = res.verdict === 'recommended' ? '#ECFDF5' : res.verdict === 'optional' ? '#FFFBEB' : '#FEF2F2';
+      vBox.style.background = bg;
+      vBox.style.borderColor = color;
+      vBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <strong style="color:${color};font-size:12.5px;">${_safeEsc(res.verdict_label)}</strong>
+          <span class="prio-pill" style="background:#FFF;color:${color};border:1px solid ${color};font-weight:700;">Индекс видео: ${res.video_score}/100</span>
+        </div>
+        <div style="margin-bottom:6px;color:#334155;"><strong>Формат:</strong> ${_safeEsc(res.recommended_format)}</div>
+        <ul style="margin:0;padding-left:18px;color:#475569;">
+          ${(res.reasons || []).map(r => `<li>${_safeEsc(r)}</li>`).join('')}
+        </ul>
+      `;
+    } else {
+      vBox.innerHTML = `<span style="color:#DC2626;">Не удалось оценить статью</span>`;
+    }
+  } catch (err) {
+    vBox.innerHTML = `<span style="color:#DC2626;">Ошибка оценки: ${_safeEsc(err.message)}</span>`;
+  }
 }
 
 function copyRemotionCode() {
