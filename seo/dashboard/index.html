@@ -1978,6 +1978,7 @@
             <select id="drawerProviderSelect" onchange="setGlobalProvider(this.value)" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-weight:600;background:#FFF;color:#0F172A;" title="Канал / модель ИИ">
               <option value="auto">⚡ Авто-каскад</option>
               <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (OmniRoute)</option>
+              <option value="omniroute:gemini/gemini-3.1-pro-preview">🔷 Gemini 3.1 Pro Preview (OmniRoute)</option>
               <option value="omniroute:antigravity/gemini-3.8-flash-high">🔷 Gemini 3.8 Flash High (OmniRoute)</option>
               <option value="omniroute:antigravity/claude-sonnet-4-6">🟣 Claude Sonnet 4.6 (OmniRoute)</option>
               <option value="omniroute:antigravity/claude-opus-4-6-thinking">🟣 Claude Opus 4.6 Thinking (OmniRoute)</option>
@@ -1998,6 +1999,9 @@
             </button>
             <button class="btn" id="btnDrawerCompareThreeVoices" type="button" onclick="generateAndCompareThreeVoices()" style="background:#4F46E5;color:#FFF;border:none;font-weight:700;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;cursor:pointer;" title="Сгенерировать 3 варианта статьи параллельно (Practico 1, Practico 2, Practico 3) и сравнить бок о бок">
               <span>⚡ Битва 3-х голосов</span>
+            </button>
+            <button class="btn" id="btnDrawerToggleRemotion" type="button" onclick="toggleDrawerRemotionBox()" style="background:#D97706;color:#FFF;border:none;font-weight:700;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;cursor:pointer;" title="Сабагент remotion_scaffolder: превратить статью в раскадровку и React/TSX код для видео">
+              <span>🎬 Видео (Remotion)</span>
             </button>
             <button class="btn btn--ghost" id="btnDrawerExternalPrompt" type="button" onclick="toggleDrawerExternalPrompt()" style="border:1px solid #CBD5E1;font-weight:600;" title="Сформировать и скопировать полный промпт-ТЗ с правилами, голосом и SEO-ключами для ChatGPT / Claude / Gemini / DeepSeek">
               <span>📋 Промпт для внешнего ИИ</span>
@@ -2024,6 +2028,49 @@
         </div>
         <div id="drawerThreeVoicesGrid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;">
           <!-- Карточки 3-х вариантов генерируются динамически через JS -->
+        </div>
+      </div>
+
+      <!-- Контейнер агента remotion_scaffolder (генерация раскадровки и React/TSX видео-кода) -->
+      <div id="drawerRemotionBox" style="display:none;background:#FFFBEB;border:2px solid #F59E0B;border-radius:8px;padding:12px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #FDE68A;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;color:#78350F;">🎬 Агент видеопроизводства (remotion_scaffolder):</strong>
+            <select id="drawerRemotionModelSelect" style="padding:4px 8px;border:1px solid #FCD34D;border-radius:6px;font-size:11.5px;font-weight:600;background:#FFF;color:#0F172A;" title="Рекомендованные кодинг-модели OmniRoute для Remotion">
+              <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (быстрый TSX/SVG · 1.3с)</option>
+              <option value="omniroute:gemini/gemini-3.1-pro-preview">🔷 Gemini 3.1 Pro Preview (Pro-кодинг · 85мс)</option>
+              <option value="omniroute:antigravity/gemini-3.8-flash-high">🔷 Gemini 3.8 Flash High</option>
+              <option value="omniroute:antigravity/claude-sonnet-4-6">🟣 Claude Sonnet 4.6 (резерв, возможен 429)</option>
+              <option value="omniroute:openrouter/nvidia/nemotron-3-ultra-550b-a55b:free">🟢 NVIDIA Nemotron 550B Free</option>
+            </select>
+            <select id="drawerRemotionFormatSelect" style="padding:4px 8px;border:1px solid #FCD34D;border-radius:6px;font-size:11.5px;font-weight:600;background:#FFF;color:#0F172A;">
+              <option value="9:16">📱 9:16 (Shorts / Reels 1080×1920)</option>
+              <option value="16:9">🖥️ 16:9 (YouTube 1920×1080)</option>
+            </select>
+            <button class="btn btn--xs btn--primary" id="btnRunRemotionAgent" type="button" onclick="generateRemotionVideoCode()" style="background:#D97706;border:none;font-weight:700;padding:5px 10px;">⚡ Сгенерировать видео-код</button>
+          </div>
+          <button class="btn btn--xs btn--ghost" type="button" onclick="toggleDrawerRemotionBox()" style="border:1px solid #FCD34D;">✕ Скрыть</button>
+        </div>
+        <div id="drawerRemotionStatus" style="font-size:11.5px;color:#92400E;margin-bottom:8px;">
+          Превращает текущий текст статьи (особенно в голосе Practico 3) в раскадровку и готовый React/TSX проект Remotion (<code>projects/article-ID/src/</code>).
+        </div>
+        <div id="drawerRemotionResult" style="display:none;flex-direction:column;gap:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <strong style="font-size:11.5px;color:#78350F;display:block;margin-bottom:4px;">📋 Раскадровка по шотам:</strong>
+              <textarea id="drawerRemotionStoryboard" readonly style="width:100%;height:200px;padding:8px;border:1px solid #FCD34D;border-radius:6px;font-size:11.5px;line-height:1.45;background:#FFF;color:#1E293B;resize:vertical;"></textarea>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong style="font-size:11.5px;color:#78350F;">⚛️ Код Composition.tsx:</strong>
+                <button class="btn btn--xs" type="button" onclick="copyRemotionCode()" style="border:1px solid #FCD34D;background:#FEF3C7;">📄 Копировать TSX</button>
+              </div>
+              <textarea id="drawerRemotionCode" readonly style="width:100%;height:200px;padding:8px;border:1px solid #FCD34D;border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.4;background:#FFF;color:#0F172A;resize:vertical;"></textarea>
+            </div>
+          </div>
+          <div id="drawerRemotionCliBox" style="background:#1E293B;color:#F8FAFC;padding:8px 10px;border-radius:6px;font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="drawerRemotionCliText">npx remotion studio projects/article-64/src/index.ts</span>
+          </div>
         </div>
       </div>
 

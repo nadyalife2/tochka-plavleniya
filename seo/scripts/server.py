@@ -2947,6 +2947,118 @@ class DashboardHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # 1.8.3. Генерация сценария и Remotion TSX-кода сабагентом remotion_scaffolder
+        if path == "/api/topics/generate-remotion":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            provider_spec = (payload.get("provider") or "omniroute:gemini/gemini-4-argon").strip()
+            video_format = (payload.get("format") or "9:16").strip()
+            article_text = (payload.get("text") or "").strip()
+
+            with get_connection() as conn:
+                row = conn.execute("SELECT id, title, slug, content_markdown FROM topics WHERE id = ?", (tid,)).fetchone()
+                if not row:
+                    self.send_json({"status": "error", "message": "Тема не найдена"}, 404)
+                    return
+                if not article_text:
+                    article_text = (row["content_markdown"] or "").strip()
+
+            if not article_text:
+                self.send_json({"status": "error", "message": "Сначала сгенерируйте или вставьте текст статьи"}, 400)
+                return
+
+            agent_md = ROOT / ".agents" / "agents" / "remotion_scaffolder" / "AGENT.md"
+            sys_prompt = agent_md.read_text(encoding="utf-8") if agent_md.exists() else (
+                "Ты — ведущий моушн-инженер Remotion (React/TypeScript). Преобразуй статью в детерминированный React-код на useCurrentFrame() и spring()."
+            )
+
+            width, height = (1080, 1920) if video_format == "9:16" else (1920, 1080)
+            user_prompt = f"""Преобразуй статью #{tid} («{row['title']}») в сценарий и готовый Remotion-компонент.
+Формат видео: {video_format} ({width}x{height}, 30 fps).
+
+ТЕКСТ СТАТЬИ:
+{article_text[:5500]}
+
+ТРЕБОВАНИЯ:
+1. Сначала напиши краткую раскадровку (4–5 шотов по таймкодам: HookShot 0-3с, ReactionShot с химической формулой/физикой, ChecklistShot с авто-отметкой, SafetyShot, CTAShot).
+2. Затем напиши полный валидный TypeScript/React код файла `Composition.tsx` с использованием `AbsoluteFill`, `Sequence`, `useCurrentFrame`, `useVideoConfig`, `spring`, `interpolate`.
+3. Эстетика «Точки Плавления» (DESIGN.md): тёплая бумага (`#FAF6F0`), графитовый текст (`#1A1A1A`), янтарный акцент (`#D97706`), чёткая инженерная типографика без фиолетовых градиентов и неона.
+4. Оберни код `Composition.tsx` в блок ```tsx ... ```.
+"""
+
+            # Каскад моделей OmniRoute для кодинга Remotion (выбранная -> быстрые резервы)
+            primary_m = provider_spec.split(":", 1)[1].strip() if provider_spec.startswith("omniroute:") else provider_spec
+            candidates = [primary_m, "gemini/gemini-4-argon", "gemini/gemini-3.1-pro-preview", "antigravity/gemini-3.8-flash-high"]
+            # Убираем дубликаты с сохранением порядка
+            seen_m = set()
+            model_queue = [m for m in candidates if m and not (m in seen_m or seen_m.add(m))]
+
+            raw_reply = None
+            used_model = None
+            last_err = ""
+            for m_id in model_queue:
+                try:
+                    req_body = {
+                        "model": m_id,
+                        "messages": [
+                            {"role": "system", "content": sys_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        "temperature": 0.2,
+                        "max_tokens": 4000,
+                    }
+                    req = urllib.request.Request(
+                        "http://127.0.0.1:20128/v1/chat/completions",
+                        data=json.dumps(req_body, ensure_ascii=False).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                        raw_reply = data["choices"][0]["message"]["content"]
+                        used_model = m_id
+                        break
+                except Exception as ex:
+                    last_err = f"{m_id}: {str(ex)[:100]}"
+                    continue
+
+            if not raw_reply:
+                self.send_json({"status": "error", "message": f"Не удалось получить ответ от моделей OmniRoute ({last_err})"}, 503)
+                return
+
+            # Извлекаем TSX-код и сохраняем на диск в projects/article_<tid>/src/
+            tsx_match = re.search(r"```(?:tsx|typescript|jsx|ts)\s*\n(.*?)```", raw_reply, re.DOTALL | re.IGNORECASE)
+            tsx_code = tsx_match.group(1).strip() if tsx_match else raw_reply
+            storyboard = raw_reply[:tsx_match.start()].strip() if tsx_match else "Сгенерировано на основе статьи."
+
+            proj_dir = ROOT / "projects" / f"article-{tid}" / "src"
+            proj_dir.mkdir(parents=True, exist_ok=True)
+            comp_file = proj_dir / "Composition.tsx"
+            comp_file.write_text(tsx_code, encoding="utf-8")
+
+            index_code = (
+                "import { registerRoot, Composition } from 'remotion';\n"
+                "import { ArticleVideo } from './Composition';\n\n"
+                "export const RemotionRoot = () => (\n"
+                f"  <Composition id=\"ArticleVideo\" component={{ArticleVideo}} durationInFrames={{900}} fps={{30}} width={{{width}}} height={{{height}}} />\n"
+                ");\n\n"
+                "registerRoot(RemotionRoot);\n"
+            )
+            (proj_dir / "index.ts").write_text(index_code, encoding="utf-8")
+
+            self.send_json({
+                "status": "ok",
+                "id": tid,
+                "model": used_model,
+                "format": video_format,
+                "storyboard": storyboard,
+                "tsx_code": tsx_code,
+                "project_dir": str(proj_dir),
+                "studio_cmd": f"npx remotion studio projects/article-{tid}/src/index.ts",
+                "render_cmd": f"npx remotion render projects/article-{tid}/src/index.ts ArticleVideo out/article-{tid}.mp4",
+            })
+            return
+
         # 1.9. Тест доступности выбранной модели / канала ИИ (пинг + latency)
         if path == "/api/model/test":
             import time

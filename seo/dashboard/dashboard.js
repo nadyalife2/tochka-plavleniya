@@ -6532,6 +6532,88 @@ async function selectThreeVoicesDraft(topicId, voiceKey) {
   }
 }
 
+function toggleDrawerRemotionBox() {
+  const box = document.getElementById('drawerRemotionBox');
+  if (!box) return;
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+function copyRemotionCode() {
+  const ta = document.getElementById('drawerRemotionCode');
+  if (!ta || !ta.value) return;
+  navigator.clipboard?.writeText(ta.value).then(() => {
+    showToast('Код Composition.tsx скопирован в буфер!', 'success');
+  }).catch(() => {
+    ta.select();
+    document.execCommand('copy');
+    showToast('Код скопирован', 'success');
+  });
+}
+
+async function generateRemotionVideoCode() {
+  const topicId = CURRENT_DRAWER_TOPIC_ID;
+  if (!topicId) {
+    showToast('Сначала выберите статью!', 'warning');
+    return;
+  }
+  const articleText = (document.getElementById('drawerArticleText') || {}).value?.trim() || '';
+  if (!articleText) {
+    showToast('Сначала сгенерируйте или вставьте текст статьи!', 'warning');
+    return;
+  }
+  const provider = (document.getElementById('drawerRemotionModelSelect') || {}).value || 'omniroute:gemini/gemini-4-argon';
+  const format = (document.getElementById('drawerRemotionFormatSelect') || {}).value || '9:16';
+  const btn = document.getElementById('btnRunRemotionAgent');
+  const statusEl = document.getElementById('drawerRemotionStatus');
+  const resBox = document.getElementById('drawerRemotionResult');
+
+  let sec = 0;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Генерирует (0с)...';
+  }
+  if (statusEl) statusEl.textContent = `Агент remotion_scaffolder переводит статью в раскадровку и TSX-код (${provider})...`;
+  const timer = setInterval(() => {
+    sec += 1;
+    if (btn && btn.disabled) btn.textContent = `⏳ Генерирует (${sec}с)...`;
+  }, 1000);
+
+  try {
+    const res = await apiPost('/api/topics/generate-remotion', {
+      id: topicId,
+      provider,
+      format,
+      text: articleText
+    });
+
+    if (res && res.status === 'ok') {
+      if (resBox) resBox.style.display = 'flex';
+      const sb = document.getElementById('drawerRemotionStoryboard');
+      const cd = document.getElementById('drawerRemotionCode');
+      const cli = document.getElementById('drawerRemotionCliText');
+      if (sb) sb.value = res.storyboard || '';
+      if (cd) cd.value = res.tsx_code || '';
+      if (cli) cli.textContent = `${res.studio_cmd}  |  ${res.render_cmd}`;
+      if (statusEl) statusEl.innerHTML = `✅ Готово за ${sec}с (${res.model})! Проект сохранён в <code>projects/article-${topicId}/src/</code>.`;
+      showToast(`✓ Remotion-проект article-${topicId} сгенерирован!`, 'success');
+    } else {
+      const msg = res?.message || 'Ошибка генерации Remotion-кода';
+      if (statusEl) statusEl.textContent = `❌ ${msg}`;
+      showToast(msg, 'warning');
+    }
+  } catch (err) {
+    console.error('Error generating Remotion code:', err);
+    if (statusEl) statusEl.textContent = `❌ Ошибка: ${err.message}`;
+    showToast('Ошибка генерации Remotion: ' + err.message, 'warning');
+  } finally {
+    clearInterval(timer);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '⚡ Сгенерировать видео-код';
+    }
+  }
+}
+
 let LAST_EVALUATED_TOPIC_PRIORITY = null;
 
 async function evaluateDrawerTopicViability(withMutagen = false) {
