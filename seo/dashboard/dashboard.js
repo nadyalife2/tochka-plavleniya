@@ -6610,6 +6610,92 @@ function addCustomOmniModel(source = 'agent') {
   testSelectedModel(source);
 }
 
+async function reviseDrawerArticleText() {
+  const topicId = CURRENT_DRAWER_TOPIC_ID;
+  if (!topicId) {
+    showToast('Сначала сохраните бриф статьи!', 'warning');
+    return;
+  }
+  const instrEl = document.getElementById('drawerReviseInstructions');
+  const instructions = instrEl ? instrEl.value.trim() : '';
+  if (!instructions) {
+    showToast('Напишите указание: что изменить, добавить или каким голосом переписать!', 'warning');
+    return;
+  }
+  const textEl = document.getElementById('drawerArticleText');
+  const currentText = textEl ? textEl.value.trim() : '';
+  if (!currentText) {
+    showToast('Поле текста пустое — сначала сгенерируйте или вставьте черновик!', 'warning');
+    return;
+  }
+
+  const voice = (document.getElementById('drawerVoiceSelect') || {}).value || 'practico';
+  const provider = (document.getElementById('drawerProviderSelect') || {}).value || CURRENT_AI_PROVIDER || 'auto';
+  const btn = document.getElementById('btnDrawerReviseText');
+  const statusEl = document.getElementById('drawerGenStatus');
+
+  let sec = 0;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Переписываю... (0с)';
+  }
+  if (statusEl) statusEl.textContent = `Вносим правки (${voice} · ${provider}): 0с...`;
+  const revTimer = setInterval(() => {
+    sec += 1;
+    if (btn && btn.disabled) btn.textContent = `⏳ Переписываю... (${sec}с)`;
+    if (statusEl) statusEl.textContent = `Вносим правки (${voice} · ${provider}): ${sec} сек / макс 120с...`;
+  }, 1000);
+
+  try {
+    const res = await apiPost('/api/topics/revise-text', {
+      id: topicId,
+      current_text: currentText,
+      instructions,
+      voice,
+      provider
+    });
+    if (res && res.status === 'ok') {
+      if (textEl) {
+        textEl.value = res.text;
+        handleDrawerEditorInput();
+      }
+      const scoreBadge = document.getElementById('drawerStatScoreBadge');
+      if (scoreBadge) {
+        scoreBadge.textContent = `${res.score || 0}/100`;
+        scoreBadge.style.color = (res.score || 0) >= 80 ? '#047857' : '#D97706';
+      }
+      const drawerScore = document.getElementById('drawerArticleScore');
+      if (drawerScore) drawerScore.textContent = `${res.score || 0}/100`;
+
+      const t = (DB_DATA.topics || []).find(x => Number(x.id) === Number(topicId));
+      if (t) {
+        t.content_markdown = res.text;
+        t.chars = res.chars;
+        t.score_total = res.score;
+        t.status = (res.score || 0) >= 80 ? 'review' : 'written';
+      }
+
+      showToast(`✓ Правки внесены (${res.chars} зн., скор ${res.score}/100)!`, 'success');
+      if (statusEl) statusEl.textContent = `Доработано! ${res.author} · ${res.chars} знаков · ${res.score}/100`;
+
+      if (typeof fetchAllData === 'function') await fetchAllData();
+      renderKanban();
+    } else {
+      const errMsg = (res && res.message) ? res.message : 'Не удалось применить правки';
+      showToast(errMsg, 'warning');
+      if (statusEl) statusEl.textContent = errMsg;
+    }
+  } catch (e) {
+    showToast('Ошибка сети при доработке текста', 'error');
+  } finally {
+    clearInterval(revTimer);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '✨ Применить правки к тексту';
+    }
+  }
+}
+
 function copyDrawerTextToHumanizer() {
   const text = (document.getElementById('drawerArticleText') || {}).value || '';
   closeArticleDrawer();

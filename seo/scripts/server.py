@@ -2916,6 +2916,117 @@ class DashboardHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # 1.10. Доработка / переписывание статьи по указаниям редактора и выбранным голосом
+        if path == "/api/topics/revise-text":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            instructions = (payload.get("instructions") or "").strip()
+            current_text = (payload.get("current_text") or "").strip()
+            voice = (payload.get("voice") or "practico").strip()
+            provider = (payload.get("provider") or "auto").strip()
+
+            if not instructions:
+                self.send_json({"status": "error", "message": "Укажите, что нужно изменить или добавить в статье"}, 400)
+                return
+
+            with get_connection() as conn:
+                row = conn.execute("SELECT title, cluster, content_markdown FROM topics WHERE id = ?", (tid,)).fetchone()
+                if not row:
+                    self.send_json({"status": "error", "message": "Тема не найдена"}, 404)
+                    return
+                if not current_text:
+                    current_text = (row["content_markdown"] or "").strip()
+                title = row["title"] or f"Тема #{tid}"
+
+            if not current_text:
+                self.send_json({"status": "error", "message": "Сначала сгенерируйте или вставьте черновик"}, 400)
+                return
+
+            voices = {v["id"]: v for v in list_voices()}
+            voice_row = voices.get(voice)
+            system_prompt = ((voice_row or {}).get("system_prompt") or "").strip()
+            if not system_prompt:
+                from writer_practico import PRACTICO2_SYSTEM_PROMPT, PRACTICO_SYSTEM_PROMPT
+                system_prompt = PRACTICO2_SYSTEM_PROMPT if voice == "practico2" else PRACTICO_SYSTEM_PROMPT
+
+            revise_prompt = (
+                f"Ниже текущий черновик статьи #{tid} «{title}».\n\n"
+                f"ЗАДАНИЕ ОТ ШЕФ-РЕДАКТОРА (ОБЯЗАТЕЛЬНО ВЫПОЛНИТЬ):\n{instructions}\n\n"
+                "ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ ПРОЕКТА «ТОЧКА ПЛАВЛЕНИЯ» (НЕ НАРУШАТЬ):\n"
+                "- Answer First (первый абзац сразу после H1): строго ≤ 40 слов, прямой ответ без вводных фраз.\n"
+                "- Объём итогового текста: 5 500–7 000 знаков с пробелами (если редактор не просил иное).\n"
+                "- 4–7 разделов H2, минимум 1 Markdown-таблица с цифрами, ≥ 2 ссылки на ГОСТ/IPC/TDS.\n"
+                "- В конце служебный блок `### FAQ:` (4–6 пар `q`/`a`).\n"
+                "- Запрещены штампы ИИ («в этой статье», «подводя итоги», «в заключение», «идеальный результат»).\n"
+                "Верни ТОЛЬКО готовый обновлённый Markdown без комментариев и пояснений.\n\n"
+                f"ТЕКУЩИЙ ЧЕРНОВИК:\n{current_text}"
+            )
+
+            revised_text = None
+            used_model = provider
+            try:
+                if provider.startswith("omniroute:") or provider == "omniroute":
+                    m_id = provider.split(":", 1)[1].strip() if ":" in provider else "gemini/gemini-4-argon"
+                    from writer_practico import call_omniroute
+                    revised_text = call_omniroute(revise_prompt, system_prompt, model=m_id)
+                    used_model = f"OmniRoute ({m_id})"
+                elif provider == "triad":
+                    from writer_practico import call_triad_omni
+                    revised_text = call_triad_omni(revise_prompt, system_prompt)
+                    used_model = "Triad-Omni (Qwen3.5-9B)"
+                elif provider == "claude":
+                    from writer_practico import call_antigravity_cli
+                    revised_text = call_antigravity_cli(f"{system_prompt}\n\n{revise_prompt}")
+                    used_model = "Antigravity CLI (Claude)"
+                elif provider == "deepseek":
+                    from writer_practico import call_deepseek
+                    revised_text = call_deepseek(revise_prompt, system_prompt)
+                    used_model = "DeepSeek Chat"
+                elif provider == "yandex":
+                    revised_text, used_model = yandex_chat(system_prompt, revise_prompt, max_tokens=12000)
+                else:  # auto: быстрая надёжная связка OmniRoute Gemini 4 Argon -> Claude -> Triad
+                    from writer_practico import call_omniroute, call_triad_omni
+                    revised_text = (
+                        call_omniroute(revise_prompt, system_prompt, model="gemini/gemini-4-argon")
+                        or call_omniroute(revise_prompt, system_prompt, model="antigravity/claude-sonnet-4-6")
+                        or call_triad_omni(revise_prompt, system_prompt)
+                    )
+                    used_model = "Авто (OmniRoute)"
+            except Exception as ex:
+                self.send_json({"status": "error", "message": f"Ошибка модели: {str(ex)[:140]}"}, 503)
+                return
+
+            if not revised_text or len(revised_text.strip()) < 500:
+                self.send_json({"status": "error", "message": "Модель не вернула обновлённый текст. Попробуйте переключить модель (напр. Gemini 4 Argon)."}, 503)
+                return
+
+            _save_written_article(tid, revised_text, author=f"ai-revise-{voice}")
+            chars = len(revised_text.strip())
+            words = len(revised_text.strip().split())
+            score_val = 0
+            try:
+                from score_article import blocks as score_blocks
+                report = score_blocks(revised_text, None, str(tid))
+                score_val = report.get("total", 0)
+                with get_connection() as conn:
+                    conn.execute("UPDATE topics SET score_total = ?, score_json = ? WHERE id = ?",
+                                 (score_val, json.dumps(report, ensure_ascii=False), tid))
+                    conn.commit()
+            except Exception:
+                pass
+
+            self.send_json({
+                "status": "ok",
+                "id": tid,
+                "text": revised_text,
+                "chars": chars,
+                "words": words,
+                "score": score_val,
+                "author": f"{used_model} ({voice})",
+            })
+            return
+
         # 2. Одобрить предложенную тему -> в topics
         if path == "/api/topics/approve":
             pid = self.require_id(payload)
