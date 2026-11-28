@@ -2337,8 +2337,8 @@
     top: 0;
     right: 0;
     bottom: 0;
-    width: 660px;
-    max-width: 95vw;
+    width: 960px;
+    max-width: 94vw;
     background: #FFFFFF;
     z-index: 1060;
     display: flex;
@@ -2437,12 +2437,13 @@
     gap: 16px;
   }
   .drawer-editor-area {
-    min-height: 280px;
+    min-height: 520px;
+    height: 60vh;
     border: 1px solid #CBD5E1;
     border-radius: 6px;
-    padding: 12px;
-    font-size: 13px;
-    line-height: 1.6;
+    padding: 16px 18px;
+    font-size: 13.5px;
+    line-height: 1.65;
     color: #1E293B;
     background: #FFFFFF;
     resize: vertical;
