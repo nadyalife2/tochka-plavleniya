@@ -1973,6 +1973,7 @@
             <select id="drawerVoiceSelect" onchange="updateDrawerExternalPromptIfOpen(); updateDrawerGenControlsLabel();" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-weight:600;background:#FFF;color:#0F172A;" title="Выбор голоса и агента-автора">
               <option value="practico">🐱 Practico 1 (02-writer · Инженер)</option>
               <option value="practico2">🦊 Practico 2 (02-writer-2 · Практик и сметы)</option>
+              <option value="practico3">🎥 Practico 3 (02-writer-3 · Видео-эксплейнер)</option>
             </select>
             <select id="drawerProviderSelect" onchange="setGlobalProvider(this.value)" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-weight:600;background:#FFF;color:#0F172A;" title="Канал / модель ИИ">
               <option value="auto">⚡ Авто-каскад</option>
@@ -1995,6 +1996,9 @@
             <button class="btn btn--primary" id="btnDrawerGeneratePractico" type="button" onclick="generateDrawerArticlePractico()" style="font-weight:700;display:flex;align-items:center;gap:6px;">
               <span>✍️ Сгенерировать статью</span>
             </button>
+            <button class="btn" id="btnDrawerCompareThreeVoices" type="button" onclick="generateAndCompareThreeVoices()" style="background:#4F46E5;color:#FFF;border:none;font-weight:700;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;cursor:pointer;" title="Сгенерировать 3 варианта статьи параллельно (Practico 1, Practico 2, Practico 3) и сравнить бок о бок">
+              <span>⚡ Битва 3-х голосов</span>
+            </button>
             <button class="btn btn--ghost" id="btnDrawerExternalPrompt" type="button" onclick="toggleDrawerExternalPrompt()" style="border:1px solid #CBD5E1;font-weight:600;" title="Сформировать и скопировать полный промпт-ТЗ с правилами, голосом и SEO-ключами для ChatGPT / Claude / Gemini / DeepSeek">
               <span>📋 Промпт для внешнего ИИ</span>
             </button>
@@ -2004,7 +2008,23 @@
             <code id="drawerMainKeywordBadge" style="background:#E2E8F0;padding:2px 6px;border-radius:4px;font-weight:600;color:#0F172A;">флюс из канифоли</code>
           </div>
         </div>
-        <div id="drawerGenStatus" style="font-size:11.5px;color:#64748B;">Готов к генерации · выберите голос и канал ИИ или скопируйте промпт для стороннего агента</div>
+        <div id="drawerGenStatus" style="font-size:11.5px;color:#64748B;">Готов к генерации · выберите голос и канал ИИ, запустите «Битву 3-х голосов» или скопируйте промпт для стороннего агента</div>
+      </div>
+
+      <!-- Контейнер одновременного сравнения 3-х авторских голосов (Битва Practico 1, 2, 3) -->
+      <div id="drawerThreeVoicesCompareBox" style="display:none;background:#F8FAFC;border:2px solid #818CF8;border-radius:8px;padding:12px;margin-bottom:14px;box-shadow:0 4px 14px rgba(99,102,241,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #E2E8F0;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:13px;color:#1E1B4B;">⚡ Битва 3-х авторских версий (Practico 1 vs 2 vs 3):</strong>
+            <span id="compareTimerBadge" class="prio-pill" style="background:#EEF2FF;color:#4338CA;font-weight:600;">Готово</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn--xs btn--ghost" type="button" onclick="closeThreeVoicesCompare()" style="border:1px solid #CBD5E1;">✕ Скрыть сравнение</button>
+          </div>
+        </div>
+        <div id="drawerThreeVoicesGrid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;">
+          <!-- Карточки 3-х вариантов генерируются динамически через JS -->
+        </div>
       </div>
 
       <!-- Скрываемый блок готового промпта для стороннего ИИ-агента -->

@@ -2813,6 +2813,140 @@ class DashboardHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # 1.8.1. Параллельная генерация 3-х авторских голосов (Practico 1, 2, 3) для сравнения бок о бок
+        if path == "/api/topics/generate-multi-voice":
+            from concurrent.futures import ThreadPoolExecutor
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            provider = (payload.get("provider") or "auto").strip()
+            model_override = (payload.get("model") or "").strip()
+            requested_voices = payload.get("voices") or ["practico", "practico2", "practico3"]
+
+            with get_connection() as conn:
+                cur = conn.cursor()
+                row = cur.execute("SELECT * FROM topics WHERE id = ?", (tid,)).fetchone()
+                if not row:
+                    self.send_json({"status": "error", "message": "Тема не найдена"}, 404)
+                    return
+
+            from writer_practico import write_article_for_topic
+            from score_article import blocks as score_blocks
+
+            voice_metas = {
+                "practico": {"name": "Practico 1 — Инженер", "badge": "Канон (инженер-диагност)"},
+                "practico2": {"name": "Practico 2 — Мастер", "badge": "Прямой практик (вердикты)"},
+                "practico3": {"name": "Practico 3 — Видео-эксплейнер", "badge": "Видео-мастер (демонстрации и формулы)"},
+            }
+
+            def _generate_one_voice(v_key: str):
+                try:
+                    res = write_article_for_topic(tid, voice=v_key, provider=provider or "auto", model=model_override)
+                    txt = res.get("text") or ""
+                    chars = len(txt.strip())
+                    words = len(txt.strip().split())
+                    sc = 0
+                    try:
+                        rep = score_blocks(txt, None, str(tid))
+                        sc = rep.get("total", 0)
+                    except Exception:
+                        pass
+
+                    # Сохраняем черновик сравнения
+                    cmp_file = ROOT / "scratch" / f"article_{tid}_compare_{v_key}.md"
+                    cmp_file.parent.mkdir(parents=True, exist_ok=True)
+                    cmp_file.write_text(txt, encoding="utf-8")
+
+                    # Извлекаем первый абзац для предпросмотра
+                    first_p = ""
+                    for p in txt.split("\n\n"):
+                        p_strip = p.strip()
+                        if p_strip and not p_strip.startswith("#") and not p_strip.startswith("!"):
+                            first_p = p_strip
+                            break
+
+                    return {
+                        "voice": v_key,
+                        "name": voice_metas.get(v_key, {}).get("name", v_key),
+                        "badge": voice_metas.get(v_key, {}).get("badge", ""),
+                        "text": txt,
+                        "chars": chars,
+                        "words": words,
+                        "score": sc,
+                        "first_paragraph": first_p[:280] + ("..." if len(first_p) > 280 else ""),
+                        "author": res.get("model_used") or f"Агент 02 ({v_key})",
+                    }
+                except Exception as ex:
+                    return {
+                        "voice": v_key,
+                        "name": voice_metas.get(v_key, {}).get("name", v_key),
+                        "badge": voice_metas.get(v_key, {}).get("badge", ""),
+                        "text": "",
+                        "chars": 0,
+                        "words": 0,
+                        "score": 0,
+                        "error": f"Ошибка: {type(ex).__name__}: {str(ex)[:120]}",
+                    }
+
+            with ThreadPoolExecutor(max_workers=len(requested_voices)) as executor:
+                variants = list(executor.map(_generate_one_voice, requested_voices))
+
+            self.send_json({
+                "status": "ok",
+                "topic_id": tid,
+                "variants": variants,
+            })
+            return
+
+        # 1.8.2. Выбор победителя из сравниваемых голосов и назначение в основной черновик
+        if path == "/api/topics/select-voice-draft":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            chosen_voice = (payload.get("voice") or "practico").strip()
+            text_provided = payload.get("text")
+
+            txt = ""
+            if text_provided and str(text_provided).strip():
+                txt = str(text_provided).strip()
+            else:
+                cmp_file = ROOT / "scratch" / f"article_{tid}_compare_{chosen_voice}.md"
+                if cmp_file.exists():
+                    txt = cmp_file.read_text(encoding="utf-8")
+
+            if not txt:
+                self.send_json({"status": "error", "message": f"Черновик для голоса {chosen_voice} не найден"}, 404)
+                return
+
+            _save_written_article(tid, txt, author=f"ai-{chosen_voice}")
+            draft_file = ROOT / "scratch" / f"article_{tid}_draft.md"
+            draft_file.parent.mkdir(parents=True, exist_ok=True)
+            draft_file.write_text(txt, encoding="utf-8")
+
+            from score_article import blocks as score_blocks
+            sc_val = 0
+            try:
+                rep = score_blocks(txt, None, str(tid))
+                sc_val = rep.get("total", 0)
+                with get_connection() as conn:
+                    conn.execute("UPDATE topics SET score_total = ?, score_json = ? WHERE id = ?",
+                                 (sc_val, json.dumps(rep, ensure_ascii=False), tid))
+                    conn.commit()
+            except Exception:
+                pass
+
+            self.send_json({
+                "status": "ok",
+                "id": tid,
+                "voice": chosen_voice,
+                "text": txt,
+                "chars": len(txt.strip()),
+                "words": len(txt.strip().split()),
+                "score": sc_val,
+                "message": f"Вариант {chosen_voice} успешно утверждён как основной черновик!",
+            })
+            return
+
         # 1.9. Тест доступности выбранной модели / канала ИИ (пинг + latency)
         if path == "/api/model/test":
             import time

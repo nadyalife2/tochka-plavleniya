@@ -6154,6 +6154,15 @@ function buildDrawerExternalPrompt() {
       '- Обязателен блок сметы / реальной цены материалов и оборудования (если применимо к теме).',
       '- 2–4 хлёстких практических вердикта о дешёвых поделках и маркетинговой чуши.'
     ].join('\n');
+  } else if (voiceId === 'practico3') {
+    voiceRules = [
+      'ГОЛОС: PRACTICO 3 («Видео-мастер / Эксплейнер»).',
+      '- Подача как в сценарии захватывающего технологического видео: мысль кадрами, макросъёмка, лабораторный замер и приборные тесты.',
+      '- Визуальные маркеры сцен: [Что видно под микроскопом:], [Схема химической реакции:], [Тест на стенде / Замер мультиметром:], [Термический пиролиз / Что в дыму:].',
+      '- Обязательны точные химические формулы и реакции (C19H29COOH, растворение оксидов CuO, термический пиролиз).',
+      '- Ирония над дурацкими «советами из тиктока/ютуба» (пайка аспирином без вытяжки, растворение канифоли в водке).',
+      '- Обращение на «Вы» с уважением к любознательному коллеге-зрителю. Answer First в первом абзаце.'
+    ].join('\n');
   } else if (customVoice && customVoice.system_prompt) {
     voiceRules = `ГОЛОС: ${customVoice.name || voiceId}\n${customVoice.system_prompt}`;
   } else {
@@ -6329,6 +6338,197 @@ async function generateDrawerArticlePractico() {
       const pLabel = pSel ? (pSel.options[pSel.selectedIndex]?.text || pSel.value).split('(')[0].trim() : 'Авто';
       btn.innerHTML = `<span>✍️ Написать (${vLabel} · ${pLabel})</span>`;
     }
+  }
+}
+
+let CURRENT_THREE_VOICES_DATA = null;
+
+function _safeEsc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function closeThreeVoicesCompare() {
+  const box = document.getElementById('drawerThreeVoicesCompareBox');
+  if (box) box.style.display = 'none';
+}
+
+async function generateAndCompareThreeVoices() {
+  const topicId = CURRENT_DRAWER_TOPIC_ID;
+  if (!topicId) {
+    showToast('Сначала выберите или сохраните тему статьи!', 'warning');
+    return;
+  }
+  const provider = (document.getElementById('drawerProviderSelect') || {}).value || CURRENT_AI_PROVIDER || 'auto';
+  const btn = document.getElementById('btnDrawerCompareThreeVoices');
+  const box = document.getElementById('drawerThreeVoicesCompareBox');
+  const grid = document.getElementById('drawerThreeVoicesGrid');
+  const timerBadge = document.getElementById('compareTimerBadge');
+  const statusEl = document.getElementById('drawerGenStatus');
+
+  if (box) box.style.display = 'block';
+  if (grid) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; padding: 24px; text-align: center; color: #4338CA; background: #EEF2FF; border-radius: 8px;">
+        <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">⚡ Запущена параллельная генерация 3-х авторских версий...</div>
+        <div style="font-size: 12px; color: #6366F1;">Practico 1 (Инженер) + Practico 2 (Практик) + Practico 3 (Видео-эксплейнер) пишут одновременно через ${provider}</div>
+        <div id="compareLiveTimer" style="font-size: 13px; font-weight: 600; margin-top: 8px; color: #1E1B4B;">Время генерации: 0 сек...</div>
+      </div>
+    `;
+  }
+
+  let sec = 0;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳ Пишут 3 голоса...</span>';
+  }
+  if (timerBadge) timerBadge.textContent = '⏳ Генерация 3-х версий... (0с)';
+  const timer = setInterval(() => {
+    sec += 1;
+    if (timerBadge) timerBadge.textContent = `⏳ Пишут 3 агента (${sec}с)...`;
+    const liveTimer = document.getElementById('compareLiveTimer');
+    if (liveTimer) liveTimer.textContent = `Время генерации: ${sec} сек (все 3 модели в параллели)...`;
+  }, 1000);
+
+  showToast(`Запуск параллельной генерации 3-х голосов #${topicId} (${provider})...`, 'info');
+
+  try {
+    const res = await apiPost('/api/topics/generate-multi-voice', {
+      id: topicId,
+      provider: provider,
+      voices: ['practico', 'practico2', 'practico3']
+    });
+
+    if (res && res.status === 'ok' && Array.isArray(res.variants)) {
+      CURRENT_THREE_VOICES_DATA = res.variants;
+      if (timerBadge) timerBadge.textContent = `✓ Готово за ${sec}с! Выберите лучшую версию`;
+      if (statusEl) statusEl.textContent = `3 версии готовы за ${sec}с. Сравните карточки ниже и нажмите «Выбрать эту версию».`;
+      showToast(`✓ Сгенерировано 3 варианта за ${sec} сек! Сравните варианты.`, 'success');
+
+      if (grid) {
+        grid.innerHTML = res.variants.map((v) => {
+          const scoreColor = (v.score || 0) >= 80 ? '#047857' : (v.score || 0) >= 60 ? '#D97706' : '#DC2626';
+          const isError = Boolean(v.error);
+          return `
+            <div style="background:#FFF;border:1px solid #CBD5E1;border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 3px rgba(0,0,0,0.05);position:relative;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+                  <div>
+                    <strong style="font-size:13px;color:#0F172A;">${_safeEsc(v.name)}</strong>
+                    <div style="font-size:11px;color:#64748B;">${_safeEsc(v.badge || '')}</div>
+                  </div>
+                  <span class="prio-pill" style="background:#F1F5F9;color:${scoreColor};font-weight:700;font-size:12px;border:1px solid #E2E8F0;">
+                    ${v.score || 0}/100 ОТК
+                  </span>
+                </div>
+                <div style="display:flex;gap:8px;font-size:11px;color:#475569;margin-bottom:8px;background:#F8FAFC;padding:4px 8px;border-radius:4px;flex-wrap:wrap;">
+                  <span>📏 <strong>${v.chars || 0}</strong> знаков</span>
+                  <span>📖 <strong>${v.words || 0}</strong> слов</span>
+                  <span>🤖 ${_safeEsc(v.author ? v.author.split('(')[0].trim() : 'LLM')}</span>
+                </div>
+                ${isError ? `
+                  <div style="background:#FEF2F2;color:#B91C1C;padding:8px;border-radius:6px;font-size:11.5px;">
+                    ${_safeEsc(v.error)}
+                  </div>
+                ` : `
+                  <div style="font-size:11.5px;color:#334155;line-height:1.45;background:#FAFAFA;border:1px dashed #CBD5E1;border-radius:6px;padding:8px;margin-bottom:10px;max-height:160px;overflow-y:auto;">
+                    <div style="font-size:10.5px;font-weight:700;color:#64748B;margin-bottom:4px;text-transform:uppercase;">Первый абзац (Answer First):</div>
+                    ${_safeEsc(v.first_paragraph || '')}
+                  </div>
+                `}
+              </div>
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                ${!isError ? `
+                  <button class="btn btn--primary btn--sm" type="button" onclick="selectThreeVoicesDraft(${topicId}, '${v.voice}')" style="flex:1;font-weight:700;padding:6px 10px;background:#4F46E5;color:#FFF;border:none;cursor:pointer;">
+                    ✅ Выбрать эту версию
+                  </button>
+                  <button class="btn btn--ghost btn--sm" type="button" onclick="previewVoiceDraft('${v.voice}')" style="border:1px solid #CBD5E1;cursor:pointer;" title="Развернуть текст в редактор для предварительного чтения">
+                    👁️ Читать
+                  </button>
+                ` : `
+                  <button class="btn btn--ghost btn--sm" type="button" disabled style="flex:1;opacity:0.6;">
+                    Недоступно
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    } else {
+      const msg = res?.message || 'Ошибка параллельной генерации';
+      showToast(msg, 'warning');
+      if (grid) grid.innerHTML = `<div style="grid-column: 1 / -1; color:#DC2626; padding:12px;">${msg}</div>`;
+    }
+  } catch (err) {
+    console.error('Error generating three voices:', err);
+    showToast('Ошибка при вызове ИИ для 3-х голосов: ' + err.message, 'warning');
+    if (grid) grid.innerHTML = `<div style="grid-column: 1 / -1; color:#DC2626; padding:12px;">Ошибка сети или модели: ${err.message}</div>`;
+  } finally {
+    clearInterval(timer);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<span>⚡ Битва 3-х голосов</span>';
+    }
+  }
+}
+
+function previewVoiceDraft(voiceKey) {
+  if (!CURRENT_THREE_VOICES_DATA) return;
+  const item = CURRENT_THREE_VOICES_DATA.find(x => x.voice === voiceKey);
+  if (!item || !item.text) return;
+  const textEl = document.getElementById('drawerArticleText');
+  if (textEl) {
+    textEl.value = item.text;
+    handleDrawerEditorInput();
+  }
+  showToast(`Текст варианта ${item.name} загружен в редактор для предпросмотра`, 'info');
+}
+
+async function selectThreeVoicesDraft(topicId, voiceKey) {
+  if (!CURRENT_THREE_VOICES_DATA) return;
+  const item = CURRENT_THREE_VOICES_DATA.find(x => x.voice === voiceKey);
+  if (!item || !item.text) return;
+
+  try {
+    const res = await apiPost('/api/topics/select-voice-draft', {
+      id: topicId,
+      voice: voiceKey,
+      text: item.text
+    });
+
+    if (res && res.status === 'ok') {
+      const textEl = document.getElementById('drawerArticleText');
+      if (textEl) {
+        textEl.value = res.text;
+        handleDrawerEditorInput();
+      }
+      const scoreBadge = document.getElementById('drawerStatScoreBadge');
+      if (scoreBadge) {
+        scoreBadge.textContent = `${res.score || 0}/100`;
+        scoreBadge.style.color = (res.score || 0) >= 80 ? '#047857' : '#D97706';
+      }
+      const drawerScore = document.getElementById('drawerArticleScore');
+      if (drawerScore) drawerScore.textContent = `${res.score || 0}/100`;
+
+      // Переключаем селект голоса на выбранный
+      const vSel = document.getElementById('drawerVoiceSelect');
+      if (vSel) vSel.value = voiceKey;
+
+      showToast(`✓ Утверждён черновик: ${item.name} (${res.chars} зн., ${res.score}/100)!`, 'success');
+      const statusEl = document.getElementById('drawerGenStatus');
+      if (statusEl) statusEl.textContent = `Выбран вариант ${item.name} (${res.chars} знаков, ${res.score}/100). Ниже можно внести правки через «✏️ Правки по указанию».`;
+
+      // Скрываем окно сравнения после успешного выбора
+      closeThreeVoicesCompare();
+
+      if (typeof fetchAllData === 'function') await fetchAllData();
+      renderKanban();
+    } else {
+      showToast(res?.message || 'Ошибка утверждения черновика', 'warning');
+    }
+  } catch (err) {
+    console.error('Error selecting voice draft:', err);
+    showToast('Ошибка при утверждении черновика: ' + err.message, 'warning');
   }
 }
 

@@ -1,21 +1,21 @@
 {
   "article_id": "64",
-  "generated_at": "2026-11-28T22:59:39",
+  "generated_at": "2026-11-29T00:09:48",
   "file": null,
   "metrics": {
-    "chars": 7362,
+    "chars": 7159,
     "h1": [
       "Самодельный флюс из канифоли: состав, вред испарений и сравнение с покупными"
     ],
     "h2_count": 7,
-    "avg_sentence_words": 11.0,
-    "avg_paragraph_sentences": 2.2,
+    "avg_sentence_words": 11.6,
+    "avg_paragraph_sentences": 3.1,
     "faq": 5,
     "internal_links": 0,
-    "sources": 13,
-    "temps": 10,
+    "sources": 12,
+    "temps": 3,
     "alloys": true,
-    "answer_first_words": 27,
+    "answer_first_words": 38,
     "stop_phrases": [],
     "bureaucratic": [
       "необходимо"
@@ -33,11 +33,11 @@
       "max": 25
     },
     "voice": {
-      "points": 15,
+      "points": 13,
       "max": 15
     },
     "seo": {
-      "points": 13,
+      "points": 15,
       "max": 20
     },
     "links": {
@@ -52,7 +52,7 @@
   "total": 82,
   "verdict": "готово к ОТК",
   "aeo_geo": {
-    "score": 100,
+    "score": 92,
     "max": 100,
     "level": "Высокая (AEO / GEO Ready)",
     "badge_class": "status-badge--success",
@@ -63,15 +63,15 @@
         "points": 20,
         "max": 20,
         "status": "pass",
-        "detail": "27 слов в зачине (норма: ≤ 40 слов без вводных конструкций)"
+        "detail": "38 слов в зачине (норма: ≤ 40 слов без вводных конструкций)"
       },
       {
         "name": "params_table",
         "title": "Таблица параметров с физическими величинами",
-        "points": 20,
+        "points": 12,
         "max": 20,
-        "status": "pass",
-        "detail": "Таблица Markdown с величинами (°C, мм, сплавы) найдена"
+        "status": "warn",
+        "detail": "Таблица параметров не найдена (нейросетям сложнее парсить)"
       },
       {
         "name": "standards",
@@ -79,7 +79,7 @@
         "points": 20,
         "max": 20,
         "status": "pass",
-        "detail": "Найдено 13 упоминаний стандартов (цель: ≥ 2 для авторитетности)"
+        "detail": "Найдено 12 упоминаний стандартов (цель: ≥ 2 для авторитетности)"
       },
       {
         "name": "faq_block",
@@ -100,9 +100,9 @@
     ]
   },
   "issues": [
-    "Объём: 7,362 знаков (цель 5 500–7 000)",
+    "Объём: 7,159 знаков (цель 5 500–7 000)",
+    "Абзацы по 3.12 предложений (цель 1–3)",
     "Внутренние ссылки: 0 (нужно 3–5)",
-    "Нет раздела «Источники/Стандарты»",
     "Ссылки: 0 (цель 3–5)"
   ],
   "blockers": [],
