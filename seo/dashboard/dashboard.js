@@ -485,6 +485,10 @@ async function refreshData() {
   showToast('✓ Интерфейс перерисован', 'info');
 }
 
+async function fetchAllData() {
+  return await refreshData();
+}
+
 // ---------------------------------------------------------------------------
 // Анализ поисковых запросов: спрос (Вордстат, бесплатно) + конкуренция (Мутаген)
 // ---------------------------------------------------------------------------
@@ -5731,7 +5735,21 @@ function openArticleDrawer(topicId, activeTab = 'brief') {
 
   // Pane 2: Text
   const textEl = document.getElementById('drawerArticleText');
-  if (textEl) textEl.value = t.content_markdown || t.content_html || '';
+  if (textEl) {
+    textEl.value = t.content_markdown || t.content_html || '';
+    if (!textEl.value && Number(topicId) > 0) {
+      // Подстраховка: если шторка открыта до завершения загрузки /api/data, догружаем свежий текст из SQLite
+      fetch(API_BASE + '/api/data').then(r => r.ok ? r.json() : null).then(fresh => {
+        if (!fresh || !Array.isArray(fresh.topics)) return;
+        DB_DATA = fresh;
+        const ft = fresh.topics.find(x => Number(x.id) === Number(topicId));
+        if (ft && (ft.content_markdown || ft.content_html) && Number(CURRENT_DRAWER_TOPIC_ID) === Number(topicId)) {
+          textEl.value = ft.content_markdown || ft.content_html || '';
+          if (typeof handleDrawerEditorInput === 'function') handleDrawerEditorInput();
+        }
+      }).catch(() => {});
+    }
+  }
   const statChars = document.getElementById('drawerStatChars');
   if (statChars) statChars.textContent = chars.toLocaleString('ru-RU');
   const statWords = document.getElementById('drawerStatWords');
@@ -6624,10 +6642,6 @@ async function reviseDrawerArticleText() {
   }
   const textEl = document.getElementById('drawerArticleText');
   const currentText = textEl ? textEl.value.trim() : '';
-  if (!currentText) {
-    showToast('Поле текста пустое — сначала сгенерируйте или вставьте черновик!', 'warning');
-    return;
-  }
 
   const voice = (document.getElementById('drawerVoiceSelect') || {}).value || 'practico';
   const provider = (document.getElementById('drawerProviderSelect') || {}).value || CURRENT_AI_PROVIDER || 'auto';
