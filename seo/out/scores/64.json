@@ -1,24 +1,26 @@
 {
   "article_id": "64",
-  "generated_at": "2026-11-27T15:07:12",
+  "generated_at": "2026-11-28T22:46:02",
   "file": null,
   "metrics": {
-    "chars": 5561,
+    "chars": 6145,
     "h1": [
       "Самодельный флюс из канифоли: состав, вред испарений и сравнение с покупными"
     ],
-    "h2_count": 8,
-    "avg_sentence_words": 13.9,
-    "avg_paragraph_sentences": 2.7,
-    "faq": 4,
-    "internal_links": 4,
-    "sources": 11,
-    "temps": 16,
+    "h2_count": 6,
+    "avg_sentence_words": 17.0,
+    "avg_paragraph_sentences": 2.4,
+    "faq": 5,
+    "internal_links": 0,
+    "sources": 7,
+    "temps": 5,
     "alloys": true,
-    "answer_first_words": 36,
-    "stop_phrases": [],
+    "answer_first_words": 30,
+    "stop_phrases": [
+      "проще простого"
+    ],
     "bureaucratic": [
-      "необходимо"
+      "является"
     ],
     "ai_patterns": [],
     "dangerous": []
@@ -29,19 +31,19 @@
       "max": 20
     },
     "facts": {
-      "points": 21,
+      "points": 25,
       "max": 25
     },
     "voice": {
-      "points": 15,
+      "points": 10,
       "max": 15
     },
     "seo": {
-      "points": 20,
+      "points": 15,
       "max": 20
     },
     "links": {
-      "points": 10,
+      "points": 5,
       "max": 10
     },
     "ai": {
@@ -49,10 +51,10 @@
       "max": 10
     }
   },
-  "total": 96,
+  "total": 85,
   "verdict": "готово к ОТК",
   "aeo_geo": {
-    "score": 100,
+    "score": 82,
     "max": 100,
     "level": "Высокая (AEO / GEO Ready)",
     "badge_class": "status-badge--success",
@@ -63,15 +65,15 @@
         "points": 20,
         "max": 20,
         "status": "pass",
-        "detail": "36 слов в зачине (норма: ≤ 40 слов без вводных конструкций)"
+        "detail": "30 слов в зачине (норма: ≤ 40 слов без вводных конструкций)"
       },
       {
         "name": "params_table",
         "title": "Таблица параметров с физическими величинами",
-        "points": 20,
+        "points": 12,
         "max": 20,
-        "status": "pass",
-        "detail": "Таблица Markdown с величинами (°C, мм, сплавы) найдена"
+        "status": "warn",
+        "detail": "Таблица параметров не найдена (нейросетям сложнее парсить)"
       },
       {
         "name": "standards",
@@ -79,7 +81,7 @@
         "points": 20,
         "max": 20,
         "status": "pass",
-        "detail": "Найдено 11 упоминаний стандартов (цель: ≥ 2 для авторитетности)"
+        "detail": "Найдено 7 упоминаний стандартов (цель: ≥ 2 для авторитетности)"
       },
       {
         "name": "faq_block",
@@ -87,19 +89,23 @@
         "points": 20,
         "max": 20,
         "status": "pass",
-        "detail": "Найдено 4 вопросов FAQ (норма: 3–5 вопросов под сниппет)"
+        "detail": "Найдено 5 вопросов FAQ (норма: 3–5 вопросов под сниппет)"
       },
       {
         "name": "anti_slop",
         "title": "Чистота от AI-клише и штампов (Anti-Slop)",
-        "points": 20,
+        "points": 10,
         "max": 20,
-        "status": "pass",
-        "detail": "Штампы отсутствуют"
+        "status": "warn",
+        "detail": "Обнаружено 1 AI-маркеров/стоп-фраз"
       }
     ]
   },
-  "issues": [],
+  "issues": [
+    "Стоп-фразы: проще простого",
+    "Внутренние ссылки: 0 (нужно 3–5)",
+    "Ссылки: 0 (цель 3–5)"
+  ],
   "blockers": [],
   "manual": [
     "проверить факты по первоисточникам",
