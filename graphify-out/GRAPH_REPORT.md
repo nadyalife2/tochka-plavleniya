@@ -1,24 +1,19 @@
-# Graph Report - сайт для пайки  (2026-11-27)
+# Graph Report - tochka-plavleniya  (2026-11-29)
 
 ## Corpus Check
-- 1993 files · ~13,187,572 words
+- 1792 files · ~12,454,275 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 421 file(s) not represented in the graph (top: .woff2 180, .css 65, .csv 54)
+- Unclassified: 373 file(s) not represented in the graph (top: .woff2 180, .css 65, .csv 54)
 
 ## Summary
-- 25714 nodes · 49418 edges · 1630 communities (874 shown, 756 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1612 edges (avg confidence: 0.85)
+- 24667 nodes · 47235 edges · 1620 communities (840 shown, 780 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1618 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
-
-## Graph Freshness
-- Built from commit: `f6252b99`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
-- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - excel_io.py
 - three.min.js
-- BugTracker
+- .agents/skills/awesome-rea/scripts/locale_literals.py
 - Lt
 - ref_node_assert
 - .agents/skills/impeccable/scripts/live-browser.js
@@ -27,46 +22,42 @@
 - Ce
 - Ne
 - sys
-- argparse
+- priority_v2.py
 - setup
 - .agents/skills/awesome-rea/scripts/validate_site.py
 - vt
-- agent_orchestrator.py
-- pathlib
+- collections
 - hello-elementor-settings.js
-- .agents/skills/awesome-rea/scripts/collect_discovery_leads.py
+- se
 - hashlib
 - connectSSE
 - connectSSE
 - subprocess
 - triad_harness_bundle/skills/awesome-rea/scripts/discovery_leads.py
-- omni_fast_router_v4_9.py
+- writer_practico.py
 - dashboard.js
-- TestLLMEvalAndSecuritySuite
-- rick_voice.py
+- writer_practico.py
+- package_contract.py
 - hello-conversion-banner.js
 - triad_harness_bundle/skills/awesome-rea/scripts/build_discovery_leads.py
 - triad_harness_bundle/skills/awesome-rea/scripts/validate_site.py
 - .agents/skills/awesome-rea/tests/paper_search_ui.cjs
-- constructor
+- remotion-engine/package.json
 - triad_harness_bundle/skills/awesome-rea/tests/paper_search_ui.cjs
-- generate_app_icon.py
 - hello-home-app.js
 - i
 - validate_data.py
 - tn
-- os
+- time
 - Pt
 - built_site
 - triad_harness_bundle/skills/awesome-rea/scripts/scheduled_source_scan.py
 - .agents/skills/awesome-rea/scripts/build_home.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_scan_delivery_holds.py
 - triad_harness_bundle/skills/awesome-rea/scripts/build_readme.py
-- omni_forge_ui.py
-- BugTrackerActivity.kt
 - ws
 - Kn
-- build_evidence_previews.py
+- wordstat.py
 - St
 - SurveyTests
 - hashlib
@@ -75,9 +66,9 @@
 - scripts/core.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_scheduled_source_scan.py
 - run_scan
-- triad_harness_bundle/skills/awesome-rea/scripts/scan_sources.py
+- run_scan
 - sn
-- json
+- argparse
 - time
 - setLiveState
 - cluster_docs/omni_gateway.py
@@ -86,11 +77,11 @@
 - client
 - triad_harness_bundle/skills/awesome-rea/scripts/validate.py
 - client
-- .agents/skills/awesome-rea/scripts/discovery_leads.py
+- main
 - text
 - .agents/skills/awesome-rea/scripts/public_source_supplements.py
 - .agents/skills/awesome-rea/scripts/scan_graphql_transport.py
-- Jt
+- renderKanban
 - .agents/skills/awesome-rea/scripts/build_discovery_pages.py
 - syncPageChatFocus
 - SurveyTests
@@ -99,7 +90,7 @@
 - .agents/skills/awesome-rea/tests/test_review_pr.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_review_pr.py
 - IndexNowDeltaTests
-- classify_evidence_classes.py
+- urllib_parse
 - el
 - IndexNowDeltaTests
 - el
@@ -109,7 +100,7 @@
 - .agents/skills/awesome-rea/scripts/build_discoveries.py
 - .agents/skills/awesome-rea/scripts/build_site.py
 - PublicRedirect
-- .agents/skills/awesome-rea/scripts/validate_agent_formats.py
+- Any
 - build_worklist.py
 - Farm3DEngine
 - text
@@ -127,18 +118,18 @@
 - triad_harness_bundle/skills/awesome-rea/scripts/scan_graphql_transport.py
 - triad_harness_bundle/skills/awesome-rea/scripts/privacy_guard.py
 - .agents/skills/awesome-rea/scripts/requirement_facets.py
-- zlib
+- validate_scan_discovery
 - nl
-- zipfile
+- .agents/skills/awesome-rea/tests/homepage_url_ui.cjs
 - letterSpacing
 - steps
-- build_evidence_previews.py
+- research_competitors.py
 - .agents/skills/awesome-rea/scripts/build_readme.py
-- .onCreate
+- listing
 - .agents/skills/impeccable/scripts/modern-screenshot.umd.js
 - showToast
 - hello-elementor-topbar.js
-- collect_target_download_links
+- triad_harness_bundle/skills/awesome-rea/tests/test_qualified_scan_goal.py
 - steps
 - text
 - text
@@ -148,11 +139,11 @@
 - .agents/skills/awesome-rea/scripts/ingest_discoveries.py
 - slide_search_core.py
 - DesignSystemGenerator
-- FastOmniHandler
+- score_article.py
 - blocks
 - blocks
 - triad_harness_bundle/skills/awesome-rea/tests/browser/smoke.cjs
-- organizer_engine.py
+- discover_competitors.py
 - text
 - with
 - repository_metadata.py
@@ -217,11 +208,11 @@
 - PublicLeadTests
 - spacing
 - PublicLeadTests
-- switchTab
-- us
+- esc
+- mutagen.py
 - with
 - .agents/skills/awesome-rea/scripts/agent_formats.py
-- BatteryDiagnosticsActivity
+- cip/generate.py
 - yo
 - steps
 - .agents/skills/awesome-rea/scripts/homepage_locales.py
@@ -252,14 +243,14 @@
 - fontStyle
 - .agents/skills/awesome-rea/scripts/build_manifest.py
 - .agents/skills/awesome-rea/scripts/discovery_reviews.py
-- .agents/skills/awesome-rea/scripts/check_links.py
+- xml_etree_elementtree
 - github_signals
 - .agents/skills/awesome-rea/scripts/indexnow_automation.py
 - RESTTransportTests
 - html-token-validator.py
 - parse_decision_rules
 - triad_harness_bundle/skills/awesome-rea/scripts/build_browse_pages.py
-- MainActivity
+- triad_harness_bundle/skills/awesome-rea/scripts/locale_review_inputs.py
 - Ls
 - tools/deslop.py
 - triad_harness_bundle/skills/awesome-rea/scripts/sitemaps.py
@@ -270,7 +261,6 @@
 - t
 - .agents/skills/awesome-rea/site/site.js
 - .agents/skills/awesome-rea/tests/local_shortlist_ui.cjs
-- web_tools.py
 - .agents/skills/awesome-rea/tests/test_site_metadata.py
 - .agents/skills/awesome-rea/tests/test_source_scope_review.py
 - radius
@@ -279,11 +269,11 @@
 - triad_harness_bundle/skills/awesome-rea/tests/test_site_metadata.py
 - Utils
 - PublicSourceSupplementTests
-- omni_gateway_v4_7.py
+- triad_harness_bundle/skills/awesome-rea/tests/test_paper_source_labels.py
 - triad_harness_bundle/skills/awesome-rea/scripts/build_manifest.py
 - triad_harness_bundle/skills/awesome-rea/tests/local_shortlist_ui.cjs
 - createLiveBrowserDomHelpers
-- render_case_pages
+- render_catalog
 - EvidenceClassDataTests
 - gray
 - async_omni_gateway_v4_8.py
@@ -301,7 +291,7 @@
 - steps
 - .agents/skills/awesome-rea/scripts/build_discovery_leads.py
 - .agents/skills/awesome-rea/scripts/build_survey.py
-- existing_keys
+- kl
 - collect
 - _SharedTokens
 - CaseCoverageTests
@@ -335,7 +325,7 @@
 - triad_harness_bundle/skills/awesome-rea/tests/test_discovery_ingest.py
 - SchemaOrgValidatorTests
 - triad_harness_bundle/skills/awesome-rea/tests/test_static_page_links.py
-- .agents/skills/awesome-rea/tests/test_static_page_links.py
+- triad_harness_bundle/skills/awesome-rea/tests/test_readme_size.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_scan_interruption.py
 - elementor-functions.php
 - ThermalSimulator
@@ -395,8 +385,8 @@
 - test_style_taxonomy.py
 - triad_harness_bundle/skills/awesome-rea/scripts/build_feed.py
 - WorkflowTests
-- init.qcom.post_boot.sh
-- omni_env.sh
+- main
+- render_case_pages
 - triad_harness_bundle/skills/awesome-rea/scripts/collect_discovery_leads.py
 - client
 - onAnnotDown
@@ -415,14 +405,14 @@
 - triad_harness_bundle/skills/awesome-rea/tests/test_case_pages.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_website_identity.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_discovery_leads.py
-- .agents/skills/awesome-rea/tests/test_readme_size.py
+- .agents/skills/awesome-rea/scripts/privacy_guard.py
 - triad_harness_bundle/skills/awesome-rea/scripts/validate_agent_formats.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_ledger_link_check.py
-- survey_listings
-- main
+- .agents/skills/awesome-rea/scripts/validate_papers.py
+- validate_source_index
 - properties
-- Any
-- scripts/cartridge_manager.py
+- scheduleAcceptCleanup
+- scheduleAcceptCleanup
 - loadSources
 - triad_harness_bundle/skills/awesome-rea/site/site.js
 - EntryDiscoveryValidationTests
@@ -434,7 +424,6 @@
 - text
 - .agents/skills/awesome-rea/scripts/strict_json.py
 - ContributorReferenceTests
-- run
 - .agents/skills/awesome-rea/tests/category_labels_ui.cjs
 - client
 - PackagingTests
@@ -453,17 +442,17 @@
 - attributes
 - test_core_data_quality.py
 - _Markdown
-- .agents/skills/awesome-rea/scripts/source_scope.py
-- .agents/skills/awesome-rea/tests/test_data_classes.py
+- triad_harness_bundle/skills/awesome-rea/scripts/validate_papers.py
+- DataClassValidationTests
 - RequirementFacetTests
 - ScanChronologyTests
 - DiscoveryReportTests
 - .agents/skills/awesome-rea/tests/test_site_footer.py
 - actOnAgentTarget
 - createLiveBrowserSessionState
-- ShadcnInstaller
+- .agents/skills/awesome-rea/tests/test_color_scheme.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_site_footer.py
-- triad_harness_bundle/skills/awesome-rea/tests/test_data_classes.py
+- DataClassValidationTests
 - triad_harness_bundle/skills/awesome-rea/tests/test_resource_rows.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_discovery_reviews.py
 - RequirementFacetTests
@@ -472,31 +461,30 @@
 - ScanChronologyTests
 - AITownEngine
 - models_manager.py
-- xml_etree_elementtree
-- scripts/prune_vocab_head.py
-- ClusterNodeManager.kt
-- 05_OPTIMIZED_OMNI_GATEWAY_V4_6.py
+- .do_GET
+- TrustedReviewTest
+- urllib_request
 - attributes
 - actOnAgentTarget
 - createLiveBrowserSessionState
 - text
 - blocks
 - settings
-- test_harness_adapter.py
+- .agents/skills/awesome-rea/tests/test_paper_order.py
 - plain_text
 - .agents/skills/awesome-rea/scripts/build_repository_index.py
 - .agents/skills/awesome-rea/scripts/page_metadata.py
 - ClassificationDeterminismTests
-- verify_evidence_entry.py
+- ne
 - .agents/skills/awesome-rea/tests/empty_paper_search_ui.cjs
 - .agents/skills/awesome-rea/tests/test_rest_readme_integrity.py
 - triad_harness_bundle/skills/awesome-rea/scripts/build_repository_index.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_rest_readme_integrity.py
-- triad_harness_bundle/skills/awesome-rea/scripts/validate_papers.py
+- compilerOptions
 - handleCommandPaletteSearch
 - survey_listings
-- colab_package/prune_vocab_head.py
-- triad_harness_bundle/skills/awesome-rea/scripts/backfill_added_at.py
+- write_api_pages
+- .agents/skills/awesome-rea/scripts/backfill_added_at.py
 - test_design_system_mode.py
 - triad_harness_bundle/skills/awesome-rea/scripts/strict_json.py
 - triad_harness_bundle/skills/awesome-rea/scripts/page_metadata.py
@@ -504,16 +492,18 @@
 - text
 - button
 - attributes
+- .agents/skills/awesome-rea/scripts/build_entry_pages.py
 - ScanEvidenceClassTests
 - DiagnosticSidecar
-- .agents/skills/awesome-rea/tests/test_agent_validators.py
+- triad_harness_bundle/skills/awesome-rea/tests/test_reconstruction_pairing.py
 - .agents/skills/awesome-rea/tests/test_entry_link_targets.py
 - .agents/skills/awesome-rea/tests/test_entry_siblings.py
-- get_connection
+- server.py
 - .agents/skills/awesome-rea/tests/test_review_age.py
 - .agents/skills/awesome-rea/tests/test_sitemaps.py
 - .agents/skills/awesome-rea/tests/test_text_encoding.py
-- clean
+- triad_harness_bundle/skills/awesome-rea/tests/test_requirements_lists.py
+- TailwindConfigGenerator
 - SidecarBoundaryTests
 - triad_harness_bundle/skills/awesome-rea/tests/test_section_index_links.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_agent_validators.py
@@ -522,7 +512,7 @@
 - triad_harness_bundle/skills/awesome-rea/tests/test_sitemaps.py
 - properties
 - temp_data
-- nc
+- build_site
 - .agents/skills/awesome-rea/scripts/source_availability.py
 - settings-controller.php
 - attributes
@@ -572,24 +562,24 @@
 - fontWeight
 - body
 - steps
-- .agents/skills/awesome-rea/scripts/merge_pr.py
 - social_cards.py
+- elements
 - .agents/skills/awesome-rea/tests/test_about_rea.py
 - CuratedTranslationValidatorTests
 - .agents/skills/awesome-rea/tests/test_locale_review_inputs.py
 - .policy
 - validate-asset.cjs
+- ShadcnInstaller
 - TestWebStackFreshness
 - triad_harness_bundle/skills/awesome-rea/tests/test_locale_review_inputs.py
 - triad_harness_bundle/skills/awesome-rea/scripts/resource_listing.py
 - .policy
 - triad_harness_bundle/skills/awesome-rea/scripts/merge_pr.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_landmark_nesting.py
-- CameraCaptureSession
+- .agents/skills/awesome-rea/tests/test_agent_validators.py
 - alt1
 - standard
-- apiGet
-- xiaomi_edge_node.py
+- os
 - body
 - steps
 - .agents/skills/awesome-rea/scripts/review_age.py
@@ -611,12 +601,12 @@
 - elements
 - jobs
 - with
-- scan_status_badge.py
-- .agents/skills/awesome-rea/tests/curated_sort_ui.cjs
+- BadgeTests
+- setGlobalProvider
 - .agents/skills/awesome-rea/tests/match_context_ui.cjs
 - .agents/skills/awesome-rea/tests/public_source_supplement_ui.cjs
 - TwinTests
-- .agents/skills/awesome-rea/tests/test_backfill_added_at.py
+- je
 - .agents/skills/awesome-rea/tests/test_indexnow_delta.py
 - PaperFileTest
 - .agents/skills/awesome-rea/tests/test_paper_source_labels.py
@@ -628,8 +618,8 @@
 - ShellTests
 - .agents/skills/awesome-rea/tests/test_strict_json.py
 - .agents/skills/awesome-rea/tests/test_target_card_highlight.py
-- shutil
-- card
+- read_seed_input
+- input
 - K
 - main
 - patch_plugin_ru.py
@@ -637,14 +627,14 @@
 - Landmarks
 - TestSearchDomains
 - triad_harness_bundle/skills/awesome-rea/scripts/catalog.py
-- triad_harness_bundle/skills/awesome-rea/tests/test_paper_source_labels.py
+- triad_harness_bundle/skills/awesome-rea/tests/test_paper_topics.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_strict_json.py
 - .render
 - triad_harness_bundle/skills/awesome-rea/tests/test_repeated_link_names.py
 - ResourceRowTests
 - triad_harness_bundle/skills/awesome-rea/tests/test_resume_evidence.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_paper_url_identifiers.py
-- triad_harness_bundle/skills/awesome-rea/tests/test_backfill_added_at.py
+- build_site
 - providers
 - triad_harness_bundle/skills/awesome-rea/tests/match_context_ui.cjs
 - triad_harness_bundle/skills/awesome-rea/tests/public_source_supplement_ui.cjs
@@ -661,10 +651,10 @@
 - link
 - updates
 - steps
-- _document
-- _resource_content
-- .agents/skills/awesome-rea/scripts/privacy_guard.py
-- copy
+- AboutLinkGroups
+- _repository_row
+- FooterLinks
+- datetime
 - generate_design_system
 - .agents/skills/awesome-rea/tests/test_curated_fields.py
 - RenderedFixtures
@@ -676,7 +666,7 @@
 - pdf_gost_extractor.py
 - ReadStarsTests
 - RequirementsLabelTests
-- topics_from_gaps.py
+- render_contents
 - DescriptionCaptureTests
 - embed-tokens.cjs
 - validate-tokens.cjs
@@ -692,7 +682,7 @@
 - animals
 - items
 - updateLiveCharCounter
-- start_router.sh
+- render_papers
 - is_wp_error
 - updates
 - triad_harness_bundle/skills/awesome-rea/.github/workflows/validate.yml
@@ -733,10 +723,9 @@
 - CDNNormalizationTests
 - StaticApiTests
 - inject-brand-context.cjs
-- TestShadcnInstaller
 - triad_harness_bundle/skills/awesome-rea/scripts/open_graph.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_evidence_pins.py
-- triad_harness_bundle/skills/awesome-rea/tests/test_duplicate_readmes.py
+- .agents/skills/awesome-rea/scripts/locale_review_inputs.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_curated_fields.py
 - triad_harness_bundle/skills/awesome-rea/scripts/requirement_facets.py
 - GitHub
@@ -744,7 +733,7 @@
 - triad_harness_bundle/skills/awesome-rea/tests/test_artifact_evidence_guide.py
 - FakeGitHub
 - StaticApiTests
-- ye
+- receipt_archive
 - e
 - Hello_Customizer_Action_Links
 - typography
@@ -767,15 +756,15 @@
 - AwesomeLintReportTests
 - CaseDiscoveryTests
 - CatalogRevisionTests
-- .agents/skills/awesome-rea/tests/test_review_date_tolerance.py
+- triad_harness_bundle/skills/awesome-rea/scripts/privacy_guard.py
 - RunTest
 - .agents/skills/awesome-rea/tests/test_failure_metadata.py
 - FingerprintedAssetTests
-- build_site
+- DiagnosticSidecar
 - test_forked_checks.py
 - ListingEntryRequirementTests
 - .agents/skills/awesome-rea/tests/test_paper_jsonld_identity.py
-- build_worklist.py
+- Page
 - .agents/skills/awesome-rea/tests/test_readme_paper_venue.py
 - SimpleArticleExtractor
 - ResourcePagesTests
@@ -783,18 +772,19 @@
 - sync-brand-to-tokens.cjs
 - generate-tokens.cjs
 - duration
+- typography
 - triad_harness_bundle/skills/awesome-rea/tests/test_paper_jsonld_identity.py
 - ListingEntryRequirementTests
-- phone_tools.py
+- render_readme_papers
 - triad_harness_bundle/skills/awesome-rea/tests/test_title_arrow.py
 - CategoryLabelTests
-- prose_only
+- .agents/skills/awesome-rea/scripts/validate_schema_org.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_color_scheme.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_failure_metadata.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_first_resource_walkthrough.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_readme_paper_venue.py
 - mcp.json
-- StreamRelay
+- border
 - StreamRelay
 - all_sources
 - triad_harness_bundle/skills/awesome-rea/.github/workflows/source-scan.yml
@@ -814,7 +804,7 @@
 - .agents/skills/awesome-rea/tests/test_paper_topics.py
 - tchp/includes/functions.php
 - styles/04-afternoon.json
-- styles
+- blocks
 - styles/05-twilight.json
 - blocks
 - core/search
@@ -838,11 +828,11 @@
 - permissions
 - env
 - .agents/skills/awesome-rea/scripts/home_art.py
-- preview_thumbs.py
+- anthropic
 - normalizeSearchText
 - .agents/skills/awesome-rea/tests/awesome-lint/package.json
 - ActiveFilterTests
-- triad_harness_bundle/skills/awesome-rea/scripts/privacy_guard.py
+- NoRedirect
 - .agents/skills/awesome-rea/tests/test_browse_last_push.py
 - ReadmePaperSplitTest
 - CuratedSearchRankTests
@@ -863,8 +853,8 @@
 - ResourceListingTests
 - design_system.py
 - BM25
-- .agents/skills/awesome-rea/scripts/artifact_links.py
-- .agents/skills/awesome-rea/tests/test_readme_agent_cross_reference.py
+- DataClassVocabularyTests
+- scanner_implementation
 - SourceCategoryTests
 - triad_harness_bundle/skills/awesome-rea/tests/test_print_layout.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_github_url_aliases.py
@@ -874,10 +864,10 @@
 - triad_harness_bundle/skills/awesome-rea/tests/test_lean_catalog.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_local_shortlist.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_listed_badge.py
-- triad_harness_bundle/skills/awesome-rea/tests/test_browse_card_density.py
+- PageResources
 - triad_harness_bundle/skills/awesome-rea/scripts/site_footer.py
-- cartridge_vault.sh
-- ingest_docs.py
+- .agents/skills/awesome-rea/tests/test_static_page_links.py
+- triad_harness_bundle/skills/awesome-rea/scripts/catalog.py
 - theme4/assets/js/main.js
 - ingest
 - permissions
@@ -886,7 +876,7 @@
 - triad_harness_bundle/skills/awesome-rea/scripts/home_art.py
 - triad_harness_bundle/skills/awesome-rea/tests/awesome-lint/package.json
 - ActiveFilterTests
-- triad_harness_bundle/skills/awesome-rea/tests/test_readme_agent_cross_reference.py
+- core/quote
 - CuratedSearchRankTests
 - CuratedSortTests
 - FilterHistoryTests
@@ -918,10 +908,9 @@
 - steps
 - with
 - build_browse_pages
-- entry_path
 - .agents/skills/awesome-rea/scripts/data_classes.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_paper_groups.py
-- run_pipeline.py
+- build_db_plan
 - .agents/skills/awesome-rea/scripts/language_fragment.py
 - PublicDownloadTests
 - Links
@@ -930,7 +919,6 @@
 - .agents/skills/awesome-rea/tests/test_filtered_export.py
 - .agents/skills/awesome-rea/tests/test_readme_contribution_links.py
 - HomepageURLTests
-- .do_POST
 - .read
 - logo/search.py
 - triad_harness_bundle/skills/awesome-rea/tests/test_filtered_export.py
@@ -943,13 +931,8 @@
 - lis
 - raccoon
 - soroka
-- start_brain.sh
-- start_brain_v5_2.sh
-- start_brain_mi10t_v2.sh
-- stube_watchdog.sh
 - TestCanonicalAlloys
-- triad_harness_bundle/skills/awesome-rea/scripts/build_manifest.py
-- pingClusterNodes
+- triad_harness_bundle/skills/awesome-rea/tests/test_static_page_links.py
 - theme4/includes/search-modal.php
 - backup-dsh-settings.ps1
 - triad_harness_bundle/skills/awesome-rea/.github/workflows/discovery-leads.yml
@@ -958,7 +941,6 @@
 - with
 - steps
 - steps
-- argus_bench.c
 - triad_harness_bundle/skills/awesome-rea/scripts/data_classes.py
 - validate_case_coverage
 - PublicRedirect
@@ -982,12 +964,10 @@
 - ingest
 - unit
 - validate-status
-- .agents/skills/awesome-rea/tests/test_paper_search.py
 - .agents/skills/awesome-rea/tests/test_empty_paper_search.py
 - .agents/skills/awesome-rea/tests/test_filter_focus.py
 - .agents/skills/awesome-rea/tests/test_markdown_links.py
 - Links
-- SidecarBoundaryTests
 - TransportDiagnosticTests
 - .agents/skills/impeccable/scripts/live-browser-ignores.js
 - triad_harness_bundle/skills/awesome-rea/tests/test_site_stylesheets.py
@@ -1000,7 +980,6 @@
 - .mcp.json
 - article-contract-v1.schema.json
 - loadModelsConfig
-- OmniGatewayHandler
 - CrawlPolicyTests
 - theme4/includes/footer.php
 - report
@@ -1027,25 +1006,12 @@
 - .agents/skills/awesome-rea/tests/test_entry_titles.py
 - ReadmeTagTest
 - cleanse.sh
-- TailwindConfigGenerator
 - contribution_content
 - archimedes
 - clara
 - rocky
 - woody
-- build_llamacpp.sh
-- build_targets.sh
-- SolderCam-Pro-local/cartridges/manifest.json
-- install_cluster_pkgs.sh
-- soc_database.py
-- start_melvin.sh
 - print_block
-- run_router.sh
-- start_router_mi10t.sh
-- start_brain_mi10t.sh
-- temp_start_brain.sh
-- upgrade_termux.sh
-- SolderCam-Pro-local/web_ui/cartridges/manifest.json
 - restore-dsh-settings.ps1
 - contact_links
 - collect
@@ -1060,7 +1026,6 @@
 - styles
 - ember.json
 - elements
-- block-out.json
 - border
 - styles
 - report
@@ -1075,12 +1040,8 @@
 - deepseek
 - gemini
 - nodes
-- openrouter
 - excerpt
 - title
-- interface
-- interface
-- run_bench.sh
 - theme4/article.php
 - theme4/assets/js/flux-calc.js
 - theme4/assets/js/solder-quiz.js
@@ -1111,16 +1072,11 @@
 - reading_time
 - slug
 - tags
-- alpine_python.sh
-- download_models.sh
-- resume_dl.sh
-- scripts/battery_guard_24x7.sh
-- thermal_guard.sh
 - theme4/includes/cookie-banner.php
 - triad_harness_bundle/skills/awesome-rea/site/language-fragment.js
 - ReadmeParserTest
 - An
-- _r
+- triad_harness_bundle/skills/awesome-rea/scripts/validate_schema_org.py
 - core/site-title
 - styles
 - core/search
@@ -1128,30 +1084,10 @@
 - margin
 - browser
 - NoRedirect
-- check_files.sh
-- check_unsloth.sh
-- hf_query.sh
-- launch_deck.sh
-- setup_dirs.sh
-- start.sh
-- test_chat.sh
-- test_embed.sh
-- test_urls.sh
+- RemotionRoot
 - renderThermalWidget
 - renderThermalWidget
 - renderThermalWidget
-- SolderCam-Pro-local/battery_guard_24x7.sh
-- boot_node2.sh
-- enable_zygisk.sh
-- grant_adb.sh
-- apply_device_cartridge.sh script
-- clean_termux_pristine.sh
-- fix_mi10t.sh
-- start_deck.sh
-- start_melvin_nord.sh
-- start_omni_node1.sh
-- torrserver_init_clean.sh
-- local_telemetry_loop
 - tchp/footer.php
 - 1. Zero-CoT Injection (Ускорение вывода в 20 раз)
 - 1. Настройка сетевой конфигурации
@@ -1169,11 +1105,23 @@
 - 📱 Приложение SolderCam-Pro (`com.soldercam.pro`)
 - Спецификация узлов:
 - 📂 Структура репозитория
-- PaperVenueSearchTests
+- record_problems
+- triad_harness_bundle/skills/awesome-rea/tests/test_pacm_venue.py
+- .agents/skills/awesome-rea/tests/test_paper_search.py
+- read_sitemaps
 - .agents/skills/awesome-rea/tests/test_browse_card_density.py
+- .agents/skills/awesome-rea/tests/test_reconstruction_pairing.py
+- .agents/skills/awesome-rea/tests/test_requirements_lists.py
+- triad_harness_bundle/skills/awesome-rea/tests/test_browse_card_density.py
+- read_sitemaps
+- FooterLinks
+- .agents/skills/awesome-rea/tests/test_eyebrow_min_size.py
+- build_dashboard.py
+- PaperVenueSearchTests
+- .agents/skills/awesome-rea/scripts/artifact_links.py
 - test_shared_tokens.py
-- github_api_fetch
-- NoRedirect
+- DuplicateReadmeReportTests
+- report
 - .agents/skills/awesome-rea/scripts/crawl_policy.py
 - RequirementBudgetTests
 - RecoveryProvenanceTests
@@ -1195,31 +1143,31 @@
 - read_seed_input
 - FakeResponse
 - PageTitleTests
-- build_dashboard.py
+- write_page_twins
+- bc
+- SiteNodeTests
+- ApiError
 - TestNoRawIdInPostHandlers
 - TestParseRowId
 - PageTitleTests
 - triad_harness_bundle/skills/awesome-rea/tests/unit_shards.py
 - .agents/skills/awesome-rea/scripts/source_descriptions.py
-- SectionTargetCounts
+- OpenGraphHookTests
 - CommunityOutreachTests
-- FetchPreviewsTest
+- hashlib
 - HomeTests
 - CompetitorContentExtractor
 - triad_harness_bundle/skills/awesome-rea/scripts/source_descriptions.py
 - validate_site
 - CommunityOutreachTests
-- write_page_twins
+- DataClassVocabularyTests
 - withdrawn_redirect_rules
 - CuratedTranslationReviewTests
-- label_rules
 - ReadmeSecondaryTargetTest
 - SiteNodeTests
 - TestTokenizer
-- _Blocks
 - CuratedTranslationReviewTests
 - WorkflowTests
-- SiteNodeTests
 - errors
 - WorkflowTest
 - CatalogDescriptionTests
@@ -1232,13 +1180,11 @@
 - WorkflowTest
 - CatalogDescriptionTests
 - scope_errors
-- OpenGraphHookTests
 - BoundedWriter
 - scanner_implementation
 - ScheduledTransport
-- unknown_field_warnings
-- scan_run_entries
-- validate_scan_chronology
+- main
+- validate_scan_discovery
 - WorkflowTest
 - Response
 - PreviewFigureTests
@@ -1248,25 +1194,21 @@
 - CommandTests
 - GraphQLRecordValidationTests
 - TestFixtureValidation
-- cleanTextFromSlopUI
+- switchTab
 - NoRedirect
 - WorkflowTest
 - LanguageFragmentTests
 - ReadmeSizeBudgetTest
 - CommandTests
 - GraphQLRecordValidationTests
-- yn
 - validate_evidence_media
-- .test_throttled_readme_is_not_recorded_as_missing
-- upload_file_to_yandex_disk
-- run
 - re
 
 ## God Nodes (most connected - your core abstractions)
 1. `Lt` - 135 edges
-2. `vt` - 90 edges
-3. `get_connection()` - 90 edges
-4. `showToast()` - 73 edges
+2. `get_connection()` - 91 edges
+3. `vt` - 90 edges
+4. `showToast()` - 87 edges
 5. `tn` - 65 edges
 6. `St` - 60 edges
 7. `Ce` - 59 edges
@@ -1275,61 +1217,65 @@
 10. `se` - 50 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `es()` --indirect_call--> `Za()`  [INFERRED]
+  wp-content/themes/hello-elementor/assets/js/hello-elementor-settings.js → seo/dashboard/three.min.js
 - `bt()` --indirect_call--> `gt()`  [INFERRED]
   triad_harness_bundle/skills/impeccable/scripts/modern-screenshot.umd.js → seo/dashboard/three.min.js
 - `fe()` --indirect_call--> `K()`  [INFERRED]
   triad_harness_bundle/skills/impeccable/scripts/modern-screenshot.umd.js → seo/dashboard/three.min.js
 - `q()` --indirect_call--> `K()`  [INFERRED]
   triad_harness_bundle/skills/impeccable/scripts/modern-screenshot.umd.js → seo/dashboard/three.min.js
-- `Ve()` --indirect_call--> `He()`  [INFERRED]
-  triad_harness_bundle/skills/impeccable/scripts/modern-screenshot.umd.js → wp-content/themes/hello-elementor/assets/js/hello-conversion-banner.js
-- `bt()` --indirect_call--> `gt()`  [INFERRED]
-  .agents/skills/impeccable/scripts/modern-screenshot.umd.js → seo/dashboard/three.min.js
+- `qt()` --indirect_call--> `ke()`  [INFERRED]
+  triad_harness_bundle/skills/impeccable/scripts/modern-screenshot.umd.js → wp-content/themes/hello-elementor/assets/js/hello-elementor-topbar.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (1630 total, 756 thin omitted)
+## Communities (1620 total, 780 thin omitted)
 
 ### Community 2 - "excel_io.py"
-Cohesion: 0.17
-Nodes (13): backup_master(), _ensure_columns(), _ensure_sheet(), _find_row(), read_research_cache(), save_article(), save_competitor_proposals(), save_competitors() (+5 more)
+Cohesion: 0.08
+Nodes (32): approved_proposals(), backup_master(), build_plan(), clean(), _ensure_columns(), _ensure_sheet(), _find_row(), load_master() (+24 more)
 
 ### Community 3 - "three.min.js"
 Cohesion: 0.02
-Nodes (107): _allocateTargets(), _applyPMREM(), as(), bi(), bind(), bindSkeletons(), _blur(), br() (+99 more)
+Nodes (124): _allocateTargets(), ao(), _applyPMREM(), as(), Ba, bi(), bind(), bindSkeletons() (+116 more)
+
+### Community 4 - ".agents/skills/awesome-rea/scripts/locale_literals.py"
+Cohesion: 0.06
+Nodes (20): all_values(), chinese_value(), display(), findings_for(), literal_report(), literals(), main(), read_exceptions() (+12 more)
 
 ### Community 5 - "Lt"
 Cohesion: 0.02
-Nodes (28): Ao, bo, clone(), Co, Da, v(), Ga, je (+20 more)
+Nodes (14): Ea(), hs, jn(), Lo, Lt, re, rh, update() (+6 more)
 
 ### Community 6 - "ref_node_assert"
 Cohesion: 0.02
-Nodes (80): application(), assert, chips(), labels(), tests, texts(), assert, copyButtons() (+72 more)
+Nodes (71): application(), assert, chips(), labels(), tests, texts(), assert, copyButtons() (+63 more)
 
 ### Community 7 - ".agents/skills/impeccable/scripts/live-browser.js"
 Cohesion: 0.03
-Nodes (125): applyGlobalBarLabelState(), applyLiveBarPreference(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64(), buildCollapsible(), buildColorModels() (+117 more)
+Nodes (122): applyGlobalBarLabelState(), applyLiveBarPreference(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64(), buildCollapsible(), buildColorModels() (+114 more)
 
 ### Community 8 - "triad_harness_bundle/skills/impeccable/scripts/live-browser.js"
 Cohesion: 0.03
-Nodes (125): applyGlobalBarLabelState(), applyLiveBarPreference(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64(), buildCollapsible(), buildColorModels() (+117 more)
+Nodes (122): applyGlobalBarLabelState(), applyLiveBarPreference(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64(), buildCollapsible(), buildColorModels() (+114 more)
 
 ### Community 9 - "en"
-Cohesion: 0.06
-Nodes (11): en, t(), l(), o(), a(), o(), Si(), Ti() (+3 more)
+Cohesion: 0.04
+Nodes (28): Ah, Ao, bo, ci, clone(), Co, Da, v() (+20 more)
 
 ### Community 10 - "Ce"
-Cohesion: 0.03
-Nodes (15): Ce, r(), hh, ia, parseSkeletons(), qn, p(), $s (+7 more)
+Cohesion: 0.04
+Nodes (9): Ce, ge, qn, $s, sh, ts(), Wl, Me() (+1 more)
 
 ### Community 12 - "sys"
 Cohesion: 0.01
-Nodes (13): main(), safe_text(), AboutLinkGroupTests, WithoutPillowTests, ScriptImportTests, VendoredVocabularyTests, main(), main() (+5 more)
+Nodes (18): main(), AboutLinkGroupTests, readme_definition(), built_survey(), declarations(), WithoutPillowTests, paper(), WorkflowTests (+10 more)
 
-### Community 13 - "argparse"
-Cohesion: 0.02
-Nodes (80): is_enforced(), main(), read_allowlist(), summarize(), linked_repository_count(), main(), render(), main() (+72 more)
+### Community 13 - "priority_v2.py"
+Cohesion: 0.19
+Nodes (11): competition_points(), compute_for_topic(), demand_points(), ensure_columns(), find_metrics(), intent_points(), main(), _overlap() (+3 more)
 
 ### Community 14 - "setup"
 Cohesion: 0.02
@@ -1343,25 +1289,21 @@ Nodes (44): csp_allows(), csp_directives(), expected_paper_schema(), header_rule
 Cohesion: 0.03
 Nodes (8): bl, dc, eh, Fo, Ll, No, Oo, vt
 
-### Community 17 - "agent_orchestrator.py"
-Cohesion: 0.06
-Nodes (31): api_tts(), chat(), check_fast_tools(), check_quips(), check_thermal_guard(), get_burp_audio(), get_live_weather(), get_persona() (+23 more)
-
-### Community 18 - "pathlib"
-Cohesion: 0.01
-Nodes (41): cache_key(), cached_path(), download(), extension_for(), fetch(), main(), task(), read_site() (+33 more)
+### Community 18 - "collections"
+Cohesion: 0.03
+Nodes (9): catalog_revision_warning(), AgentCrossReferenceTest, agents_section(), is_agent_integration(), resource(), AgentCrossReferenceTest, agents_section(), is_agent_integration() (+1 more)
 
 ### Community 19 - "hello-elementor-settings.js"
 Cohesion: 0.04
-Nodes (67): qi(), Za(), dn(), Ac(), add(), Ao(), Ba(), be() (+59 more)
+Nodes (66): qi(), dn(), Ac(), add(), ae(), Ao(), Ba(), be() (+58 more)
 
-### Community 20 - ".agents/skills/awesome-rea/scripts/collect_discovery_leads.py"
-Cohesion: 0.10
-Nodes (16): Client, collect(), directory_listings(), due(), excluded(), git_blob_sha(), github_file(), huggingface_listings() (+8 more)
+### Community 20 - "se"
+Cohesion: 0.04
+Nodes (10): r(), en, t(), l(), o(), ia, se, Si() (+2 more)
 
 ### Community 21 - "hashlib"
 Cohesion: 0.01
-Nodes (44): digest(), theme_script_hash(), blob_digests(), main(), print_readme(), receipt(), review_record(), run_review() (+36 more)
+Nodes (33): main(), readme(), Response, LeadSentenceTest, OneLineEntryTest, setUpModule(), response(), TrackerTests (+25 more)
 
 ### Community 22 - "connectSSE"
 Cohesion: 0.06
@@ -1372,28 +1314,32 @@ Cohesion: 0.06
 Nodes (90): applyParamDefaults(), applyParamValue(), applySavedSessionMeta(), buildParamsPanel(), checkpointPayload(), clampVariantIndex(), closedClipPath(), closeTunePopover() (+82 more)
 
 ### Community 24 - "subprocess"
-Cohesion: 0.02
-Nodes (73): backfill(), check_ref(), file_versions(), first_appearances(), first_parent_commits(), git(), main(), with_added_at() (+65 more)
+Cohesion: 0.01
+Nodes (54): AppLogicTests, BackfillTest, git(), resource(), write(), prepared_root(), EmptyRepositorySearchTests, ExpandedDetailsTests (+46 more)
 
 ### Community 25 - "triad_harness_bundle/skills/awesome-rea/scripts/discovery_leads.py"
 Cohesion: 0.10
 Nodes (24): prepare(), batch_bytes(), batch_files(), batch_path(), bounded_text(), build_batch(), compiled(), digest() (+16 more)
 
-### Community 26 - "omni_fast_router_v4_9.py"
-Cohesion: 0.12
-Nodes (22): check_node3_active(), check_node_sync(), detect_local_node_id(), find_adb_executable(), find_live_node2_url(), find_live_node3_url(), get_adb_devices_status(), get_cluster_status_sync() (+14 more)
+### Community 26 - "writer_practico.py"
+Cohesion: 0.07
+Nodes (24): ask_perplexity(), get_credentials(), main(), _generate_one_voice(), oxion_chat(), _read_oxion_keys(), voice_generate(), call_antigravity_cli() (+16 more)
 
 ### Community 27 - "dashboard.js"
-Cohesion: 0.03
-Nodes (59): acceptFragmentAsIs(), ANALYSIS_ROWS, ANIMAL_NAMES_MAP, applyAlloyPreset(), askAssistant(), BULK_SELECTED, clearBulkSelection(), closeWorkstationModal() (+51 more)
+Cohesion: 0.04
+Nodes (59): ANALYSIS_ROWS, ANIMAL_NAMES_MAP, applyAlloyPreset(), askAssistant(), BULK_SELECTED, bulkAction(), clearBulkSelection(), closeWorkstationModal() (+51 more)
 
-### Community 28 - "TestLLMEvalAndSecuritySuite"
-Cohesion: 0.09
-Nodes (3): SSRFSecurityError, validate_url_for_ssrf(), TestLLMEvalAndSecuritySuite
+### Community 28 - "writer_practico.py"
+Cohesion: 0.08
+Nodes (5): SSRFSecurityError, validate_url_for_ssrf(), _alloys_physics_context(), _sanitize_field(), TestLLMEvalAndSecuritySuite
+
+### Community 29 - "package_contract.py"
+Cohesion: 0.08
+Nodes (18): alloy_label(), melt_range(), work_range(), design_visual_package_for_topic(), generate_alloy_reflow_svg(), check_temperature_proximity_inversions(), detect_alloy(), detect_temp_data() (+10 more)
 
 ### Community 30 - "hello-conversion-banner.js"
 Cohesion: 0.08
-Nodes (65): t(), a(), ae(), B(), Bt(), c(), ce(), d() (+57 more)
+Nodes (63): t(), a(), ae(), B(), Bt(), c(), ce(), d() (+55 more)
 
 ### Community 31 - "triad_harness_bundle/skills/awesome-rea/scripts/build_discovery_leads.py"
 Cohesion: 0.27
@@ -1401,31 +1347,27 @@ Nodes (6): batch_export(), batch_export_path(), export_document(), lead_queue(),
 
 ### Community 32 - "triad_harness_bundle/skills/awesome-rea/scripts/validate_site.py"
 Cohesion: 0.03
-Nodes (42): csp_allows(), csp_directives(), expected_paper_schema(), header_rules(), main(), Page, PageResources, published_repository_document() (+34 more)
+Nodes (35): csp_allows(), csp_directives(), expected_paper_schema(), header_rules(), main(), PageResources, published_repository_document(), report_listing_sizes() (+27 more)
 
 ### Community 33 - ".agents/skills/awesome-rea/tests/paper_search_ui.cjs"
 Cohesion: 0.04
 Nodes (50): allowedValues(), initialize(), initializeCopyLinks(), initializeLayout(), initializeShortlist(), sync(), matches(), paperTitle() (+42 more)
 
-### Community 34 - "constructor"
-Cohesion: 0.05
-Nodes (17): Ah, bc, constructor(), d(), u(), fa, fh, ge (+9 more)
+### Community 34 - "remotion-engine/package.json"
+Cohesion: 0.09
+Nodes (29): ChecklistShot(), Composition(), CTAShot(), HookShot(), ReactionShot(), SafetyShot(), THEME, react (+21 more)
 
 ### Community 36 - "triad_harness_bundle/skills/awesome-rea/tests/paper_search_ui.cjs"
 Cohesion: 0.04
 Nodes (50): allowedValues(), initialize(), initializeCopyLinks(), initializeLayout(), initializeShortlist(), sync(), matches(), paperTitle() (+42 more)
 
-### Community 39 - "generate_app_icon.py"
-Cohesion: 0.28
-Nodes (3): draw_squircle(), generate_master_icon(), main()
-
 ### Community 40 - "hello-home-app.js"
-Cohesion: 0.08
-Nodes (54): g(), a(), ae(), B(), be(), c(), ce(), d() (+46 more)
+Cohesion: 0.07
+Nodes (57): S(), y(), g(), a(), ae(), B(), be(), c() (+49 more)
 
 ### Community 41 - "i"
 Cohesion: 0.04
-Nodes (23): cl, s(), G(), H(), O(), U(), z(), hl (+15 more)
+Nodes (25): cl, ei, s(), C(), G(), H(), O(), U() (+17 more)
 
 ### Community 42 - "validate_data.py"
 Cohesion: 0.11
@@ -1433,15 +1375,15 @@ Nodes (31): _catalog_date(), _check_app_interface_contract(), _check_catalog_con
 
 ### Community 43 - "tn"
 Cohesion: 0.04
-Nodes (12): _a, Do, $e(), fl, gl, Ho, Ke(), Ms (+4 more)
+Nodes (16): _a, Do, dt(), $e(), fl, gl, Ho, Ke() (+8 more)
 
-### Community 44 - "os"
-Cohesion: 0.02
-Nodes (53): build_data_downloads(), fingerprint(), json_bytes(), projected_records(), failure_event(), _parent(), _utc(), validate_destination() (+45 more)
+### Community 44 - "time"
+Cohesion: 0.03
+Nodes (38): check_url(), classify_ledger_loss(), fetch_once(), ledger_sources(), main(), records_missing(), request_url(), source_urls() (+30 more)
 
 ### Community 45 - "Pt"
-Cohesion: 0.07
-Nodes (5): jt(), Mh, Pt, Dt(), Ut()
+Cohesion: 0.08
+Nodes (4): jt(), Mh, Pt, Ut()
 
 ### Community 46 - "built_site"
 Cohesion: 0.05
@@ -1456,28 +1398,28 @@ Cohesion: 0.05
 Nodes (37): build_home(), _count(), _drawer(), _e(), evidence_bucket(), evidence_chip(), evidence_guide_url(), evidence_label() (+29 more)
 
 ### Community 49 - "triad_harness_bundle/skills/awesome-rea/tests/test_scan_delivery_holds.py"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (14): API, arguments(), DeliveryTests, defer_second(), pending_snapshot(), repo(), saved_frontier(), Transport (+6 more)
 
 ### Community 50 - "triad_harness_bundle/skills/awesome-rea/scripts/build_readme.py"
 Cohesion: 0.04
 Nodes (44): agent_cross_reference(), case_method(), case_order(), collection_section(), entry_type(), heading_anchor(), lead_sentence(), main() (+36 more)
 
-### Community 51 - "omni_forge_ui.py"
-Cohesion: 0.08
-Nodes (27): find_local_cloud_folders(), load_cloud_config(), save_cloud_config(), sync_all_to_cloud(), get_article(), get_article_history(), list_articles(), rollback_article() (+19 more)
-
 ### Community 54 - "ws"
-Cohesion: 0.08
-Nodes (32): bs, C(), mi(), f(), h(), m(), x(), y() (+24 more)
+Cohesion: 0.07
+Nodes (20): bs, Et, mi(), f(), h(), m(), x(), y() (+12 more)
 
 ### Community 55 - "Kn"
-Cohesion: 0.08
-Nodes (5): fs, gs, Kn, oi(), ys
+Cohesion: 0.05
+Nodes (12): fa, fs, gs, Kn, $l, oi(), parseObject(), tc (+4 more)
 
-### Community 56 - "build_evidence_previews.py"
-Cohesion: 0.14
-Nodes (16): best_image(), cached(), collect(), github_preview(), heading_before(), image_references(), main(), page_preview() (+8 more)
+### Community 56 - "wordstat.py"
+Cohesion: 0.10
+Nodes (19): describe(), get_key(), _load(), _parse_credentials_refs(), _parse_flat_yaml(), require_key(), dynamics(), get_cached() (+11 more)
+
+### Community 57 - "St"
+Cohesion: 0.04
+Nodes (7): cs, rt, St, Tt, us(), b(), M()
 
 ### Community 58 - "SurveyTests"
 Cohesion: 0.09
@@ -1507,29 +1449,29 @@ Nodes (17): archive_bytes(), ArchiveTests, artifact(), FakeAPI, NestedSchemaTest
 Cohesion: 0.17
 Nodes (14): initial_meta(), now(), readme_record(), repository_ineligibility(), run_scan(), accept(), add_candidate(), checkpoint() (+6 more)
 
-### Community 67 - "triad_harness_bundle/skills/awesome-rea/scripts/scan_sources.py"
-Cohesion: 0.07
-Nodes (24): curated_references(), discovery_report(), discovery_summary(), file_digest(), held_repository_ids(), initial_meta(), now(), paper_references() (+16 more)
+### Community 67 - "run_scan"
+Cohesion: 0.17
+Nodes (14): initial_meta(), now(), readme_record(), repository_ineligibility(), run_scan(), accept(), add_candidate(), checkpoint() (+6 more)
 
 ### Community 68 - "sn"
 Cohesion: 0.04
 Nodes (12): ac, an, cn, dn, fn, hn, la, ln (+4 more)
 
-### Community 71 - "json"
-Cohesion: 0.01
-Nodes (92): main(), now_utc(), supplement_records(), fingerprint_status(), main(), read_fingerprints(), read_localizations(), source_fingerprint() (+84 more)
+### Community 71 - "argparse"
+Cohesion: 0.02
+Nodes (79): is_enforced(), main(), read_allowlist(), summarize(), linked_repository_count(), main(), render(), classify() (+71 more)
 
 ### Community 72 - "time"
-Cohesion: 0.08
-Nodes (29): build_node1_payload(), check_node3_active(), check_node_sync(), create_local_backup(), detect_local_node_id(), evaluate_complexity(), execute_cluster_tool(), find_adb_executable() (+21 more)
+Cohesion: 0.12
+Nodes (15): save_to_sqlite(), check_node3_active(), check_node_sync(), evaluate_complexity(), find_live_node2_url(), find_live_node3_url(), get_cluster_status_sync(), get_device_identity() (+7 more)
 
 ### Community 73 - "setLiveState"
 Cohesion: 0.09
 Nodes (64): abortSvelteComponentInjection(), beginNewLiveConfiguration(), buildInsertPlaceholderSnapshotFromDom(), buildPickedAnchorSnapshot(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure(), captureAndEmit() (+56 more)
 
 ### Community 74 - "cluster_docs/omni_gateway.py"
-Cohesion: 0.14
-Nodes (19): add_log(), anthropic_to_oai(), cosine_sim(), db_exec(), db_query(), dynamic_detect_domain(), escalate(), fetch_active_skills() (+11 more)
+Cohesion: 0.13
+Nodes (20): add_log(), anthropic_to_oai(), cosine_sim(), db_exec(), db_query(), dynamic_detect_domain(), escalate(), fetch_active_skills() (+12 more)
 
 ### Community 75 - "setLiveState"
 Cohesion: 0.09
@@ -1537,23 +1479,23 @@ Nodes (64): abortSvelteComponentInjection(), beginNewLiveConfiguration(), buildI
 
 ### Community 77 - ".agents/skills/awesome-rea/scripts/scheduled_source_scan.py"
 Cohesion: 0.08
-Nodes (42): compress_file(), decompress_file(), import_seed(), load_seed(), main(), pack_seed(), read_manifest(), verify_frontier() (+34 more)
+Nodes (41): compress_file(), decompress_file(), import_seed(), load_seed(), main(), pack_seed(), read_manifest(), verify_frontier() (+33 more)
 
 ### Community 78 - "client"
 Cohesion: 0.11
 Nodes (14): blob_result(), client(), entry(), envelope(), FakeClock, git_sha(), IdentityAndPrivacyTests, Opener (+6 more)
 
 ### Community 79 - "triad_harness_bundle/skills/awesome-rea/scripts/validate.py"
-Cohesion: 0.06
-Nodes (29): evidence_pin_warnings(), failure_url_error(), main(), missing_method_warnings(), nonempty_string(), normalized_url(), parse_iso(), public_https_error() (+21 more)
+Cohesion: 0.08
+Nodes (9): document_links(), fence_start(), list_item_prefix(), markdown_anchors(), mask_inline_code(), nonparagraph_block(), prose_only(), flush_paragraph() (+1 more)
 
 ### Community 80 - "client"
 Cohesion: 0.11
 Nodes (14): blob_result(), client(), entry(), envelope(), FakeClock, git_sha(), IdentityAndPrivacyTests, Opener (+6 more)
 
-### Community 81 - ".agents/skills/awesome-rea/scripts/discovery_leads.py"
-Cohesion: 0.08
-Nodes (29): prepare(), arxiv_from(), batch_bytes(), batch_files(), batch_path(), bounded_text(), build_batch(), clean_host() (+21 more)
+### Community 81 - "main"
+Cohesion: 0.12
+Nodes (14): evidence_pin_warnings(), main(), missing_method_warnings(), nonempty_string(), normalized_url(), public_https_error(), requirement_budget_warning(), string_list() (+6 more)
 
 ### Community 82 - "text"
 Cohesion: 0.05
@@ -1564,32 +1506,32 @@ Cohesion: 0.10
 Nodes (32): apply_supplement_scope(), bounded_bytes(), cache_output(), check_counts(), check_source(), cited_selections(), compose_published(), copy_public_evidence() (+24 more)
 
 ### Community 84 - ".agents/skills/awesome-rea/scripts/scan_graphql_transport.py"
-Cohesion: 0.19
-Nodes (7): GraphQLReadmeTransport, _identity(), _integer(), _json_object(), _reject_constant(), _repository(), _utc()
+Cohesion: 0.20
+Nodes (5): GraphQLReadmeTransport, _identity(), _json_object(), _reject_constant(), _utc()
 
-### Community 85 - "Jt"
+### Community 85 - "renderKanban"
 Cohesion: 0.10
-Nodes (5): Jl, kl, Ql, vl(), Yl
+Nodes (30): approveCurrentArticleInDrawer(), autoDetectArticleType(), buildDrawerExternalPrompt(), closeThreeVoicesCompare(), copyDrawerExternalPrompt(), fetchAllData(), filterByStep(), filterKanban() (+22 more)
 
 ### Community 86 - ".agents/skills/awesome-rea/scripts/build_discovery_pages.py"
 Cohesion: 0.06
 Nodes (25): _about_link_groups(), _asset(), breadcrumb_schema(), build_discovery_pages(), _case_collection(), case_href(), case_order(), case_page_path() (+17 more)
 
 ### Community 87 - "syncPageChatFocus"
-Cohesion: 0.07
-Nodes (57): agentHasWorkInFlight(), armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer() (+49 more)
+Cohesion: 0.08
+Nodes (54): agentHasWorkInFlight(), armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer() (+46 more)
 
 ### Community 88 - "SurveyTests"
 Cohesion: 0.09
 Nodes (8): EntryPageTests, Page, paper(), resource(), fixture(), Page, pair(), SurveyTests
 
 ### Community 89 - "jc"
-Cohesion: 0.04
-Nodes (5): jc, qc, rt, setValue(), xs
+Cohesion: 0.03
+Nodes (13): ct(), Es, jc, Jn, i(), qc, sc, setValue() (+5 more)
 
 ### Community 90 - "syncPageChatFocus"
-Cohesion: 0.07
-Nodes (57): agentHasWorkInFlight(), armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer() (+49 more)
+Cohesion: 0.08
+Nodes (54): agentHasWorkInFlight(), armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), buildSteerProcessingDots(), buildSteerQueueHint(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer() (+46 more)
 
 ### Community 91 - ".agents/skills/awesome-rea/tests/test_review_pr.py"
 Cohesion: 0.09
@@ -1603,9 +1545,9 @@ Nodes (13): added(), base(), bot_review(), entry(), FakeGitHub, fixture(), Priva
 Cohesion: 0.07
 Nodes (11): entry(), IndexNowDeltaTests, fetch(), CollectionTests, errors_for(), FakeAPI, public(), recheck() (+3 more)
 
-### Community 94 - "classify_evidence_classes.py"
-Cohesion: 0.11
-Nodes (16): classify(), collect_download_signals(), collect_media_signals(), github_repo_slug(), has_complete_evidence(), has_target_install(), is_c0_candidate(), load_c0_reviews() (+8 more)
+### Community 94 - "urllib_parse"
+Cohesion: 0.01
+Nodes (99): best_image(), cached(), carried_forward(), collect(), github_preview(), heading_before(), image_references(), main() (+91 more)
 
 ### Community 95 - "el"
 Cohesion: 0.07
@@ -1624,8 +1566,8 @@ Cohesion: 0.17
 Nodes (5): ClassificationDeterminismTests, ProtocolTargetTests, readme_api(), json(), repository()
 
 ### Community 99 - "test-package-a1.php"
-Cohesion: 0.05
-Nodes (20): current_user_can(), dispatch_mock_rest_update(), get_post_field(), get_post_meta(), get_the_title(), RankMath, rest_ensure_response(), update_post_meta() (+12 more)
+Cohesion: 0.06
+Nodes (9): current_user_can(), dispatch_mock_rest_update(), RankMath, rest_ensure_response(), update_post_meta(), user_can(), WP_Error, WP_REST_Request (+1 more)
 
 ### Community 100 - "ClassLoader"
 Cohesion: 0.05
@@ -1636,20 +1578,20 @@ Cohesion: 0.08
 Nodes (28): awaiting_review(), badge_document(), batch_export(), batch_export_path(), batch_file_url(), card(), class_page_content(), class_page_path() (+20 more)
 
 ### Community 102 - ".agents/skills/awesome-rea/scripts/build_site.py"
-Cohesion: 0.05
-Nodes (11): build_site(), build_staged_site(), cached_preview(), catalog_index(), check_output_directory(), default_targets(), explorer_page(), group_for() (+3 more)
+Cohesion: 0.06
+Nodes (3): build_staged_site(), check_output_directory(), main()
 
 ### Community 103 - "PublicRedirect"
 Cohesion: 0.20
 Nodes (3): PublicRedirect, RedirectRefused, without_credentials()
 
-### Community 104 - ".agents/skills/awesome-rea/scripts/validate_agent_formats.py"
-Cohesion: 0.11
-Nodes (8): Alternates, expected_twins(), validate_agent_files(), validate_agent_formats(), validate_agent_headers(), validate_api(), validate_llms(), validate_twins()
+### Community 104 - "Any"
+Cohesion: 0.16
+Nodes (8): build_node1_payload(), create_local_backup(), execute_cluster_tool(), get_local_cartridges_list(), get_target_brain_url(), handle_deploy_cartridge_to_mi10t(), handle_tier0(), TriadRouterHandler
 
 ### Community 105 - "build_worklist.py"
-Cohesion: 0.23
-Nodes (9): main(), render(), hubs(), inbound_candidates(), _is_written(), orphan_links(), outbound_candidates(), status_label() (+1 more)
+Cohesion: 0.09
+Nodes (30): blockers(), build(), cluster_table(), keywords_of(), links_text(), main(), next_topics(), render_csv() (+22 more)
 
 ### Community 107 - "text"
 Cohesion: 0.06
@@ -1664,12 +1606,12 @@ Cohesion: 0.09
 Nodes (39): MapControls, OrbitControls, dollyIn(), dollyOut(), getZoomScale(), handleKeyDown(), handleMouseDownDolly(), handleMouseDownPan() (+31 more)
 
 ### Community 110 - "delivery_cli.py"
-Cohesion: 0.07
-Nodes (18): TestDeliveryCliUnit, build_wp_payload(), compute_canonical_fingerprint(), compute_server_post_fingerprint(), DeliveryJournal, file_lock(), main(), normalize_alloy() (+10 more)
+Cohesion: 0.05
+Nodes (21): crawl_page_features(), run_competitor_radar(), search_duckduckgo_lite(), TestDeliveryCliUnit, build_wp_payload(), compute_canonical_fingerprint(), compute_server_post_fingerprint(), DeliveryJournal (+13 more)
 
 ### Community 111 - "triad_harness_bundle/skills/impeccable/scripts/modern-screenshot.umd.js"
 Cohesion: 0.10
-Nodes (45): ae(), be(), bt(), Ct(), de(), dt(), _e(), er() (+37 more)
+Nodes (46): ae(), be(), bt(), Ct(), de(), dt(), _e(), er() (+38 more)
 
 ### Community 112 - "with"
 Cohesion: 0.04
@@ -1684,7 +1626,7 @@ Cohesion: 0.14
 Nodes (4): ContributorReferenceTests, table(), form_options(), markdown_tables()
 
 ### Community 118 - "ml"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (5): Al, el, ml, Rl, Tl()
 
 ### Community 119 - "with"
@@ -1696,8 +1638,8 @@ Cohesion: 0.10
 Nodes (39): assert, CHROME_CANDIDATES, completeCatalog(), count(), dataAccess(), dist, {execFileSync}, fs (+31 more)
 
 ### Community 121 - "triad_harness_bundle/skills/awesome-rea/scripts/scan_graphql_transport.py"
-Cohesion: 0.13
-Nodes (8): GraphQLReadmeTransport, _identity(), _integer(), _json_object(), NoRedirect, _reject_constant(), _repository(), _utc()
+Cohesion: 0.19
+Nodes (7): GraphQLReadmeTransport, _identity(), _integer(), _json_object(), _reject_constant(), _repository(), _utc()
 
 ### Community 122 - "triad_harness_bundle/skills/awesome-rea/scripts/privacy_guard.py"
 Cohesion: 0.12
@@ -1707,17 +1649,17 @@ Nodes (6): decoded(), Detector, digest(), Finding, fold(), text_of()
 Cohesion: 0.25
 Nodes (4): facet_errors(), item_html(), _items(), ordered_items()
 
-### Community 124 - "zlib"
-Cohesion: 0.19
-Nodes (4): main(), patch_dex_bytes(), patch_boot(), read_gguf_kv()
+### Community 124 - "validate_scan_discovery"
+Cohesion: 0.12
+Nodes (15): failure_url_error(), parse_iso(), scan_run_entries(), validate_failure_metadata(), validate_readme_evidence(), validate_retained_evidence(), validate_run_provenance(), validate_scan_chronology() (+7 more)
 
 ### Community 125 - "nl"
-Cohesion: 0.06
-Nodes (6): n(), dl, il(), Ml(), nl, zl
+Cohesion: 0.05
+Nodes (8): n(), dl, il(), Ml(), nl, parseShapes(), Yl, zl
 
-### Community 126 - "zipfile"
-Cohesion: 0.16
-Nodes (9): activate_version(), compute_sha256(), get_active_cartridge(), get_storage_stats(), list_cartridges(), prune_cartridge_cache(), set_active_cartridge(), unpack_and_install_cartridge() (+1 more)
+### Community 126 - ".agents/skills/awesome-rea/tests/homepage_url_ui.cjs"
+Cohesion: 0.12
+Nodes (16): application(), assert, change(), element(), settle(), snapshot(), target(), tests (+8 more)
 
 ### Community 127 - "letterSpacing"
 Cohesion: 0.07
@@ -1727,29 +1669,29 @@ Nodes (45): core/post-author-name, core/post-terms, core/post-title, core/pullqu
 Cohesion: 0.05
 Nodes (44): concurrency, cancel-in-progress, group, if, permissions, runs-on, steps, timeout-minutes (+36 more)
 
-### Community 130 - "build_evidence_previews.py"
-Cohesion: 0.12
-Nodes (5): carried_forward(), usable_image(), public_media_url(), EvidencePreviewTests, _FakeClient
+### Community 130 - "research_competitors.py"
+Cohesion: 0.18
+Nodes (10): classify_cluster(), classify_type(), discover_feeds(), fetch(), main(), parse_rss(), parse_sitemap(), scan_competitor() (+2 more)
 
 ### Community 131 - ".agents/skills/awesome-rea/scripts/build_readme.py"
-Cohesion: 0.07
-Nodes (25): browsable_index_count(), case_groups(), collection_section(), heading_anchor(), main(), paper_groups(), paper_section(), readme_size_warnings() (+17 more)
+Cohesion: 0.12
+Nodes (12): browsable_index_count(), main(), readme_size_warnings(), render_badges(), render_totals(), rendered_files(), replace_badges(), replace_catalog() (+4 more)
+
+### Community 132 - "listing"
+Cohesion: 0.15
+Nodes (9): CandidateTest, lead_keys_with_entry(), listing(), ProjectPageTest, repository_node(), SharedPageTest, SourceIsolationTest, parsed() (+1 more)
 
 ### Community 133 - ".agents/skills/impeccable/scripts/modern-screenshot.umd.js"
 Cohesion: 0.11
-Nodes (42): ae(), bt(), Ct(), de(), dt(), _e(), er(), Et() (+34 more)
+Nodes (40): ae(), be(), bt(), de(), dt(), _e(), er(), fe() (+32 more)
 
 ### Community 134 - "showToast"
-Cohesion: 0.14
-Nodes (38): apiPost(), approveArticle(), approveCompetitor(), approveTopic(), bulkAction(), closeInspector(), confirmRewriteCurrentTopic(), createBackup() (+30 more)
+Cohesion: 0.09
+Nodes (51): acceptAdaptation(), acceptFragmentAsIs(), apiPost(), applyEvaluatedPriority(), approveArticle(), approveCompetitor(), approveTopic(), checkRemotionAgentConnect() (+43 more)
 
 ### Community 135 - "hello-elementor-topbar.js"
 Cohesion: 0.18
 Nodes (37): A(), B(), c(), e(), f(), ce(), d(), E() (+29 more)
-
-### Community 137 - "collect_target_download_links"
-Cohesion: 0.21
-Nodes (5): artifact_basename_matches_target(), collect_target_download_links(), dedupe_strings(), external_priority(), CollectedDownloadLinkTests
 
 ### Community 138 - "steps"
 Cohesion: 0.05
@@ -1776,8 +1718,8 @@ Cohesion: 0.05
 Nodes (44): core/button, core/navigation, core/site-title, radius, width, border, color, :hover (+36 more)
 
 ### Community 144 - ".agents/skills/awesome-rea/scripts/ingest_discoveries.py"
-Cohesion: 0.09
-Nodes (25): ApiError, check_results(), close_pull(), commit_batch(), dispatch_checks(), git(), GitHub, log() (+17 more)
+Cohesion: 0.12
+Nodes (19): check_results(), close_pull(), commit_batch(), dispatch_checks(), git(), GitHub, log(), merge() (+11 more)
 
 ### Community 145 - "slide_search_core.py"
 Cohesion: 0.08
@@ -1787,9 +1729,9 @@ Nodes (17): format_context(), format_result(), main(), BM25, calculate_pattern_b
 Cohesion: 0.10
 Nodes (4): DesignSystemGenerator, _resolve_dial(), TestReasoningMatch, TestReasoningContract
 
-### Community 147 - "FastOmniHandler"
-Cohesion: 0.16
-Nodes (9): add_log(), cosine_sim(), FastOmniHandler, fetch_active_skills(), filter_mcp_tools(), get_db(), get_embedding(), http_json() (+1 more)
+### Community 147 - "score_article.py"
+Cohesion: 0.25
+Nodes (13): main(), blocks(), compute_aeo_geo_score(), count_faq(), headings(), internal_links(), load_text(), main() (+5 more)
 
 ### Community 148 - "blocks"
 Cohesion: 0.07
@@ -1803,9 +1745,9 @@ Nodes (43): core/calendar, core/comment-date, core/comment-edit-link, core/comme
 Cohesion: 0.11
 Nodes (36): assert, CHROME_CANDIDATES, completeCatalog(), count(), dataAccess(), dist, {execFileSync}, fs (+28 more)
 
-### Community 151 - "organizer_engine.py"
-Cohesion: 0.09
-Nodes (28): api_notes(), api_organizer_poll(), add_note(), add_todos(), check_pending_alerts(), clear_all_alarms(), clear_all_notes(), clear_all_reminders() (+20 more)
+### Community 151 - "discover_competitors.py"
+Cohesion: 0.18
+Nodes (8): collect_queries(), ddg_hosts(), fetch(), is_blocked(), main(), probe_blog(), _read_proposed(), yandex_suggest()
 
 ### Community 152 - "text"
 Cohesion: 0.07
@@ -1816,8 +1758,8 @@ Cohesion: 0.05
 Nodes (41): if, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, COLLECT_RESULT (+33 more)
 
 ### Community 154 - "repository_metadata.py"
-Cohesion: 0.10
-Nodes (19): catalog_keys(), changed(), _clean(), commit_snapshot(), fetch(), main(), _missing_repository(), observed_at() (+11 more)
+Cohesion: 0.12
+Nodes (18): catalog_keys(), changed(), _clean(), commit_snapshot(), fetch(), main(), _missing_repository(), observed_at() (+10 more)
 
 ### Community 155 - ".agents/skills/awesome-rea/tests/app_logic_ui.cjs"
 Cohesion: 0.07
@@ -1828,8 +1770,8 @@ Cohesion: 0.09
 Nodes (21): _asset_url(), build_entry_pages(), _definitions(), _document(), entry_path(), _feedback(), feedback_urls(), _link() (+13 more)
 
 ### Community 157 - "ordered_map"
-Cohesion: 0.12
-Nodes (10): _apply(), _context(), ordered_map(), _run(), run_all(), workers(), PageResources, parse_built_files() (+2 more)
+Cohesion: 0.27
+Nodes (6): _apply(), _context(), ordered_map(), _run(), run_all(), workers()
 
 ### Community 158 - "add_action"
 Cohesion: 0.07
@@ -1841,11 +1783,11 @@ Nodes (41): if, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress
 
 ### Community 160 - ".agents/skills/awesome-rea/scripts/review_pr.py"
 Cohesion: 0.10
-Nodes (22): api(), changes_public_archive(), content_at(), dispatch_binding_error(), dispatch_inputs(), dispatched(), find_existing_review(), InvalidJSON (+14 more)
+Nodes (24): api(), changes_public_archive(), content_at(), dispatch_binding_error(), dispatch_inputs(), dispatched(), find_existing_review(), InvalidJSON (+16 more)
 
 ### Community 161 - ".agents/skills/awesome-rea/tests/test_discovery_leads.py"
-Cohesion: 0.06
-Nodes (13): CandidateTest, IdentityTest, IngestScopeTest, lead_keys_with_entry(), LeadPullGitHub, listing(), MergeTest, ProjectPageTest (+5 more)
+Cohesion: 0.08
+Nodes (7): IdentityTest, IngestScopeTest, MergeTest, ReadmeParserTest, registry(), RegistryTest, WorkflowTest
 
 ### Community 162 - "triad_harness_bundle/skills/awesome-rea/tests/app_logic_ui.cjs"
 Cohesion: 0.07
@@ -1853,7 +1795,7 @@ Nodes (17): assert, byClass(), camel(), descendants(), Element, fs, hasClass(), 
 
 ### Community 163 - "t"
 Cohesion: 0.14
-Nodes (44): a(), ae(), B(), r(), c(), ce(), d(), de() (+36 more)
+Nodes (43): a(), B(), r(), c(), ce(), d(), de(), E() (+35 more)
 
 ### Community 164 - "elements"
 Cohesion: 0.07
@@ -1864,16 +1806,16 @@ Cohesion: 0.06
 Nodes (39): concurrency, cancel-in-progress, group, DEFAULT_BRANCH, GH_TOKEN, REFRESH_RESULT, jobs, refresh (+31 more)
 
 ### Community 166 - ".agents/skills/awesome-rea/scripts/build_api.py"
-Cohesion: 0.07
-Nodes (15): api_page(), build_api(), candidates_document(), categories_document(), _cell(), changes_document(), csv_bytes(), csv_rows() (+7 more)
+Cohesion: 0.09
+Nodes (12): build_api(), candidates_document(), categories_document(), _cell(), changes_document(), csv_bytes(), csv_rows(), envelope() (+4 more)
 
 ### Community 167 - ".agents/skills/awesome-rea/scripts/validate.py"
-Cohesion: 0.06
-Nodes (14): document_links(), evidence_pin_warnings(), fence_start(), list_item_prefix(), markdown_anchors(), mask_inline_code(), missing_method_warnings(), nonparagraph_block() (+6 more)
+Cohesion: 0.09
+Nodes (9): document_links(), fence_start(), list_item_prefix(), markdown_anchors(), mask_inline_code(), nonparagraph_block(), prose_only(), flush_paragraph() (+1 more)
 
 ### Community 168 - "triad_harness_bundle/skills/awesome-rea/scripts/review_pr.py"
-Cohesion: 0.10
-Nodes (22): api(), changes_public_archive(), content_at(), dispatch_binding_error(), dispatch_inputs(), dispatched(), find_existing_review(), InvalidJSON (+14 more)
+Cohesion: 0.09
+Nodes (23): api(), changes_public_archive(), content_at(), dispatch_binding_error(), dispatch_inputs(), dispatched(), find_existing_review(), InvalidJSON (+15 more)
 
 ### Community 169 - "text"
 Cohesion: 0.07
@@ -1896,8 +1838,8 @@ Cohesion: 0.11
 Nodes (19): allowed_fetch(), canonical_lead(), capture(), clean_url(), Collector, counts(), digest(), lead_id() (+11 more)
 
 ### Community 174 - ".agents/skills/awesome-rea/scripts/discoveries.py"
-Cohesion: 0.11
-Nodes (21): batch_bytes(), batch_files(), build_batch(), curated_urls(), data_asset_query_match(), digest(), existing_identities(), load_batches() (+13 more)
+Cohesion: 0.16
+Nodes (14): batch_bytes(), batch_files(), build_batch(), curated_urls(), digest(), existing_identities(), load_batches(), main() (+6 more)
 
 ### Community 175 - "ref_node_path"
 Cohesion: 0.06
@@ -1921,7 +1863,7 @@ Nodes (17): alternate_links(), authors_omitted(), bibtex_text(), build_paper_pag
 
 ### Community 180 - "HTMLParser"
 Cohesion: 0.06
-Nodes (8): AboutLinkGroups, DocumentTitle, FooterLinks, Page, Stylesheets, validate_about_links(), validate_link_fragments(), VisibleBreadcrumb
+Nodes (7): AboutLinkGroups, DocumentTitle, Page, SectionTargetCounts, Stylesheets, validate_section_target_counts(), VisibleBreadcrumb
 
 ### Community 181 - ".agents/skills/awesome-rea/tests/test_qualified_scan_goal.py"
 Cohesion: 0.10
@@ -1952,20 +1894,20 @@ Cohesion: 0.12
 Nodes (25): acknowledge_candidates(), active_partition(), add_queries(), cache_path(), checked_base(), checked_run_id(), current_seconds(), defer_candidates() (+17 more)
 
 ### Community 188 - ".agents/skills/awesome-rea/tests/test_discoveries.py"
-Cohesion: 0.05
-Nodes (13): BatchValidationTest, capture(), empty_existing(), IngestPullGitHub, make_batch(), prepared_root(), PrepareTest, receipt() (+5 more)
+Cohesion: 0.06
+Nodes (12): BatchValidationTest, capture(), empty_existing(), IngestPullGitHub, make_batch(), PrepareTest, receipt(), SelectionTest (+4 more)
 
 ### Community 189 - "color"
 Cohesion: 0.05
 Nodes (37): $type, $value, background, destructive, destructive-foreground, foreground, muted, muted-foreground (+29 more)
 
 ### Community 190 - "showToast"
-Cohesion: 0.09
-Nodes (36): abandonForeignSession(), abandonSupersededGo(), acceptedDomAlreadyClean(), applyOriginalAttrsToSvelteAnchor(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), componentModuleCandidates(), deferredRecoverySuperseded() (+28 more)
+Cohesion: 0.12
+Nodes (25): abandonForeignSession(), abandonSupersededGo(), applyOriginalAttrsToSvelteAnchor(), commitAcceptedSvelteComponentToDom(), componentModuleCandidates(), describeMountFailure(), detectDevServerBase(), discardOrphanedSession() (+17 more)
 
 ### Community 191 - "initGlobalBar"
-Cohesion: 0.11
-Nodes (35): agentStatusText(), barPaletteForTheme(), brandMarkSvg(), buildDesignHeader(), designPanelCss(), detectPageTheme(), ensureAgentPollTooltip(), fetchAgentPollingStatus() (+27 more)
+Cohesion: 0.09
+Nodes (40): agentStatusText(), barPaletteForTheme(), brandMarkSvg(), buildDesignHeader(), cursorForInsertAxis(), designPanelCss(), detectPageTheme(), ensureAgentPollTooltip() (+32 more)
 
 ### Community 192 - "triad_harness_bundle/skills/awesome-rea/scripts/search_frontier.py"
 Cohesion: 0.12
@@ -1984,20 +1926,20 @@ Cohesion: 0.06
 Nodes (36): concurrency, cancel-in-progress, group, DEFAULT_BRANCH, GH_TOKEN, HEAD_SHA, PR, pr (+28 more)
 
 ### Community 196 - "showToast"
-Cohesion: 0.09
-Nodes (36): abandonForeignSession(), abandonSupersededGo(), acceptedDomAlreadyClean(), applyOriginalAttrsToSvelteAnchor(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), componentModuleCandidates(), deferredRecoverySuperseded() (+28 more)
+Cohesion: 0.12
+Nodes (25): abandonForeignSession(), abandonSupersededGo(), applyOriginalAttrsToSvelteAnchor(), commitAcceptedSvelteComponentToDom(), componentModuleCandidates(), describeMountFailure(), detectDevServerBase(), discardOrphanedSession() (+17 more)
 
 ### Community 197 - "initGlobalBar"
-Cohesion: 0.11
-Nodes (35): agentStatusText(), barPaletteForTheme(), brandMarkSvg(), buildDesignHeader(), designPanelCss(), detectPageTheme(), ensureAgentPollTooltip(), fetchAgentPollingStatus() (+27 more)
+Cohesion: 0.09
+Nodes (40): agentStatusText(), barPaletteForTheme(), brandMarkSvg(), buildDesignHeader(), cursorForInsertAxis(), designPanelCss(), detectPageTheme(), ensureAgentPollTooltip() (+32 more)
 
 ### Community 198 - ".agents/skills/awesome-rea/site/app.js"
 Cohesion: 0.08
 Nodes (32): announceShortlist(), COLLATORS, compactText(), curatedOrder(), dataDialog, FEATURED, GROUP, KIND (+24 more)
 
 ### Community 199 - "WaitTests"
-Cohesion: 0.10
-Nodes (11): SourceIsolationTest, clock(), parsed(), resolve(), Clock, FakeGitHub, receipt_archive(), ReceiptTests (+3 more)
+Cohesion: 0.15
+Nodes (6): clock(), Clock, FakeGitHub, WaitTests, fetch(), fetch()
 
 ### Community 200 - ".agents/skills/awesome-rea/tests/test_scan_frontier_integration.py"
 Cohesion: 0.09
@@ -2024,8 +1966,8 @@ Cohesion: 0.06
 Nodes (35): core/post-comments, core/post-date, core/post-terms, core/site-title, radius, border, color, :visited (+27 more)
 
 ### Community 206 - "re"
-Cohesion: 0.05
-Nodes (5): ai, Ea(), Jt, re, ri()
+Cohesion: 0.07
+Nodes (6): ai, Jt, bn(), ri(), xn(), vn()
 
 ### Community 207 - ".agents/skills/awesome-rea/tests/test_scan_delivery_holds.py"
 Cohesion: 0.24
@@ -2034,6 +1976,10 @@ Nodes (7): API, arguments(), DeliveryTests, pending_snapshot(), repo(), saved_fr
 ### Community 208 - "applyEditing"
 Cohesion: 0.08
 Nodes (35): addManualContextText(), applyEditing(), buildLocatorForLeaf(), canRestoreManualEditElement(), collectManualContextPieces(), walk(), contextElementForManualEdit(), copyEditContainerContext() (+27 more)
+
+### Community 209 - "fe"
+Cohesion: 0.11
+Nodes (16): fe, ps(), B(), F(), G(), H(), I(), J() (+8 more)
 
 ### Community 210 - "applyEditing"
 Cohesion: 0.08
@@ -2051,13 +1997,13 @@ Nodes (33): runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, gr
 Cohesion: 0.06
 Nodes (34): $type, $value, $type, $value, $type, $value, $type, $value (+26 more)
 
-### Community 216 - "switchTab"
-Cohesion: 0.10
-Nodes (34): acceptAdaptation(), checkPhrase(), checkPhraseValue(), renderLoading(), checkTopicPhrase(), esc(), filterByStep(), filterKanban() (+26 more)
+### Community 216 - "esc"
+Cohesion: 0.09
+Nodes (33): apiGet(), checkPhraseValue(), renderLoading(), copyExistingBaseJson(), deleteVoice(), ensureOmnirouteDatalistLoaded(), esc(), loadKeywordSuggestions() (+25 more)
 
-### Community 217 - "us"
-Cohesion: 0.08
-Nodes (30): ao(), ca, co(), cs, S(), y(), eo(), go (+22 more)
+### Community 217 - "mutagen.py"
+Cohesion: 0.22
+Nodes (11): cached_metrics(), _call(), check_key_get(), check_key_new(), check_keyword(), get_balance(), init_cache(), main() (+3 more)
 
 ### Community 218 - "with"
 Cohesion: 0.06
@@ -2067,9 +2013,13 @@ Nodes (33): runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, gr
 Cohesion: 0.11
 Nodes (18): bullet_facts(), collection_markdown(), rows(), entry_route(), full_catalog_markdown(), json_text(), label_text(), link() (+10 more)
 
+### Community 220 - "cip/generate.py"
+Cohesion: 0.19
+Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
+
 ### Community 221 - "yo"
-Cohesion: 0.06
-Nodes (13): Ba, ds(), F(), G(), k(), V(), z(), jo (+5 more)
+Cohesion: 0.09
+Nodes (9): ds(), F(), G(), k(), V(), z(), jo, qo (+1 more)
 
 ### Community 222 - "steps"
 Cohesion: 0.06
@@ -2080,11 +2030,11 @@ Cohesion: 0.10
 Nodes (10): _Document, _locale_url(), localized_homepage(), schema_page(), translated(), _markup(), _root_url(), _Strings (+2 more)
 
 ### Community 224 - ".agents/skills/awesome-rea/scripts/sitemaps.py"
-Cohesion: 0.10
-Nodes (15): dated_path(), english_path(), instant(), language_alternates(), latest(), normalized_date(), page_dates(), read_sitemaps() (+7 more)
+Cohesion: 0.15
+Nodes (11): dated_path(), english_path(), instant(), language_alternates(), latest(), normalized_date(), page_dates(), record_date() (+3 more)
 
 ### Community 225 - ".agents/skills/awesome-rea/tests/test_evidence_withdrawal.py"
-Cohesion: 0.11
+Cohesion: 0.15
 Nodes (7): fixture(), one_record_batch(), registry(), withdrawal(), WithdrawalRegistryTests, WithdrawalReviewTests, WithdrawnEvidenceTests
 
 ### Community 226 - ".agents/skills/awesome-rea/tests/test_source_availability.py"
@@ -2092,11 +2042,11 @@ Cohesion: 0.17
 Nodes (9): arguments(), CommandTests, document(), FakeAPI, gone(), OutcomeTests, repo(), RunTests (+1 more)
 
 ### Community 227 - "button"
-Cohesion: 0.08
-Nodes (32): $type, $value, bg, fg, font-size, hover-bg, padding-x, padding-y (+24 more)
+Cohesion: 0.12
+Nodes (18): fg, font-size, hover-bg, padding-x, padding-y, button, $type, $value (+10 more)
 
 ### Community 228 - "triad_harness_bundle/skills/awesome-rea/tests/test_evidence_withdrawal.py"
-Cohesion: 0.11
+Cohesion: 0.15
 Nodes (7): fixture(), one_record_batch(), registry(), withdrawal(), WithdrawalRegistryTests, WithdrawalReviewTests, WithdrawnEvidenceTests
 
 ### Community 229 - "triad_harness_bundle/skills/awesome-rea/scripts/homepage_locales.py"
@@ -2169,23 +2119,23 @@ Nodes (6): WorkerIdentityTests, mixed_snapshot(), qualification_receipt(), Quali
 
 ### Community 248 - "fontStyle"
 Cohesion: 0.10
-Nodes (30): core/code, core/post-excerpt, core/pullquote, core/site-title, typography, typography, spacing, typography (+22 more)
+Nodes (30): core/code, core/comment-author-name, core/post-excerpt, core/site-title, typography, typography, spacing, typography (+22 more)
 
 ### Community 249 - ".agents/skills/awesome-rea/scripts/build_manifest.py"
-Cohesion: 0.11
-Nodes (12): collect_manifest(), _ElementSpans, html_digest(), manifest_bytes(), normalized_html_bytes(), remove_beacon(), remove_email_decoder(), restore_email() (+4 more)
+Cohesion: 0.17
+Nodes (6): _ElementSpans, normalized_html_bytes(), remove_beacon(), remove_email_decoder(), restore_email(), _TagAttributes
 
 ### Community 250 - ".agents/skills/awesome-rea/scripts/discovery_reviews.py"
 Cohesion: 0.07
 Nodes (7): read_case_coverage(), dumps(), read_reviews(), review_order(), split_queue(), validate_reviews(), ReviewDisclaimerTests
 
-### Community 251 - ".agents/skills/awesome-rea/scripts/check_links.py"
-Cohesion: 0.04
-Nodes (31): check_url(), classify_ledger_loss(), fetch_once(), ledger_sources(), main(), records_missing(), request_url(), source_urls() (+23 more)
+### Community 251 - "xml_etree_elementtree"
+Cohesion: 0.03
+Nodes (18): Alternates, expected_twins(), validate_agent_files(), validate_agent_formats(), validate_agent_headers(), validate_api(), validate_json_feeds(), validate_llms() (+10 more)
 
 ### Community 252 - "github_signals"
-Cohesion: 0.35
-Nodes (3): github_signals(), DownloadSignalTests, meta()
+Cohesion: 0.13
+Nodes (8): artifact_basename_matches_target(), collect_target_download_links(), external_priority(), github_signals(), ClassZeroCandidateTests, CollectedDownloadLinkTests, DownloadSignalTests, meta()
 
 ### Community 253 - ".agents/skills/awesome-rea/scripts/indexnow_automation.py"
 Cohesion: 0.11
@@ -2207,17 +2157,17 @@ Nodes (5): apply_decision_rules(), _object_without_duplicates(), parse_decision_
 Cohesion: 0.10
 Nodes (10): browse_path(), build_browse_pages(), category_document(), external_url(), icon(), related_links(), repository_card(), title_end() (+2 more)
 
-### Community 259 - "Ls"
-Cohesion: 0.06
-Nodes (7): ct(), Es, Ls, i(), sc, Vs, yn()
+### Community 258 - "triad_harness_bundle/skills/awesome-rea/scripts/locale_review_inputs.py"
+Cohesion: 0.23
+Nodes (10): digest(), git_reader(), read(), main(), numeric(), parse(), plan(), review_entry() (+2 more)
 
 ### Community 260 - "tools/deslop.py"
-Cohesion: 0.12
-Nodes (11): markdown_prose(), normalise(), parse_args(), read_input(), read_utf8(), _strip_block(), _strip_comments(), _strip_tags() (+3 more)
+Cohesion: 0.10
+Nodes (14): run_offline_reviewer(), audit(), markdown_prose(), normalise(), parse_args(), read_input(), read_utf8(), _root_pattern() (+6 more)
 
 ### Community 261 - "triad_harness_bundle/skills/awesome-rea/scripts/sitemaps.py"
-Cohesion: 0.11
-Nodes (14): english_path(), instant(), language_alternates(), latest(), normalized_date(), page_dates(), read_sitemaps(), record_date() (+6 more)
+Cohesion: 0.17
+Nodes (10): english_path(), instant(), language_alternates(), latest(), normalized_date(), page_dates(), record_date(), section_for() (+2 more)
 
 ### Community 262 - "RESTTransportTests"
 Cohesion: 0.13
@@ -2229,7 +2179,7 @@ Nodes (28): defaultDuotone, defaultGradients, defaultPalette, duotone, gradients
 
 ### Community 264 - "link"
 Cohesion: 0.07
-Nodes (29): core/comment-author-name, core/comment-edit-link, core/comment-reply-link, core/post-author-name, core/post-date, core/post-terms, core/post-title, color (+21 more)
+Nodes (28): core/comment-edit-link, core/comment-reply-link, core/navigation, core/post-author-name, core/post-date, core/post-terms, core/post-title, elements (+20 more)
 
 ### Community 265 - "PublicSourceSupplementTests"
 Cohesion: 0.12
@@ -2246,10 +2196,6 @@ Nodes (23): callno(), cardHTML(), chunked(), cjk(), classChip(), dist(), emptyHT
 ### Community 268 - ".agents/skills/awesome-rea/tests/local_shortlist_ui.cjs"
 Cohesion: 0.08
 Nodes (11): assert, descendants(), Element, homepage(), {initializeShortlist, readShortlist}, paperPage(), papers, path (+3 more)
-
-### Community 269 - "web_tools.py"
-Cohesion: 0.09
-Nodes (18): clean_rss_text(), extract_news_count(), extract_news_topic(), get_currency_dict(), get_currency_rates(), get_current_datetime_fact(), get_live_news(), get_live_weather() (+10 more)
 
 ### Community 270 - ".agents/skills/awesome-rea/tests/test_site_metadata.py"
 Cohesion: 0.08
@@ -2279,13 +2225,17 @@ Nodes (6): CatalogPreloadTests, HomepageDestinationTests, OpenGraphTests, resour
 Cohesion: 0.15
 Nodes (3): sanitize_key(), Utils, Admin_Config
 
-### Community 278 - "omni_gateway_v4_7.py"
-Cohesion: 0.17
-Nodes (19): add_log(), anthropic_to_oai(), cosine_sim(), db_exec(), db_query(), dynamic_detect_domain(), escalate(), fetch_active_skills() (+11 more)
+### Community 277 - "PublicSourceSupplementTests"
+Cohesion: 0.13
+Nodes (3): PublicSourceSupplementTests, reuses_class_evidence(), run()
+
+### Community 278 - "triad_harness_bundle/skills/awesome-rea/tests/test_paper_source_labels.py"
+Cohesion: 0.22
+Nodes (3): paper(), PaperSourceLabelTests, source_items()
 
 ### Community 279 - "triad_harness_bundle/skills/awesome-rea/scripts/build_manifest.py"
-Cohesion: 0.17
-Nodes (6): _ElementSpans, normalized_html_bytes(), remove_beacon(), remove_email_decoder(), restore_email(), _TagAttributes
+Cohesion: 0.12
+Nodes (12): collect_manifest(), _ElementSpans, html_digest(), manifest_bytes(), normalized_html_bytes(), remove_beacon(), remove_email_decoder(), restore_email() (+4 more)
 
 ### Community 280 - "triad_harness_bundle/skills/awesome-rea/tests/local_shortlist_ui.cjs"
 Cohesion: 0.08
@@ -2295,21 +2245,17 @@ Nodes (11): assert, descendants(), Element, homepage(), {initializeShortlist, re
 Cohesion: 0.10
 Nodes (22): collectEditableTextRows(), visit(), createLiveBrowserDomHelpers(), cloneWithoutChrome(), cssId(), liveUiRoot(), makeFrozenAnchor(), own() (+14 more)
 
-### Community 282 - "render_case_pages"
-Cohesion: 0.10
-Nodes (15): case_method(), case_order(), case_page(), case_page_name(), entry_type(), method_groups(), other_targets(), recent_cases() (+7 more)
-
-### Community 283 - "EvidenceClassDataTests"
-Cohesion: 0.14
-Nodes (3): is_demo_image(), EvidenceClassDataTests, _FakeClient
+### Community 282 - "render_catalog"
+Cohesion: 0.16
+Nodes (7): agent_cross_reference(), case_method(), case_order(), method_groups(), recent_cases(), render_catalog(), section_order()
 
 ### Community 284 - "gray"
 Cohesion: 0.08
 Nodes (27): $type, $value, $type, $value, $type, $value, $type, $value (+19 more)
 
 ### Community 285 - "async_omni_gateway_v4_8.py"
-Cohesion: 0.11
-Nodes (6): handle_anthropic_messages(), handle_chat(), init_db(), handle_anthropic_messages(), handle_chat(), init_db()
+Cohesion: 0.20
+Nodes (3): handle_anthropic_messages(), handle_chat(), init_db()
 
 ### Community 286 - "handleManualEditActivity"
 Cohesion: 0.16
@@ -2324,8 +2270,12 @@ Cohesion: 0.07
 Nodes (26): MYSQL_DATABASE, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD, MYSQL_USER, WORDPRESS_DB_HOST, WORDPRESS_DB_NAME, WORDPRESS_DB_PASSWORD, WORDPRESS_DB_USER (+18 more)
 
 ### Community 291 - "HTMLParser"
-Cohesion: 0.06
-Nodes (7): AboutLinkGroups, DocumentTitle, FooterLinks, SectionTargetCounts, Stylesheets, validate_about_links(), VisibleBreadcrumb
+Cohesion: 0.07
+Nodes (8): DocumentTitle, SectionTargetCounts, Stylesheets, validate_breadcrumbs(), validate_section_target_counts(), validate_stylesheet_references(), validate_unique_titles(), VisibleBreadcrumb
+
+### Community 292 - "At"
+Cohesion: 0.05
+Nodes (3): At, Ko, nc
 
 ### Community 293 - "handleManualEditActivity"
 Cohesion: 0.16
@@ -2349,15 +2299,15 @@ Nodes (25): concurrency, cancel-in-progress, group, GH_TOKEN, jobs, pr-hygiene, 
 
 ### Community 298 - ".agents/skills/awesome-rea/scripts/build_discovery_leads.py"
 Cohesion: 0.12
-Nodes (12): awaiting_review(), batch_export(), batch_export_path(), data_points(), export_document(), lead_queue(), llms_section(), run_url() (+4 more)
+Nodes (11): awaiting_review(), batch_export(), batch_export_path(), data_points(), export_document(), llms_section(), run_url(), write_lead_exports() (+3 more)
 
 ### Community 299 - ".agents/skills/awesome-rea/scripts/build_survey.py"
 Cohesion: 0.12
 Nodes (12): build_survey(), Citations, cited_ids(), discussion_sections(), public_url(), read_survey(), reference_order(), add() (+4 more)
 
-### Community 300 - "existing_keys"
-Cohesion: 0.14
-Nodes (11): split_shared_pages(), entry_key(), entry_name(), existing_keys(), add(), add_scan(), add_url(), lead_keys() (+3 more)
+### Community 300 - "kl"
+Cohesion: 0.13
+Nodes (4): Jl, kl, Ql, vl()
 
 ### Community 301 - "collect"
 Cohesion: 0.12
@@ -2401,7 +2351,7 @@ Nodes (25): cssnano, postcss, postcss-cli, @wordpress/browserslist-config, autho
 
 ### Community 317 - "triad_harness_bundle/skills/awesome-rea/scripts/discoveries.py"
 Cohesion: 0.11
-Nodes (20): batch_bytes(), batch_files(), build_batch(), curated_urls(), digest(), existing_identities(), load_batches(), main() (+12 more)
+Nodes (19): batch_bytes(), batch_files(), build_batch(), curated_urls(), digest(), existing_identities(), load_batches(), main() (+11 more)
 
 ### Community 318 - "renderSources"
 Cohesion: 0.14
@@ -2412,15 +2362,15 @@ Cohesion: 0.13
 Nodes (7): API, repository(), ScanTransportTests, json(), json(), fetch_batch(), Transport
 
 ### Community 321 - "link"
-Cohesion: 0.11
-Nodes (26): core/post-author-name, color, radius, border, color, elements, button, link (+18 more)
+Cohesion: 0.13
+Nodes (23): color, radius, border, button, link, border, elements, typography (+15 more)
 
 ### Community 322 - "post-terms-1.json"
 Cohesion: 0.08
 Nodes (25): blockTypes, color, radius, style, width, link, typography, border (+17 more)
 
 ### Community 323 - ".agents/skills/awesome-rea/scripts/validate_schema_org.py"
-Cohesion: 0.18
+Cohesion: 0.16
 Nodes (5): _Blocks, defined_ids(), nodes(), _page_blocks(), validate_site()
 
 ### Community 324 - "renderSources"
@@ -2463,10 +2413,6 @@ Nodes (3): page(), SchemaOrgValidatorTests, SiteValidationTests
 Cohesion: 0.17
 Nodes (4): build_static_pages(), LanguageLinkTests, LanguageSwitch, navigation()
 
-### Community 336 - ".agents/skills/awesome-rea/tests/test_static_page_links.py"
-Cohesion: 0.07
-Nodes (9): BibtexMonthTests, dated_paper(), block_errors(), literal_fits(), node_errors(), page_errors(), Vocabulary, BibtexMonthTests (+1 more)
-
 ### Community 337 - "triad_harness_bundle/skills/awesome-rea/tests/test_scan_interruption.py"
 Cohesion: 0.17
 Nodes (6): API, arguments(), interrupt_on_call(), repository(), ScanInterruptionTests, Transport
@@ -2480,20 +2426,20 @@ Cohesion: 0.17
 Nodes (4): renderDefectNode(), setQuickTask(), ThermalSimulator, updateTempCalculator()
 
 ### Community 340 - "text"
-Cohesion: 0.11
-Nodes (25): color, core/search, core/site-tagline, :active, color, :focus, :hover, spacing (+17 more)
+Cohesion: 0.13
+Nodes (22): color, core/search, :active, color, :focus, :hover, spacing, background (+14 more)
 
 ### Community 341 - "padding"
-Cohesion: 0.08
-Nodes (25): core/buttons, core/categories, core/list, core/query-no-results, core/quote, spacing, css, spacing (+17 more)
+Cohesion: 0.07
+Nodes (29): core/button, core/buttons, core/categories, core/list, core/query-no-results, core/quote, variations, spacing (+21 more)
 
 ### Community 342 - "link"
 Cohesion: 0.11
 Nodes (25): core/comment-author-name, core/comment-date, core/comment-edit-link, core/comments-pagination, core/navigation, core/paragraph, core/post-content, core/post-date (+17 more)
 
 ### Community 343 - "blocks"
-Cohesion: 0.10
-Nodes (25): core/comment-author-name, core/comment-edit-link, core/comment-reply-link, core/navigation, core/post-author, core/post-content, core/post-excerpt, core/post-terms (+17 more)
+Cohesion: 0.11
+Nodes (23): core/comment-date, core/comment-edit-link, core/comment-reply-link, core/comments-title, core/navigation, core/post-author, core/post-excerpt, core/post-terms (+15 more)
 
 ### Community 344 - "with"
 Cohesion: 0.08
@@ -2512,7 +2458,7 @@ Cohesion: 0.14
 Nodes (7): ArxivLocatorTests, CitationValidationTests, ContainerMetadataTests, errors_for(), fields(), paper(), ReviewedContainerRecordTests
 
 ### Community 348 - ".agents/skills/awesome-rea/tests/test_source_browser.py"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (7): paper(), ProtocolTargetTests, resource(), export_bytes(), full_export(), record(), SourceBrowserTests
 
 ### Community 349 - ".agents/skills/awesome-rea/tests/test_scan_interruption.py"
@@ -2541,11 +2487,11 @@ Nodes (24): bindDataCopy(), card(), copyLink(), copyLinkButton(), entryHref(), e
 
 ### Community 355 - "text"
 Cohesion: 0.12
-Nodes (24): core/post-title, core/query-title, color, :hover, background, text, color, elements (+16 more)
+Nodes (22): core/post-title, core/query-title, color, :hover, background, text, color, elements (+14 more)
 
 ### Community 356 - "radius"
 Cohesion: 0.10
-Nodes (24): core/avatar, core/button, core/image, core/post-featured-image, core/separator, color, radius, style (+16 more)
+Nodes (24): core/avatar, core/image, core/post-featured-image, core/pullquote, core/separator, color, radius, style (+16 more)
 
 ### Community 357 - "link"
 Cohesion: 0.12
@@ -2556,8 +2502,8 @@ Cohesion: 0.10
 Nodes (10): assert, byId(), Element, fs, path, root, script, setup() (+2 more)
 
 ### Community 360 - "github_lead"
-Cohesion: 0.18
-Nodes (8): BatchValidationTest, github_lead(), LayersAndExportTest, make_batch(), SelectionTest, source_results(), TrustedReviewTest, web_lead()
+Cohesion: 0.23
+Nodes (7): BatchValidationTest, github_lead(), LayersAndExportTest, make_batch(), SelectionTest, source_results(), web_lead()
 
 ### Community 361 - ".agents/skills/awesome-rea/tests/test_pacm_venue.py"
 Cohesion: 0.22
@@ -2580,15 +2526,15 @@ Cohesion: 0.09
 Nodes (22): jobs, test, name, on, pull_request, push, workflow_dispatch, name (+14 more)
 
 ### Community 368 - "theme4/includes/functions.php"
-Cohesion: 0.10
-Nodes (6): get_post(), e(), render_article_schema(), render_pagination(), render_rubric_schema(), tchp_get_article_url()
+Cohesion: 0.08
+Nodes (17): get_post(), get_post_field(), get_post_meta(), get_the_title(), wp_strip_all_tags(), e(), esc_attr(), render_article_schema() (+9 more)
 
 ### Community 369 - "tchp/functions.php"
 Cohesion: 0.09
 Nodes (3): register_post_meta(), tchp_register_ai_post_meta(), {closure#7}()
 
 ### Community 370 - "Rest_Base"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (7): register_rest_route(), Api_Controller, Module, Promotions, Rest_Base, Theme_Settings, Whats_New
 
 ### Community 371 - "FakeHandler"
@@ -2609,7 +2555,7 @@ Nodes (23): typography, typography, caption, h1, h2, h3, h4, h5 (+15 more)
 
 ### Community 375 - "blocks"
 Cohesion: 0.09
-Nodes (23): core/calendar, core/comments-pagination, core/comments-pagination-numbers, core/comments-pagination-previous, core/footnotes, core/loginout, core/navigation, core/post-author (+15 more)
+Nodes (23): core/calendar, core/comments-pagination, core/comments-pagination-numbers, core/comments-pagination-previous, core/footnotes, core/loginout, core/post-author, core/post-comments-form (+15 more)
 
 ### Community 376 - "agent_files.py"
 Cohesion: 0.14
@@ -2624,7 +2570,7 @@ Cohesion: 0.10
 Nodes (8): built_page_dates(), Document, expected_entry_routes(), main(), validate_robots(), validate_route_inventory(), validate_sitemaps(), BuiltSitemapTests
 
 ### Community 381 - "triad_harness_bundle/skills/awesome-rea/tests/test_artifact_links.py"
-Cohesion: 0.24
+Cohesion: 0.19
 Nodes (6): ArtifactLinkTests, CuratedLabelTests, labeled(), paper(), resource(), source()
 
 ### Community 383 - "elements"
@@ -2656,20 +2602,20 @@ Cohesion: 0.14
 Nodes (11): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+3 more)
 
 ### Community 392 - "onAnnotDown"
-Cohesion: 0.15
-Nodes (21): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), clampPlaceholderSize(), finalizeEditingPin(), initAnnotOverlay() (+13 more)
+Cohesion: 0.18
+Nodes (19): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), finalizeEditingPin(), initAnnotOverlay(), localCoords() (+11 more)
 
 ### Community 394 - "triad_harness_bundle/skills/awesome-rea/scripts/build_feed.py"
 Cohesion: 0.16
 Nodes (9): atom_feed(), build_feeds(), discovery_summary(), entry_time(), feed_entries(), feed_link(), json_feed(), merged_entries() (+1 more)
 
-### Community 396 - "init.qcom.post_boot.sh"
-Cohesion: 0.19
-Nodes (20): 8917_sched_dcvs_eas(), 8917_sched_dcvs_hmp(), 8937_sched_dcvs_eas(), 8937_sched_dcvs_hmp(), 8953_sched_dcvs_eas(), 8953_sched_dcvs_hmp(), configure_automotive_sku_parameters(), configure_automotive_sku_parameters_sa8195() (+12 more)
+### Community 396 - "main"
+Cohesion: 0.17
+Nodes (6): discovery_report(), discovery_summary(), duplicate_readme_report(), held_repository_ids(), main(), run_segments()
 
-### Community 397 - "omni_env.sh"
-Cohesion: 0.10
-Nodes (16): node_telemetry.sh script, node_telemetry_test.sh script, LD_LIBRARY_PATH, LLAMA, PATH, PORT, SECONDARY_PORT, omni_env.sh script (+8 more)
+### Community 397 - "render_case_pages"
+Cohesion: 0.25
+Nodes (7): case_page(), case_page_name(), render_case_file(), render_case_pages(), render_cases(), section_heading(), source_note()
 
 ### Community 398 - "triad_harness_bundle/skills/awesome-rea/scripts/collect_discovery_leads.py"
 Cohesion: 0.11
@@ -2680,8 +2626,8 @@ Cohesion: 0.12
 Nodes (8): CandidateTest, client(), ClientTest, graphql(), mismatch(), FakeClock, OtherSourceTest, repository_node()
 
 ### Community 400 - "onAnnotDown"
-Cohesion: 0.15
-Nodes (21): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), clampPlaceholderSize(), finalizeEditingPin(), initAnnotOverlay() (+13 more)
+Cohesion: 0.18
+Nodes (19): applyPlaceholderDimensions(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), finalizeEditingPin(), initAnnotOverlay(), localCoords() (+11 more)
 
 ### Community 401 - "text"
 Cohesion: 0.15
@@ -2727,41 +2673,41 @@ Nodes (5): CaseDocument, CasePageTests, resource(), schema(), ListingSuggestionT
 Cohesion: 0.11
 Nodes (6): IdentityTest, IngestScopeTest, MergeTest, registry(), RegistryTest, WorkflowTest
 
-### Community 416 - ".agents/skills/awesome-rea/tests/test_readme_size.py"
-Cohesion: 0.08
-Nodes (4): LeadSentenceTest, OneLineEntryTest, LeadSentenceTest, OneLineEntryTest
+### Community 416 - ".agents/skills/awesome-rea/scripts/privacy_guard.py"
+Cohesion: 0.15
+Nodes (8): decoded(), default_paths(), files_under(), is_archive(), main(), separated(), text_of(), tracked_files()
 
 ### Community 417 - "triad_harness_bundle/skills/awesome-rea/scripts/validate_agent_formats.py"
-Cohesion: 0.07
+Cohesion: 0.11
 Nodes (13): MainFeedTest, queue_root(), QueueTest, sample_queue(), FeedTests, paper(), resource(), site() (+5 more)
 
 ### Community 418 - "triad_harness_bundle/skills/awesome-rea/tests/test_ledger_link_check.py"
 Cohesion: 0.16
 Nodes (6): dead(), entry(), ledger(), LedgerReferenceTests, LinkCheckExitTests, RecordedMissingTests
 
-### Community 419 - "survey_listings"
-Cohesion: 0.17
-Nodes (14): arxiv_listings(), candidates_from(), clean_arxiv(), clean_doi(), github_snapshot(), identity_rank(), merged_paper(), paper_in_scope() (+6 more)
+### Community 419 - ".agents/skills/awesome-rea/scripts/validate_papers.py"
+Cohesion: 0.15
+Nodes (7): canonical_paper_url(), has_reviewed_publisher_identity(), main(), read_papers(), url_identifier_error(), validate_citation(), validate_papers()
 
-### Community 420 - "main"
-Cohesion: 0.14
-Nodes (18): failure_url_error(), main(), nonempty_string(), normalized_url(), parse_iso(), public_https_error(), source_unavailable_errors(), string_list() (+10 more)
+### Community 420 - "validate_source_index"
+Cohesion: 0.17
+Nodes (10): failure_url_error(), parse_iso(), source_unavailable_errors(), validate_failure_metadata(), validate_readme_evidence(), validate_retained_evidence(), validate_scan_chronology(), recorded() (+2 more)
 
 ### Community 421 - "properties"
 Cohesion: 0.10
 Nodes (20): description, enum, type, description, type, enum, type, type (+12 more)
 
-### Community 422 - "Any"
-Cohesion: 0.19
-Nodes (5): create_local_backup(), get_local_cartridges_list(), get_target_brain_url(), handle_deploy_cartridge_to_mi10t(), TriadRouterHandler
+### Community 422 - "scheduleAcceptCleanup"
+Cohesion: 0.31
+Nodes (11): acceptedDomAlreadyClean(), clearHandledWrapperReloadStamp(), deferredRecoverySuperseded(), ensureAcceptedDomClean(), findAcceptedRuntimeWrappers(), handledWrapperReloadKey(), reloadAfterMissingAcceptedDom(), restoreAcceptedDomFromSnapshot() (+3 more)
 
-### Community 423 - "scripts/cartridge_manager.py"
-Cohesion: 0.18
-Nodes (8): activate_version(), compute_sha256(), get_active_cartridge(), get_storage_stats(), list_cartridges(), prune_cartridge_cache(), set_active_cartridge(), unpack_and_install_cartridge()
+### Community 423 - "scheduleAcceptCleanup"
+Cohesion: 0.31
+Nodes (11): acceptedDomAlreadyClean(), clearHandledWrapperReloadStamp(), deferredRecoverySuperseded(), ensureAcceptedDomClean(), findAcceptedRuntimeWrappers(), handledWrapperReloadKey(), reloadAfterMissingAcceptedDom(), restoreAcceptedDomFromSnapshot() (+3 more)
 
 ### Community 424 - "loadSources"
-Cohesion: 0.15
-Nodes (20): configureSourceIndex(), curatedExport(), dataURL(), downloadJSON(), exportMatches(), exportMetadata(), exportRecords(), indexSourceTopics() (+12 more)
+Cohesion: 0.14
+Nodes (21): configureSourceIndex(), curatedExport(), dataURL(), downloadJSON(), exportMatches(), exportMetadata(), exportRecords(), indexSourceTopics() (+13 more)
 
 ### Community 425 - "triad_harness_bundle/skills/awesome-rea/site/site.js"
 Cohesion: 0.18
@@ -2789,27 +2735,23 @@ Nodes (20): core/comment-author-name, core/post-content, core/post-excerpt, core
 
 ### Community 432 - "text"
 Cohesion: 0.12
-Nodes (20): core/navigation, core/navigation-submenu, color, :focus, spacing, :visited, background, text (+12 more)
+Nodes (20): border, color, spacing, typography, core/navigation, core/navigation-submenu, :active, color (+12 more)
 
 ### Community 433 - ".agents/skills/awesome-rea/scripts/strict_json.py"
 Cohesion: 0.12
-Nodes (12): load_resources(), listed(), nonempty_text(), read_curated_translations(), validate_curated_translations(), load_resume(), _invalid_constant(), load_path() (+4 more)
+Nodes (11): listed(), nonempty_text(), read_curated_translations(), validate_curated_translations(), load_resume(), _invalid_constant(), load_path(), loads() (+3 more)
 
 ### Community 434 - "ContributorReferenceTests"
 Cohesion: 0.14
 Nodes (4): ContributorReferenceTests, table(), form_options(), markdown_tables()
-
-### Community 435 - "run"
-Cohesion: 0.13
-Nodes (16): allowed(), commit_batch(), dispatch_checks(), kind_for(), main(), markdown_links(), merge_pull(), open_or_update_pull() (+8 more)
 
 ### Community 436 - ".agents/skills/awesome-rea/tests/category_labels_ui.cjs"
 Cohesion: 0.12
 Nodes (14): assert, descendants(), {execFileSync}, labels, loaded(), path, rows, assert (+6 more)
 
 ### Community 437 - "client"
-Cohesion: 0.13
-Nodes (7): client(), ClientTest, graphql(), mismatch(), FakeClock, OtherSourceTest, repository_node()
+Cohesion: 0.15
+Nodes (6): client(), ClientTest, graphql(), mismatch(), FakeClock, OtherSourceTest
 
 ### Community 438 - "PackagingTests"
 Cohesion: 0.17
@@ -2824,7 +2766,7 @@ Cohesion: 0.15
 Nodes (8): check_record(), CountedAPI, main(), public_repository(), recorded_name_lookup(), run_recheck(), summary_lines(), write_report()
 
 ### Community 442 - "TestPackageContract"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (3): TestPackageContract, TestScorerSafety, TestSqlitePlan
 
 ### Community 443 - "triad_harness_bundle/skills/awesome-rea/scripts/structured_data.py"
@@ -2845,11 +2787,11 @@ Nodes (18): custom, link, contentSize, wideSize, $schema, settings, appearanceTo
 
 ### Community 447 - "blocks"
 Cohesion: 0.16
-Nodes (19): core/list, core/post-terms, core/pullquote, core/query-pagination, core/site-title, typography, typography, color (+11 more)
+Nodes (17): core/list, core/post-terms, core/pullquote, core/query-pagination, core/site-title, typography, typography, color (+9 more)
 
 ### Community 448 - "fontWeight"
-Cohesion: 0.18
-Nodes (19): core/pullquote, core/site-title, typography, color, typography, color, elements, typography (+11 more)
+Cohesion: 0.12
+Nodes (26): core/navigation, core/post-title, core/pullquote, core/quote, core/site-title, typography, color, typography (+18 more)
 
 ### Community 449 - "fontWeight"
 Cohesion: 0.19
@@ -2867,13 +2809,9 @@ Nodes (17): description, label, multiple, options, placeholder, value, body, att
 Cohesion: 0.14
 Nodes (11): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _check_chart_contract(), _check_typography_contract(), _configured_font_names() (+3 more)
 
-### Community 454 - ".agents/skills/awesome-rea/scripts/source_scope.py"
-Cohesion: 0.14
-Nodes (7): apply_scope(), exclusion_counts(), read_scope(), timestamp(), unavailable_clause(), validate_availability(), validate_scope()
-
-### Community 455 - ".agents/skills/awesome-rea/tests/test_data_classes.py"
-Cohesion: 0.13
-Nodes (4): DataClassValidationTests, DataClassVocabularyTests, errors_for(), ProtocolTagTests
+### Community 454 - "triad_harness_bundle/skills/awesome-rea/scripts/validate_papers.py"
+Cohesion: 0.15
+Nodes (7): canonical_paper_url(), has_reviewed_publisher_identity(), main(), read_papers(), url_identifier_error(), validate_citation(), validate_papers()
 
 ### Community 457 - "ScanChronologyTests"
 Cohesion: 0.44
@@ -2884,16 +2822,12 @@ Cohesion: 0.15
 Nodes (4): API, DiscoveryReportTests, query_row(), repository()
 
 ### Community 460 - "actOnAgentTarget"
-Cohesion: 0.27
-Nodes (18): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), claimAgentTarget(), claimAndActOnAgentTarget(), declineAgentTargetBusy(), declineAgentTargetUnresolvable() (+10 more)
+Cohesion: 0.21
+Nodes (21): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), claimAgentTarget(), claimAndActOnAgentTarget(), declineAgentTargetBusy(), declineAgentTargetUnresolvable() (+13 more)
 
 ### Community 461 - "createLiveBrowserSessionState"
 Cohesion: 0.22
 Nodes (15): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+7 more)
-
-### Community 464 - "triad_harness_bundle/skills/awesome-rea/tests/test_data_classes.py"
-Cohesion: 0.13
-Nodes (4): DataClassValidationTests, DataClassVocabularyTests, errors_for(), ProtocolTagTests
 
 ### Community 466 - "triad_harness_bundle/skills/awesome-rea/tests/test_discovery_reviews.py"
 Cohesion: 0.20
@@ -2915,25 +2849,21 @@ Nodes (3): chronology_errors(), ScanChronologyTests, with_changes()
 Cohesion: 0.19
 Nodes (8): apply_local_first_defaults(), get_models_config(), load_yaml_raw(), save_yaml_raw(), set_animal_model(), set_provider_key(), test_provider_connection(), update_models_config()
 
-### Community 473 - "xml_etree_elementtree"
-Cohesion: 0.14
-Nodes (7): validate_json_feeds(), MainFeedTest, FeedTests, paper(), resource(), site(), test_mujoco_scene_xml()
+### Community 473 - ".do_GET"
+Cohesion: 0.20
+Nodes (8): detect_local_node_id(), find_adb_executable(), get_adb_devices_status(), handle_autostart_cluster(), handle_check_drivers(), handle_restart_termux_node(), handle_start_termux_node(), handle_stop_termux_node()
 
-### Community 474 - "scripts/prune_vocab_head.py"
-Cohesion: 0.22
-Nodes (5): analyze_token_frequencies(), build_pruning_indices(), calculate_ram_savings(), generate_vocab_pruning_plan(), prune_model_weights_torch()
-
-### Community 476 - "05_OPTIMIZED_OMNI_GATEWAY_V4_6.py"
-Cohesion: 0.16
-Nodes (9): add_log(), cosine_sim(), FastOmniHandler, fetch_active_skills(), filter_mcp_tools(), get_db(), get_embedding(), http_json() (+1 more)
+### Community 476 - "urllib_request"
+Cohesion: 0.02
+Nodes (50): compact_count(), read_stars(), refreshed_stats(), repository_stars(), star_count(), stats_path(), write_fresh_stats(), _entries() (+42 more)
 
 ### Community 477 - "attributes"
 Cohesion: 0.11
 Nodes (17): description, label, multiple, options, placeholder, value, body, attributes (+9 more)
 
 ### Community 478 - "actOnAgentTarget"
-Cohesion: 0.27
-Nodes (18): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), claimAgentTarget(), claimAndActOnAgentTarget(), declineAgentTargetBusy(), declineAgentTargetUnresolvable() (+10 more)
+Cohesion: 0.21
+Nodes (21): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), claimAgentTarget(), claimAndActOnAgentTarget(), declineAgentTargetBusy(), declineAgentTargetUnresolvable() (+13 more)
 
 ### Community 479 - "createLiveBrowserSessionState"
 Cohesion: 0.22
@@ -2944,20 +2874,16 @@ Cohesion: 0.17
 Nodes (18): color, radius, :active, border, color, :focus, :hover, :visited (+10 more)
 
 ### Community 481 - "blocks"
-Cohesion: 0.14
-Nodes (18): core/avatar, core/image, core/post-featured-image, core/quote, core/search, core/site-logo, radius, width (+10 more)
+Cohesion: 0.18
+Nodes (15): core/avatar, core/image, core/post-featured-image, core/search, core/site-logo, radius, filter, border (+7 more)
 
 ### Community 482 - "settings"
 Cohesion: 0.11
 Nodes (18): palette, contentSize, wideSize, settings, appearanceTools, color, layout, spacing (+10 more)
 
-### Community 483 - "test_harness_adapter.py"
-Cohesion: 0.12
-Nodes (6): verify_cartridge_passport(), build_node1_payload(), evaluate_complexity(), execute_cluster_tool(), handle_tier0(), TestHarnessAdapter
-
 ### Community 484 - "plain_text"
-Cohesion: 0.15
-Nodes (7): agent_cross_reference(), lead_sentence(), original_title(), paper_line(), paper_venue(), plain_text(), section_order()
+Cohesion: 0.12
+Nodes (10): entry_type(), lead_sentence(), original_title(), other_targets(), paper_line(), paper_venue(), plain_text(), resource_line() (+2 more)
 
 ### Community 485 - ".agents/skills/awesome-rea/scripts/build_repository_index.py"
 Cohesion: 0.15
@@ -2971,9 +2897,9 @@ Nodes (8): _clean(), description_problem(), meta_description(), page_title(), pa
 Cohesion: 0.17
 Nodes (5): ClassificationDeterminismTests, ProtocolTargetTests, readme_api(), json(), repository()
 
-### Community 488 - "verify_evidence_entry.py"
-Cohesion: 0.21
-Nodes (16): classification(), clear_cache(), code_report(), docs_report(), download_report(), fetch(), find_record(), image_dimensions() (+8 more)
+### Community 488 - "ne"
+Cohesion: 0.24
+Nodes (10): Ct(), Et(), It(), ne(), Se(), St(), Tt(), Ve() (+2 more)
 
 ### Community 489 - ".agents/skills/awesome-rea/tests/empty_paper_search_ui.cjs"
 Cohesion: 0.14
@@ -2991,23 +2917,23 @@ Nodes (5): curated_resources(), main(), obsolete_pages(), related_markers(), ren
 Cohesion: 0.23
 Nodes (3): API, git_sha(), RestIntegrityTests
 
-### Community 493 - "triad_harness_bundle/skills/awesome-rea/scripts/validate_papers.py"
-Cohesion: 0.15
-Nodes (7): canonical_paper_url(), has_reviewed_publisher_identity(), main(), read_papers(), url_identifier_error(), validate_citation(), validate_papers()
+### Community 493 - "compilerOptions"
+Cohesion: 0.20
+Nodes (9): compilerOptions, esModuleInterop, forceConsistentCasingInFileNames, jsx, module, noEmit, skipLibCheck, strict (+1 more)
 
 ### Community 494 - "handleCommandPaletteSearch"
-Cohesion: 0.11
-Nodes (20): approveCurrentArticleInDrawer(), autoDetectArticleType(), closeArticleDrawer(), closeCommandPalette(), copyDrawerTextToHumanizer(), handleCommandPaletteKey(), handleCommandPaletteSearch(), handleDrawerBriefInput() (+12 more)
+Cohesion: 0.17
+Nodes (12): closeCommandPalette(), createBackup(), handleCommandPaletteKey(), handleCommandPaletteSearch(), openClusterDiagnostics(), openCommandPalette(), openNewArticleDrawer(), refreshClusterTelemetry() (+4 more)
 
 ### Community 495 - "survey_listings"
 Cohesion: 0.13
 Nodes (18): candidates_from(), clean_arxiv(), clean_doi(), github_snapshot(), identity_rank(), merged_paper(), paper_in_scope(), pre_list_listings() (+10 more)
 
-### Community 496 - "colab_package/prune_vocab_head.py"
-Cohesion: 0.20
-Nodes (7): analyze_token_frequencies(), build_pruning_indices(), calculate_ram_savings(), generate_vocab_pruning_plan(), main(), prune_model_weights_torch(), simulate_pruned_head_tensors()
+### Community 496 - "write_api_pages"
+Cohesion: 0.22
+Nodes (3): api_page(), write_api_pages(), _IconStylesheet
 
-### Community 497 - "triad_harness_bundle/skills/awesome-rea/scripts/backfill_added_at.py"
+### Community 497 - ".agents/skills/awesome-rea/scripts/backfill_added_at.py"
 Cohesion: 0.22
 Nodes (8): backfill(), check_ref(), file_versions(), first_appearances(), first_parent_commits(), git(), main(), with_added_at()
 
@@ -3016,8 +2942,8 @@ Cohesion: 0.14
 Nodes (6): _filter_anti_patterns_for_mode(), _query_wants_dark(), _resolve_color_mode(), _style_is_dark_primary(), TestAntiPatternGating, TestModeResolution
 
 ### Community 499 - "triad_harness_bundle/skills/awesome-rea/scripts/strict_json.py"
-Cohesion: 0.13
-Nodes (11): load_resources(), listed(), nonempty_text(), read_curated_translations(), validate_curated_translations(), load_resume(), _invalid_constant(), load_path() (+3 more)
+Cohesion: 0.14
+Nodes (10): listed(), nonempty_text(), read_curated_translations(), validate_curated_translations(), load_resume(), _invalid_constant(), load_path(), loads() (+2 more)
 
 ### Community 500 - "triad_harness_bundle/skills/awesome-rea/scripts/page_metadata.py"
 Cohesion: 0.17
@@ -3039,21 +2965,17 @@ Nodes (17): border, color, color, :active, color, :focus, :hover, spacing (+9 mo
 Cohesion: 0.12
 Nodes (15): description, label, multiple, options, placeholder, value, body, attributes (+7 more)
 
-### Community 506 - "ScanEvidenceClassTests"
-Cohesion: 0.21
-Nodes (3): classify(), record(), ScanEvidenceClassTests
-
-### Community 508 - ".agents/skills/awesome-rea/tests/test_agent_validators.py"
-Cohesion: 0.14
-Nodes (4): HeaderValidatorTests, LlmsValidatorTests, page(), TwinValidatorTests
+### Community 505 - ".agents/skills/awesome-rea/scripts/build_entry_pages.py"
+Cohesion: 0.08
+Nodes (22): _asset_url(), _definitions(), _document(), entry_path(), evidence_class_badge(), _evidence_preview(), _evidence_section(), _feedback() (+14 more)
 
 ### Community 510 - ".agents/skills/awesome-rea/tests/test_entry_siblings.py"
 Cohesion: 0.22
 Nodes (5): case(), resource(), SectionLinks, SectionSiblingTests, game_case()
 
-### Community 511 - "get_connection"
-Cohesion: 0.01
-Nodes (144): main(), analyze_all_competitors(), analyze_domain(), fetch_page(), main(), main(), compute_local_mutagen(), evaluate_keyword_competition() (+136 more)
+### Community 511 - "server.py"
+Cohesion: 0.03
+Nodes (58): compute_local_mutagen(), evaluate_keyword_competition(), init_competition_table(), main(), save_evaluation(), backup_database(), build_export_manifest(), cleanup_old_backups() (+50 more)
 
 ### Community 512 - ".agents/skills/awesome-rea/tests/test_review_age.py"
 Cohesion: 0.22
@@ -3066,10 +2988,6 @@ Nodes (3): dates(), PageDateTests, SitemapFileTests
 ### Community 514 - ".agents/skills/awesome-rea/tests/test_text_encoding.py"
 Cohesion: 0.19
 Nodes (4): implicit_encoding_calls(), TextEncodingTest, implicit_encoding_calls(), TextEncodingTest
-
-### Community 515 - "clean"
-Cohesion: 0.20
-Nodes (11): approved_proposals(), build_plan(), clean(), load_master(), map_status(), norm_id(), parse_planned_links(), priority_rank() (+3 more)
 
 ### Community 519 - "triad_harness_bundle/skills/awesome-rea/tests/test_section_index_links.py"
 Cohesion: 0.15
@@ -3099,6 +3017,10 @@ Nodes (16): minLength, type, properties, type, minLength, type, a, model (+8 mor
 Cohesion: 0.12
 Nodes (16): description, enum, type, description, type, kind, peak, range (+8 more)
 
+### Community 526 - "build_site"
+Cohesion: 0.14
+Nodes (8): build_site(), cached_preview(), catalog_index(), default_targets(), explorer_page(), group_for(), scan_class_mapping(), write_scan_classes()
+
 ### Community 527 - ".agents/skills/awesome-rea/scripts/source_availability.py"
 Cohesion: 0.15
 Nodes (8): check_record(), CountedAPI, main(), public_repository(), recorded_name_lookup(), run_recheck(), summary_lines(), write_report()
@@ -3112,8 +3034,8 @@ Cohesion: 0.12
 Nodes (15): description, label, multiple, options, placeholder, value, body, attributes (+7 more)
 
 ### Community 530 - "main"
-Cohesion: 0.11
-Nodes (9): DiagnosticSidecar, classification_segments(), classify(), duplicate_readme_report(), main(), protocol_report(), protocol_signals(), published_fields() (+1 more)
+Cohesion: 0.19
+Nodes (6): classification_segments(), classify(), protocol_report(), protocol_signals(), published_fields(), relabel_report()
 
 ### Community 532 - "Settings_Controller"
 Cohesion: 0.18
@@ -3152,8 +3074,8 @@ Cohesion: 0.13
 Nodes (14): description, label, options, placeholder, value, body, attributes, id (+6 more)
 
 ### Community 541 - ".agents/skills/awesome-rea/tests/test_discovery_site.py"
-Cohesion: 0.16
-Nodes (3): queue_root(), QueueTest, sample_queue()
+Cohesion: 0.08
+Nodes (13): MainFeedTest, queue_root(), QueueTest, sample_queue(), FeedTests, paper(), resource(), site() (+5 more)
 
 ### Community 542 - ".agents/skills/awesome-rea/scripts/review_disclaimers.py"
 Cohesion: 0.18
@@ -3176,7 +3098,7 @@ Cohesion: 0.18
 Nodes (3): FormChildren, media_block(), PhonePaperFilterTests
 
 ### Community 548 - ".agents/skills/awesome-rea/tests/test_readme_case_methods.py"
-Cohesion: 0.31
+Cohesion: 0.36
 Nodes (3): case(), ReadmeCaseMethodTests, tool()
 
 ### Community 550 - "extract-colors.cjs"
@@ -3212,7 +3134,7 @@ Cohesion: 0.18
 Nodes (3): FormChildren, media_block(), PhonePaperFilterTests
 
 ### Community 560 - "triad_harness_bundle/skills/awesome-rea/tests/test_locale_fingerprints.py"
-Cohesion: 0.20
+Cohesion: 0.29
 Nodes (4): bound(), check(), document(), LocaleFingerprintTests
 
 ### Community 561 - "attributes"
@@ -3223,10 +3145,6 @@ Nodes (14): description, label, options, placeholder, value, body, attributes, i
 Cohesion: 0.13
 Nodes (14): description, label, options, placeholder, value, body, attributes, id (+6 more)
 
-### Community 563 - "triad_harness_bundle/skills/awesome-rea/scripts/private_scan_worker.py"
-Cohesion: 0.20
-Nodes (7): git_value(), main(), require_tracked_bytes(), run_worker(), validate_config(), ActionsAPI, NoRedirect
-
 ### Community 564 - "github_lead"
 Cohesion: 0.23
 Nodes (7): BatchValidationTest, github_lead(), LayersAndExportTest, make_batch(), SelectionTest, source_results(), web_lead()
@@ -3236,32 +3154,32 @@ Cohesion: 0.14
 Nodes (15): core/button, color, border, shadow, spacing, typography, variations, shadow (+7 more)
 
 ### Community 567 - "letterSpacing"
-Cohesion: 0.17
-Nodes (15): core/code, core/loginout, core/site-title, typography, typography, typography, typography, h5 (+7 more)
+Cohesion: 0.25
+Nodes (9): core/loginout, typography, h5, h6, typography, typography, elements, fontSize (+1 more)
 
 ### Community 568 - "button"
 Cohesion: 0.17
 Nodes (15): color, radius, :active, border, color, :focus, :hover, typography (+7 more)
 
 ### Community 569 - "fontSize"
-Cohesion: 0.18
-Nodes (15): core/quote, core/site-title, typography, elements, typography, typography, cite, typography (+7 more)
+Cohesion: 0.24
+Nodes (12): core/quote, typography, elements, typography, cite, typography, typography, typography (+4 more)
 
 ### Community 570 - "elements"
-Cohesion: 0.17
-Nodes (15): typography, h1, h2, h3, h4, h5, h6, heading (+7 more)
+Cohesion: 0.14
+Nodes (18): core/site-title, typography, typography, h1, h2, h3, h4, h5 (+10 more)
 
 ### Community 571 - "button"
 Cohesion: 0.15
 Nodes (15): radius, border, color, :focus, :hover, :visited, gradient, button (+7 more)
 
 ### Community 572 - "text"
-Cohesion: 0.21
+Cohesion: 0.20
 Nodes (15): color, radius, :active, border, color, :focus, :hover, :visited (+7 more)
 
 ### Community 573 - "fontWeight"
-Cohesion: 0.14
-Nodes (15): core/post-date, core/query-pagination, core/site-title, elements, typography, typography, typography, elements (+7 more)
+Cohesion: 0.25
+Nodes (8): core/post-date, core/query-pagination, elements, typography, typography, elements, typography, fontWeight
 
 ### Community 574 - "body"
 Cohesion: 0.14
@@ -3271,13 +3189,13 @@ Nodes (13): description, label, options, value, body, attributes, id, type (+5 m
 Cohesion: 0.21
 Nodes (14): steps, ALL_SOURCES, COLLECT_RESULT, DEFAULT_BRANCH, GH_TOKEN, INGEST_RESULT, steps, steps (+6 more)
 
-### Community 576 - ".agents/skills/awesome-rea/scripts/merge_pr.py"
-Cohesion: 0.21
-Nodes (5): check_state(), guard(), main(), mergeable_pull(), Refused
-
-### Community 577 - "social_cards.py"
+### Community 576 - "social_cards.py"
 Cohesion: 0.16
 Nodes (7): card_slug(), write_card(), _alt(), _card_key(), _cards(), write_social_cards(), page()
+
+### Community 577 - "elements"
+Cohesion: 0.25
+Nodes (9): h4, h5, heading, typography, typography, color, typography, elements (+1 more)
 
 ### Community 580 - ".agents/skills/awesome-rea/tests/test_locale_review_inputs.py"
 Cohesion: 0.36
@@ -3286,6 +3204,10 @@ Nodes (3): candidate(), LocaleReviewInputTests, record()
 ### Community 582 - "validate-asset.cjs"
 Cohesion: 0.25
 Nodes (13): checkManifest(), formatBytes(), formatOutput(), fs, main(), parseFilename(), path, RULES (+5 more)
+
+### Community 583 - "ShadcnInstaller"
+Cohesion: 0.06
+Nodes (3): main(), ShadcnInstaller, TestShadcnInstaller
 
 ### Community 586 - "triad_harness_bundle/skills/awesome-rea/tests/test_locale_review_inputs.py"
 Cohesion: 0.36
@@ -3299,9 +3221,9 @@ Nodes (7): _count(), facet(), option(), in_listing_order(), in_section_order(), 
 Cohesion: 0.21
 Nodes (5): check_state(), guard(), main(), mergeable_pull(), Refused
 
-### Community 591 - "CameraCaptureSession"
-Cohesion: 0.20
-Nodes (3): StateCallback, StateCallback, StateCallback
+### Community 591 - ".agents/skills/awesome-rea/tests/test_agent_validators.py"
+Cohesion: 0.14
+Nodes (4): HeaderValidatorTests, LlmsValidatorTests, page(), TwinValidatorTests
 
 ### Community 592 - "alt1"
 Cohesion: 0.27
@@ -3311,13 +3233,9 @@ Nodes (14): alt1, alt2, alt3, alt4, boris, alternatives, current_selection, name
 Cohesion: 0.14
 Nodes (14): description, type, description, type, class, description, standard, standard_data (+6 more)
 
-### Community 594 - "apiGet"
-Cohesion: 0.18
-Nodes (13): apiGet(), copyExistingBaseJson(), deleteVoice(), loadKeywordSuggestions(), loadModalBrief(), loadModalPassport(), loadVoiceIntoEditor(), loadVoices() (+5 more)
-
-### Community 595 - "xiaomi_edge_node.py"
-Cohesion: 0.30
-Nodes (7): EdgeRequestHandler, execute_local_tool(), get_battery_telemetry(), get_cpu_thermal(), get_ram_info(), get_uptime(), route_intent()
+### Community 594 - "os"
+Cohesion: 0.03
+Nodes (33): available(), _frame(), _pillow(), thumbnail(), BootstrapQualificationTests, apply_color(), apply_viewbox_size(), extract_svgs() (+25 more)
 
 ### Community 596 - "body"
 Cohesion: 0.14
@@ -3340,8 +3258,8 @@ Cohesion: 0.14
 Nodes (9): assert, docs, header, ids, {languageHref, initialize}, other, page, path (+1 more)
 
 ### Community 603 - "elements"
-Cohesion: 0.16
-Nodes (14): core/loginout, core/quote, core/site-tagline, typography, typography, typography, h4, h5 (+6 more)
+Cohesion: 0.22
+Nodes (9): core/loginout, core/quote, core/site-tagline, typography, typography, typography, h6, typography (+1 more)
 
 ### Community 604 - "blocks"
 Cohesion: 0.14
@@ -3364,8 +3282,8 @@ Cohesion: 0.19
 Nodes (14): core/site-title, typography, typography, h5, h6, typography, typography, styles (+6 more)
 
 ### Community 609 - "blocks"
-Cohesion: 0.14
-Nodes (14): core/code, core/navigation, core/post-terms, core/post-title, core/quote, typography, color, elements (+6 more)
+Cohesion: 0.22
+Nodes (9): core/code, core/post-author-name, core/post-terms, color, elements, color, elements, typography (+1 more)
 
 ### Community 610 - "blocks"
 Cohesion: 0.16
@@ -3376,16 +3294,16 @@ Cohesion: 0.21
 Nodes (14): color, :active, color, :focus, :hover, background, gradient, text (+6 more)
 
 ### Community 612 - "styles"
-Cohesion: 0.14
-Nodes (13): palette, contentSize, wideSize, $schema, settings, color, layout, typography (+5 more)
+Cohesion: 0.25
+Nodes (8): palette, contentSize, wideSize, settings, color, layout, typography, fontSizes
 
 ### Community 613 - "padding"
-Cohesion: 0.15
-Nodes (14): border, color, spacing, typography, :active, spacing, :active, left (+6 more)
+Cohesion: 0.25
+Nodes (8): spacing, left, bottom, left, right, top, margin, padding
 
 ### Community 614 - "elements"
-Cohesion: 0.15
-Nodes (14): typography, h1, h3, h4, h5, h6, typography, typography (+6 more)
+Cohesion: 0.11
+Nodes (20): core/query, core/site-title, typography, elements, elements, typography, h1, h2 (+12 more)
 
 ### Community 615 - "jobs"
 Cohesion: 0.15
@@ -3395,13 +3313,9 @@ Nodes (12): concurrency, cancel-in-progress, group, jobs, validate, name, permis
 Cohesion: 0.15
 Nodes (13): with, cache, cache-dependency-path, if-no-files-found, include-hidden-files, key, name, node-version (+5 more)
 
-### Community 617 - "scan_status_badge.py"
-Cohesion: 0.20
-Nodes (7): badge(), document_bytes(), last_successful_scan(), main(), parse_time(), BadgeTests, WorkflowTests
-
-### Community 618 - ".agents/skills/awesome-rea/tests/curated_sort_ui.cjs"
-Cohesion: 0.17
-Nodes (7): application(), assert, KINDS, NAMES, RANK, records(), tests
+### Community 618 - "setGlobalProvider"
+Cohesion: 0.29
+Nodes (8): addCustomOmniModel(), appendCustomModelToSelects(), loadCustomOmniModels(), setGlobalProvider(), syncModelStatusBadges(), testSelectedModel(), updateCraftsmanModel(), updateDrawerGenControlsLabel()
 
 ### Community 619 - ".agents/skills/awesome-rea/tests/match_context_ui.cjs"
 Cohesion: 0.18
@@ -3411,9 +3325,9 @@ Nodes (9): application(), assert, base, byId(), cards(), find(), RECORDS, settle
 Cohesion: 0.17
 Nodes (12): assert, context, fs, legacy, nodes, published, row, scope (+4 more)
 
-### Community 622 - ".agents/skills/awesome-rea/tests/test_backfill_added_at.py"
-Cohesion: 0.31
-Nodes (4): BackfillTest, git(), resource(), write()
+### Community 622 - "je"
+Cohesion: 0.17
+Nodes (4): je, Be(), Oe(), Uo()
 
 ### Community 624 - "PaperFileTest"
 Cohesion: 0.19
@@ -3431,37 +3345,41 @@ Nodes (7): band_labels(), band_of(), main(), read_catalogs(), review_queue(), te
 Cohesion: 0.23
 Nodes (4): legacy_snapshot(), ResumeEvidenceTests, success(), write()
 
-### Community 634 - "shutil"
-Cohesion: 0.04
-Nodes (21): digest(), fingerprinted_href(), remove_unhashed_copies(), write_fingerprinted(), test_sync_parses_bundled_starter_template(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation() (+13 more)
+### Community 634 - "read_seed_input"
+Cohesion: 0.25
+Nodes (4): curated_references(), paper_references(), read_seed_input(), tracker_references()
 
-### Community 635 - "card"
-Cohesion: 0.18
-Nodes (13): $type, $value, border, padding, shadow, border, component, card (+5 more)
+### Community 635 - "input"
+Cohesion: 0.10
+Nodes (27): $type, $value, $type, $value, bg, radius, bg, border (+19 more)
 
 ### Community 636 - "K"
-Cohesion: 0.18
-Nodes (12): be(), Ce(), Ee(), ht(), pt(), u(), Rt(), ut() (+4 more)
+Cohesion: 0.15
+Nodes (13): Ce(), Ee(), pt(), u(), Rt(), vt(), K(), Ce() (+5 more)
 
 ### Community 638 - "patch_plugin_ru.py"
-Cohesion: 0.23
-Nodes (6): is_logic_literal(), load_dict(), main(), patch(), plugin_path(), revert()
+Cohesion: 0.17
+Nodes (7): SidecarBoundaryTests, is_logic_literal(), load_dict(), main(), patch(), plugin_path(), revert()
 
-### Community 643 - "triad_harness_bundle/skills/awesome-rea/tests/test_paper_source_labels.py"
-Cohesion: 0.08
-Nodes (10): accessible_name(), evidence_link(), source_label(), paper(), PaperSourceLabelTests, source_items(), directory_topics(), load_papers() (+2 more)
+### Community 642 - "triad_harness_bundle/skills/awesome-rea/scripts/catalog.py"
+Cohesion: 0.19
+Nodes (3): load_resources(), main(), normalize_search_text()
+
+### Community 643 - "triad_harness_bundle/skills/awesome-rea/tests/test_paper_topics.py"
+Cohesion: 0.23
+Nodes (4): directory_topics(), load_papers(), PaperTopicTest, readme_topics()
 
 ### Community 648 - "triad_harness_bundle/skills/awesome-rea/tests/test_resume_evidence.py"
 Cohesion: 0.23
 Nodes (4): legacy_snapshot(), ResumeEvidenceTests, success(), write()
 
-### Community 650 - "triad_harness_bundle/skills/awesome-rea/tests/test_backfill_added_at.py"
-Cohesion: 0.31
-Nodes (4): BackfillTest, git(), resource(), write()
+### Community 650 - "build_site"
+Cohesion: 0.13
+Nodes (8): build_site(), build_staged_site(), catalog_index(), check_output_directory(), default_targets(), explorer_page(), group_for(), main()
 
 ### Community 651 - "providers"
 Cohesion: 0.15
-Nodes (13): active, api_key, base_url, name, active, base_url, name, providers (+5 more)
+Nodes (13): active, base_url, name, active, api_key, base_url, name, providers (+5 more)
 
 ### Community 652 - "triad_harness_bundle/skills/awesome-rea/tests/match_context_ui.cjs"
 Cohesion: 0.18
@@ -3492,8 +3410,8 @@ Cohesion: 0.19
 Nodes (13): color, core/post-content, core/post-title, :active, text, elements, color, elements (+5 more)
 
 ### Community 662 - "padding"
-Cohesion: 0.15
-Nodes (13): core/post-featured-image, border, spacing, bottom, left, right, top, bottom (+5 more)
+Cohesion: 0.14
+Nodes (14): core/post-featured-image, spacing, border, spacing, bottom, left, right, top (+6 more)
 
 ### Community 663 - "marigold.json"
 Cohesion: 0.15
@@ -3501,7 +3419,7 @@ Nodes (12): palette, wideSize, $schema, settings, color, layout, spacing, typogr
 
 ### Community 664 - "link"
 Cohesion: 0.19
-Nodes (13): typography, core/comment-date, elements, typography, link, typography, typography, :active (+5 more)
+Nodes (13): typography, core/comment-author-name, core/post-content, elements, elements, link, typography, typography (+5 more)
 
 ### Community 665 - "updates"
 Cohesion: 0.17
@@ -3511,21 +3429,9 @@ Nodes (11): default-days, patterns, github-actions, interval, updates, cooldown,
 Cohesion: 0.27
 Nodes (12): steps, production, runs-on, steps, timeout-minutes, if, name, run (+4 more)
 
-### Community 667 - "_document"
-Cohesion: 0.27
-Nodes (11): _asset_url(), _definitions(), _document(), _evidence_preview(), _evidence_section(), _feedback(), _link(), _paper_content() (+3 more)
-
-### Community 668 - "_resource_content"
-Cohesion: 0.17
-Nodes (7): evidence_class_badge(), _repository_row(), _requirements(), _resource_content(), _star_line(), _summary(), _tools()
-
-### Community 669 - ".agents/skills/awesome-rea/scripts/privacy_guard.py"
-Cohesion: 0.15
-Nodes (8): decoded(), default_paths(), files_under(), is_archive(), main(), separated(), text_of(), tracked_files()
-
-### Community 670 - "copy"
-Cohesion: 0.01
-Nodes (19): paper(), PaperOrderTests, curated_records(), ReconstructionPairingTests, curated_records(), RequirementListTests, github_repository(), related_entry() (+11 more)
+### Community 670 - "datetime"
+Cohesion: 0.02
+Nodes (17): inclusion_date_error(), review_date_is_future(), failure_event(), _parent(), _utc(), validate_destination(), apply_scope(), exclusion_counts() (+9 more)
 
 ### Community 671 - "generate_design_system"
 Cohesion: 0.12
@@ -3539,9 +3445,9 @@ Nodes (3): errors_for(), paper(), PaperDiagnosticsTest
 Cohesion: 0.19
 Nodes (6): chunk_standard_text(), extract_text_from_pdf(), index_pdf_document(), init_knowledge_db(), list_indexed_standards(), search_knowledge_base()
 
-### Community 682 - "topics_from_gaps.py"
-Cohesion: 0.18
-Nodes (8): estimate_priority(), is_service_title(), keywords_count_of(), main(), normalize_title(), promote(), slugify(), topic_from_competitor_title()
+### Community 682 - "render_contents"
+Cohesion: 0.29
+Nodes (4): case_groups(), collection_section(), recent_papers(), render_contents()
 
 ### Community 684 - "embed-tokens.cjs"
 Cohesion: 0.17
@@ -3575,9 +3481,9 @@ Nodes (12): items, additionalProperties, minLength, required, type, sources, too
 Cohesion: 0.18
 Nodes (12): applySelectedTemplate(), cancelAdaptation(), discardDraft(), handleEditorInput(), insertAlloyMention(), insertLinkToEditor(), insertPracticoBlock(), loadStandardsCatalog() (+4 more)
 
-### Community 698 - "start_router.sh"
-Cohesion: 0.17
-Nodes (11): HOME, LD_LIBRARY_PATH, NODE_ID, NODE_IP, NODE_NAME, PATH, PORT, PREFIX (+3 more)
+### Community 698 - "render_papers"
+Cohesion: 0.29
+Nodes (4): heading_anchor(), item(), render_paper_file(), render_papers()
 
 ### Community 699 - "is_wp_error"
 Cohesion: 0.17
@@ -3652,16 +3558,16 @@ Cohesion: 0.17
 Nodes (12): core/post-content, core/post-date, core/post-terms, elements, elements, elements, elements, link (+4 more)
 
 ### Community 722 - "elements"
-Cohesion: 0.24
-Nodes (12): border, typography, button, h6, heading, typography, typography, typography (+4 more)
+Cohesion: 0.21
+Nodes (14): border, typography, button, h6, heading, typography, typography, typography (+6 more)
 
 ### Community 723 - "canary.json"
 Cohesion: 0.17
 Nodes (11): duotone, palette, wideSize, $schema, settings, color, layout, typography (+3 more)
 
 ### Community 724 - "margin"
-Cohesion: 0.17
-Nodes (12): core/comments-pagination, core/comments-title, core/post-title, elements, spacing, spacing, typography, elements (+4 more)
+Cohesion: 0.22
+Nodes (9): core/comments-pagination, core/post-title, elements, spacing, elements, spacing, bottom, top (+1 more)
 
 ### Community 725 - "padding"
 Cohesion: 0.17
@@ -3695,9 +3601,9 @@ Nodes (10): extractColorsFromTable(), extractCoreAttributes(), extractHexColors(
 Cohesion: 0.22
 Nodes (4): open_graph_meta(), png_size(), website_node(), website_reference()
 
-### Community 742 - "triad_harness_bundle/skills/awesome-rea/tests/test_duplicate_readmes.py"
-Cohesion: 0.33
-Nodes (3): DuplicateReadmeReportTests, fixture(), scan()
+### Community 742 - ".agents/skills/awesome-rea/scripts/locale_review_inputs.py"
+Cohesion: 0.23
+Nodes (10): digest(), git_reader(), read(), main(), numeric(), parse(), plan(), review_entry() (+2 more)
 
 ### Community 744 - "triad_harness_bundle/skills/awesome-rea/scripts/requirement_facets.py"
 Cohesion: 0.25
@@ -3710,10 +3616,6 @@ Nodes (3): APIOnlyRedirect, GitHub, is_api_origin()
 ### Community 748 - "FakeGitHub"
 Cohesion: 0.26
 Nodes (3): FakeGitHub, GuardTest, run()
-
-### Community 750 - "ye"
-Cohesion: 0.20
-Nodes (10): Ce(), Ee(), ht(), pt(), u(), Rt(), ut(), vt() (+2 more)
 
 ### Community 752 - "Hello_Customizer_Action_Links"
 Cohesion: 0.22
@@ -3744,8 +3646,8 @@ Cohesion: 0.22
 Nodes (11): color, radius, border, color, :hover, spacing, background, text (+3 more)
 
 ### Community 759 - "button"
-Cohesion: 0.25
-Nodes (11): color, :focus, :hover, spacing, :visited, background, text, button (+3 more)
+Cohesion: 0.29
+Nodes (10): color, :focus, :hover, :visited, background, text, button, color (+2 more)
 
 ### Community 760 - "elements"
 Cohesion: 0.25
@@ -3772,8 +3674,8 @@ Cohesion: 0.22
 Nodes (5): build_entry_pages(), matching_entries(), _output_path(), section_siblings(), row()
 
 ### Community 767 - ".agents/skills/awesome-rea/scripts/private_scan_worker.py"
-Cohesion: 0.20
-Nodes (7): git_value(), main(), require_tracked_bytes(), run_worker(), validate_config(), ActionsAPI, NoRedirect
+Cohesion: 0.28
+Nodes (3): ActionsAPI, NoRedirect, stream_copy()
 
 ### Community 768 - "LinkNames"
 Cohesion: 0.20
@@ -3783,21 +3685,13 @@ Nodes (3): link_destination(), LinkNames, validate_unique_link_names()
 Cohesion: 0.22
 Nodes (9): description, devDependencies, puppeteer-core@25.12.0, puppeteer-core, license, name, private, scripts (+1 more)
 
-### Community 773 - ".agents/skills/awesome-rea/tests/test_review_date_tolerance.py"
-Cohesion: 0.25
-Nodes (5): minimal_paper(), minimal_resource(), paper_errors(), resource_errors(), TestReviewDateTolerance
-
-### Community 777 - "build_site"
-Cohesion: 0.14
-Nodes (8): build_site(), build_staged_site(), catalog_index(), check_output_directory(), default_targets(), explorer_page(), group_for(), main()
+### Community 773 - "triad_harness_bundle/skills/awesome-rea/scripts/privacy_guard.py"
+Cohesion: 0.26
+Nodes (7): _character_class(), default_paths(), files_under(), main(), scan(), separated(), tracked_files()
 
 ### Community 778 - "test_forked_checks.py"
 Cohesion: 0.29
 Nodes (3): fail(), ForkedChecksTests, square()
-
-### Community 781 - "build_worklist.py"
-Cohesion: 0.29
-Nodes (11): blockers(), build(), cluster_table(), keywords_of(), links_text(), main(), next_topics(), render_csv() (+3 more)
 
 ### Community 782 - ".agents/skills/awesome-rea/tests/test_readme_paper_venue.py"
 Cohesion: 0.29
@@ -3819,25 +3713,33 @@ Nodes (9): flattenTokens(), fs, generateCSS(), generateTailwind(), main(), parse
 Cohesion: 0.20
 Nodes (10): fast, normal, slow, $type, $value, $type, $value, duration (+2 more)
 
-### Community 793 - "phone_tools.py"
-Cohesion: 0.20
-Nodes (6): dispatch_tool(), get_battery(), get_hardware_status(), search_memory(), set_torch(), toggle_torch()
+### Community 789 - "typography"
+Cohesion: 0.33
+Nodes (7): core/site-title, typography, typography, heading, typography, fontFamily, textTransform
 
-### Community 796 - "prose_only"
-Cohesion: 0.16
-Nodes (9): document_links(), fence_start(), list_item_prefix(), markdown_anchors(), mask_inline_code(), nonparagraph_block(), prose_only(), flush_paragraph() (+1 more)
+### Community 793 - "render_readme_papers"
+Cohesion: 0.33
+Nodes (3): paper_groups(), paper_section(), render_readme_papers()
+
+### Community 796 - ".agents/skills/awesome-rea/scripts/validate_schema_org.py"
+Cohesion: 0.29
+Nodes (5): block_errors(), literal_fits(), node_errors(), page_errors(), Vocabulary
 
 ### Community 799 - "triad_harness_bundle/skills/awesome-rea/tests/test_first_resource_walkthrough.py"
 Cohesion: 0.29
 Nodes (3): catalog_records(), code_blocks(), WalkthroughTests
 
 ### Community 800 - "triad_harness_bundle/skills/awesome-rea/tests/test_readme_paper_venue.py"
-Cohesion: 0.38
+Cohesion: 0.29
 Nodes (3): paper(), ReadmePaperVenueTest, visible_line()
 
 ### Community 801 - "mcp.json"
 Cohesion: 0.24
 Nodes (9): docker, node, npx, @uimax/mcp-server, docker-mcp-gateway, mcp-stack-inspire, ui-expert-mcp, uimax (+1 more)
+
+### Community 802 - "border"
+Cohesion: 0.40
+Nodes (6): :focus, border, color, spacing, typography, :focus
 
 ### Community 804 - "all_sources"
 Cohesion: 0.20
@@ -3860,8 +3762,8 @@ Cohesion: 0.20
 Nodes (3): link_destination(), LinkNames, validate_unique_link_names()
 
 ### Community 809 - "label"
-Cohesion: 0.29
-Nodes (10): compareLabels(), curatedOrder(), filtered(), label(), matches(), queryTerms(), renderCategories(), renderFacets() (+2 more)
+Cohesion: 0.33
+Nodes (9): compareLabels(), curatedOrder(), filtered(), label(), matches(), queryTerms(), renderCategories(), renderFacets() (+1 more)
 
 ### Community 810 - "triad_harness_bundle/skills/awesome-rea/tests/browser/package.json"
 Cohesion: 0.22
@@ -3883,9 +3785,9 @@ Nodes (4): directory_topics(), load_papers(), PaperTopicTest, readme_topics()
 Cohesion: 0.20
 Nodes (9): palette, $schema, settings, color, typography, title, fontFamilies, fontSizes (+1 more)
 
-### Community 822 - "styles"
-Cohesion: 0.24
-Nodes (10): core/pullquote, typography, typography, heading, typography, styles, elements, typography (+2 more)
+### Community 822 - "blocks"
+Cohesion: 0.22
+Nodes (13): core/code, core/heading, core/list, core/pullquote, typography, typography, typography, typography (+5 more)
 
 ### Community 823 - "styles/05-twilight.json"
 Cohesion: 0.20
@@ -3956,8 +3858,8 @@ Cohesion: 0.20
 Nodes (10): core/site-title, typography, typography, heading, typography, blocks, fontStyle, fontWeight (+2 more)
 
 ### Community 840 - "twentytwentythree/theme.json"
-Cohesion: 0.20
-Nodes (9): customTemplates, $schema, blockGap, styles, spacing, typography, templateParts, fontFamily (+1 more)
+Cohesion: 0.22
+Nodes (8): customTemplates, $schema, blockGap, styles, color, spacing, templateParts, version
 
 ### Community 841 - ".agents/mcp.json"
 Cohesion: 0.31
@@ -3979,9 +3881,9 @@ Nodes (9): CI_BROWSER_RESULT, CI_PRODUCTION_RESULT, CI_TEST_SHARD, CI_TEST_SHARD
 Cohesion: 0.39
 Nodes (5): exploded_view(), _line(), _plate(), _poly(), _pt()
 
-### Community 846 - "preview_thumbs.py"
-Cohesion: 0.31
-Nodes (4): available(), _frame(), _pillow(), thumbnail()
+### Community 846 - "anthropic"
+Cohesion: 0.40
+Nodes (5): active, api_key, base_url, name, anthropic
 
 ### Community 847 - "normalizeSearchText"
 Cohesion: 0.33
@@ -3990,10 +3892,6 @@ Nodes (9): canonicalTopic(), githubRepo(), matchExcerpt(), matchHint(), normaliz
 ### Community 848 - ".agents/skills/awesome-rea/tests/awesome-lint/package.json"
 Cohesion: 0.25
 Nodes (8): description, devDependencies, awesome-lint@2.2.1, awesome-lint, license, name, private, type
-
-### Community 850 - "triad_harness_bundle/skills/awesome-rea/scripts/privacy_guard.py"
-Cohesion: 0.26
-Nodes (7): _character_class(), default_paths(), files_under(), main(), scan(), separated(), tracked_files()
 
 ### Community 866 - "main"
 Cohesion: 0.17
@@ -4004,28 +3902,20 @@ Cohesion: 0.33
 Nodes (3): correct_document(), PaperGroupTests, section()
 
 ### Community 869 - "design_system.py"
-Cohesion: 0.02
-Nodes (34): SchemaCheckTests, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), detect_domain() (+26 more)
+Cohesion: 0.03
+Nodes (26): SchemaCheckTests, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), detect_domain() (+18 more)
 
-### Community 871 - ".agents/skills/awesome-rea/scripts/artifact_links.py"
-Cohesion: 0.38
-Nodes (3): github_repository(), related_entry(), with_artifact_links()
-
-### Community 872 - ".agents/skills/awesome-rea/tests/test_readme_agent_cross_reference.py"
-Cohesion: 0.24
-Nodes (4): AgentCrossReferenceTest, agents_section(), is_agent_integration(), resource()
+### Community 882 - "PageResources"
+Cohesion: 0.17
+Nodes (5): PageResources, parse_built_files(), _parse_file(), parse_once(), validate_catalog_preload()
 
 ### Community 883 - "triad_harness_bundle/skills/awesome-rea/scripts/site_footer.py"
 Cohesion: 0.31
 Nodes (4): download_label(), download_link(), footer_downloads(), site_footer()
 
-### Community 884 - "cartridge_vault.sh"
-Cohesion: 0.64
-Nodes (8): activate_vault(), download_cloud(), generate_manifest(), get_active_tag(), install_zip(), list_vault(), prune_vault(), cartridge_vault.sh script
-
-### Community 885 - "ingest_docs.py"
-Cohesion: 0.33
-Nodes (4): clean_html(), extract_text_from_pdf(), main(), process_file()
+### Community 885 - "triad_harness_bundle/skills/awesome-rea/scripts/catalog.py"
+Cohesion: 0.20
+Nodes (3): load_resources(), main(), normalize_search_text()
 
 ### Community 886 - "theme4/assets/js/main.js"
 Cohesion: 0.28
@@ -4055,9 +3945,9 @@ Nodes (5): exploded_view(), _line(), _plate(), _poly(), _pt()
 Cohesion: 0.25
 Nodes (8): description, devDependencies, awesome-lint@2.2.1, awesome-lint, license, name, private, type
 
-### Community 894 - "triad_harness_bundle/skills/awesome-rea/tests/test_readme_agent_cross_reference.py"
-Cohesion: 0.24
-Nodes (4): AgentCrossReferenceTest, agents_section(), is_agent_integration(), resource()
+### Community 894 - "core/quote"
+Cohesion: 0.67
+Nodes (3): core/quote, width, border
 
 ### Community 902 - "hello-elementor-child/assets/js/main.js"
 Cohesion: 0.28
@@ -4068,8 +3958,8 @@ Cohesion: 0.28
 Nodes (4): closeSearchPopover(), filterHomeGrid(), openSearchPopover(), renderHeaderDropdown()
 
 ### Community 904 - "blocks"
-Cohesion: 0.25
-Nodes (9): core/heading, core/list, core/post-terms, core/quote, typography, typography, typography, blocks (+1 more)
+Cohesion: 0.40
+Nodes (5): core/post-terms, core/quote, typography, typography, fontWeight
 
 ### Community 905 - "padding"
 Cohesion: 0.22
@@ -4155,21 +4045,13 @@ Nodes (8): with, if-no-files-found, include-hidden-files, name, path, persist-cr
 Cohesion: 0.29
 Nodes (4): definition(), browse_path(), build_browse_pages(), category_document()
 
-### Community 926 - "entry_path"
-Cohesion: 0.25
-Nodes (5): entry_path(), feedback_urls(), _related_entries(), _section_links(), _text()
-
 ### Community 928 - "triad_harness_bundle/skills/awesome-rea/tests/test_paper_groups.py"
 Cohesion: 0.33
 Nodes (3): correct_document(), PaperGroupTests, section()
 
-### Community 929 - "run_pipeline.py"
-Cohesion: 0.30
-Nodes (9): find_article_file(), get_topic_data(), main(), step_approve(), step_prompt_reviewer(), step_prompt_writer(), step_research(), step_score() (+1 more)
-
-### Community 938 - ".do_POST"
-Cohesion: 0.21
-Nodes (6): add_log(), detect_domain(), get_kb_context(), http_json(), MasterGatewayHandler, web_search_ddg()
+### Community 929 - "build_db_plan"
+Cohesion: 0.16
+Nodes (9): competitor_hits_from_raw(), compute(), main(), score_cluster(), score_coverage(), score_gap(), score_keywords(), score_links() (+1 more)
 
 ### Community 947 - "bobr"
 Cohesion: 0.25
@@ -4190,30 +4072,6 @@ Nodes (8): raccoon, auto_failover, fallback_1, fallback_2, name, primary, role, 
 ### Community 951 - "soroka"
 Cohesion: 0.25
 Nodes (8): soroka, auto_failover, fallback_1, fallback_2, name, primary, role, status
-
-### Community 952 - "start_brain.sh"
-Cohesion: 0.25
-Nodes (7): GGML_OPENMP, HOME, LD_LIBRARY_PATH, OMP_NUM_THREADS, PATH, PREFIX, start_brain.sh script
-
-### Community 953 - "start_brain_v5_2.sh"
-Cohesion: 0.25
-Nodes (7): GGML_OPENMP, HOME, LD_LIBRARY_PATH, OMP_NUM_THREADS, PATH, PREFIX, start_brain_v5_2.sh script
-
-### Community 954 - "start_brain_mi10t_v2.sh"
-Cohesion: 0.25
-Nodes (7): GGML_OPENMP, HOME, LD_LIBRARY_PATH, OMP_NUM_THREADS, PATH, PREFIX, start_brain_mi10t_v2.sh script
-
-### Community 955 - "stube_watchdog.sh"
-Cohesion: 0.61
-Nodes (7): apply_tcp_tuning(), check_health(), is_ciadpi_running(), is_stube_focused(), stube_watchdog.sh script, start_ciadpi(), stop_ciadpi()
-
-### Community 957 - "triad_harness_bundle/skills/awesome-rea/scripts/build_manifest.py"
-Cohesion: 0.27
-Nodes (6): collect_manifest(), html_digest(), manifest_bytes(), read_build_manifest(), without_star_counts(), write_build_manifest()
-
-### Community 958 - "pingClusterNodes"
-Cohesion: 0.29
-Nodes (7): fetchRoutingConfig(), openRoutingModal(), pingClusterNodes(), restoreAllNodes(), saveRoutingYaml(), simulateNodeFailure(), updateClusterHealthCards()
 
 ### Community 959 - "theme4/includes/search-modal.php"
 Cohesion: 0.46
@@ -4247,10 +4105,6 @@ Nodes (8): steps, steps, if, name, run, uses, steps, steps
 Cohesion: 0.25
 Nodes (8): unit, shard, fail-fast, matrix, runs-on, steps, strategy, timeout-minutes
 
-### Community 967 - "argus_bench.c"
-Cohesion: 0.22
-Nodes (3): get_time_sec(), main(), print_cpu_topology()
-
 ### Community 969 - "validate_case_coverage"
 Cohesion: 0.29
 Nodes (7): coverage_counts(), validate_case_coverage(), day(), fail(), fields(), text(), urls()
@@ -4280,8 +4134,8 @@ Cohesion: 0.25
 Nodes (8): core/group, core/site-title, color, style, width, border, border, elements
 
 ### Community 983 - "settings"
-Cohesion: 0.25
-Nodes (8): duotone, palette, contentSize, settings, color, layout, typography, fontSizes
+Cohesion: 0.17
+Nodes (11): duotone, palette, contentSize, $schema, settings, color, layout, typography (+3 more)
 
 ### Community 984 - "padding"
 Cohesion: 0.25
@@ -4296,8 +4150,8 @@ Cohesion: 0.29
 Nodes (8): :hover, border, color, spacing, typography, :hover, typography, textDecoration
 
 ### Community 987 - "core/pullquote"
-Cohesion: 0.25
-Nodes (8): core/pullquote, style, width, border, elements, spacing, elements, cite
+Cohesion: 0.13
+Nodes (15): core/pullquote, style, width, typography, border, elements, spacing, elements (+7 more)
 
 ### Community 988 - "report"
 Cohesion: 0.29
@@ -4396,8 +4250,8 @@ Cohesion: 0.29
 Nodes (7): core/site-title, elements, typography, typography, fontStyle, fontWeight, textDecoration
 
 ### Community 1030 - "fontFamily"
-Cohesion: 0.29
-Nodes (7): typography, cite, heading, color, typography, typography, fontFamily
+Cohesion: 0.15
+Nodes (12): typography, cite, heading, color, typography, $schema, styles, spacing (+4 more)
 
 ### Community 1031 - "contact_links"
 Cohesion: 0.33
@@ -4439,50 +4293,6 @@ Nodes (6): rocky, alternatives, current_selection, name, primary, role
 Cohesion: 0.33
 Nodes (6): woody, alternatives, current_selection, name, primary, role
 
-### Community 1047 - "build_llamacpp.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, build_llamacpp.sh script
-
-### Community 1048 - "build_targets.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, build_targets.sh script
-
-### Community 1049 - "SolderCam-Pro-local/cartridges/manifest.json"
-Cohesion: 0.33
-Nodes (5): active_tag, cartridges, quota_max_mb, quota_percent, quota_used_mb
-
-### Community 1050 - "install_cluster_pkgs.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, install_cluster_pkgs.sh script
-
-### Community 1052 - "start_melvin.sh"
-Cohesion: 0.33
-Nodes (5): OMP_NUM_THREADS, OMP_WAIT_POLICY, OPENBLAS_NUM_THREADS, PROOT_TMP_DIR, start_melvin.sh script
-
-### Community 1054 - "run_router.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, run_router.sh script
-
-### Community 1055 - "start_router_mi10t.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, start_router_mi10t.sh script
-
-### Community 1056 - "start_brain_mi10t.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, start_brain_mi10t.sh script
-
-### Community 1057 - "temp_start_brain.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, temp_start_brain.sh script
-
-### Community 1058 - "upgrade_termux.sh"
-Cohesion: 0.33
-Nodes (5): HOME, LD_LIBRARY_PATH, PATH, PREFIX, upgrade_termux.sh script
-
-### Community 1059 - "SolderCam-Pro-local/web_ui/cartridges/manifest.json"
-Cohesion: 0.33
-Nodes (5): active_tag, cartridges, quota_max_mb, quota_percent, quota_used_mb
-
 ### Community 1062 - "contact_links"
 Cohesion: 0.33
 Nodes (5): blank_issues_enabled, contact_links, about, name, url
@@ -4522,10 +4332,6 @@ Nodes (5): $schema, styles, elements, title, version
 ### Community 1077 - "elements"
 Cohesion: 0.33
 Nodes (6): core/query, elements, h3, color, typography, fontWeight
-
-### Community 1078 - "block-out.json"
-Cohesion: 0.33
-Nodes (5): $schema, styles, typography, title, version
 
 ### Community 1079 - "border"
 Cohesion: 0.33
@@ -4571,10 +4377,6 @@ Nodes (5): active, api_key, base_url, name, gemini
 Cohesion: 0.40
 Nodes (5): node1_brain, node2_reflex, node3_gateway, omniroute, nodes
 
-### Community 1093 - "openrouter"
-Cohesion: 0.40
-Nodes (5): active, api_key, base_url, name, openrouter
-
 ### Community 1094 - "excerpt"
 Cohesion: 0.40
 Nodes (5): description, maxLength, minLength, type, excerpt
@@ -4582,18 +4384,6 @@ Nodes (5): description, maxLength, minLength, type, excerpt
 ### Community 1095 - "title"
 Cohesion: 0.40
 Nodes (5): title, description, maxLength, minLength, type
-
-### Community 1096 - "interface"
-Cohesion: 0.40
-Nodes (4): interface, default_prompt, display_name, short_description
-
-### Community 1097 - "interface"
-Cohesion: 0.40
-Nodes (4): interface, default_prompt, display_name, short_description
-
-### Community 1098 - "run_bench.sh"
-Cohesion: 0.40
-Nodes (4): HOME, LD_LIBRARY_PATH, PATH, run_bench.sh script
 
 ### Community 1100 - "theme4/assets/js/flux-calc.js"
 Cohesion: 0.60
@@ -4636,8 +4426,8 @@ Cohesion: 0.50
 Nodes (3): handleAnswer(), quizQuestions, renderQuestion()
 
 ### Community 1118 - "styles"
-Cohesion: 0.40
-Nodes (5): heading, color, styles, color, elements
+Cohesion: 0.33
+Nodes (6): heading, color, typography, styles, color, elements
 
 ### Community 1119 - "styles"
 Cohesion: 0.40
@@ -4691,26 +4481,6 @@ Nodes (4): slug, description, pattern, type
 Cohesion: 0.50
 Nodes (4): tags, minItems, type, uniqueItems
 
-### Community 1134 - "alpine_python.sh"
-Cohesion: 0.50
-Nodes (3): LD_LIBRARY_PATH, PATH, alpine_python.sh script
-
-### Community 1135 - "download_models.sh"
-Cohesion: 0.50
-Nodes (3): HOME, PATH, download_models.sh script
-
-### Community 1136 - "resume_dl.sh"
-Cohesion: 0.50
-Nodes (3): HOME, PATH, resume_dl.sh script
-
-### Community 1137 - "scripts/battery_guard_24x7.sh"
-Cohesion: 0.67
-Nodes (3): HOME, set_charging(), battery_guard_24x7.sh script
-
-### Community 1138 - "thermal_guard.sh"
-Cohesion: 0.83
-Nodes (3): maxtemp(), setcap(), thermal_guard.sh script
-
 ### Community 1140 - "theme4/includes/cookie-banner.php"
 Cohesion: 0.83
 Nodes (3): acceptCookie(), dismissCookie(), hideBanner()
@@ -4718,6 +4488,10 @@ Nodes (3): acceptCookie(), dismissCookie(), hideBanner()
 ### Community 1141 - "triad_harness_bundle/skills/awesome-rea/site/language-fragment.js"
 Cohesion: 0.67
 Nodes (3): initialize(), update(), languageHref()
+
+### Community 1144 - "triad_harness_bundle/skills/awesome-rea/scripts/validate_schema_org.py"
+Cohesion: 0.29
+Nodes (5): block_errors(), literal_fits(), node_errors(), page_errors(), Vocabulary
 
 ### Community 1145 - "core/site-title"
 Cohesion: 0.50
@@ -4743,9 +4517,37 @@ Nodes (4): spacing, bottom, top, margin
 Cohesion: 0.67
 Nodes (3): runs-on, timeout-minutes, browser
 
-### Community 1533 - "github_api_fetch"
-Cohesion: 0.11
-Nodes (10): _AuthStrippingRedirect, cached(), fetch_page(), github_api_fetch(), gitlab_api_fetch(), HttpClient, now_utc(), retry_seconds() (+2 more)
+### Community 1253 - "record_problems"
+Cohesion: 0.24
+Nodes (6): data_asset_query_match(), privacy_detector(), protected_identifier(), record_problems(), select_records(), strong_topics()
+
+### Community 1254 - "triad_harness_bundle/skills/awesome-rea/tests/test_pacm_venue.py"
+Cohesion: 0.22
+Nodes (3): journal_field(), JournalTitleTests, PacmRecordTests
+
+### Community 1256 - "read_sitemaps"
+Cohesion: 0.28
+Nodes (4): read_sitemaps(), sitemap_files(), sitemap_urls(), main()
+
+### Community 1261 - "read_sitemaps"
+Cohesion: 0.28
+Nodes (4): read_sitemaps(), sitemap_files(), sitemap_urls(), main()
+
+### Community 1264 - "build_dashboard.py"
+Cohesion: 0.43
+Nodes (6): avatar_svg(), build_html(), esc(), load_all_scores(), main(), short()
+
+### Community 1531 - ".agents/skills/awesome-rea/scripts/artifact_links.py"
+Cohesion: 0.38
+Nodes (3): github_repository(), related_entry(), with_artifact_links()
+
+### Community 1533 - "DuplicateReadmeReportTests"
+Cohesion: 0.33
+Nodes (3): DuplicateReadmeReportTests, fixture(), scan()
+
+### Community 1534 - "report"
+Cohesion: 0.40
+Nodes (5): main(), report(), tracker_body(), tracker_marker(), tracker_state()
 
 ### Community 1546 - "triad_harness_bundle/skills/awesome-rea/tests/test_paper_form_fields.py"
 Cohesion: 0.33
@@ -4759,53 +4561,57 @@ Nodes (3): case(), ReadmeCaseMethodTests, tool()
 Cohesion: 0.25
 Nodes (4): curated_references(), paper_references(), read_seed_input(), tracker_references()
 
-### Community 1560 - "build_dashboard.py"
-Cohesion: 0.43
-Nodes (6): avatar_svg(), build_html(), esc(), load_all_scores(), main(), short()
-
 ### Community 1564 - "triad_harness_bundle/skills/awesome-rea/tests/unit_shards.py"
 Cohesion: 0.43
 Nodes (5): cases(), group_key(), main(), plan(), require()
 
+### Community 1568 - "hashlib"
+Cohesion: 0.02
+Nodes (55): digest(), fingerprinted_href(), remove_unhashed_copies(), write_fingerprinted(), collect_manifest(), html_digest(), manifest_bytes(), read_build_manifest() (+47 more)
+
 ### Community 1572 - "validate_site"
-Cohesion: 0.33
-Nodes (3): defined_ids(), nodes(), validate_site()
+Cohesion: 0.18
+Nodes (4): _Blocks, defined_ids(), nodes(), validate_site()
 
 ### Community 1575 - "withdrawn_redirect_rules"
 Cohesion: 0.33
 Nodes (3): withdrawn_listing(), withdrawn_redirect_rules(), write_withdrawn_redirects()
 
-### Community 1604 - "validate_scan_chronology"
-Cohesion: 0.67
-Nodes (3): validate_scan_chronology(), recorded(), time_of()
+### Community 1602 - "main"
+Cohesion: 0.12
+Nodes (14): evidence_pin_warnings(), main(), missing_method_warnings(), nonempty_string(), normalized_url(), public_https_error(), requirement_budget_warning(), string_list() (+6 more)
 
-### Community 1614 - "cleanTextFromSlopUI"
-Cohesion: 0.50
-Nodes (4): cleanTextFromSlopUI(), pasteCurrentArticleIntoHumanizer(), runHumanizerAudit(), updateHumanizerCharCount()
+### Community 1603 - "validate_scan_discovery"
+Cohesion: 0.24
+Nodes (6): scan_run_entries(), validate_run_provenance(), validate_scan_discovery(), artifact_references(), github_root(), identifier_list()
+
+### Community 1614 - "switchTab"
+Cohesion: 0.11
+Nodes (20): checkPhrase(), checkTopicPhrase(), cleanTextFromSlopUI(), closeArticleDrawer(), copyDrawerTextToHumanizer(), exportSingleArticle(), openCompetitorRadarModal(), openHumanizerModal() (+12 more)
 
 ### Community 2149 - "re"
-Cohesion: 0.01
-Nodes (123): catalog_revision_warning(), is_bot(), main(), pull_request_commits(), all_values(), chinese_value(), display(), findings_for() (+115 more)
+Cohesion: 0.02
+Nodes (118): lead_queue(), is_bot(), main(), pull_request_commits(), allowed(), arxiv_listings(), candidates_from(), clean_arxiv() (+110 more)
 
 ## Knowledge Gaps
-- **2235 isolated node(s):** `DB_DATA`, `BULK_SELECTED`, `STATUS_RU`, `COLUMNS`, `SAAS_VIEW_TITLES` (+2230 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9996 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **756 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2101 isolated node(s):** `tl`, `RankMath`, `node1_brain`, `node2_reflex`, `node3_gateway` (+2096 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9606 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **780 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Lt` connect `Lt` to `sn`, `ws`?**
-  _High betweenness centrality (0.000) - this node is a cross-community bridge._
-- **What connects `DB_DATA`, `BULK_SELECTED`, `STATUS_RU` to the rest of the system?**
-  _2235 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `MainActivity.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `C()` connect `ws` to `vt`?**
-  _High betweenness centrality (0.000) - this node is a cross-community bridge._
-- **Should `BatteryDiagnosticsActivity.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.09782608695652174 - nodes in this community are weakly interconnected._
-- **Why does `vt` connect `vt` to `yt`, `sn`, `Lt`, `Ne`, `re`?**
-  _High betweenness centrality (0.000) - this node is a cross-community bridge._
+- **What connects `tl`, `RankMath`, `node1_brain` to the rest of the system?**
+  _2101 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `excel_io.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.07595628415300547 - nodes in this community are weakly interconnected._
 - **Should `three.min.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.015532206486980357 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.016670613308074827 - nodes in this community are weakly interconnected._
+- **Should `.agents/skills/awesome-rea/scripts/locale_literals.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.05782312925170068 - nodes in this community are weakly interconnected._
+- **Should `Lt` be split into smaller, more focused modules?**
+  _Cohesion score 0.023957721667645333 - nodes in this community are weakly interconnected._
+- **Should `ref_node_assert` be split into smaller, more focused modules?**
+  _Cohesion score 0.021948245495190352 - nodes in this community are weakly interconnected._
+- **Should `.agents/skills/impeccable/scripts/live-browser.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.032849409448818895 - nodes in this community are weakly interconnected._

@@ -4591,10 +4591,12 @@ export const ArticleVideo: React.FC = () => (
 
             result = {"status": "ok", "phrase": phrase, "wordstat": None, "mutagen": None, "cost": 0.0, "notes": []}
 
-            # Вордстат — всегда и бесплатно
+            # Вордстат — всегда и бесплатно (с 14-дневным SQLite-кэшем и для topRequests, и для dynamics)
             try:
                 import wordstat as ws_mod
-                cached = None if payload.get("refresh") else ws_mod.get_cached(phrase)
+                force_refresh = bool(payload.get("refresh"))
+                cached = None if force_refresh else ws_mod.get_cached(phrase)
+                raw_data = None
                 if cached:
                     ws_res = {
                         "totalCount": cached["totalCount"],
@@ -4603,42 +4605,49 @@ export const ArticleVideo: React.FC = () => (
                         "cached": True,
                         "checked_at": cached.get("checked_at"),
                     }
+                    if cached.get("trend"):
+                        ws_res["trend"] = cached["trend"]
                 else:
-                    data = ws_mod.top_requests(phrase, num_phrases=15)
-                    ws_mod.save_cache(phrase, data)
+                    raw_data = ws_mod.top_requests(phrase, num_phrases=15)
                     ws_res = {
-                        "totalCount": int(data.get("totalCount") or 0),
+                        "totalCount": int(raw_data.get("totalCount") or 0),
                         "results": [{"phrase": r.get("phrase"), "count": int(r.get("count") or 0)}
-                                    for r in (data.get("results") or [])[:6]],
+                                    for r in (raw_data.get("results") or [])[:6]],
                         "associations": [{"phrase": r.get("phrase"), "count": int(r.get("count") or 0)}
-                                         for r in (data.get("associations") or [])[:6]],
+                                         for r in (raw_data.get("associations") or [])[:6]],
                         "cached": False,
                     }
 
-                # Запрашиваем помесячную динамику и рассчитываем тренд (бесплатно)
-                try:
-                    dyn_raw = ws_mod.dynamics(phrase, period="PERIOD_MONTHLY", months_back=6)
-                    raw_points = dyn_raw.get("results") or []
-                    points = []
-                    for pt in raw_points:
-                        dt = (pt.get("date") or "")[:7]
-                        cnt = int(pt.get("count") or 0)
-                        if dt:
-                            points.append({"month": dt, "count": cnt})
-                    if len(points) >= 2:
-                        first_cnt = points[0]["count"]
-                        last_cnt = points[-1]["count"]
-                        diff_pct = round(((last_cnt - first_cnt) / max(1, first_cnt)) * 100, 1)
-                        peak = max(points, key=lambda x: x["count"])
-                        ws_res["trend"] = {
-                            "points": points,
-                            "change_pct": diff_pct,
-                            "direction": "up" if diff_pct > 5 else ("down" if diff_pct < -5 else "stable"),
-                            "peak_month": peak["month"],
-                            "peak_count": peak["count"],
-                        }
-                except Exception:
-                    pass
+                # Запрашиваем помесячную динамику только если её ещё нет в кэше (или при refresh)
+                if force_refresh or "trend" not in ws_res:
+                    try:
+                        dyn_raw = ws_mod.dynamics(phrase, period="PERIOD_MONTHLY", months_back=6)
+                        raw_points = dyn_raw.get("results") or []
+                        points = []
+                        for pt in raw_points:
+                            dt = (pt.get("date") or "")[:7]
+                            cnt = int(pt.get("count") or 0)
+                            if dt:
+                                points.append({"month": dt, "count": cnt})
+                        if len(points) >= 2:
+                            first_cnt = points[0]["count"]
+                            last_cnt = points[-1]["count"]
+                            diff_pct = round(((last_cnt - first_cnt) / max(1, first_cnt)) * 100, 1)
+                            peak = max(points, key=lambda x: x["count"])
+                            ws_res["trend"] = {
+                                "points": points,
+                                "change_pct": diff_pct,
+                                "direction": "up" if diff_pct > 5 else ("down" if diff_pct < -5 else "stable"),
+                                "peak_month": peak["month"],
+                                "peak_count": peak["count"],
+                            }
+                    except Exception:
+                        pass
+
+                if raw_data is not None:
+                    ws_mod.save_cache(phrase, raw_data, trend=ws_res.get("trend"))
+                elif ws_res.get("trend") and not (cached and cached.get("trend")):
+                    ws_mod.save_trend_cache(phrase, ws_res["trend"])
 
                 result["wordstat"] = ws_res
             except (Exception, SystemExit) as ex:  # noqa: BLE001

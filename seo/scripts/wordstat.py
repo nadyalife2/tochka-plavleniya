@@ -140,6 +140,11 @@ def dynamics(phrase: str, period: str = "PERIOD_MONTHLY", months_back: int = 6) 
 # --------------------------------------------------------------- SQLite ---
 
 
+def _normalize_phrase(phrase: str) -> str:
+    """Нормализует фразу для ключа кэша (регистр и лишние пробелы)."""
+    return " ".join((phrase or "").strip().lower().split())
+
+
 def init_cache():
     with get_connection() as conn:
         conn.execute("""
@@ -148,9 +153,15 @@ def init_cache():
                 total_count   INTEGER,
                 top_json      TEXT,
                 assoc_json    TEXT,
+                trend_json    TEXT,
                 checked_at    TEXT NOT NULL
             )
         """)
+        # Мягкая миграция для уже существующих баз без колонки trend_json
+        try:
+            conn.execute("ALTER TABLE wordstat_metrics ADD COLUMN trend_json TEXT")
+        except Exception:
+            pass
         # История: каждое измерение сохраняется отдельно, прошлые данные не затираются
         conn.execute("""
             CREATE TABLE IF NOT EXISTS wordstat_history (
@@ -164,8 +175,9 @@ def init_cache():
         conn.commit()
 
 
-def save_cache(phrase: str, data: dict):
+def save_cache(phrase: str, data: dict, trend: dict | None = None):
     init_cache()
+    norm_phrase = _normalize_phrase(phrase) or phrase.strip()
 
     def to_int(v):
         try:
@@ -179,35 +191,56 @@ def save_cache(phrase: str, data: dict):
         "results": [{"phrase": r.get("phrase"), "count": to_int(r.get("count"))} for r in results],
         "associations": [{"phrase": r.get("phrase"), "count": to_int(r.get("count"))} for r in assoc],
     }
+    trend_str = json.dumps(trend, ensure_ascii=False) if trend is not None else None
     now_str = datetime.now().isoformat(timespec="seconds")
     with get_connection() as conn:
         conn.execute("""
-            INSERT INTO wordstat_metrics (phrase, total_count, top_json, assoc_json, checked_at)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO wordstat_metrics (phrase, total_count, top_json, assoc_json, trend_json, checked_at)
+            VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT(phrase) DO UPDATE SET
                 total_count = excluded.total_count,
                 top_json = excluded.top_json,
                 assoc_json = excluded.assoc_json,
+                trend_json = COALESCE(excluded.trend_json, wordstat_metrics.trend_json),
                 checked_at = excluded.checked_at
         """, (
-            phrase,
+            norm_phrase,
             to_int(data.get("totalCount")),
             json.dumps(serializable["results"], ensure_ascii=False),
             json.dumps(serializable["associations"], ensure_ascii=False),
+            trend_str,
             now_str,
         ))
         # История: прошлые значения сохраняются навсегда
         conn.execute(
             "INSERT INTO wordstat_history (phrase, total_count, checked_at) VALUES (?, ?, ?)",
-            (phrase, to_int(data.get("totalCount")), now_str),
+            (norm_phrase, to_int(data.get("totalCount")), now_str),
+        )
+        conn.commit()
+
+
+def save_trend_cache(phrase: str, trend: dict):
+    """Сохраняет тренд динамики для уже закэшированной фразы."""
+    if not trend:
+        return
+    init_cache()
+    norm_phrase = _normalize_phrase(phrase) or phrase.strip()
+    trend_str = json.dumps(trend, ensure_ascii=False)
+    with get_connection() as conn:
+        conn.execute(
+            "UPDATE wordstat_metrics SET trend_json = ? WHERE phrase = ? OR phrase = ?",
+            (trend_str, norm_phrase, phrase.strip()),
         )
         conn.commit()
 
 
 def get_cached(phrase: str, max_age_days: int = CACHE_DAYS) -> dict | None:
     init_cache()
+    norm_phrase = _normalize_phrase(phrase) or phrase.strip()
     with get_connection() as conn:
-        row = conn.execute("SELECT * FROM wordstat_metrics WHERE phrase = ?", (phrase,)).fetchone()
+        row = conn.execute("SELECT * FROM wordstat_metrics WHERE phrase = ?", (norm_phrase,)).fetchone()
+        if not row and norm_phrase != phrase.strip():
+            row = conn.execute("SELECT * FROM wordstat_metrics WHERE phrase = ?", (phrase.strip(),)).fetchone()
     if not row:
         return None
     try:
@@ -216,10 +249,12 @@ def get_cached(phrase: str, max_age_days: int = CACHE_DAYS) -> dict | None:
         return None
     if datetime.now() - checked > timedelta(days=max_age_days):
         return None
+    trend_raw = row["trend_json"] if "trend_json" in row.keys() else None
     return {
         "totalCount": row["total_count"],
         "results": json.loads(row["top_json"] or "[]"),
         "associations": json.loads(row["assoc_json"] or "[]"),
+        "trend": json.loads(trend_raw) if trend_raw else None,
         "checked_at": row["checked_at"],
         "cached": True,
     }
