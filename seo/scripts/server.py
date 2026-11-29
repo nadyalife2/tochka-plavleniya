@@ -2874,7 +2874,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "words": words,
                         "score": sc,
                         "first_paragraph": first_p[:280] + ("..." if len(first_p) > 280 else ""),
-                        "author": res.get("model_used") or f"Агент 02 ({v_key})",
+                        "author": res.get("model") or res.get("model_used") or f"Агент 02 ({v_key})",
                     }
                 except Exception as ex:
                     return {

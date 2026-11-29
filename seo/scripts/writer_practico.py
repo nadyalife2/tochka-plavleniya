@@ -701,13 +701,17 @@ def write_article_for_topic(topic_id: int | str, voice: str = "practico", provid
     def try_omniroute() -> str | None:
         nonlocal model_used
         target_m = omni_model or "auto/thinking"
-        print(f"   (Пробую шлюз OmniRoute :20128 · модель {target_m})...", flush=True)
-        text = call_omniroute(user_prompt, system_prompt, model=target_m)
-        if text:
-            model_used = f"OmniRoute ({target_m}), {voice_name}"
-        else:
-            print(f"   (OmniRoute шлюз :20128 или модель {target_m} не ответили)...", flush=True)
-        return text
+        fallbacks = [target_m, "gemini/gemini-4-argon", "gemini/gemini-3.1-pro-preview", "antigravity/gemini-3.8-flash-high"]
+        seen_m = set()
+        queue = [m for m in fallbacks if m and not (m in seen_m or seen_m.add(m))]
+        for m_id in queue:
+            print(f"   (Пробую шлюз OmniRoute :20128 · модель {m_id})...", flush=True)
+            text = call_omniroute(user_prompt, system_prompt, model=m_id)
+            if text and len(text.strip()) >= 1500:
+                model_used = f"OmniRoute ({m_id}), {voice_name}"
+                return text
+            print(f"   (Модель {m_id} не ответила / 429 — пробую резерв OmniRoute)...", flush=True)
+        return None
 
     def try_claude() -> str | None:
         nonlocal model_used
