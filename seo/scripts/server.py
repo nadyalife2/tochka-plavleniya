@@ -2007,6 +2007,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         static_file = None
         if path in ("/", "/index.html"):
             static_file = DASHBOARD_DIR / "index.html"
+        elif path.startswith("/out/video/"):
+            try:
+                video_dir = (ROOT / "out" / "video").resolve()
+                candidate = (video_dir / path[len("/out/video/"):]).resolve()
+                if candidate.is_file() and str(candidate).startswith(str(video_dir)):
+                    static_file = candidate
+            except Exception:
+                static_file = None
         elif path.startswith("/"):
             try:
                 candidate = (DASHBOARD_DIR / path.lstrip("/")).resolve()
@@ -2028,6 +2036,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 ".jpeg": "image/jpeg",
                 ".svg": "image/svg+xml",
                 ".ico": "image/x-icon",
+                ".mp4": "video/mp4",
+                ".webm": "video/webm",
             }
             ctype = mime_map.get(suffix, "application/octet-stream")
             self.send_response(200)
@@ -2947,37 +2957,42 @@ class DashboardHandler(BaseHTTPRequestHandler):
             })
             return
 
-        # 1.8.2a. Локальная RAG-сверка стандартов и сплавов (NODE-2 RAG + Triad-Omni)
+        # 1.8.2a. Локальная RAG-сверка стандартов и сплавов (NODE-2 RAG + Triad-Omni опционально)
         if path == "/api/topics/verify-standards":
             article_text = (payload.get("text") or "").strip()
             if not article_text:
                 self.send_json({"status": "error", "message": "Передайте текст статьи для сверки"}, 400)
                 return
             from standards_rag import verify_text_against_standards
-            from writer_practico import call_triad_omni
 
             rag = verify_text_against_standards(article_text)
-            sys_rag = (
-                "Ты — контролёр ОТК (NODE-2 RAG). Проверь температуры, марки сплавов, классы флюсов и ссылки на стандарты в статье "
-                "строго по выжимке из локальной базы стандартов. Не выдумывай цифры. Если расхождений нет — напиши 1 строкой "
-                "«Расхождений с базой стандартов не найдено.»; если есть ошибки — перечисли их кратко по пунктам."
-            )
-            usr_rag = (
-                f"СВОДКА БАЗЫ СТАНДАРТОВ (seo/data/standards/):\n{rag.get('summary', '')}\n\n"
-                f"ТЕКСТ СТАТЬИ (до 2800 зн.):\n{article_text[:2800]}"
-            )
-            agent_reply = None
-            try:
-                agent_reply = call_triad_omni(usr_rag, sys_rag, min_chars=5, timeout=25.0, fast_qa=True)
-            except Exception:
+            use_llm = bool(payload.get("use_llm"))
+            if use_llm:
+                import re as _re
+                from writer_practico import call_triad_omni
+                num_lines = [
+                    ln.strip() for ln in article_text.splitlines()
+                    if _re.search(r"(?:ГОСТ|IPC|ПОС-|Sn\d|Pb\d|°C|\d+\s*град)", ln, flags=_re.IGNORECASE)
+                ]
+                extract = "\n".join(num_lines)[:450] or article_text[:450]
+                sys_rag = (
+                    "Ты — контролёр ОТК. Сверь цифры и стандарты строго по выжимке базы. "
+                    "Не выдумывай числа. Ответ: 1–2 строки."
+                )
+                usr_rag = f"БАЗА:\n{rag.get('summary', '')[:400]}\n\nФРАГМЕНТ:\n{extract}"
                 agent_reply = None
-
-            if agent_reply and agent_reply.strip():
-                rag["agent_verdict"] = agent_reply.strip()
-                rag["summary"] = (rag.get("summary") or "") + "\n\n🤖 Локальный агент (Triad-Omni):\n" + agent_reply.strip()
+                try:
+                    agent_reply = call_triad_omni(usr_rag, sys_rag, min_chars=5, timeout=25.0, fast_qa=True)
+                except Exception:
+                    agent_reply = None
+                if agent_reply and agent_reply.strip():
+                    rag["agent_verdict"] = agent_reply.strip()
+                    rag["summary"] = (rag.get("summary") or "") + "\n\n🤖 Локальный агент (Triad-Omni):\n" + agent_reply.strip()
+                else:
+                    rag["agent_verdict"] = None
+                    rag["summary"] = (rag.get("summary") or "") + "\n\n⚠️ Локальный агент Triad-Omni не ответил (сверка выполнена по базе seo/data/standards/)."
             else:
-                rag["agent_verdict"] = None
-                rag["summary"] = (rag.get("summary") or "") + "\n\n⚠️ Локальный агент Triad-Omni не ответил (сверка выполнена только по базе seo/data/standards/)."
+                rag["agent_verdict"] = "Детерминированная RAG-сверка (seo/data/standards/) без риска галлюцинаций 3B-модели."
 
             self.send_json({"status": "ok", "rag": rag})
             return
@@ -2992,34 +3007,52 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
 
             import re as _re
+            import humanizer_reviewer
+
+            hum = humanizer_reviewer.audit_human_style(article_text)
+            hum_score = hum.get("human_score", 0)
+            hum_cliches = [c.get("phrase") or str(c) for c in (hum.get("cliches") or [])]
+            hum_rhythm = (hum.get("rhythm") or {}).get("status", "—")
+            hum_recs = hum.get("recommendations") or []
+
             stop_phrases = [
                 "идеальный результат", "абсолютно безопасно", "проще простого",
                 "справится любой", "в заключение", "подводя итоги", "секрет мастера",
                 "в современном мире", "стоит отметить"
             ]
-            found_stops = [s for s in stop_phrases if s in article_text.lower()]
+            found_stops = sorted(set([s for s in stop_phrases if s in article_text.lower()] + hum_cliches))
             passive_hits = len(_re.findall(r"\b(?:осуществляется|является|производится|используется)\b", article_text, flags=_re.IGNORECASE))
             sents = [s.strip() for s in _re.split(r"[.!?]+", article_text) if len(s.strip()) > 10]
             avg_words = round(sum(len(s.split()) for s in sents) / max(1, len(sents)), 1)
 
-            sys_style = (
-                f"Ты — редактор проекта «Точка Плавления». Проверь текст в едином голосе автора (режим {voice}): "
-                "1) нет ли канцелярита и пассива; 2) живая ли ритмика (короткие фразы без воды); "
-                "3) нет ли пафоса, бытовых метафор («привратник», «борщ») или выдуманных историй; "
-                "4) выдержано ли уважительное обращение на «Вы». "
-                "Ответь кратко в 2–4 строках: вердикт (НОРМА или НУЖНА ПРАВКА) + 1–2 конкретных замечания, если есть."
-            )
-            usr_style = (
-                f"АВТОМЕТРИКИ: стоп-фразы={found_stops or 'нет'}, пассив={passive_hits}, ср.длина фразы={avg_words} сл.\n\n"
-                f"ТЕКСТ (до 2800 зн.):\n{article_text[:2800]}"
-            )
+            if provider == "triad":
+                body_lines = [
+                    ln.strip() for ln in article_text.splitlines()
+                    if ln.strip() and not ln.strip().startswith("#") and not ln.strip().startswith(">")
+                ]
+                lead = _re.sub(r"[*_`]", "", " ".join(body_lines))[:160].strip()
+                sys_style = (
+                    "Ты главный редактор инженерного сайта о пайке. Термины (канифоль, флюс, ГОСТ, припой) — это норма, не упрощай их и НЕ переписывай текст. "
+                    "Ответь ровно 1 коротким предложением (до 15 слов): живой ли тон и есть ли уважение к читателю?"
+                )
+                usr_style = f"Humanizer: {hum_score}/100, AI-штампов: {len(hum_cliches)}.\nЛид: {lead}"
+            else:
+                sys_style = (
+                    f"Ты — редактор «Точка Плавления» (голос {voice}). Оцени срез текста: "
+                    "1) нет ли канцелярита и пассива; 2) живая ли ритмика; "
+                    "3) уважительное «Вы» без пафоса. Ответ в 2–3 строки: НОРМА или НУЖНА ПРАВКА + замечания."
+                )
+                usr_style = (
+                    f"HUMANIZER: {hum_score}/100 ({hum.get('verdict', '')}), штампы={found_stops or 'нет'}, пассив={passive_hits}, ср.длина={avg_words} сл.\n\n"
+                    f"{article_text[:2800]}"
+                )
 
             agent_reply = None
             used_agent = provider
             try:
                 if provider == "triad":
                     from writer_practico import call_triad_omni
-                    agent_reply = call_triad_omni(usr_style, sys_style, min_chars=10, timeout=25.0, fast_qa=True)
+                    agent_reply = call_triad_omni(usr_style, sys_style, min_chars=10, timeout=30.0, fast_qa=True)
                     used_agent = "Triad-Omni (Node-2 Qwen)"
                 elif provider.startswith("omniroute:"):
                     m_id = provider.split(":", 1)[1].strip()
@@ -3033,14 +3066,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception:
                 agent_reply = None
 
-            has_issues = bool(found_stops) or (agent_reply and "НУЖНА ПРАВКА" in agent_reply.upper())
-            detail_lines = [f"Метрики: стоп-фраз {len(found_stops)}, пассив {passive_hits}, ср. фраза {avg_words} сл."]
+            has_issues = bool(found_stops) or hum_score < 70 or (agent_reply and "НУЖНА ПРАВКА" in agent_reply.upper())
+            detail_lines = [
+                f"🦉 Humanizer: {hum_score}/100 · {hum.get('verdict', '')}",
+                f"📊 Метрики: штампов/стоп-фраз {len(found_stops)}, пассив {passive_hits}, ср. фраза {avg_words} сл. ({hum_rhythm})"
+            ]
             if found_stops:
-                detail_lines.append("Найдены стоп-фразы: " + ", ".join(found_stops))
+                detail_lines.append("⚠️ Найдены штампы: " + ", ".join(found_stops[:8]))
+            if hum_recs:
+                detail_lines.append("💡 Совет Humanizer: " + hum_recs[0])
             if agent_reply and agent_reply.strip():
-                detail_lines.append(f"🤖 {used_agent}:\n{agent_reply.strip()}")
+                detail_lines.append(f"🤖 {used_agent}: {agent_reply.strip()}")
             else:
-                detail_lines.append(f"⚠️ Агент {used_agent} не ответил — показаны только автометрики.")
+                detail_lines.append(f"⚠️ Агент {used_agent} не ответил — оценка выполнена через Humanizer.")
 
             self.send_json({
                 "status": "ok",
@@ -3199,44 +3237,203 @@ class DashboardHandler(BaseHTTPRequestHandler):
 4. Оберни код `Composition.tsx` в блок ```tsx ... ```.
 """
 
-            # Каскад моделей OmniRoute для кодинга Remotion (выбранная -> быстрые резервы)
-            primary_m = provider_spec.split(":", 1)[1].strip() if provider_spec.startswith("omniroute:") else provider_spec
-            candidates = [primary_m, "gemini/gemini-4-argon", "gemini/gemini-3.1-pro-preview", "antigravity/gemini-3.8-flash-high"]
-            # Убираем дубликаты с сохранением порядка
-            seen_m = set()
-            model_queue = [m for m in candidates if m and not (m in seen_m or seen_m.add(m))]
-
+            # Каскад моделей: выбранный провайдер (Triad-Omni / OmniRoute / DeepSeek / YandexGPT) -> офлайн-шаблон Remotion
             raw_reply = None
             used_model = None
             last_err = ""
-            for m_id in model_queue:
+
+            def _extract_deterministic_bullets(txt: str) -> list[str]:
+                items = [
+                    re.sub(r"[#*`>\[\]]", "", ln).strip()[:68]
+                    for ln in txt.splitlines()
+                    if ln.strip() and not ln.strip().startswith("#") and not ln.strip().startswith(">") and len(ln.strip()) > 18
+                ][:3]
+                return items or [
+                    "Проверка состава и температуры",
+                    "Практическая техника без перегрева",
+                    "Контроль качества и безопасность",
+                ]
+
+            def _build_templated_remotion_tsx(art_id: int, art_title: str, full_txt: str, steps: list[str]) -> tuple[str, str]:
+                from standards_rag import verify_text_against_standards
+                rag = verify_text_against_standards(full_txt)
+                facts = (rag.get("matched_alloys") or [])[:2]
+                if not facts:
+                    facts = [f"{m['id']}: {m['title'][:42]}" for m in (rag.get("matched") or [])[:2]]
+                if not facts:
+                    facts = ["Точка Плавления · Инженерный разбор", "Факты и физика процесса"]
+                safe_title = json.dumps(art_title, ensure_ascii=False)
+                safe_steps = json.dumps(steps[:3], ensure_ascii=False)
+                safe_facts = json.dumps(facts[:2], ensure_ascii=False)
+                code = f"""import React from 'react';
+import {{ AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig }} from 'remotion';
+
+const TITLE = {safe_title};
+const FACTS: string[] = {safe_facts};
+const STEPS: string[] = {safe_steps};
+
+const HookShot: React.FC = () => {{
+  const frame = useCurrentFrame();
+  const {{ fps }} = useVideoConfig();
+  const scale = spring({{ frame, fps, config: {{ damping: 14 }} }});
+  const opacity = interpolate(frame, [0, 12], [0, 1], {{ extrapolateRight: 'clamp' }});
+  return (
+    <AbsoluteFill style={{{{ backgroundColor: '#FAF6F0', justifyContent: 'center', alignItems: 'center', padding: 64, fontFamily: 'Inter, system-ui, sans-serif' }}}}>
+      <div style={{{{ transform: `scale(${{scale}})`, opacity, borderLeft: '8px solid #D97706', paddingLeft: 32 }}}}>
+        <div style={{{{ fontSize: 22, fontWeight: 700, color: '#D97706', letterSpacing: 2, marginBottom: 16 }}}}>ТОЧКА ПЛАВЛЕНИЯ · РАЗБОР</div>
+        <h1 style={{{{ fontSize: 52, fontWeight: 800, color: '#1A1A1A', lineHeight: 1.15, margin: 0 }}}}>{{TITLE}}</h1>
+      </div>
+    </AbsoluteFill>
+  );
+}};
+
+const FactsShot: React.FC = () => {{
+  const frame = useCurrentFrame();
+  const {{ fps }} = useVideoConfig();
+  return (
+    <AbsoluteFill style={{{{ backgroundColor: '#FAF6F0', justifyContent: 'center', alignItems: 'center', padding: 64, fontFamily: 'Inter, system-ui, sans-serif' }}}}>
+      <div style={{{{ width: '100%', maxWidth: 880, display: 'flex', flexDirection: 'column', gap: 20 }}}}>
+        <div style={{{{ fontSize: 24, fontWeight: 800, color: '#D97706' }}}}>ФАКТЫ И СТАНДАРТЫ</div>
+        {{FACTS.map((fact, idx) => {{
+          const s = spring({{ frame: Math.max(0, frame - idx * 12), fps, config: {{ damping: 14 }} }});
+          return (
+            <div key={{idx}} style={{{{ transform: `scale(${{s}})`, backgroundColor: '#FFFFFF', border: '2px solid #FDE68A', borderRadius: 16, padding: '24px 28px', fontSize: 28, fontWeight: 700, color: '#1A1A1A', boxShadow: '0 8px 20px rgba(0,0,0,0.05)' }}}}>
+              {{fact}}
+            </div>
+          );
+        }})}}
+      </div>
+    </AbsoluteFill>
+  );
+}};
+
+const ChecklistShot: React.FC = () => {{
+  const frame = useCurrentFrame();
+  const {{ fps }} = useVideoConfig();
+  return (
+    <AbsoluteFill style={{{{ backgroundColor: '#FAF6F0', justifyContent: 'center', alignItems: 'center', padding: 64, fontFamily: 'Inter, system-ui, sans-serif' }}}}>
+      <div style={{{{ width: '100%', maxWidth: 880, backgroundColor: '#FFFFFF', border: '2px solid #E5E7EB', borderRadius: 20, padding: 44, boxShadow: '0 12px 30px rgba(0,0,0,0.06)' }}}}>
+        <h2 style={{{{ fontSize: 34, fontWeight: 800, color: '#1A1A1A', margin: '0 0 28px 0' }}}}>Ключевые тезисы</h2>
+        <div style={{{{ display: 'flex', flexDirection: 'column', gap: 20 }}}}>
+          {{STEPS.map((text, idx) => {{
+            const trigger = 15 + idx * 30;
+            const checked = frame >= trigger;
+            const pop = spring({{ frame: Math.max(0, frame - trigger), fps, config: {{ damping: 12 }} }});
+            return (
+              <div key={{idx}} style={{{{ display: 'flex', alignItems: 'center', gap: 18, opacity: interpolate(frame, [idx * 8, idx * 8 + 12], [0, 1], {{ extrapolateRight: 'clamp' }}) }}}}>
+                <div style={{{{ width: 32, height: 32, borderRadius: 8, backgroundColor: checked ? '#D97706' : '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontWeight: 800, transform: `scale(${{checked ? Math.min(1, pop) : 1}})` }}}}>
+                  {{checked ? '✓' : idx + 1}}
+                </div>
+                <span style={{{{ fontSize: 26, fontWeight: 600, color: '#1A1A1A' }}}}>{{text}}</span>
+              </div>
+            );
+          }})}}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+}};
+
+export const ArticleVideo: React.FC = () => (
+  <AbsoluteFill>
+    <Sequence from={{0}} durationInFrames={{90}}><HookShot /></Sequence>
+    <Sequence from={{90}} durationInFrames={{90}}><FactsShot /></Sequence>
+    <Sequence from={{180}} durationInFrames={{120}}><ChecklistShot /></Sequence>
+  </AbsoluteFill>
+);
+"""
+                sb = (
+                    f"Сценарий для статьи #{art_id} («{art_title}»):\n"
+                    f"1. 0–3 с (HookShot): Заголовок и акцентирование проблемы.\n"
+                    f"2. 3–6 с (FactsShot): Подтверждённые факты/стандарты ({len(facts)} шт.).\n"
+                    f"3. 6–10 с (ChecklistShot): Пошаговый чек-лист ({len(steps)} п.)."
+                )
+                return sb, code
+
+            if provider_spec == "triad":
+                from writer_practico import call_triad_omni
+                body_lines = [
+                    ln.strip() for ln in article_text.splitlines()
+                    if ln.strip() and not ln.strip().startswith("#") and not ln.strip().startswith(">")
+                ]
+                lead = re.sub(r"[*_`]", "", " ".join(body_lines))[:120].strip()
+                sys_triad = "Напиши 3 коротких тезиса (по 4–5 слов): 1. 2. 3."
+                usr_triad = f"{row['title']}. {lead}"
+                triad_reply = None
                 try:
-                    req_body = {
-                        "model": m_id,
-                        "messages": [
-                            {"role": "system", "content": sys_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                        "temperature": 0.2,
-                        "max_tokens": 4000,
-                    }
-                    req = urllib.request.Request(
-                        "http://127.0.0.1:20128/v1/chat/completions",
-                        data=json.dumps(req_body, ensure_ascii=False).encode("utf-8"),
-                        headers={"Content-Type": "application/json"},
-                    )
-                    with urllib.request.urlopen(req, timeout=60) as resp:
-                        data = json.loads(resp.read().decode("utf-8"))
-                        raw_reply = data["choices"][0]["message"]["content"]
-                        used_model = m_id
-                        break
+                    triad_reply = call_triad_omni(usr_triad, sys_triad, min_chars=12, timeout=28.0, fast_qa=True)
+                except Exception:
+                    triad_reply = None
+
+                triad_bullets = []
+                if triad_reply:
+                    for ln in triad_reply.splitlines():
+                        cleaned = re.sub(r"^\s*[\d\.\-\*\)]+\s*", "", ln).strip()
+                        if len(cleaned) >= 6:
+                            triad_bullets.append(cleaned[:68])
+                if len(triad_bullets) >= 2:
+                    used_model = "Triad-Omni (тезисы в шаблон)"
+                    sb, code = _build_templated_remotion_tsx(tid, row["title"], article_text, triad_bullets[:3])
+                else:
+                    used_model = "offline-remotion-template (резерв)"
+                    sb, code = _build_templated_remotion_tsx(tid, row["title"], article_text, _extract_deterministic_bullets(article_text))
+                raw_reply = f"{sb}\n\n```tsx\n{code}\n```"
+            elif provider_spec == "deepseek":
+                try:
+                    from writer_practico import call_deepseek
+                    raw_reply = call_deepseek(user_prompt, sys_prompt)
+                    if raw_reply:
+                        used_model = "deepseek-chat"
                 except Exception as ex:
-                    last_err = f"{m_id}: {str(ex)[:100]}"
-                    continue
+                    last_err = f"deepseek: {str(ex)[:100]}"
+            elif provider_spec == "yandex":
+                try:
+                    raw_reply, used_model = yandex_chat(sys_prompt, user_prompt, max_tokens=4000)
+                except Exception as ex:
+                    last_err = f"yandex: {str(ex)[:100]}"
+            else:
+                primary_m = provider_spec.split(":", 1)[1].strip() if provider_spec.startswith("omniroute:") else provider_spec
+                candidates = [primary_m, "gemini/gemini-4-argon", "gemini/gemini-3.1-pro-preview", "antigravity/gemini-3.8-flash-high"]
+                seen_m = set()
+                model_queue = [m for m in candidates if m and not (m in seen_m or seen_m.add(m))]
+                for m_id in model_queue:
+                    try:
+                        req_body = {
+                            "model": m_id,
+                            "messages": [
+                                {"role": "system", "content": sys_prompt},
+                                {"role": "user", "content": user_prompt},
+                            ],
+                            "temperature": 0.2,
+                            "max_tokens": 4000,
+                        }
+                        req = urllib.request.Request(
+                            "http://127.0.0.1:20128/v1/chat/completions",
+                            data=json.dumps(req_body, ensure_ascii=False).encode("utf-8"),
+                            headers={"Content-Type": "application/json"},
+                        )
+                        with urllib.request.urlopen(req, timeout=45) as resp:
+                            data = json.loads(resp.read().decode("utf-8"))
+                            raw_reply = data["choices"][0]["message"]["content"]
+                            used_model = m_id
+                            break
+                    except Exception as ex:
+                        last_err = f"{m_id}: {str(ex)[:100]}"
+                        continue
+
+                if not raw_reply:
+                    try:
+                        from writer_practico import call_deepseek
+                        raw_reply = call_deepseek(user_prompt, sys_prompt)
+                        if raw_reply:
+                            used_model = "deepseek-chat (резерв)"
+                    except Exception as ex:
+                        last_err += f" | deepseek: {str(ex)[:80]}"
 
             if not raw_reply:
-                self.send_json({"status": "error", "message": f"Не удалось получить ответ от моделей OmniRoute ({last_err})"}, 503)
-                return
+                used_model = "offline-remotion-template (детерминированный)"
+                sb, code = _build_templated_remotion_tsx(tid, row["title"], article_text, _extract_deterministic_bullets(article_text))
+                raw_reply = f"{sb}\n\n```tsx\n{code}\n```"
 
             # Извлекаем TSX-код и сохраняем на диск в projects/article_<tid>/src/
             tsx_match = re.search(r"```(?:tsx|typescript|jsx|ts)\s*\n(.*?)```", raw_reply, re.DOTALL | re.IGNORECASE)
@@ -3248,11 +3445,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             comp_file = proj_dir / "Composition.tsx"
             comp_file.write_text(tsx_code, encoding="utf-8")
 
+            dur_frames = 300 if ("offline" in str(used_model) or "Triad-Omni" in str(used_model)) else 900
             index_code = (
+                "import React from 'react';\n"
                 "import { registerRoot, Composition } from 'remotion';\n"
                 "import { ArticleVideo } from './Composition';\n\n"
-                "export const RemotionRoot = () => (\n"
-                f"  <Composition id=\"ArticleVideo\" component={{ArticleVideo}} durationInFrames={{900}} fps={{30}} width={{{width}}} height={{{height}}} />\n"
+                "export const RemotionRoot: React.FC = () => (\n"
+                f"  React.createElement(Composition, {{ id: 'ArticleVideo', component: ArticleVideo, durationInFrames: {dur_frames}, fps: 30, width: {width}, height: {height} }})\n"
                 ");\n\n"
                 "registerRoot(RemotionRoot);\n"
             )
@@ -3266,9 +3465,140 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "storyboard": storyboard,
                 "tsx_code": tsx_code,
                 "project_dir": str(proj_dir),
-                "studio_cmd": f"npx remotion studio projects/article-{tid}/src/index.ts",
-                "render_cmd": f"npx remotion render projects/article-{tid}/src/index.ts ArticleVideo out/article-{tid}.mp4",
+                "studio_cmd": f"npx remotion studio ../projects/article-{tid}/src/index.ts",
+                "render_cmd": f"npx remotion render ../projects/article-{tid}/src/index.ts ArticleVideo ../out/video/article-{tid}.mp4",
             })
+            return
+
+        # 1.8.4. Готовые промпты для вставки в сторонние студии (Google AI Studio, Google Veo / Flow, Google Vids)
+        if path == "/api/topics/video-prompt":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            studio_target = (payload.get("target_studio") or "google_ai_studio").strip()
+            video_format = (payload.get("format") or "9:16").strip()
+            article_text = (payload.get("text") or "").strip()
+            with get_connection() as conn:
+                row = conn.execute("SELECT id, title, content_markdown FROM topics WHERE id = ?", (tid,)).fetchone()
+                if not row:
+                    self.send_json({"status": "error", "message": "Тема не найдена"}, 404)
+                    return
+                if not article_text:
+                    article_text = (row["content_markdown"] or "").strip()
+
+            width, height = (1080, 1920) if video_format == "9:16" else (1920, 1080)
+            title = row["title"]
+            snippet = article_text[:4500]
+
+            if studio_target == "google_veo":
+                prompt_out = (
+                    f"Create a 3-shot realistic engineering macro video series ({video_format}, {width}x{height}) for the soldering tutorial «{title}».\n\n"
+                    "VISUAL STYLE: Warm workshop lighting, real copper PCB, rosin flux fumes, crisp soldering iron tip, no sci-fi neon, clean documentary macro photography.\n\n"
+                    "SHOT 1 (0-3s HOOK): Extreme macro close-up of a soldering iron tip touching a copper PCB pad with rosin flux bubbling, shallow depth of field.\n"
+                    "SHOT 2 (3-7s MECHANISM): Side-angle macro showing molten Sn61Pb39 solder wetting the joint cleanly, subtle fume extraction airflow.\n"
+                    "SHOT 3 (7-10s RESULT): Clean shiny solder fillet inspection under ring light, clean workshop bench.\n\n"
+                    f"CONTEXT / FACTS FROM ARTICLE:\n{snippet[:1800]}"
+                )
+            elif studio_target == "google_vids":
+                prompt_out = (
+                    f"Собери сценарий обучающего ролика для Google Vids / NotebookLM Video Overview по статье #{tid} «{title}».\n"
+                    f"Формат: {video_format} ({width}x{height}). Длительность: 45–60 секунд.\n\n"
+                    "СТРУКТУРА ПО СЛАЙДАМ:\n"
+                    "1. Хук (0–5 с): Главная ошибка/боль читателя и точный вывод в первом предложении.\n"
+                    "2. Механизм и физика (5–25 с): Схема процесса, температуры, ГОСТ/IPC.\n"
+                    "3. Чек-лист действий (25–45 с): 3 конкретных шага проверки.\n"
+                    "4. Безопасность и вывод (45–60 с).\n\n"
+                    f"ИСХОДНЫЙ ТЕКСТ СТАТЬИ:\n{snippet}"
+                )
+            else:  # google_ai_studio (Remotion TSX + раскадровка)
+                prompt_out = (
+                    f"Ты — ведущий моушн-инженер Remotion (React + TypeScript). Преобразуй статью #{tid} «{title}» в готовый файл Composition.tsx.\n"
+                    f"Параметры композиции: {video_format} ({width}x{height}, 30 fps, 900 кадров).\n"
+                    "Эстетика: светлая тёплая бумага (#FAF6F0), графитовый текст (#1A1A1A), янтарный акцент (#D97706), без неоновых градиентов.\n"
+                    "Технические требования:\n"
+                    "- Экспортируй компонент `export const ArticleVideo: React.FC`.\n"
+                    "- Используй только детерминированные анимации: `useCurrentFrame()`, `spring()`, `interpolate()`, `Sequence` (без Math.random).\n"
+                    "- Сделай 4 шота: HookShot (0–90), MechanismShot (90–330), ChecklistShot с авто-галочками (330–690), Safety/CTA (690–900).\n\n"
+                    f"ТЕКСТ СТАТЬИ:\n{snippet}"
+                )
+
+            self.send_json({
+                "status": "ok",
+                "target_studio": studio_target,
+                "prompt": prompt_out,
+            })
+            return
+
+        # 1.8.5. Серверный рендеринг Remotion (PNG стоп-кадр или MP4 ролик)
+        if path == "/api/topics/render-remotion":
+            import time as _t
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            still_only = bool(payload.get("still_only"))
+            engine_dir = ROOT / "remotion-engine"
+            entry_file = ROOT / "projects" / f"article-{tid}" / "src" / "index.ts"
+            if not entry_file.exists():
+                self.send_json({"status": "error", "message": f"Сначала сгенерируйте TSX-код (не найден {entry_file})"}, 400)
+                return
+
+            remotion_bin = engine_dir / "node_modules" / ".bin" / ("remotion.cmd" if os.name == "nt" else "remotion")
+            if not remotion_bin.exists():
+                self.send_json({"status": "error", "message": "Движок remotion-engine не установлен (нет node_modules/.bin/remotion)"}, 500)
+                return
+
+            out_dir = ROOT / "out" / "video"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            preview_png = out_dir / f"article-{tid}-preview.png"
+            out_mp4 = out_dir / f"article-{tid}.mp4"
+
+            env = os.environ.copy()
+            node_dir = r"C:\Users\MSI\.nodejs"
+            if os.path.isdir(node_dir) and node_dir not in env.get("PATH", ""):
+                env["PATH"] = node_dir + os.pathsep + env.get("PATH", "")
+
+            t0 = _t.perf_counter()
+            browser_args = []
+            chrome_exe = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+            if os.path.isfile(chrome_exe):
+                browser_args = ["--browser-executable", chrome_exe]
+
+            try:
+                # 1) Быстрый стоп-кадр на 110-м кадре
+                still_cmd = [str(remotion_bin), "still", str(entry_file), "ArticleVideo", str(preview_png), "--frame=110"] + browser_args
+                st_res = subprocess.run(still_cmd, cwd=str(engine_dir), env=env, capture_output=True, text=True, timeout=120)
+                if st_res.returncode != 0:
+                    err_txt = (st_res.stderr or st_res.stdout or "")[-400:]
+                    self.send_json({"status": "error", "message": f"Ошибка рендера стоп-кадра: {err_txt}"}, 500)
+                    return
+
+                mp4_url = None
+                size_bytes = 0
+                if not still_only:
+                    ren_cmd = [str(remotion_bin), "render", str(entry_file), "ArticleVideo", str(out_mp4)] + browser_args
+                    ren_res = subprocess.run(ren_cmd, cwd=str(engine_dir), env=env, capture_output=True, text=True, timeout=300)
+                    if ren_res.returncode != 0:
+                        err_txt = (ren_res.stderr or ren_res.stdout or "")[-400:]
+                        self.send_json({"status": "error", "message": f"Ошибка рендера MP4: {err_txt}"}, 500)
+                        return
+                    if out_mp4.exists():
+                        mp4_url = f"/out/video/article-{tid}.mp4?t={int(_t.time())}"
+                        size_bytes = out_mp4.stat().st_size
+
+                elapsed = round(_t.perf_counter() - t0, 2)
+                self.send_json({
+                    "status": "ok",
+                    "id": tid,
+                    "still_only": still_only,
+                    "preview_url": f"/out/video/article-{tid}-preview.png?t={int(_t.time())}" if preview_png.exists() else None,
+                    "mp4_url": mp4_url,
+                    "size_bytes": size_bytes,
+                    "elapsed_sec": elapsed,
+                })
+            except subprocess.TimeoutExpired:
+                self.send_json({"status": "error", "message": "Таймаут рендеринга Remotion (>300с)"}, 504)
+            except Exception as ex:
+                self.send_json({"status": "error", "message": f"Сбой рендеринга: {ex}"}, 500)
             return
 
         # 1.9. Тест доступности выбранной модели / канала ИИ (пинг + latency)
@@ -4036,6 +4366,62 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"status": "ok", "health": health})
             return
 
+        if path == "/api/agents/test-one":
+            import time as _t
+            prov = (payload.get("provider") or "triad").strip()
+            t0 = _t.perf_counter()
+            online = False
+            label = "Неизвестный агент"
+            if prov == "triad":
+                alive = []
+                for nname, url in [("NODE-2", "http://192.168.31.57:8081/health"), ("NODE-1", "http://192.168.31.161:8080/health")]:
+                    try:
+                        with urllib.request.urlopen(url, timeout=2.0) as r:
+                            if r.status == 200:
+                                alive.append(nname)
+                    except Exception:
+                        pass
+                ms = int((_t.perf_counter() - t0) * 1000)
+                if alive:
+                    online = True
+                    label = f"На связи ({', '.join(alive)} · {ms} мс)"
+                else:
+                    label = "Оффлайн (узлы :8081/:8080 не отвечают)"
+            elif prov.startswith("omniroute"):
+                try:
+                    with urllib.request.urlopen("http://127.0.0.1:20128/v1/models", timeout=2.0) as r:
+                        ms = int((_t.perf_counter() - t0) * 1000)
+                        if r.status == 200:
+                            online = True
+                            label = f"На связи (OmniRoute · {ms} мс)"
+                        else:
+                            label = f"Ошибка OmniRoute (HTTP {r.status})"
+                except Exception:
+                    label = "Оффлайн (OmniRoute :20128 не запущен)"
+            elif prov == "deepseek":
+                key = _env_value("DEEPSEEK_API_KEY")
+                if not key:
+                    label = "Нет ключа DEEPSEEK_API_KEY"
+                else:
+                    try:
+                        req = urllib.request.Request("https://api.deepseek.com/v1/models", headers={"Authorization": f"Bearer {key}"})
+                        with urllib.request.urlopen(req, timeout=3.0) as r:
+                            ms = int((_t.perf_counter() - t0) * 1000)
+                            online = (r.status == 200)
+                            label = f"На связи (DeepSeek · {ms} мс)" if online else f"Ошибка DeepSeek ({r.status})"
+                    except Exception:
+                        label = "Нет доступа к api.deepseek.com"
+            elif prov == "yandex":
+                key = _env_value("YANDEX_AI_API_KEY")
+                folder = _env_value("YANDEX_FOLDER_ID")
+                if key and folder:
+                    online = True
+                    label = "Ключ настроен (YandexGPT)"
+                else:
+                    label = "Нет ключа YANDEX_AI_API_KEY / FOLDER_ID"
+            self.send_json({"status": "ok", "provider": prov, "online": online, "label": label})
+            return
+
         # 6.4. База знаний, Graphify и генерация датасета LoRA (Енот-Датасетник)
         if path == "/api/knowledge/graphify_update":
             res = run_graphify_update_cmd()
@@ -4255,8 +4641,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     pass
 
                 result["wordstat"] = ws_res
-            except Exception as ex:  # noqa: BLE001
-                result["notes"].append(f"Вордстат недоступен: {type(ex).__name__}: {str(ex)[:120]}")
+            except (Exception, SystemExit) as ex:  # noqa: BLE001
+                result["notes"].append(f"Вордстат пропущен: {type(ex).__name__}: {str(ex)[:120]}")
 
             # Мутаген — только по явному запросу (стоит денег)
             if source in ("mutagen", "both"):
@@ -4289,8 +4675,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         }
                         result["cost"] = round(cost, 4)
                         result["balance"] = round(balance_after, 2)
-                except Exception as ex:  # noqa: BLE001
-                    result["notes"].append(f"Мутаген недоступен: {type(ex).__name__}: {str(ex)[:120]}")
+                except (Exception, SystemExit) as ex:  # noqa: BLE001
+                    result["notes"].append(f"Мутаген пропущен: {type(ex).__name__}: {str(ex)[:120]}")
 
             self.send_json(result)
             return

@@ -23,6 +23,7 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -295,6 +296,19 @@ def call_yandex_ai_studio(prompt: str, system_prompt: str) -> str | None:
         return None
 
 
+_TRIAD_LOCKS_GUARD = threading.Lock()
+_TRIAD_ENDPOINT_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _get_triad_lock(endpoint: str) -> threading.Lock:
+    with _TRIAD_LOCKS_GUARD:
+        lock = _TRIAD_ENDPOINT_LOCKS.get(endpoint)
+        if lock is None:
+            lock = threading.Lock()
+            _TRIAD_ENDPOINT_LOCKS[endpoint] = lock
+        return lock
+
+
 def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://127.0.0.1:8000", min_chars: int = 300, timeout: float = 15.0, fast_qa: bool = False) -> str | None:
     """Локальный кластер Triad-Omni Edge AI (Node-1 Mi 10T + Node-2 Nord N10).
 
@@ -308,11 +322,7 @@ def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://127
             "http://192.168.31.48:8000",
             base_url,
         ]
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt},
-        ]
-        max_tok = 350
+        max_tok = 90
     else:
         endpoints = [
             "http://192.168.31.161:8080",
@@ -322,19 +332,8 @@ def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://127
             "http://127.0.0.1:8081",
             base_url,
         ]
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt},
-            {"role": "assistant", "content": "<think>\n</think>\n"},
-        ]
         max_tok = 4096
-    body = {
-        "model": "qwen3.5-9b-tochka",
-        "messages": messages,
-        "temperature": 0.35,
-        "max_tokens": max_tok,
-    }
-    data_bytes = json.dumps(body, ensure_ascii=False).encode("utf-8")
+
     for ep in endpoints:
         base_ep = ep.rstrip("/")
         try:
@@ -343,21 +342,40 @@ def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://127
                     continue
         except Exception:
             continue
+
+        # На Mi 10T (:8080, Qwen3.5-9B) всегда отключаем бесконечный цикл <think> через пустой prefill
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt},
+        ]
+        if ":8080" in base_ep or not fast_qa:
+            messages.append({"role": "assistant", "content": "<think>\n</think>\n"})
+
+        body = {
+            "model": "qwen3.5-9b-tochka",
+            "messages": messages,
+            "temperature": 0.35,
+            "max_tokens": max_tok,
+        }
+        data_bytes = json.dumps(body, ensure_ascii=False).encode("utf-8")
+
+        lock = _get_triad_lock(base_ep)
         try:
-            req = urllib.request.Request(
-                f"{base_ep}/v1/chat/completions",
-                data=data_bytes,
-                headers={"Content-Type": "application/json"},
-            )
-            print(f"   (Triad-Omni: опрашиваю узел {base_ep})...", flush=True)
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            with lock:
+                req = urllib.request.Request(
+                    f"{base_ep}/v1/chat/completions",
+                    data=data_bytes,
+                    headers={"Content-Type": "application/json"},
+                )
+                print(f"   (Triad-Omni: опрашиваю узел {base_ep})...", flush=True)
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
             content = data["choices"][0]["message"]["content"]
             content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
             if len(content) >= min_chars:
                 print(f"   (Triad-Omni узел {ep} успешно вернул {len(content)} символов)", flush=True)
                 return content
-        except Exception as e:
+        except Exception:
             continue
     return None
 

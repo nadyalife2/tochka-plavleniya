@@ -6663,7 +6663,144 @@ async function generateRemotionVideoCode() {
     clearInterval(timer);
     if (btn) {
       btn.disabled = false;
-      btn.textContent = '⚡ Сгенерировать видео-код';
+      btn.textContent = '⚡ Сгенерировать код';
+    }
+  }
+}
+
+async function checkRemotionAgentConnect() {
+  const sel = document.getElementById('drawerRemotionModelSelect');
+  const badge = document.getElementById('remotionConnStatus');
+  const btn = document.getElementById('btnRemotionConnCheck');
+  if (!sel || !badge) return;
+  const provider = sel.value || 'omniroute:gemini/gemini-4-argon';
+
+  badge.textContent = '⏳ Пинг...';
+  badge.style.background = '#FEF3C7';
+  badge.style.color = '#92400E';
+  badge.style.borderColor = '#FDE68A';
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await apiPost('/api/agents/test-one', { provider });
+    if (res && res.online) {
+      badge.textContent = '🟢 ' + (res.label || 'На связи');
+      badge.style.background = '#ECFDF5';
+      badge.style.color = '#065F46';
+      badge.style.borderColor = '#A7F3D0';
+    } else {
+      badge.textContent = '🔴 ' + ((res && res.label) || 'Оффлайн');
+      badge.style.background = '#FEF2F2';
+      badge.style.color = '#991B1B';
+      badge.style.borderColor = '#FECACA';
+    }
+  } catch (e) {
+    badge.textContent = '🔴 Ошибка сети';
+    badge.style.background = '#FEF2F2';
+    badge.style.color = '#991B1B';
+    badge.style.borderColor = '#FECACA';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function copyExternalStudioVideoPrompt() {
+  const topicId = CURRENT_TOPIC_ID;
+  if (!topicId) {
+    showToast('Сначала откройте статью', 'warning');
+    return;
+  }
+  const studioEl = document.getElementById('drawerExternalVideoStudioSelect');
+  const formatEl = document.getElementById('drawerRemotionFormatSelect');
+  const textEl = document.getElementById('drawerArticleText');
+  const targetStudio = studioEl ? studioEl.value : 'google_ai_studio';
+  const format = formatEl ? formatEl.value : '9:16';
+  const text = textEl ? textEl.value : '';
+
+  try {
+    const res = await apiPost('/api/topics/video-prompt', {
+      id: topicId,
+      target_studio: targetStudio,
+      format,
+      text
+    });
+    if (res && res.status === 'ok' && res.prompt) {
+      await navigator.clipboard.writeText(res.prompt);
+      const sb = document.getElementById('drawerRemotionStoryboard');
+      const resBox = document.getElementById('drawerRemotionResult');
+      if (sb) sb.value = res.prompt;
+      if (resBox) resBox.style.display = 'flex';
+      showToast('✓ Промпт для внешней студии скопирован в буфер!', 'success');
+    } else {
+      showToast(res?.message || 'Не удалось собрать промпт', 'warning');
+    }
+  } catch (err) {
+    showToast('Ошибка копирования промпта: ' + err.message, 'warning');
+  }
+}
+
+async function renderRemotionVideo(stillOnly = false) {
+  const topicId = CURRENT_TOPIC_ID;
+  if (!topicId) return;
+  const statusEl = document.getElementById('drawerRemotionStatus');
+  const mediaBox = document.getElementById('drawerRemotionMediaBox');
+  const mediaTitle = document.getElementById('drawerRemotionMediaTitle');
+  const videoEl = document.getElementById('drawerRemotionVideoPlayer');
+  const imgEl = document.getElementById('drawerRemotionStillImg');
+  const dlLink = document.getElementById('drawerRemotionDownloadLink');
+  const btn = document.getElementById('btnRenderRemotionMp4');
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = stillOnly ? '⏳ Стоп-кадр...' : '⏳ Рендер MP4...';
+  }
+  if (statusEl) {
+    statusEl.textContent = stillOnly
+      ? '⏳ Рендерим стоп-кадр (Remotion still)...'
+      : '⏳ Запускаем рендеринг MP4 видео на сервере (remotion-engine)... Это может занять 15–45 сек.';
+  }
+
+  try {
+    const res = await apiPost('/api/topics/render-remotion', { id: topicId, still_only: stillOnly });
+    if (res && res.status === 'ok') {
+      if (mediaBox) mediaBox.style.display = 'flex';
+      if (mediaTitle) {
+        const mb = res.size_bytes ? ` (${(res.size_bytes / 1024 / 1024).toFixed(2)} МБ)` : '';
+        mediaTitle.textContent = stillOnly
+          ? `🖼️ Стоп-кадр готов за ${res.elapsed_sec}с`
+          : `🎬 MP4 готов за ${res.elapsed_sec}с${mb}`;
+      }
+      if (imgEl && res.preview_url) {
+        imgEl.src = res.preview_url;
+        imgEl.style.display = stillOnly || !res.mp4_url ? 'block' : 'none';
+      }
+      if (videoEl && res.mp4_url) {
+        videoEl.src = res.mp4_url;
+        videoEl.style.display = 'block';
+      }
+      if (dlLink && res.mp4_url) {
+        dlLink.href = res.mp4_url;
+        dlLink.download = `article-${topicId}.mp4`;
+        dlLink.style.display = 'inline-block';
+      }
+      if (statusEl) {
+        statusEl.textContent = stillOnly
+          ? `✅ Стоп-кадр отрендерен за ${res.elapsed_sec}с.`
+          : `✅ Готовый MP4 ролик отрендерен за ${res.elapsed_sec}с! Можно смотреть прямо здесь или скачать.`;
+      }
+      showToast(stillOnly ? '✓ Стоп-кадр готов!' : '✓ MP4 ролик отрендерен!', 'success');
+    } else {
+      const msg = res?.message || 'Ошибка рендеринга Remotion';
+      if (statusEl) statusEl.textContent = `❌ ${msg}`;
+      showToast(msg, 'warning');
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `❌ Ошибка рендера: ${err.message}`;
+    showToast('Ошибка рендеринга: ' + err.message, 'warning');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🎥 Отрендерить MP4';
     }
   }
 }
@@ -6675,17 +6812,20 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
   const box = document.getElementById('drawerTopicEvalBox');
   const btn = document.getElementById('btnDrawerEvalTopic');
   const btnM = document.getElementById('btnDrawerEvalMutagen');
-  const phrase = kwEl ? kwEl.value.trim() : '';
-  if (!phrase) {
+  const rawPhrase = kwEl ? kwEl.value.trim() : '';
+  if (!rawPhrase) {
     showToast('Введите тему или главный поисковый запрос!', 'warning');
     return;
   }
+  // Для Вордстата/Мутагена обрезаем H1-заголовок по двоеточию/тире и до 4 слов (иначе Вордстат вернёт 0)
+  const coreWords = rawPhrase.split(/[:—–\-|]/)[0].trim().split(/\s+/).filter(Boolean);
+  const phrase = coreWords.slice(0, 4).join(' ');
   if (!box) return;
 
   if (btn) btn.disabled = true;
   if (btnM) btnM.disabled = true;
   box.style.display = 'block';
-  box.innerHTML = `<span style="color:#64748B;">⏳ Проверяем спрос в Яндекс.Вордстате и конкуренцию${withMutagen ? ' + Мутаген' : ''}...</span>`;
+  box.innerHTML = `<span style="color:#64748B;">⏳ Проверяем спрос по ключу «${esc(phrase)}» в Вордстате и локальном Мутагене${withMutagen ? ' + платный Мутаген' : ''}...</span>`;
 
   try {
     const [kwRes, locRes] = await Promise.allSettled([
@@ -6706,8 +6846,11 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
     const effectiveDemand = Math.max(totalCount, Math.round(tailsSum * 0.5));
     const trend = ws && ws.trend ? ws.trend : null;
 
-    const intentType = loc ? loc.intent_type : 'informational';
-    const oppScore = loc ? Number(loc.opportunity_score || 50) : 50;
+    const intentType = (loc && (loc.intent_type || loc.intent)) || 'informational';
+    const localMutScore = (loc && loc.mutagen_score != null) ? Number(loc.mutagen_score) : null;
+    const oppScore = localMutScore !== null
+      ? Math.max(10, Math.min(95, Math.round(100 - localMutScore * 3.5)))
+      : (loc && loc.opportunity_score ? Number(loc.opportunity_score) : 65);
     const strong = mg && mg.strong != null ? Number(mg.strong) : null;
 
     // Расчёт интегрального приоритета (0..100)
@@ -6716,6 +6859,7 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
     else if (effectiveDemand >= 30) pScore += 25;
     else if (effectiveDemand >= 10) pScore += 15;
     else if (effectiveDemand >= 3) pScore += 8;
+    else if (!ws) pScore += 15; // если Вордстат недоступен — не штрафуем в ноль
 
     if (intentType === 'informational') pScore += 20;
     else if (intentType === 'mixed') pScore += 10;
@@ -6724,6 +6868,10 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
     if (strong !== null) {
       if (strong <= 10) pScore += 20;
       else if (strong <= 20) pScore += 10;
+      else pScore -= 10;
+    } else if (localMutScore !== null) {
+      if (localMutScore <= 6) pScore += 20;
+      else if (localMutScore <= 14) pScore += 12;
       else pScore -= 10;
     } else {
       pScore += Math.round((oppScore - 50) * 0.25);
@@ -7057,6 +7205,42 @@ function copyDrawerTextToHumanizer() {
   }
 }
 
+async function checkSelectedStyleAgent() {
+  const sel = document.getElementById('styleReviewerSelect');
+  const badge = document.getElementById('styleAgentConnStatus');
+  const btn = document.getElementById('btnCheckStyleAgentConnect');
+  if (!sel || !badge) return;
+  const provider = sel.value || 'triad';
+
+  badge.textContent = '⏳ Пингую...';
+  badge.style.background = '#FEF3C7';
+  badge.style.color = '#92400E';
+  badge.style.borderColor = '#FDE68A';
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await apiPost('/api/agents/test-one', { provider });
+    if (res && res.online) {
+      badge.textContent = '🟢 ' + (res.label || 'На связи');
+      badge.style.background = '#ECFDF5';
+      badge.style.color = '#065F46';
+      badge.style.borderColor = '#A7F3D0';
+    } else {
+      badge.textContent = '🔴 ' + ((res && res.label) || 'Оффлайн');
+      badge.style.background = '#FEF2F2';
+      badge.style.color = '#991B1B';
+      badge.style.borderColor = '#FECACA';
+    }
+  } catch (e) {
+    badge.textContent = '🔴 Ошибка сети';
+    badge.style.background = '#FEF2F2';
+    badge.style.color = '#991B1B';
+    badge.style.borderColor = '#FECACA';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function runStyleCheck() {
   const textEl = document.getElementById('drawerArticleText');
   const text = (textEl ? textEl.value : '').trim();
@@ -7140,7 +7324,32 @@ async function runArticleAudit() {
     const res = await apiPost('/api/topics/verify-standards', { text });
     const rag = (res && res.rag) || {};
     if (descEl) {
-      descEl.innerHTML = esc(rag.summary || '').replace(/\n/g, '<br>');
+      const matched = Array.isArray(rag.matched) ? rag.matched : [];
+      const alloys = Array.isArray(rag.matched_alloys) ? rag.matched_alloys : [];
+      const missing = Array.isArray(rag.missing) ? rag.missing : [];
+      const issues = Array.isArray(rag.issues) ? rag.issues : [];
+
+      let html = '';
+      if (matched.length || alloys.length) {
+        html += `<div style="margin-bottom:6px;color:#0F172A;font-weight:600;">✅ Проверено по базе: ${matched.length} стандарт(ов) и ${alloys.length} сплав(ов)</div>`;
+      }
+      if (matched.length) {
+        html += '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">' +
+          matched.map(m => `<span title="${esc(m.title + ' · ' + m.version)}" style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;border-radius:4px;padding:2px 6px;font-size:11px;font-family:var(--mono);">✓ ${esc(m.id)}</span>`).join('') +
+          '</div>';
+      }
+      if (alloys.length) {
+        html += '<div style="margin-bottom:4px;color:#334155;"><strong>Сплавы и температуры:</strong><ul style="margin:3px 0 0 16px;padding:0;">' +
+          alloys.map(a => `<li>${esc(a)}</li>`).join('') +
+          '</ul></div>';
+      }
+      if (missing.length) {
+        html += `<div style="margin-top:4px;color:#B45309;"><strong>⚠ Не найдено в базе:</strong> ${esc(missing.join(', '))}</div>`;
+      }
+      if (issues.length) {
+        html += `<div style="margin-top:4px;color:#DC2626;"><strong>❌ Замечания:</strong> ${esc(issues.join(' '))}</div>`;
+      }
+      descEl.innerHTML = html || esc(rag.summary || 'Ссылки на стандарты не найдены.');
     }
     if (rag.status === 'ok') {
       if (badgeEl) {
