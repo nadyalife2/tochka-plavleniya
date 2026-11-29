@@ -1,29 +1,31 @@
 {
   "article_id": "52",
-  "generated_at": "2026-10-29T22:16:26",
+  "generated_at": "2026-11-29T10:38:16",
   "file": null,
   "metrics": {
-    "chars": 4305,
+    "chars": 7773,
     "h1": [
       "Паяльная паста или припой в проволоке: что выбрать и в чём разница"
     ],
-    "h2_count": 9,
-    "avg_sentence_words": 12.8,
-    "avg_paragraph_sentences": 2.6,
-    "faq": 4,
+    "h2_count": 6,
+    "avg_sentence_words": 17.5,
+    "avg_paragraph_sentences": 2.8,
+    "faq": 5,
     "internal_links": 4,
-    "sources": 9,
-    "temps": 3,
+    "sources": 16,
+    "temps": 12,
     "alloys": true,
-    "answer_first_words": 32,
+    "answer_first_words": 38,
     "stop_phrases": [],
-    "bureaucratic": [],
+    "bureaucratic": [
+      "необходимо"
+    ],
     "ai_patterns": [],
     "dangerous": []
   },
   "blocks": {
     "intent": {
-      "points": 13,
+      "points": 18,
       "max": 20
     },
     "facts": {
@@ -35,7 +37,7 @@
       "max": 15
     },
     "seo": {
-      "points": 18,
+      "points": 20,
       "max": 20
     },
     "links": {
@@ -43,16 +45,62 @@
       "max": 10
     },
     "ai": {
-      "points": 8,
+      "points": 10,
       "max": 10
     }
   },
-  "total": 85,
+  "total": 94,
   "verdict": "готово к ОТК",
+  "aeo_geo": {
+    "score": 92,
+    "max": 100,
+    "level": "Высокая (AEO / GEO Ready)",
+    "badge_class": "status-badge--success",
+    "predicates": [
+      {
+        "name": "answer_first",
+        "title": "Прямой ответ в первом абзаце (Answer First)",
+        "points": 20,
+        "max": 20,
+        "status": "pass",
+        "detail": "38 слов в зачине (норма: ≤ 40 слов без вводных конструкций)"
+      },
+      {
+        "name": "params_table",
+        "title": "Таблица параметров с физическими величинами",
+        "points": 12,
+        "max": 20,
+        "status": "warn",
+        "detail": "Таблица параметров не найдена (нейросетям сложнее парсить)"
+      },
+      {
+        "name": "standards",
+        "title": "Ссылки на первоисточники (ГОСТ, IPC, TDS)",
+        "points": 20,
+        "max": 20,
+        "status": "pass",
+        "detail": "Найдено 16 упоминаний стандартов (цель: ≥ 2 для авторитетности)"
+      },
+      {
+        "name": "faq_block",
+        "title": "FAQ-блок для микроразметки Schema.org FAQPage",
+        "points": 20,
+        "max": 20,
+        "status": "pass",
+        "detail": "Найдено 5 вопросов FAQ (норма: 3–5 вопросов под сниппет)"
+      },
+      {
+        "name": "anti_slop",
+        "title": "Чистота от AI-клише и штампов (Anti-Slop)",
+        "points": 20,
+        "max": 20,
+        "status": "pass",
+        "detail": "Штампы отсутствуют"
+      }
+    ]
+  },
   "issues": [
-    "H2: 9 (цель 4–8; для справочников допустимо до 10)",
-    "Объём: 4,305 знаков (цель 5 500–7 000)",
-    "Нет раздела «Источники/Стандарты»"
+    "Объём: 7,773 знаков (цель 5 500–7 000)"
   ],
   "blockers": [],
   "manual": [

@@ -5920,6 +5920,7 @@ async function updateDrawerAeoScore() {
   const text = textEl ? textEl.value.trim() : '';
   const badgeSeo = document.getElementById('badgeCheckSeo');
   const bar = document.getElementById('aeoProgressBar');
+  const badgeStyle = document.getElementById('badgeCheckStyle');
 
   if (!text) {
     if (badgeSeo) {
@@ -5932,6 +5933,16 @@ async function updateDrawerAeoScore() {
     }
     return;
   }
+
+  if (badgeSeo) {
+    badgeSeo.textContent = '⏳ Считаем AEO/GEO...';
+    badgeSeo.className = 'status-badge status-badge--review';
+  }
+  if (badgeStyle) {
+    badgeStyle.textContent = '⏳ Проверка...';
+    badgeStyle.className = 'status-badge status-badge--review';
+  }
+  if (bar) bar.style.width = '0%';
 
   try {
     const res = await apiPost('/api/article/aeo_score', { text });
@@ -6059,7 +6070,12 @@ async function saveDrawerArticleText() {
     try {
       const res = await apiPost('/api/topics/update-text', { id: t.id, content_markdown: text });
       if (res && res.status === 'ok') {
-        showToast(`Черновик статьи #${t.id} сохранён в БД (${t.chars} зн.)`, 'success');
+        if (typeof res.score_total === 'number') {
+          t.score_total = res.score_total;
+          const sb = document.getElementById('drawerStatScoreBadge');
+          if (sb) sb.textContent = `${res.score_total}/100`;
+        }
+        showToast(`Черновик статьи #${t.id} сохранён в БД (${t.chars} зн.${typeof res.score_total === 'number' ? ', ОТК ' + res.score_total + '/100' : ''})`, 'success');
       }
     } catch (e) {
       console.warn('Failed to persist article text to server', e);
@@ -6102,9 +6118,10 @@ function populateDrawerVoicesSelect() {
   const cur = sel.value || 'practico';
   const base = [
     { id: 'practico', label: '🐱 Practico 1 (02-writer · Инженер)' },
-    { id: 'practico2', label: '🦊 Practico 2 (02-writer-2 · Практик и сметы)' }
+    { id: 'practico2', label: '🦊 Practico 2 (02-writer-2 · Практик и сметы)' },
+    { id: 'practico3', label: '💡 Practico 3 (02-writer-3 · Объяснялка + Автор)' }
   ];
-  const extras = (DB_DATA.voices || []).filter(v => v.id !== 'practico' && v.id !== 'practico2');
+  const extras = (DB_DATA.voices || []).filter(v => v.id !== 'practico' && v.id !== 'practico2' && v.id !== 'practico3');
   sel.innerHTML = base.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('') +
     extras.map(v => `<option value="${esc(v.id)}">🎙️ ${esc(v.name || v.id)}</option>`).join('');
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
@@ -6146,33 +6163,31 @@ function buildDrawerExternalPrompt() {
   const customVoice = (DB_DATA.voices || []).find(v => v.id === voiceId);
 
   let voiceRules = '';
-  if (voiceId === 'practico2') {
+  if (customVoice && customVoice.system_prompt) {
+    voiceRules = `ГОЛОС: ${customVoice.name || voiceId}\n${customVoice.system_prompt}`;
+  } else if (voiceId === 'practico2') {
     voiceRules = [
-      'ГОЛОС: PRACTICO 2 («Голос решительного практика», Лис-Прагматик).',
-      '- Девиз: «Меньше слов — больше дела. Вот факт, вот режим, вот вердикт. Пошли паять».',
-      '- Обращение на «Вы» с уважением к коллеге, но жёстко, по делу, без лекций и «воды».',
-      '- Обязателен блок сметы / реальной цены материалов и оборудования (если применимо к теме).',
-      '- 2–4 хлёстких практических вердикта о дешёвых поделках и маркетинговой чуши.'
+      'ГОЛОС: PRACTICO 2 («Вердикт практика» — единый голос автора в режиме 2).',
+      '- ЕДИНЫЙ ГОЛОС: мышление вслух (наблюдение -> объяснение), читатель рядом («Вы» с заглавной), короткий вердикт ПОСЛЕ объяснения, честное незнание («данных нет»), запрет пассива и голого жаргона, 1 фраза порога для новичка в первом блоке.',
+      '- РЕЖИМ: Задача -> Суровая проверка -> Вердикт + 1–2 предложения физики (без воды, но не голый приказ).',
+      '- ОБЯЗАТЕЛЬНА таблица-вердикт (Вариант | Когда берёшь | Когда выбрасываешь | Почему).',
+      '- FAQ: максимум 2 предложения на ответ («Можно/Нельзя. Потому что...»). Ирония 3–4 раза (не в Answer First, не в Безопасности, не в FAQ).'
     ].join('\n');
   } else if (voiceId === 'practico3') {
     voiceRules = [
-      'ГОЛОС: PRACTICO 3 («Живая объяснялка в голосе автора»).',
-      '- ЗАПРЕТ на сценические теги ([Образ процесса:], [Что видно под микроскопом:]) и любые упоминания видео/роликов/комментариев.',
-      '- Методология объяснялки: 1) Живой заход без барьера; 2) Интуиция и пространственный образ ДО строгого термина (без пищевых штампов!); 3) Сжатие сложности в 1 простое правило/пару цифр; 4) Сенсорный контраст причины и следствия; 5) Масштабирование от капли до ресурса прибора.',
-      '- Личный почерк: обращение на «Вы», связки («Так вот», «Дальше — веселее», «Итого»), «Видите ловушку?», проверочные вопросы (смысл, формула, здоровье, перебор), честное «данных нет».',
-      '- Обязательны точные химические формулы и реакции (C19H29COOH, CuO -> (C19H29COO)2Cu + H2O, пиролиз >260–280 °C).',
-      '- Answer First (<=40 слов) в первом абзаце, 5 500–7 000 знаков, таблица и FAQ.'
+      'ГОЛОС: PRACTICO 3 («Живая объяснялка» — единый голос автора в режиме 3).',
+      '- ЕДИНЫЙ ГОЛОС: мышление вслух (наблюдение -> объяснение), читатель рядом («Вы» с заглавной), короткий вердикт ПОСЛЕ объяснения, честное незнание («данных нет»), запрет пассива и голого жаргона, 1 фраза порога для новичка в первом блоке.',
+      '- ЗАПРЕТ на сценические теги ([Образ процесса:], [Что видно под микроскопом:]) и любые упоминания видео/роликов/комментариев. Образ под микроскопом подавай текстом: «Если Вы посмотрите через лупу 10x, увидите...».',
+      '- МЕТОДОЛОГИЯ: 1) Живой заход на монтажном участке + Answer First <=40 слов; 2) Интуиция и пространственный образ ДО строгого термина (без пищевых штампов!); 3) Сжатие в 1 простое правило/пару цифр; 4) Сенсорный контраст причины и следствия; 5) Живая инженерная история во введении (ОБЯЗАТЕЛЬНО 1–2 предл.); 6) Масштабирование от капли до ресурса прибора — финальным аккордом последнего H2 перед Безопасностью.',
+      '- ЛИЧНЫЙ ПОЧЕРК: «Так вот» (минимум 2 раза), «Дальше — веселее», «Итого», «Видите ловушку?» (минимум 1 раз), проверочные вопросы, честное «данных нет».',
+      '- Обязательны точные химические формулы и реакции (C19H29COOH, CuO + 2C19H29COOH -> (C19H29COO)2Cu + H2O, пиролиз >260–280 °C).'
     ].join('\n');
-  } else if (customVoice && customVoice.system_prompt) {
-    voiceRules = `ГОЛОС: ${customVoice.name || voiceId}\n${customVoice.system_prompt}`;
   } else {
     voiceRules = [
-      'ГОЛОС: PRACTICO 1 (ведущий инженерный автор «Точки Плавления», MASTER_EDITORIAL_BOOK.md).',
-      '- Формула: «Новичок по знаниям, коллега по достоинству». Обращение СТРОГО на «Вы» (с заглавной).',
-      '- НЕ выдумывать фальшивую биографию («за 20 лет в моей мастерской»). Сила — в безупречной физике и химии.',
-      '- Триада объяснения: Факт/Термин -> Физический механизм -> Практическое последствие для мастера.',
-      '- Сухая инженерная ирония: 2–5 точных замечаний над маркетингом, плохим инструментом и мифами (но в блоках о 220 В и токсичности юмор ЗАПРЕЩЁН).',
-      '- Живой ритм: чередуй короткие хлёсткие фразы с развёрнутыми объяснениями. Без канцелярского пассива.'
+      'ГОЛОС: PRACTICO 1 («Инженерный анализ» — единый голос автора в режиме 1).',
+      '- ЕДИНЫЙ ГОЛОС: мышление вслух (наблюдение -> объяснение), читатель рядом («Вы» с заглавной), короткий вердикт ПОСЛЕ объяснения, честное незнание («данных нет»), запрет пассива и голого жаргона, 1 фраза порога для новичка в первом блоке.',
+      '- ТРИАДА ФИЗИКИ: Факт -> Механизм (в металле/химии) -> Практическое последствие.',
+      '- Сухая инженерная ирония: 3–5 раз (не в Answer First, не в Безопасности, не в FAQ, не в конце H2).'
     ].join('\n');
   }
 
@@ -7039,6 +7054,131 @@ function copyDrawerTextToHumanizer() {
   if (input) {
     input.value = text;
     if (typeof runHumanizerAnalysis === 'function') runHumanizerAnalysis();
+  }
+}
+
+async function runStyleCheck() {
+  const textEl = document.getElementById('drawerArticleText');
+  const text = (textEl ? textEl.value : '').trim();
+  const badgeStyle = document.getElementById('badgeCheckStyle');
+  const descStyle = document.getElementById('descCheckStyle');
+  const sel = document.getElementById('styleReviewerSelect');
+  const voiceSel = document.getElementById('drawerVoiceSelect');
+  const btn = document.getElementById('btnRunStyleCheck');
+
+  if (!text) {
+    if (descStyle) descStyle.textContent = 'Текст пустой — нечего проверять.';
+    return;
+  }
+
+  const provider = sel ? sel.value : 'triad';
+  const voice = voiceSel ? voiceSel.value : 'practico3';
+
+  if (badgeStyle) {
+    badgeStyle.textContent = '⏳ Идёт проверка...';
+    badgeStyle.className = 'status-badge status-badge--review';
+  }
+  if (descStyle) descStyle.textContent = 'Проверяем ритмику, стоп-фразы и единый голос автора...';
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await apiPost('/api/topics/verify-style', { text, voice, provider });
+    const st = (res && res.style) || {};
+    if (descStyle) descStyle.textContent = st.detail || 'Проверка завершена.';
+    if (badgeStyle) {
+      const ok = st.verdict === 'ok';
+      badgeStyle.textContent = ok ? 'Норма' : 'Нужна правка';
+      badgeStyle.className = 'status-badge ' + (ok ? 'status-badge--success' : 'status-badge--fix');
+    }
+  } catch (e) {
+    if (descStyle) descStyle.textContent = 'Ошибка проверки стиля: ' + (e.message || e);
+    if (badgeStyle) {
+      badgeStyle.textContent = 'Ошибка';
+      badgeStyle.className = 'status-badge status-badge--fix';
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function runArticleAudit() {
+  const textEl = document.getElementById('drawerArticleText');
+  const text = (textEl ? textEl.value : '').trim();
+  const descEl = document.getElementById('descCheckFacts');
+  const badgeEl = document.getElementById('badgeCheckFacts');
+  const fragEl = document.getElementById('fragmentCheckFacts');
+  const quoteEl = document.getElementById('fragmentCheckFactsQuote');
+  const headEl = document.getElementById('drawerAuditHeadline');
+  const subEl = document.getElementById('drawerAuditSubtitle');
+  const sumEl = document.getElementById('drawerAuditSummary');
+  const btnApprove = document.getElementById('btnDrawerApproveArticle');
+
+  if (!text) {
+    if (descEl) descEl.textContent = 'Текст пустой — нечего проверять.';
+    return;
+  }
+
+  if (typeof saveDrawerArticleText === 'function') {
+    await saveDrawerArticleText();
+  }
+
+  if (descEl) descEl.textContent = 'Сверяем стандарты, сплавы и температуры с базой seo/data/standards/ и локальным агентом...';
+  if (badgeEl) {
+    badgeEl.textContent = '⏳ Идёт проверка...';
+    badgeEl.className = 'status-badge status-badge--review';
+  }
+  if (fragEl) fragEl.style.display = 'none';
+  if (headEl) headEl.textContent = '⏳ Проверка ОТК и стандартов...';
+  if (subEl) subEl.textContent = 'Ждём ответ от базы стандартов и локального агента Triad-Omni.';
+  if (sumEl) sumEl.className = 'drawer-check-summary';
+  if (btnApprove) btnApprove.disabled = true;
+  if (typeof updateDrawerAeoScore === 'function') {
+    updateDrawerAeoScore();
+  }
+  runStyleCheck();
+  try {
+    const res = await apiPost('/api/topics/verify-standards', { text });
+    const rag = (res && res.rag) || {};
+    if (descEl) {
+      descEl.innerHTML = esc(rag.summary || '').replace(/\n/g, '<br>');
+    }
+    if (rag.status === 'ok') {
+      if (badgeEl) {
+        badgeEl.textContent = 'Подтверждено по базе';
+        badgeEl.className = 'status-badge status-badge--success';
+      }
+      if (fragEl) fragEl.style.display = 'none';
+      if (headEl) headEl.textContent = '92/100 · Стандарты подтверждены';
+      if (subEl) subEl.textContent = 'Факты и стандарты сверены с seo/data/standards/.';
+      if (sumEl) sumEl.className = 'drawer-check-summary drawer-check-summary--ok';
+      if (btnApprove) btnApprove.disabled = false;
+    } else if (rag.status === 'missing') {
+      if (badgeEl) {
+        badgeEl.textContent = 'Не найдено в базе';
+        badgeEl.className = 'status-badge status-badge--fix';
+      }
+      if (fragEl && quoteEl) {
+        quoteEl.textContent = 'Отсутствуют в seo/data/standards/: ' + (rag.missing || []).join(', ');
+        fragEl.style.display = 'block';
+      }
+      if (headEl) headEl.textContent = '78/100 · Нужны стандарты в базу';
+      if (subEl) subEl.textContent = 'Часть упомянутых стандартов отсутствует в локальной базе.';
+      if (sumEl) sumEl.className = 'drawer-check-summary drawer-check-summary--warn';
+    } else {
+      if (badgeEl) {
+        badgeEl.textContent = 'Нужна правка';
+        badgeEl.className = 'status-badge status-badge--fix';
+      }
+      if (fragEl && quoteEl) {
+        quoteEl.textContent = (rag.issues || []).join(' ');
+        fragEl.style.display = 'block';
+      }
+      if (headEl) headEl.textContent = '72/100 · Есть замечания по стандартам';
+      if (subEl) subEl.textContent = 'Исправьте формулировки по стандартам перед публикацией.';
+      if (sumEl) sumEl.className = 'drawer-check-summary drawer-check-summary--warn';
+    }
+  } catch (e) {
+    if (descEl) descEl.textContent = 'Ошибка сверки стандартов: ' + (e.message || e);
   }
 }
 

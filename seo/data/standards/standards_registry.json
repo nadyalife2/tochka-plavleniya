@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-11-29",
+  "description": "Локальная база стандартов и нормативов для RAG-проверки (NODE-2) проекта «Точка Плавления». Всегда указывается точный код, версия/год и статус документа.",
+  "standards": [
+    {
+      "id": "GOST-19113-84",
+      "aliases": ["ГОСТ 19113-84", "19113-84"],
+      "title": "Канифоль сосновая. Технические условия",
+      "version": "действующий, с Изм. № 1 (1990), № 2 (1996)",
+      "scope": "канифоль, флюс, смоляные кислоты",
+      "facts": {
+        "softening_temp_c": "не ниже 69 °C (высший сорт), 68 °C (1-й сорт), 66 °C (2-й сорт)",
+        "acid_number_mg_koh_g": "не менее 169 (высший), 168 (1-й), 166 (2-й)",
+        "ash_percent_max": "0.04–0.08%",
+        "notes": "Натуральная сосновая живичная канифоль; ~90% смоляные кислоты (основная — абиетиновая C19H29COOH)."
+      }
+    },
+    {
+      "id": "GOST-21931-76",
+      "aliases": ["ГОСТ 21931-76", "21931-76"],
+      "title": "Припои оловянно-свинцовые в изделиях. Технические условия",
+      "version": "действующий, с Изм. № 1 (1983), № 2 (1987), № 3 (1996)",
+      "scope": "ПОС-61, ПОС-40, ПОС-63, проволока, трубка с флюсом",
+      "facts": {
+        "POS-61_melting_c": "183–190",
+        "POS-61_iron_tip_c": "320–350",
+        "POS-40_melting_c": "183–238",
+        "rosin_core_percent": "1–3% по массе (трубчатый припой)"
+      }
+    },
+    {
+      "id": "GOST-21930-76",
+      "aliases": ["ГОСТ 21930-76", "21930-76"],
+      "title": "Припои оловянно-свинцовые. Марки (в чушках и слитках)",
+      "version": "1976 (действующий)",
+      "scope": "марки припоев ПОС-61, ПОС-40, химический состав",
+      "facts": {
+        "POS-61_composition": "Sn 59–61%, Pb остальное",
+        "POS-40_composition": "Sn 39–41%, Pb остальное",
+        "note": "Для готовых изделий (проволока, трубка) корректнее ссылаться на ГОСТ 21931-76."
+      }
+    },
+    {
+      "id": "IPC-J-STD-004",
+      "aliases": ["IPC J-STD-004", "J-STD-004", "IPC-J-STD-004B", "IPC-J-STD-004C"],
+      "title": "Requirements for Soldering Fluxes",
+      "version": "Rev B / Rev C (актуальная: C, 2022)",
+      "scope": "флюсы, классы активности, ROL0, ROL1, ROM0, ROM1, ROH0, ROH1, no-clean",
+      "facts": {
+        "valid_classes": ["ROL0", "ROL1", "ROM0", "ROM1", "ROH0", "ROH1", "REL0", "REL1", "REM0", "REM1", "REH0", "REH1", "ORL0", "ORL1", "ORM0", "ORM1", "ORH0", "ORH1"],
+        "invalid_or_deprecated": ["RO (неполный класс без активности)", "RMA (устаревший военный термин MIL-F-14256, заменён на ROL1/ROM1)"],
+        "note": "Самодельный флюс из канифоли не имеет официального класса IPC J-STD-004, так как не проходил стандартизированные испытания (SIR, коррозия)."
+      }
+    },
+    {
+      "id": "IPC-J-STD-001",
+      "aliases": ["IPC J-STD-001", "J-STD-001", "IPC-J-STD-001H"],
+      "title": "Requirements for Soldered Electrical and Electronic Assemblies",
+      "version": "Rev H (2020) / Rev J",
+      "scope": "монтаж электроники, отмывка, температурные режимы, SAC305",
+      "facts": {
+        "SAC305_melting_c": "217–220",
+        "SAC305_iron_tip_c": "340–370",
+        "no_clean_rule": "Допускается не смывать для обычной электроники, но требуется отмывка при высокой влажности, высоком напряжении или высокоомных цепях."
+      }
+    },
+    {
+      "id": "HSE-INDG-249",
+      "aliases": ["HSE INDG 249", "INDG 249", "EH40"],
+      "title": "Controlling health risks from rosin (colophony)-based solder flux fume",
+      "version": "INDG249 (rev2, UK HSE) / EH40/2005 (2020)",
+      "local_doc": "seo/data/standards/docs/HSE_INDG249.pdf",
+      "scope": "вред дыма канифоли, астма, вытяжка, ПДК",
+      "facts": {
+        "wel_twa_8h_mg_m3": "0.05 (по смоляным кислотам)",
+        "wel_stel_15m_mg_m3": "0.15 (по смоляным кислотам)",
+        "primary_control": "Локальная вытяжка (LEV) на расстоянии 10–15 см от жала; респиратор не заменяет вытяжку."
+      }
+    },
+    {
+      "id": "NIOSH-OSHA-ROSIN",
+      "aliases": ["NIOSH", "OSHA", "NIOSH Pocket Guide"],
+      "title": "Rosin core solder pyrolysis products (as formaldehyde)",
+      "version": "NIOSH REL / OSHA PEL (актуальная база CDC)",
+      "scope": "пиролиз канифоли, формальдегид, альдегиды",
+      "facts": {
+        "niosh_rel_mg_m3": "0.1 (10-часовое TWA по формальдегиду, пометка Ca при наличии альдегидов)",
+        "osha_pel_mg_m3": "0.1 (8-часовое TWA по формальдегиду)",
+        "pyrolysis_onset_c": "260–280",
+        "hobby_safe_dose": "Данных о безопасной дозе для хобби-пайки нет."
+      }
+    }
+  ],
+  "alloys": {
+    "ПОС-61": { "melting_c": "183–190", "iron_tip_c": "320–350", "standard": "ГОСТ 21931-76 (1976)" },
+    "ПОС-40": { "melting_c": "183–238", "iron_tip_c": "330–360", "standard": "ГОСТ 21931-76 (1976)" },
+    "SAC305": { "melting_c": "217–220", "iron_tip_c": "340–370", "standard": "IPC J-STD-006C / IPC J-STD-001H" }
+  }
+}

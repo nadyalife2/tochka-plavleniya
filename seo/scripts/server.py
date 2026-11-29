@@ -2947,6 +2947,111 @@ class DashboardHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # 1.8.2a. Локальная RAG-сверка стандартов и сплавов (NODE-2 RAG + Triad-Omni)
+        if path == "/api/topics/verify-standards":
+            article_text = (payload.get("text") or "").strip()
+            if not article_text:
+                self.send_json({"status": "error", "message": "Передайте текст статьи для сверки"}, 400)
+                return
+            from standards_rag import verify_text_against_standards
+            from writer_practico import call_triad_omni
+
+            rag = verify_text_against_standards(article_text)
+            sys_rag = (
+                "Ты — контролёр ОТК (NODE-2 RAG). Проверь температуры, марки сплавов, классы флюсов и ссылки на стандарты в статье "
+                "строго по выжимке из локальной базы стандартов. Не выдумывай цифры. Если расхождений нет — напиши 1 строкой "
+                "«Расхождений с базой стандартов не найдено.»; если есть ошибки — перечисли их кратко по пунктам."
+            )
+            usr_rag = (
+                f"СВОДКА БАЗЫ СТАНДАРТОВ (seo/data/standards/):\n{rag.get('summary', '')}\n\n"
+                f"ТЕКСТ СТАТЬИ (до 2800 зн.):\n{article_text[:2800]}"
+            )
+            agent_reply = None
+            try:
+                agent_reply = call_triad_omni(usr_rag, sys_rag, min_chars=5, timeout=25.0, fast_qa=True)
+            except Exception:
+                agent_reply = None
+
+            if agent_reply and agent_reply.strip():
+                rag["agent_verdict"] = agent_reply.strip()
+                rag["summary"] = (rag.get("summary") or "") + "\n\n🤖 Локальный агент (Triad-Omni):\n" + agent_reply.strip()
+            else:
+                rag["agent_verdict"] = None
+                rag["summary"] = (rag.get("summary") or "") + "\n\n⚠️ Локальный агент Triad-Omni не ответил (сверка выполнена только по базе seo/data/standards/)."
+
+            self.send_json({"status": "ok", "rag": rag})
+            return
+
+        # 1.8.2c. Проверка голоса, ритмики (Burstiness) и Anti-Slop выбранным агентом
+        if path == "/api/topics/verify-style":
+            article_text = (payload.get("text") or "").strip()
+            voice = (payload.get("voice") or "practico3").strip()
+            provider = (payload.get("provider") or "triad").strip()
+            if not article_text:
+                self.send_json({"status": "error", "message": "Передайте текст статьи"}, 400)
+                return
+
+            import re as _re
+            stop_phrases = [
+                "идеальный результат", "абсолютно безопасно", "проще простого",
+                "справится любой", "в заключение", "подводя итоги", "секрет мастера",
+                "в современном мире", "стоит отметить"
+            ]
+            found_stops = [s for s in stop_phrases if s in article_text.lower()]
+            passive_hits = len(_re.findall(r"\b(?:осуществляется|является|производится|используется)\b", article_text, flags=_re.IGNORECASE))
+            sents = [s.strip() for s in _re.split(r"[.!?]+", article_text) if len(s.strip()) > 10]
+            avg_words = round(sum(len(s.split()) for s in sents) / max(1, len(sents)), 1)
+
+            sys_style = (
+                f"Ты — редактор проекта «Точка Плавления». Проверь текст в едином голосе автора (режим {voice}): "
+                "1) нет ли канцелярита и пассива; 2) живая ли ритмика (короткие фразы без воды); "
+                "3) нет ли пафоса, бытовых метафор («привратник», «борщ») или выдуманных историй; "
+                "4) выдержано ли уважительное обращение на «Вы». "
+                "Ответь кратко в 2–4 строках: вердикт (НОРМА или НУЖНА ПРАВКА) + 1–2 конкретных замечания, если есть."
+            )
+            usr_style = (
+                f"АВТОМЕТРИКИ: стоп-фразы={found_stops or 'нет'}, пассив={passive_hits}, ср.длина фразы={avg_words} сл.\n\n"
+                f"ТЕКСТ (до 2800 зн.):\n{article_text[:2800]}"
+            )
+
+            agent_reply = None
+            used_agent = provider
+            try:
+                if provider == "triad":
+                    from writer_practico import call_triad_omni
+                    agent_reply = call_triad_omni(usr_style, sys_style, min_chars=10, timeout=25.0, fast_qa=True)
+                    used_agent = "Triad-Omni (Node-2 Qwen)"
+                elif provider.startswith("omniroute:"):
+                    m_id = provider.split(":", 1)[1].strip()
+                    from writer_practico import call_omniroute
+                    agent_reply = call_omniroute(usr_style, sys_style, model=m_id)
+                    used_agent = f"OmniRoute ({m_id})"
+                elif provider == "deepseek":
+                    from writer_practico import call_deepseek
+                    agent_reply = call_deepseek(usr_style, sys_style)
+                    used_agent = "DeepSeek Chat"
+            except Exception:
+                agent_reply = None
+
+            has_issues = bool(found_stops) or (agent_reply and "НУЖНА ПРАВКА" in agent_reply.upper())
+            detail_lines = [f"Метрики: стоп-фраз {len(found_stops)}, пассив {passive_hits}, ср. фраза {avg_words} сл."]
+            if found_stops:
+                detail_lines.append("Найдены стоп-фразы: " + ", ".join(found_stops))
+            if agent_reply and agent_reply.strip():
+                detail_lines.append(f"🤖 {used_agent}:\n{agent_reply.strip()}")
+            else:
+                detail_lines.append(f"⚠️ Агент {used_agent} не ответил — показаны только автометрики.")
+
+            self.send_json({
+                "status": "ok",
+                "style": {
+                    "verdict": "fix" if has_issues else "ok",
+                    "agent": used_agent,
+                    "detail": "\n".join(detail_lines),
+                },
+            })
+            return
+
         # 1.8.2b. Оценка целесообразности видео для статьи (нужно ли вообще снимать/рендерить видео)
         if path == "/api/topics/evaluate-video":
             tid = self.require_id(payload)
@@ -3814,7 +3919,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
-            self.send_json({"status": "ok", "id": tid, "chars": chars})
+            new_score = None
+            if chars > 200 and art_file.exists():
+                try:
+                    subprocess.run(
+                        [sys.executable, str(SCRIPTS / "score_article.py"), "--file", str(art_file), "--id", str(tid)],
+                        capture_output=True, text=True, encoding="utf-8", timeout=20,
+                    )
+                    with get_connection() as conn:
+                        srow = conn.execute("SELECT score_total FROM topics WHERE id = ?", (tid,)).fetchone()
+                        if srow:
+                            new_score = srow["score_total"]
+                except Exception:
+                    pass
+
+            self.send_json({"status": "ok", "id": tid, "chars": chars, "score_total": new_score})
             return
 
         # 6.6. Сохранение технического паспорта статьи (v1.1)
