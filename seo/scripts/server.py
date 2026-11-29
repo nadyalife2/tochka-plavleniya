@@ -2836,7 +2836,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             voice_metas = {
                 "practico": {"name": "Practico 1 — Инженер", "badge": "Канон (инженер-диагност)"},
                 "practico2": {"name": "Practico 2 — Мастер", "badge": "Прямой практик (вердикты)"},
-                "practico3": {"name": "Practico 3 — Видео-эксплейнер", "badge": "Видео-мастер (демонстрации и формулы)"},
+                "practico3": {"name": "Practico 3 — Объяснялка + Автор", "badge": "Живая физика через образы и Ваш почерк"},
             }
 
             def _generate_one_voice(v_key: str):
