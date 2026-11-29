@@ -10,9 +10,12 @@ import json
 import re
 import shutil
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+
+_BACKUP_LOCK = threading.Lock()
 
 ROOT = Path(__file__).resolve().parents[2]
 SEO = ROOT / "seo"
@@ -233,33 +236,36 @@ def cleanup_old_backups(max_days: int = 14) -> int:
 
 def backup_database() -> dict:
     """Создаёт резервную копию базы данных в seo/data/_backup/ с авто-ротацией старых копий."""
-    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    cleanup_old_backups(14)
-    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    backup_file = BACKUP_DIR / f"seo_{stamp}.db"
+    with _BACKUP_LOCK:
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        cleanup_old_backups(14)
+        stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
+        backup_file = BACKUP_DIR / f"seo_{stamp}.db"
+        if backup_file.exists():
+            backup_file.unlink()
 
-    # SQLite vacuum into / copy
-    with get_connection() as conn:
-        conn.execute(f"VACUUM INTO '{str(backup_file).replace(chr(92), '/')}'")
-        cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM topics")
-        topics_count = cur.fetchone()[0]
+        # SQLite vacuum into / copy
+        with get_connection() as conn:
+            conn.execute(f"VACUUM INTO '{str(backup_file).replace(chr(92), '/')}'")
+            cur = conn.cursor()
+            cur.execute("SELECT COUNT(*) FROM topics")
+            topics_count = cur.fetchone()[0]
 
-    size = backup_file.stat().st_size
-    with get_connection() as conn:
-        conn.execute(
-            "INSERT INTO backups (filename, filepath, size_bytes, records_count, created_at) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (backup_file.name, str(backup_file), size, topics_count, datetime.now().isoformat(timespec="seconds")),
-        )
+        size = backup_file.stat().st_size
+        with get_connection() as conn:
+            conn.execute(
+                "INSERT INTO backups (filename, filepath, size_bytes, records_count, created_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (backup_file.name, str(backup_file), size, topics_count, datetime.now().isoformat(timespec="seconds")),
+            )
 
-    return {
-        "filename": backup_file.name,
-        "path": str(backup_file),
-        "size_bytes": size,
-        "topics_count": topics_count,
-        "timestamp": stamp,
-    }
+        return {
+            "filename": backup_file.name,
+            "path": str(backup_file),
+            "size_bytes": size,
+            "topics_count": topics_count,
+            "timestamp": stamp,
+        }
 
 
 def list_backups() -> list[dict]:

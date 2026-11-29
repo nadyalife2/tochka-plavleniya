@@ -585,7 +585,7 @@ def _sanitize_field(text: str | None) -> str:
     return cleaned.strip()
 
 
-def write_article_for_topic(topic_id: int | str, voice: str = "practico", provider: str = "auto", model: str = "") -> dict:
+def write_article_for_topic(topic_id: int | str, voice: str = "practico", provider: str = "auto", model: str = "", save_to_db: bool = True) -> dict:
     tid = int(topic_id) if str(topic_id).isdigit() else topic_id
     system_prompt, voice_name = VOICES.get(voice, VOICES["practico"])
     raw_provider = (provider or "auto").strip()
@@ -768,37 +768,38 @@ def write_article_for_topic(topic_id: int | str, voice: str = "practico", provid
     chars_count = len(generated_text.strip())
     print(f"   [2/3] Текст получен ({chars_count} знаков с пробелами, модель: {model_used})", flush=True)
 
-    # 1. Сохраняем в папку `сами статьи/<ID>-<slug>.md`
-    articles_dir = ROOT / "сами статьи"
-    articles_dir.mkdir(parents=True, exist_ok=True)
-    out_file = articles_dir / f"{tid}-{topic['slug']}.md"
-    out_file.write_text(generated_text, encoding="utf-8")
-    print(f"   [3/3] Сохранено на диск: {out_file}", flush=True)
-
-    # 2. Сохраняем в SQLite БД
-    backup_database()
-    now_str = datetime.now().isoformat(timespec="seconds")
-    with get_connection() as conn:
-        conn.execute("""
-            UPDATE topics
-            SET content_markdown = ?, chars = ?, status = 'written',
-                next_action = 'написано Claude Sonnet, требуется ревью Claude Opus',
-                updated_at = ?
-            WHERE id = ?
-        """, (generated_text, chars_count, now_str, tid))
-        conn.commit()
-
+    out_file = ROOT / "сами статьи" / f"{tid}-{topic['slug']}.md"
     # 3. Автоматический скоринг текста
     from score_article import blocks as score_blocks
     report = score_blocks(generated_text, None, str(tid))
-    scores_dir = ROOT / "seo" / "out" / "scores"
-    scores_dir.mkdir(parents=True, exist_ok=True)
-    (scores_dir / f"{tid}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    with get_connection() as conn:
-        conn.execute("UPDATE topics SET score_total = ?, score_json = ? WHERE id = ?",
-                     (report["total"], json.dumps(report, ensure_ascii=False), tid))
-        conn.commit()
+    if save_to_db:
+        # 1. Сохраняем в папку `сами статьи/<ID>-<slug>.md`
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        out_file.write_text(generated_text, encoding="utf-8")
+        print(f"   [3/3] Сохранено на диск: {out_file}", flush=True)
+
+        # 2. Сохраняем в SQLite БД
+        backup_database()
+        now_str = datetime.now().isoformat(timespec="seconds")
+        with get_connection() as conn:
+            conn.execute("""
+                UPDATE topics
+                SET content_markdown = ?, chars = ?, status = 'written',
+                    next_action = 'написано Claude Sonnet, требуется ревью Claude Opus',
+                    updated_at = ?
+                WHERE id = ?
+            """, (generated_text, chars_count, now_str, tid))
+            conn.commit()
+
+        scores_dir = ROOT / "seo" / "out" / "scores"
+        scores_dir.mkdir(parents=True, exist_ok=True)
+        (scores_dir / f"{tid}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        with get_connection() as conn:
+            conn.execute("UPDATE topics SET score_total = ?, score_json = ? WHERE id = ?",
+                         (report["total"], json.dumps(report, ensure_ascii=False), tid))
+            conn.commit()
 
     print(f"\n✓ СТАТЬЯ #{tid} УСПЕШНО НАПИСАНА ГОЛОСОМ: {voice_name.upper()}")
     print(f"  • Объём: {chars_count} знаков")

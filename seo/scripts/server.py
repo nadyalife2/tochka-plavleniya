@@ -2841,7 +2841,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
             def _generate_one_voice(v_key: str):
                 try:
-                    res = write_article_for_topic(tid, voice=v_key, provider=provider or "auto", model=model_override)
+                    res = write_article_for_topic(tid, voice=v_key, provider=provider or "auto", model=model_override, save_to_db=False)
                     txt = res.get("text") or ""
                     chars = len(txt.strip())
                     words = len(txt.strip().split())
