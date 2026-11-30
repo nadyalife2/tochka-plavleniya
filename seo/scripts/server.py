@@ -228,6 +228,20 @@ def _env_value(name: str) -> str:
     return ""
 
 
+def _extract_deterministic_bullets(txt: str) -> list[str]:
+    """Детерминированное извлечение 3 ключевых тезисов из текста статьи."""
+    items = [
+        re.sub(r"[#*`>\[\]]", "", ln).strip()[:68]
+        for ln in txt.splitlines()
+        if ln.strip() and not ln.strip().startswith("#") and not ln.strip().startswith(">") and len(ln.strip()) > 18
+    ][:3]
+    return items or [
+        "Проверка состава и температуры",
+        "Практическая техника без перегрева",
+        "Контроль качества и безопасность",
+    ]
+
+
 def yandex_chat(system_prompt: str, user_prompt: str, max_tokens: int = 8000) -> tuple[str, str]:
     """Yandex AI Studio (OpenAI-compatible), модель YandexGPT."""
     key = _env_value("YANDEX_AI_API_KEY")
@@ -1428,6 +1442,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if path == "/api/data":
             self.send_json(fetch_all_data())
+            return
+
+        if path == "/api/remotion/check":
+            import shutil
+            eng_dir = ROOT / "remotion-engine"
+            bin_cmd = eng_dir / "node_modules" / ".bin" / "remotion.cmd"
+            bin_sh = eng_dir / "node_modules" / ".bin" / "remotion"
+            has_node = bool(shutil.which("node"))
+            has_npm = bool(shutil.which("npm"))
+            has_remotion = bin_cmd.exists() or bin_sh.exists()
+            has_chrome = os.path.isfile(r"C:\Program Files\Google\Chrome\Application\chrome.exe") or (eng_dir / "node_modules" / ".remotion").exists()
+            self.send_json({
+                "status": "ok",
+                "ready": bool(has_node and has_remotion and has_chrome),
+                "has_node": has_node,
+                "has_npm": has_npm,
+                "has_remotion": has_remotion,
+                "has_chrome": has_chrome,
+                "engine_dir": str(eng_dir),
+            })
             return
 
         # Конфигурация маршрутизации и живой статус здоровья агентов
@@ -2957,6 +2991,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # 1.8.2d. Сохранение кэша оценки спроса/конкуренции (seo_priority_json) и приоритета
+        if path == "/api/topics/save-eval":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            eval_data = payload.get("eval_data")
+            apply_prio = bool(payload.get("apply_priority", False))
+            now_str = datetime.now().isoformat(timespec="seconds")
+            with get_connection() as conn:
+                if eval_data is not None:
+                    eval_json_str = json.dumps(eval_data, ensure_ascii=False)
+                    conn.execute(
+                        "UPDATE topics SET seo_priority_json = ?, updated_at = ? WHERE id = ?",
+                        (eval_json_str, now_str, tid),
+                    )
+                if apply_prio and payload.get("priority") and payload.get("priority_score") is not None:
+                    conn.execute(
+                        "UPDATE topics SET priority = ?, priority_score = ?, seo_priority = ?, updated_at = ? WHERE id = ?",
+                        (str(payload["priority"]), int(payload["priority_score"]), str(payload["priority"]), now_str, tid),
+                    )
+                conn.commit()
+            self.send_json({"status": "ok", "id": tid})
+            return
+
         # 1.8.2a. Локальная RAG-сверка стандартов и сплавов (NODE-2 RAG + Triad-Omni опционально)
         if path == "/api/topics/verify-standards":
             article_text = (payload.get("text") or "").strip()
@@ -3186,6 +3244,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 verdict_label = "🔴 НЕ НУЖНО: здесь видео будет перебором"
                 rec_format = "Оставьте чистый текст, таблицу и блок FAQ"
 
+            rec_agent = "footage_editor" if score_dyn >= 25 else "drawing_explainer"
+            rec_agent_label = (
+                "🎬 footage_editor (монтаж фото/видео мастера + Veo B-roll)"
+                if rec_agent == "footage_editor"
+                else "✏️ drawing_explainer (анимация скетчей, формул и чек-листа в Remotion)"
+            )
+
             self.send_json({
                 "status": "ok",
                 "id": tid,
@@ -3193,6 +3258,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "verdict": verdict,
                 "verdict_label": verdict_label,
                 "recommended_format": rec_format,
+                "recommended_agent": rec_agent,
+                "recommended_agent_label": rec_agent_label,
                 "reasons": reasons,
             })
             return
@@ -3231,28 +3298,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
 {article_text[:5500]}
 
 ТРЕБОВАНИЯ:
-1. Сначала напиши краткую раскадровку (4–5 шотов по таймкодам: HookShot 0-3с, ReactionShot с химической формулой/физикой, ChecklistShot с авто-отметкой, SafetyShot, CTAShot).
-2. Затем напиши полный валидный TypeScript/React код файла `Composition.tsx` с использованием `AbsoluteFill`, `Sequence`, `useCurrentFrame`, `useVideoConfig`, `spring`, `interpolate`.
-3. Эстетика «Точки Плавления» (DESIGN.md): тёплая бумага (`#FAF6F0`), графитовый текст (`#1A1A1A`), янтарный акцент (`#D97706`), чёткая инженерная типографика без фиолетовых градиентов и неона.
-4. Оберни код `Composition.tsx` в блок ```tsx ... ```.
+1. Сначала напиши краткую раскадровку (4–5 шотов по таймкодам: HookShot 0-3с, MechanismShot с анимированным термометром/шкалой и формулой, ChecklistShot с пружинными галочками, SafetyShot, CTAShot) — для каждого шота укажи реплику диктора.
+2. ГОЛОС И ЗВУЧАНИЕ ДИКТОРА (Practico 3): спокойный, уверенный женский инженерный голос (ровный тёплый меццо-сопрано, темп 110–125 слов/мин, деловой тон без актёрского надрыва и рекламного восторга; обращение уважительное на «Вы»; короткие плотные фразы по 6–12 слов).
+3. АДАПТАЦИЯ ПОД РАЗРЕШЕНИЕ ({video_format}, {width}x{height}): для 9:16 делай вертикальную колонку с крупными шрифтами (заголовки 42–64px, текст 22–28px); для 16:9 — двухколоночную сетку (слева схема/термометр, справа карточки).
+4. ТЕХНИЧЕСКИЕ ОГРАНИЧЕНИЯ (СТРОГО):
+   - Экспортируй `export const ArticleVideo: React.FC`.
+   - Используй ТОЛЬКО пакеты `react` и `remotion` (`AbsoluteFill`, `Sequence`, `useCurrentFrame`, `useVideoConfig`, `spring`, `interpolate`).
+   - ЗАПРЕЩЕНО импортировать `lucide-react` и любые сторонние библиотеки — все иконки и схемы рисуй чистыми встроенными `<svg>`!
+   - В `<Sequence from={...} durationInFrames={...}>` используй `durationInFrames`, а внутри каждого шота вызывай `useCurrentFrame()` (он уже локальный от 0).
+5. Эстетика «Точки Плавления» (DESIGN.md): тёплая бумага (`#FAF6F0`), карточки (`#F3EFE9`), графитовый текст (`#1A1A1A`), янтарный акцент (`#D97706`), опасность (`#DC2626`), успех (`#16A34A`), без фиолетовых градиентов и неона.
+6. Оберни полный рабочий код `Composition.tsx` в блок ```tsx ... ``` (обязательно закрой ``` в конце).
 """
 
             # Каскад моделей: выбранный провайдер (Triad-Omni / OmniRoute / DeepSeek / YandexGPT) -> офлайн-шаблон Remotion
             raw_reply = None
             used_model = None
             last_err = ""
-
-            def _extract_deterministic_bullets(txt: str) -> list[str]:
-                items = [
-                    re.sub(r"[#*`>\[\]]", "", ln).strip()[:68]
-                    for ln in txt.splitlines()
-                    if ln.strip() and not ln.strip().startswith("#") and not ln.strip().startswith(">") and len(ln.strip()) > 18
-                ][:3]
-                return items or [
-                    "Проверка состава и температуры",
-                    "Практическая техника без перегрева",
-                    "Контроль качества и безопасность",
-                ]
 
             def _build_templated_remotion_tsx(art_id: int, art_title: str, full_txt: str, steps: list[str]) -> tuple[str, str]:
                 from standards_rag import verify_text_against_standards
@@ -3405,14 +3466,14 @@ export const ArticleVideo: React.FC = () => (
                                 {"role": "user", "content": user_prompt},
                             ],
                             "temperature": 0.2,
-                            "max_tokens": 4000,
+                            "max_tokens": 8192,
                         }
                         req = urllib.request.Request(
                             "http://127.0.0.1:20128/v1/chat/completions",
                             data=json.dumps(req_body, ensure_ascii=False).encode("utf-8"),
                             headers={"Content-Type": "application/json"},
                         )
-                        with urllib.request.urlopen(req, timeout=45) as resp:
+                        with urllib.request.urlopen(req, timeout=90) as resp:
                             data = json.loads(resp.read().decode("utf-8"))
                             raw_reply = data["choices"][0]["message"]["content"]
                             used_model = m_id
@@ -3437,8 +3498,23 @@ export const ArticleVideo: React.FC = () => (
 
             # Извлекаем TSX-код и сохраняем на диск в projects/article_<tid>/src/
             tsx_match = re.search(r"```(?:tsx|typescript|jsx|ts)\s*\n(.*?)```", raw_reply, re.DOTALL | re.IGNORECASE)
-            tsx_code = tsx_match.group(1).strip() if tsx_match else raw_reply
-            storyboard = raw_reply[:tsx_match.start()].strip() if tsx_match else "Сгенерировано на основе статьи."
+            if tsx_match:
+                tsx_code = tsx_match.group(1).strip()
+                storyboard = raw_reply[:tsx_match.start()].strip() or "Сгенерировано на основе статьи."
+            else:
+                open_match = re.search(r"```(?:tsx|typescript|jsx|ts)\s*\n(.*)", raw_reply, re.DOTALL | re.IGNORECASE)
+                if open_match:
+                    tsx_code = open_match.group(1).strip()
+                    storyboard = raw_reply[:open_match.start()].strip() or "Сгенерировано на основе статьи."
+                else:
+                    tsx_code = raw_reply.strip()
+                    storyboard = "Сгенерировано на основе статьи."
+
+            if "ArticleVideo" not in tsx_code or tsx_code.lstrip().startswith("#") or not ("export " in tsx_code):
+                used_model = f"{used_model} -> fallback-template (код модели неполный)"
+                sb, code = _build_templated_remotion_tsx(tid, row["title"], article_text, _extract_deterministic_bullets(article_text))
+                storyboard = storyboard if len(storyboard) > 40 else sb
+                tsx_code = code
 
             proj_dir = ROOT / "projects" / f"article-{tid}" / "src"
             proj_dir.mkdir(parents=True, exist_ok=True)
@@ -3470,12 +3546,12 @@ export const ArticleVideo: React.FC = () => (
             })
             return
 
-        # 1.8.4. Готовые промпты для вставки в сторонние студии (Google AI Studio, Google Veo / Flow, Google Vids)
+        # 1.8.4. Готовые промпты для внешних студий (Gemini Omni 1.2 Flash, Veo, Vids) и сабагентов agy cli
         if path == "/api/topics/video-prompt":
             tid = self.require_id(payload)
             if tid is None:
                 return
-            studio_target = (payload.get("target_studio") or "google_ai_studio").strip()
+            studio_target = (payload.get("target_studio") or "gemini_omni").strip()
             video_format = (payload.get("format") or "9:16").strip()
             article_text = (payload.get("text") or "").strip()
             with get_connection() as conn:
@@ -3489,20 +3565,58 @@ export const ArticleVideo: React.FC = () => (
             width, height = (1080, 1920) if video_format == "9:16" else (1920, 1080)
             title = row["title"]
             snippet = article_text[:4500]
+            bullets = _extract_deterministic_bullets(article_text)
+            b1 = bullets[0] if len(bullets) > 0 else title
+            b2 = bullets[1] if len(bullets) > 1 else "180–250 °C active flux window; 320–350 °C tip setpoint"
+            b3 = bullets[2] if len(bullets) > 2 else "Clean shiny solder fillet, fume extraction required"
 
-            if studio_target == "google_veo":
+            if studio_target in ("gemini_omni", "google_ai_studio"):
                 prompt_out = (
-                    f"Create a 3-shot realistic engineering macro video series ({video_format}, {width}x{height}) for the soldering tutorial «{title}».\n\n"
-                    "VISUAL STYLE: Warm workshop lighting, real copper PCB, rosin flux fumes, crisp soldering iron tip, no sci-fi neon, clean documentary macro photography.\n\n"
-                    "SHOT 1 (0-3s HOOK): Extreme macro close-up of a soldering iron tip touching a copper PCB pad with rosin flux bubbling, shallow depth of field.\n"
-                    "SHOT 2 (3-7s MECHANISM): Side-angle macro showing molten Sn61Pb39 solder wetting the joint cleanly, subtle fume extraction airflow.\n"
-                    "SHOT 3 (7-10s RESULT): Clean shiny solder fillet inspection under ring light, clean workshop bench.\n\n"
-                    f"CONTEXT / FACTS FROM ARTICLE:\n{snippet[:1800]}"
+                    f"Generate a 15-second locked cinematic macro video with native audio using Gemini Omni 1.2 Flash "
+                    f"(aspect ratio: {video_format}, {width}x{height}, 24fps) inside a clean electronics engineering laboratory.\n\n"
+                    "AUDIO & SOUNDSCAPE (NATIVE STEREO AUDIO):\n"
+                    "Authentic close-up electronics workbench acoustics throughout the entire shot: subtle crisp sizzle of pine rosin flux "
+                    "contacting the heated copper PCB pad, light metallic tap of solder wire, and the steady quiet background hum of a benchtop "
+                    "activated-carbon fume extractor. Zero background music, zero sound effects, zero synthetic chimes.\n\n"
+                    "NARRATOR & VOICE DIRECTION (CRITICAL — PRACTICO 3):\n"
+                    "Single consistent female engineer narrator throughout the entire video — calm, warm, clear mezzo-soprano, steady unhurried cadence, "
+                    "matter-of-fact practical tone, respectful address (Вы), zero theatrical hype, zero culinary or food metaphors. "
+                    "Strictly preserve the exact same narrator voice timbre, pitch, resonance, and cadence across every timestamp with zero voice drift or speaker switching.\n\n"
+                    "CONSISTENCY & VISUAL ANCHORS:\n"
+                    "Strictly maintain a 100% 1:1 faithful reproduction of all provided reference images and details throughout the entire shot:\n"
+                    "- Workbench layout: clean light paper-tone workbench mat ([location_style_image_0]), graphite tools, amber rosin jars, "
+                    "diffuse warm overhead ring light (#FAF6F0 paper palette, #1A1A1A tools, #D97706 amber rosin, zero sci-fi neon, zero glassmorphism).\n"
+                    "- Tooling geometry: soldering iron with clean 900M bevel tip at 320–350 °C, Sn61Pb39 (ПОС-61) solder wire, PCB copper traces ([tool_macro_image_1]).\n"
+                    "Zero visual drift, warping, or alteration across frames.\n\n"
+                    f"SUBJECT: «{title}».\n\n"
+                    "TIMED ACTIONS AND SPOKEN CUES:\n"
+                    f"[0.0s–3.5s] Extreme macro close-up on an oxidized copper PCB pad: molten solder initially beads up without wetting; then a droplet of pine rosin flux touches the heated copper and sizzles softly, instantly dispersing the dull oxide layer. Female engineer narrator speaks calmly and clearly, finishing before 3.5s: \"{b1}\"\n"
+                    f"[3.5s–7.5s] Side-angle macro: the 320–350 °C soldering iron tip smoothly melts Sn61Pb39 wire onto the pad; the oxide dissolves and mirror-bright solder wets the copper into a clean concave fillet while faint white rosin vapor is pulled smoothly sideways into the fume extractor nozzle 12 cm away. Same female engineer narrator continues without changing tone: \"{b2}\"\n"
+                    f"[7.5s–11.5s] Smooth rack-focus to a labeled amber glass bottle of rosin flux next to the clean completed joint and an isopropyl alcohol swab; crisp comparison hold. Same female engineer narrator concludes cleanly before 11.5s: \"{b3}\"\n"
+                    "[11.5s–14.5s] Silent peaceful workshop hold on the finished bright solder joint with authentic background fume extraction hum. Zero spoken words after 14.5s.\n\n"
+                    "Strictly preserve realistic physics, accurate copper/solder surface reflections, clean technical labels if visible, identical narrator voice, and zero visual drift."
+                )
+            elif studio_target == "google_veo":
+                prompt_out = (
+                    f"A locked cinematic documentary macro shot ({video_format}, {width}x{height}) inside a clean electronics engineering workshop "
+                    f"(if reference photos are attached, maintain 100% 1:1 faithful reproduction of [location_style_image_0] with zero visual drift or alteration) "
+                    "with authentic workbench acoustics—subtle crisp sizzle of rosin flux, light metallic tap of solder wire, and the quiet steady hum of a benchtop carbon fume extractor. "
+                    "Warm natural overhead ring light (#FAF6F0 paper-like workbench mat, graphite tools, amber rosin tones, zero sci-fi neon).\n\n"
+                    "VOICE CONSISTENCY (CRITICAL): Single consistent female engineer narrator throughout the entire video — calm, warm, clear mezzo-soprano, steady unhurried pacing, practical matter-of-fact tone, zero theatrical hype, zero background music. "
+                    "Strictly preserve the exact same narrator voice timbre, pitch, and cadence across every timestamp with zero voice drift or speaker switching.\n\n"
+                    f"Subject: «{title}».\n\n"
+                    "Strict visual action and voiceover timing:\n"
+                    f"[0.0s–3.5s] Extreme macro close-up on an oxidized copper PCB pad: molten solder initially beads up like mercury, then rosin flux touches the heated copper and sizzles softly. Female engineer narrator speaks calmly and clearly: \"{b1}\"\n"
+                    f"[3.5s–8.0s] Side-angle macro of the soldering iron tip (320–350 °C) melting Sn61Pb39 wire smoothly onto the pad; the oxide dissolves and the solder wets the copper into a mirror-bright fillet while faint white rosin vapor is pulled sideways into the fume extractor nozzle 12 cm away. Same female engineer narrator continues without changing tone: \"{b2}\"\n"
+                    f"[8.0s–12.0s] Smooth rack-focus to a labeled amber glass bottle of rosin flux next to a clean SMD board and isopropyl alcohol swab; crisp comparison hold. Same female engineer narrator concludes cleanly before 12.0s: \"{b3}\"\n"
+                    "[12.0s–14.0s] Silent peaceful workshop hold on the finished bright solder joint with zero spoken words after 12.0s.\n\n"
+                    "Strictly preserve realistic physics, accurate copper/solder reflections, clean typography if any label appears, identical narrator voice, and zero visual drift."
                 )
             elif studio_target == "google_vids":
                 prompt_out = (
                     f"Собери сценарий обучающего ролика для Google Vids / NotebookLM Video Overview по статье #{tid} «{title}».\n"
-                    f"Формат: {video_format} ({width}x{height}). Длительность: 45–60 секунд.\n\n"
+                    f"Формат: {video_format} ({width}x{height}). Длительность: 45–60 секунд.\n"
+                    "ЕДИНЫЙ ГОЛОС ДИКТОРА (СТРОГО): один и тот же женский инженерный голос (спокойный, ясный, уважительное обращение на «Вы», короткие фразы 6–14 слов, без пафоса, без «борщей/кулинаров» и рекламного восторга).\n\n"
                     "СТРУКТУРА ПО СЛАЙДАМ:\n"
                     "1. Хук (0–5 с): Главная ошибка/боль читателя и точный вывод в первом предложении.\n"
                     "2. Механизм и физика (5–25 с): Схема процесса, температуры, ГОСТ/IPC.\n"
@@ -3510,16 +3624,30 @@ export const ArticleVideo: React.FC = () => (
                     "4. Безопасность и вывод (45–60 с).\n\n"
                     f"ИСХОДНЫЙ ТЕКСТ СТАТЬИ:\n{snippet}"
                 )
-            else:  # google_ai_studio (Remotion TSX + раскадровка)
+            elif studio_target == "agy_footage_editor":
                 prompt_out = (
-                    f"Ты — ведущий моушн-инженер Remotion (React + TypeScript). Преобразуй статью #{tid} «{title}» в готовый файл Composition.tsx.\n"
-                    f"Параметры композиции: {video_format} ({width}x{height}, 30 fps, 900 кадров).\n"
-                    "Эстетика: светлая тёплая бумага (#FAF6F0), графитовый текст (#1A1A1A), янтарный акцент (#D97706), без неоновых градиентов.\n"
-                    "Технические требования:\n"
-                    "- Экспортируй компонент `export const ArticleVideo: React.FC`.\n"
-                    "- Используй только детерминированные анимации: `useCurrentFrame()`, `spring()`, `interpolate()`, `Sequence` (без Math.random).\n"
-                    "- Сделай 4 шота: HookShot (0–90), MechanismShot (90–330), ChecklistShot с авто-галочками (330–690), Safety/CTA (690–900).\n\n"
-                    f"ТЕКСТ СТАТЬИ:\n{snippet}"
+                    f'agy "Вызови footage_editor. В projects/01-footage-editor/public/media/ лежат материалы к статье #{tid} «{title}». '
+                    f'Собери timeline.json ({video_format}) на 30–45 секунд: сними таймкоды через faster-whisper в transcript.json (0 токенов), '
+                    'на фото сделай плавный Ken Burns, на видео Smart Zoom 1.4x на зону пайки, выведи пословные субтитры через @remotion/captions '
+                    f'и сделай контрольный стоп-кадр still Main --frame=60."'
+                )
+            elif studio_target == "agy_drawing_explainer":
+                prompt_out = (
+                    f'agy "Вызови drawing_explainer. Создай обучающую видео-объяснялку в projects/02-drawing-explainer/ по статье #{tid} «{title}». '
+                    f'Сформируй scenes.json на 3 сцены ({video_format}): хук с проблемой, схему механизма/температур и интерактивный чек-лист. '
+                    'Сгенерируй векторные SVG в src/drawings/ с анимацией прорисовки через evolvePath() (@remotion/paths) '
+                    'строго по палитре /DESIGN.md (#FAF6F0 бумага, #1A1A1A графит, #D97706 янтарный акцент) и сделай контрольный стоп-кадр still Main --frame=45."'
+                )
+            elif studio_target in ("agy_3d_animator", "pcb_3d"):
+                prompt_out = (
+                    f'agy "Вызови pcb_3d_animator. Создай 3D-анимацию печатной платы в projects/03-pcb-3d/ по статье #{tid} «{title}». '
+                    f'Сформируй camera_timeline.json ({video_format}) на 15 секунд (450 кадров): '
+                    'начальный кинематографичный облёт платы FR-4, плавный макро-наезд камеры на чип/зону пайки, подсвети регламент '
+                    'по ГОСТ 21931-76 / IPC-A-610H и сделай контрольный стоп-кадр still PCB3DVideo --frame=60."'
+                )
+            else:
+                prompt_out = (
+                    f"Промпт для статьи #{tid} «{title}» ({video_format}):\n{snippet[:500]}"
                 )
 
             self.send_json({
@@ -3528,6 +3656,430 @@ export const ArticleVideo: React.FC = () => (
                 "prompt": prompt_out,
             })
             return
+
+        # 1.8.4b. Оценка и планирование иллюстраций арт-директором (illustration_planner)
+        if path == "/api/topics/evaluate-illustrations":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            article_text = (payload.get("text") or "").strip()
+            with get_connection() as conn:
+                row = conn.execute(
+                    "SELECT id, title, cluster, type, priority, priority_score, seo_priority, content_markdown FROM topics WHERE id = ?",
+                    (tid,),
+                ).fetchone()
+                if not row:
+                    self.send_json({"status": "error", "message": "Тема не найдена"}, 404)
+                    return
+                if not article_text:
+                    article_text = (row["content_markdown"] or "").strip()
+
+            title = row["title"] or ""
+            words = re.findall(r"\b\w+\b", article_text)
+            wc = len(words)
+
+            # Правило плотности: 1 иллюстрация на 350-500 слов
+            if wc < 600:
+                rec_count = 2
+                density_desc = "2 иллюстрации (обложка/макро + 1 чертёж SVG)"
+            elif wc < 1100:
+                rec_count = 3
+                density_desc = "3 иллюстрации (макро-обложка + 2 схемы)"
+            elif wc < 1600:
+                rec_count = 4
+                density_desc = "4 иллюстрации (макро-обложка + температурная шкала + разрез шва + схема реакции/дефекта)"
+            else:
+                rec_count = 5
+                density_desc = "4–5 иллюстраций (инженерный лонгрид с полным комплектом схем и макро)"
+
+            # ПРИОРИТЕТНОЕ ДЕЛЕГИРОВАНИЕ ЛОКАЛЬНОМУ АГЕНТУ НА 2-Х СМАРТФОНАХ (Triad-Omni Edge AI)
+            triad_agent_used = False
+            triad_note = ""
+            for ep in ("http://192.168.31.161:8080", "http://192.168.31.57:8081", "http://127.0.0.1:8000"):
+                try:
+                    with urllib.request.urlopen(f"{ep}/health", timeout=0.8) as hresp:
+                        if hresp.status != 200:
+                            continue
+                except Exception:
+                    continue
+
+                sm_prompt = (
+                    f"<|im_start|>system\nТы арт-директор портала Точка Плавления (/DESIGN.md). "
+                    f"Правило: 1 визуал на 350-500 слов.<|im_end|>\n"
+                    f"<|im_start|>user\nСтатья: «{title}» ({wc} слов). Сколько нужно картинок? Ответь в 3-4 словах.<|im_end|>\n"
+                    f"<|im_start|>assistant\n<think>\n</think>\n"
+                )
+                req_data = json.dumps({
+                    "prompt": sm_prompt,
+                    "n_predict": 25,
+                    "temperature": 0.1,
+                    "stream": True,
+                    "stop": ["<|im_end|>", "\n\n"]
+                }).encode("utf-8")
+
+                try:
+                    req_node = urllib.request.Request(f"{ep}/completion", data=req_data, headers={"Content-Type": "application/json"})
+                    with urllib.request.urlopen(req_node, timeout=22.0) as resp_node:
+                        tokens = []
+                        for line in resp_node:
+                            if line.startswith(b"data: "):
+                                d_chunk = json.loads(line[6:])
+                                c_tok = d_chunk.get("content")
+                                if c_tok:
+                                    tokens.append(c_tok)
+                        triad_ans = "".join(tokens).strip()
+                        if triad_ans:
+                            triad_agent_used = True
+                            triad_note = f"«{triad_ans}» ({ep})"
+                            digit_match = re.search(r"\b([1-6])\b", triad_ans)
+                            if digit_match:
+                                rec_count = int(digit_match.group(1))
+                            break
+                except Exception:
+                    continue
+
+            reasons = [
+                f"📏 Объём текста: {wc} слов. Согласно стандарту (/DESIGN.md), норма плотности — 1 иллюстрация на 350–500 слов (рекомендовано {rec_count} шт).",
+                "🎯 Принцип нулевого мусора: запрещены стоковые картинки; каждое изображение обучает физике, задаёт стандарт ГОСТ/IPC или предостерегает от брака."
+            ]
+            if triad_agent_used:
+                reasons.insert(0, f"📱 Экспертиза смартфона (Triad-Omni): {triad_note}")
+
+            text_low = article_text.lower()
+            title_low = title.lower()
+            combined = f"{title_low} {text_low}"
+
+            images = []
+
+            # 1. Главная иллюстрация (Обложка / Hero) — Macro Photo
+            hero_subject = "материалы и инструмент пайки"
+            if "канифол" in combined:
+                hero_subject = "янтарная сосновая канифоль высшего сорта (ГОСТ 19113-84) рядом с медной платой"
+                hero_prompt = (
+                    "Authentic documentary macro photography: raw translucent golden-amber pine rosin chunks "
+                    "next to a clean FR-4 copper clad board, warm natural ring light, graphite tools in background, "
+                    "laboratory workbench mat, #FAF6F0 warm paper background, zero neon, zero purple glow, crisp depth of field."
+                )
+            elif "припой" in combined or "пос-" in combined or "бессвинц" in combined:
+                hero_subject = "пруток или катушка припоя ПОС-61 (ГОСТ 21931-76) рядом с жалом паяльника"
+                hero_prompt = (
+                    "Authentic documentary macro photography: spool of Sn61Pb39 solder wire with clean shiny cross-section "
+                    "next to a bevel soldering tip at workbench, graphite tools, #FAF6F0 paper mat, warm directional ring light, "
+                    "true-to-life reflections, zero neon, zero synthetic glow."
+                )
+            elif "паяльник" in combined or "станци" in combined or "жало" in combined:
+                hero_subject = "жало паяльника с зеркально залуженным смачиваемым пояском"
+                hero_prompt = (
+                    "Authentic documentary macro photography: pristine 900M bevel soldering iron tip with a mirror-bright "
+                    "wetted solder fillet, clean ceramic heater collar, copper clad board on workbench, #FAF6F0 mat, zero neon."
+                )
+            elif "qfn" in combined or "bga" in combined or "smd" in combined:
+                hero_subject = "SMD микросхема на печатной плате с вогнутыми галтелями припоя"
+                hero_prompt = (
+                    "Authentic documentary macro photography: QFN chip mounted on high-density FR-4 PCB with perfectly formed "
+                    "concave solder fillets per IPC-A-610 Class 3, clean matte solder mask, zero neon."
+                )
+            else:
+                hero_subject = f"макро-композиция рабочего верстака по теме «{title}»"
+                hero_prompt = (
+                    f"Authentic documentary macro photography: electronics workbench scene focusing on {title}, "
+                    "clean FR-4 board, graphite tools, warm natural ring lighting, #FAF6F0 paper-like background mat, zero neon, zero fantasy glow."
+                )
+
+            images.append({
+                "index": 1,
+                "id": f"art-{tid}-hero-macro",
+                "format": "macro_photo",
+                "format_label": "📸 Macro Photo (Imagen 3)",
+                "target_section": "Введение / Главный баннер статьи",
+                "technical_purpose": f"Показать {hero_subject} в естественных цветах верстака.",
+                "prompt": hero_prompt,
+                "executor_cmd": f'python scripts/gen_image.py --prompt "{hero_prompt}" --out "public/images/articles/{tid}/hero-macro.jpg" --aspect 16:9',
+                "caption": f"Рис. 1. {hero_subject.capitalize()}.",
+                "alt": f"{hero_subject.capitalize()}"
+            })
+
+            # 2. Температурная шкала / активный коридор (если есть упоминания температур)
+            has_temps = any(x in text_low for x in ["°c", "градус", "180", "250", "300", "350", "температур", "нагрев"])
+            if has_temps:
+                svg_temp_prompt = (
+                    f"Векторный чертёж SVG в эстетике /DESIGN.md: горизонтальная температурная линейка 0–400 °C "
+                    f"для темы «{title}». Подсветить активное окно 180–250 °C (зеленый #1A7F4C / янтарный #D97706), "
+                    f"порог деградации/пиролиза >280 °C (красный #B3261E), температуру жала 320–350 °C. "
+                    f"Чистая сетка, технический шрифт JetBrains Mono, рукописные заметки Caveat, палитра #FAF6F0 / #111111."
+                )
+                images.append({
+                    "index": len(images) + 1,
+                    "id": f"art-{tid}-temp-window",
+                    "format": "svg_blueprint",
+                    "format_label": "📐 SVG Blueprint (solder_illustrator)",
+                    "target_section": "Раздел: Температурный режим и физика процесса",
+                    "technical_purpose": "Разграничить безопасное активное окно и опасную зону перегрева/пиролиза.",
+                    "prompt": svg_temp_prompt,
+                    "executor_cmd": f'agy "Вызови solder_illustrator: нарисуй public/images/articles/{tid}/temperature-corridor.svg для статьи #{tid}"',
+                    "caption": f"[СХЕМА-{tid}] Рис. {len(images) + 1}. Температурный коридор активности против термической деструкции.",
+                    "alt": f"Температурная шкала процесса пайки по теме {title}"
+                })
+
+            # 3. Схема дефекта vs нормы (IPC-A-610 / БРАК vs НОРМА)
+            has_defects = any(x in text_low for x in ["брак", "дефект", "ошибк", "непропай", "мостик", "холодная", "мениск", "галтел", "смачива", "перегрев", "норма", "ipc"])
+            if has_defects and len(images) < rec_count + 1:
+                svg_defect_prompt = (
+                    f"Инженерный чертёж SVG (БРАК vs НОРМА): двухколоночное сравнение разреза паяного соединения. "
+                    f"Слева: Дефект (непропай, угол смачивания >90°, шарик припоя без галтели, красный акцент #B3261E, штамп «БРАК»). "
+                    f"Справа: Норма по IPC-A-610 (вогнутый мениск, угол смачивания <30°, зелёный акцент #1A7F4C, штамп «НОРМА»). "
+                    f"Выноски с размерами, шрифты JetBrains Mono и Caveat, фон #FAF6F0."
+                )
+                images.append({
+                    "index": len(images) + 1,
+                    "id": f"art-{tid}-defect-vs-norm",
+                    "format": "svg_blueprint",
+                    "format_label": "📐 SVG Blueprint (solder_illustrator)",
+                    "target_section": "Раздел: Типичные ошибки и критерии приёмки",
+                    "technical_purpose": "Дать чёткий визуальный эталон контроля качества пайки по IPC-A-610.",
+                    "prompt": svg_defect_prompt,
+                    "executor_cmd": f'agy "Вызови solder_illustrator: нарисуй public/images/articles/{tid}/defect-vs-norm.svg для статьи #{tid}"',
+                    "caption": f"[СХЕМА-{tid}] Рис. {len(images) + 1}. Сравнение дефекта пайки с допустимым соединением по IPC-A-610.",
+                    "alt": f"Сравнение брака и нормы паяного шва по IPC-A-610"
+                })
+
+            # 4. Химический механизм или реакция (если есть химические маркеры)
+            has_chem = any(x in text_low for x in ["абиетинов", "кислот", "оксид", "cuo", "cu2o", "спирт", "раствор", "смыв", "флюс", "реакц"])
+            if has_chem and len(images) < rec_count + 1:
+                svg_chem_prompt = (
+                    f"Векторная схема механизма очистки оксидной пленки: медная поверхность Cu + пленка CuO + капля флюса. "
+                    f"Молекулярная реакция C19H29COOH + CuO -> соль меди + H2O. Очищенная блестящая медь, готовая к смачиванию. "
+                    f"Шрифты JetBrains Mono, чистые векторные стрелки, цвета #0F4C81 и #D97706 на фоне #FAF6F0."
+                )
+                images.append({
+                    "index": len(images) + 1,
+                    "id": f"art-{tid}-chemical-mechanism",
+                    "format": "svg_blueprint",
+                    "format_label": "📐 SVG Blueprint (solder_illustrator)",
+                    "target_section": "Раздел: Химический состав и принцип действия",
+                    "technical_purpose": "Показать химизм удаления оксидной пленки при нагреве.",
+                    "prompt": svg_chem_prompt,
+                    "executor_cmd": f'agy "Вызови solder_illustrator: нарисуй public/images/articles/{tid}/chemical-mechanism.svg для статьи #{tid}"',
+                    "caption": f"[СХЕМА-{tid}] Рис. {len(images) + 1}. Механизм химического восстановления меди флюсом при пайке.",
+                    "alt": f"Химическая реакция растворения оксида меди флюсом"
+                })
+
+            # 5. 3D PCB Render
+            has_pcb = any(x in text_low for x in ["плата", "fr-4", "smd", "qfn", "bga", "микросхем", "дорожк", "монтаж", "пайка плат"])
+            if (has_pcb or len(images) < rec_count) and len(images) < 5:
+                three_prompt = (
+                    f"3D-сцена печатной платы (Remotion Three.js): процедурная плата FR-4 с шелкографией «ТОЧКА ПЛАВЛЕНИЯ», "
+                    f"медные полигоны, чип в корпусе QFN с зеркальными галтелями припоя, макро-наезд камеры под углом 35 градусов. "
+                    f"Траектория в projects/03-pcb-3d/src/camera_timeline.json."
+                )
+                images.append({
+                    "index": len(images) + 1,
+                    "id": f"art-{tid}-pcb-3d",
+                    "format": "3d_pcb",
+                    "format_label": "🧊 3D PCB Render (pcb_3d_animator)",
+                    "target_section": "Раздел: Практическая реализация на плате",
+                    "technical_purpose": "3D-визуализация объёмного расположения выводов и галтели припоя.",
+                    "prompt": three_prompt,
+                    "executor_cmd": f'agy "Вызови pcb_3d_animator: настрой projects/03-pcb-3d/src/camera_timeline.json и отрендери still/клип для статьи #{tid}"',
+                    "caption": f"Рис. {len(images) + 1}. 3D-модель печатного узла с контрольными точками пайки.",
+                    "alt": f"3D визуализация монтажа компонентов на печатной плате"
+                })
+
+            if len(images) > rec_count:
+                images = images[:rec_count]
+
+            # Обогащаем каждое изображение полным SEO-пакетом, UI-паттернами и двумя путями получения
+            for i, img in enumerate(images):
+                img["index"] = i + 1
+                img_format = img.get("format")
+                img_id = img.get("id")
+                img_caption = img.get("caption") or ""
+                img_alt = img.get("alt") or ""
+
+                if img_format == "macro_photo":
+                    pattern = "full" if i == 0 else "aside_right"
+                    pattern_label = "📐 Полноразмерный баннер (100% full-width, 16:9 — 1200×675 px)" if i == 0 else "📌 Боковая врезка справа (Aside Right 4:3 — 800×600 px)"
+                    pattern_class = "article-figure article-figure--full" if i == 0 else "article-figure article-figure--aside-right"
+                    width = 1200 if i == 0 else 800
+                    height = 675 if i == 0 else 600
+                    aspect = "16:9" if i == 0 else "4:3"
+                    file_ext = "jpg"
+                    local_agent = "gen_image.py (Imagen 3)"
+                    external_studio = "Midjourney v6.1 / FLUX.1 Pro / Imagen 3"
+                    external_prompt = (
+                        f"/imagine prompt: Authentic documentary macro photography inside a clean electronics engineering workshop: "
+                        f"{img.get('prompt')}, 50mm f/2.8 macro lens, soft overhead ring light, #FAF6F0 warm paper workbench, "
+                        f"sharp focal plane, true-to-life reflections --ar {aspect} --style raw --v 6.1 "
+                        f"--no neon, purple glow, cyberpunk, futuristic hud, 3d cartoon, text watermark"
+                    )
+                elif img_format == "svg_blueprint":
+                    if "defect" in img_id:
+                        pattern = "comparison"
+                        pattern_label = "⚖️ Двухколоночный сплит БРАК vs НОРМА (Comparison 50/50)"
+                        pattern_class = "article-figure article-figure--comparison"
+                    else:
+                        pattern = "blueprint"
+                        pattern_label = "📐 Инженерный чертёж на миллиметровке (Blueprint Mat 16:9 / Вектор SVG)"
+                        pattern_class = "article-figure article-figure--full article-figure--blueprint"
+                    width = 1200
+                    height = 675
+                    aspect = "16:9"
+                    file_ext = "svg"
+                    local_agent = "solder_illustrator (SVG Blueprint)"
+                    external_studio = "Recraft V3 (Vector Blueprint) / SVG Generator"
+                    external_prompt = (
+                        f"Clean technical engineering blueprint vector diagram in style of /DESIGN.md: {img.get('prompt')}, "
+                        f"palette #FAF6F0 paper background, #0C0C0C ink, #D97706 amber accents, JetBrains Mono font, "
+                        f"isometric or orthogonal schematic, SVG clean lines, zero neon, zero gradient clutter."
+                    )
+                else: # 3d_pcb
+                    pattern = "full"
+                    pattern_label = "🧊 3D-сцена печатной платы (Remotion Three.js 16:9)"
+                    pattern_class = "article-figure article-figure--full"
+                    width = 1200
+                    height = 675
+                    aspect = "16:9"
+                    file_ext = "png"
+                    local_agent = "pcb_3d_animator (Remotion Three.js)"
+                    external_studio = "Blender / Three.js 3D Studio"
+                    external_prompt = img.get("prompt")
+
+                filename_slug = f"{img_id}.{file_ext}"
+                file_url = f"/public/images/articles/{tid}/{filename_slug}"
+
+                img["layout_pattern"] = pattern
+                img["layout_pattern_label"] = pattern_label
+                img["layout_class"] = pattern_class
+                img["dimensions"] = {"width": width, "height": height, "aspect": aspect}
+                img["filename_slug"] = filename_slug
+                img["file_url"] = file_url
+
+                # SEO-пакет
+                schema_dict = {
+                    "@context": "https://schema.org",
+                    "@type": "ImageObject",
+                    "contentUrl": f"https://tochka-plavleniya.ru{file_url}",
+                    "name": img_alt,
+                    "description": img_caption,
+                    "width": width,
+                    "height": height
+                }
+                img["seo"] = {
+                    "alt": img_alt,
+                    "title": f"{img_alt} — Технологический регламент «Точка Плавления»",
+                    "caption": img_caption,
+                    "filename": filename_slug,
+                    "placement": img.get("target_section"),
+                    "schema_json": json.dumps(schema_dict, ensure_ascii=False)
+                }
+
+                # Два пути получения
+                img["options"] = {
+                    "path_external": {
+                        "name": external_studio,
+                        "prompt": external_prompt,
+                        "instructions": "Скопируйте готовый промпт для Midjourney / FLUX / Recraft."
+                    },
+                    "path_local": {
+                        "name": local_agent,
+                        "cmd": img.get("executor_cmd"),
+                        "instructions": "Выполните команду в терминале через agy cli для мгновенной генерации."
+                    }
+                }
+
+                # Готовый HTML-код для вставки в статью
+                caption_text = re.sub(r"^\[(?:СХЕМА|РИС)-\w+\]\s*", "", img_caption).strip()
+                if pattern == "comparison":
+                    img["html_embed_code"] = (
+                        f'<figure class="{pattern_class}">\n'
+                        f'  <div class="comparison-col">\n'
+                        f'    <span class="comparison-badge comparison-badge--defect">✕ ДЕФЕКТ / БРАК</span>\n'
+                        f'    <img src="{file_url}" alt="{img_alt} — Дефект" title="{img_alt} — Недопустимое соединение" width="{width//2}" height="{height}" loading="lazy" decoding="async">\n'
+                        f'  </div>\n'
+                        f'  <div class="comparison-col">\n'
+                        f'    <span class="comparison-badge comparison-badge--norm">✓ НОРМА IPC-A-610</span>\n'
+                        f'    <img src="{file_url}" alt="{img_alt} — Допуск" title="{img_alt} — Приёмка по стандарту" width="{width//2}" height="{height}" loading="lazy" decoding="async">\n'
+                        f'  </div>\n'
+                        f'  <figcaption style="grid-column: 1 / -1;"><span class="schema-tag">[СХЕМА-{tid}]</span> {caption_text}</figcaption>\n'
+                        f'</figure>'
+                    )
+                elif pattern == "blueprint":
+                    img["html_embed_code"] = (
+                        f'<figure class="{pattern_class}">\n'
+                        f'  <span class="blueprint-stamp">[ОТК-2026 · ГОСТ]</span>\n'
+                        f'  <img src="{file_url}" alt="{img_alt}" title="{img_alt}" width="{width}" height="{height}" loading="lazy" decoding="async">\n'
+                        f'  <figcaption><span class="schema-tag">[СХЕМА-{tid}]</span> {caption_text}</figcaption>\n'
+                        f'</figure>'
+                    )
+                else:
+                    img["html_embed_code"] = (
+                        f'<figure class="{pattern_class}">\n'
+                        f'  <img src="{file_url}" alt="{img_alt}" title="{img_alt}" width="{width}" height="{height}" loading="lazy" decoding="async">\n'
+                        f'  <figcaption><span class="schema-tag">[РИС-{i+1}]</span> {caption_text}</figcaption>\n'
+                        f'</figure>'
+                    )
+
+            self.send_json({
+                "status": "ok",
+                "id": tid,
+                "word_count": wc,
+                "total_images_recommended": len(images),
+                "density_desc": density_desc,
+                "evaluated_by": "Triad-Omni Edge AI (Смартфон Mi 10T)" if triad_agent_used else "Локальный алгоритм (ПК)",
+                "reasons": reasons,
+                "images": images,
+            })
+            return
+
+        # 1.8.4c. Генерация растровой иллюстрации через scripts/gen_image.py (Imagen 3)
+        if path == "/api/topics/generate-illustration-image":
+            tid = self.require_id(payload)
+            if tid is None:
+                return
+            prompt = (payload.get("prompt") or "").strip()
+            aspect = (payload.get("aspect") or "16:9").strip()
+            filename = (payload.get("filename") or "hero-macro.jpg").strip()
+            if not prompt:
+                self.send_json({"status": "error", "message": "Промпт не передан"}, 400)
+                return
+
+            out_rel = f"public/images/articles/{tid}/{filename}"
+            out_file = ROOT / out_rel
+
+            cmd = [
+                sys.executable,
+                str(ROOT / "scripts" / "gen_image.py"),
+                "--prompt", prompt,
+                "--out", str(out_file),
+                "--aspect", aspect,
+                "--force"
+            ]
+
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+                if proc.returncode != 0:
+                    err_msg = proc.stderr.strip() or proc.stdout.strip()
+                    self.send_json({
+                        "status": "error",
+                        "message": f"Ошибка генерации Imagen 3: {err_msg}",
+                        "out_path": out_rel
+                    }, 500)
+                    return
+
+                self.send_json({
+                    "status": "ok",
+                    "id": tid,
+                    "image_url": f"/{out_rel.replace(os.sep, '/')}",
+                    "out_path": out_rel,
+                    "message": f"Изображение успешно создано: {out_rel}"
+                })
+                return
+            except subprocess.TimeoutExpired:
+                self.send_json({"status": "error", "message": "Таймаут генерации изображения (90 сек)"}, 504)
+                return
+            except Exception as exc:
+                self.send_json({"status": "error", "message": f"Исключение при запуске gen_image.py: {exc}"}, 500)
+                return
 
         # 1.8.5. Серверный рендеринг Remotion (PNG стоп-кадр или MP4 ролик)
         if path == "/api/topics/render-remotion":
@@ -3578,9 +4130,40 @@ export const ArticleVideo: React.FC = () => (
                     ren_cmd = [str(remotion_bin), "render", str(entry_file), "ArticleVideo", str(out_mp4)] + browser_args
                     ren_res = subprocess.run(ren_cmd, cwd=str(engine_dir), env=env, capture_output=True, text=True, timeout=300)
                     if ren_res.returncode != 0:
-                        err_txt = (ren_res.stderr or ren_res.stdout or "")[-400:]
-                        self.send_json({"status": "error", "message": f"Ошибка рендера MP4: {err_txt}"}, 500)
-                        return
+                        err_txt = (ren_res.stderr or ren_res.stdout or "")
+                        import shutil as _sh
+                        sys_ffmpeg = _sh.which("ffmpeg")
+                        if sys_ffmpeg and ("EPIPE" in err_txt or "3221225794" in err_txt or "FFmpeg quit" in err_txt):
+                            seq_dir = out_dir / f"_seq_{tid}"
+                            if seq_dir.exists():
+                                _sh.rmtree(seq_dir, ignore_errors=True)
+                            seq_dir.mkdir(parents=True, exist_ok=True)
+                            seq_cmd = [str(remotion_bin), "render", str(entry_file), "ArticleVideo", str(seq_dir), "--sequence"] + browser_args
+                            seq_res = subprocess.run(seq_cmd, cwd=str(engine_dir), env=env, capture_output=True, text=True, timeout=300)
+                            if seq_res.returncode != 0:
+                                err_seq = (seq_res.stderr or seq_res.stdout or "")[-400:]
+                                self.send_json({"status": "error", "message": f"Ошибка рендера кадров: {err_seq}"}, 500)
+                                return
+                            frames_png = sorted(seq_dir.glob("element-*.png"))
+                            if not frames_png:
+                                self.send_json({"status": "error", "message": "Кадры не были созданы Remotion"}, 500)
+                                return
+                            pad = len(frames_png[0].stem.split("-")[-1])
+                            ff_cmd = [
+                                sys_ffmpeg, "-y", "-framerate", "30",
+                                "-i", str(seq_dir / f"element-%0{pad}d.png"),
+                                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                                str(out_mp4),
+                            ]
+                            ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
+                            _sh.rmtree(seq_dir, ignore_errors=True)
+                            if ff_res.returncode != 0:
+                                err_ff = (ff_res.stderr or ff_res.stdout or "")[-400:]
+                                self.send_json({"status": "error", "message": f"Ошибка склейки FFmpeg: {err_ff}"}, 500)
+                                return
+                        else:
+                            self.send_json({"status": "error", "message": f"Ошибка рендера MP4: {err_txt[-400:]}"}, 500)
+                            return
                     if out_mp4.exists():
                         mp4_url = f"/out/video/article-{tid}.mp4?t={int(_t.time())}"
                         size_bytes = out_mp4.stat().st_size

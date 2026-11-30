@@ -2003,6 +2003,9 @@
             <button class="btn" id="btnDrawerToggleRemotion" type="button" onclick="toggleDrawerRemotionBox()" style="background:#D97706;color:#FFF;border:none;font-weight:700;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;cursor:pointer;" title="Сабагент remotion_scaffolder: превратить статью в раскадровку и React/TSX код для видео">
               <span>🎬 Видео (Remotion)</span>
             </button>
+            <button class="btn" id="btnDrawerToggleIllustrations" type="button" onclick="toggleDrawerIllustrationsBox()" style="background:#0F4C81;color:#FFF;border:none;font-weight:700;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;cursor:pointer;" title="Арт-директор: рассчитать сколько нужно изображений в статью и сгенерировать промпты для схем и макро">
+              <span>🖼️ Иллюстрации (Арт-директор)</span>
+            </button>
             <button class="btn btn--ghost" id="btnDrawerExternalPrompt" type="button" onclick="toggleDrawerExternalPrompt()" style="border:1px solid #CBD5E1;font-weight:600;" title="Сформировать и скопировать полный промпт-ТЗ с правилами, голосом и SEO-ключами для ChatGPT / Claude / Gemini / DeepSeek">
               <span>📋 Промпт для внешнего ИИ</span>
             </button>
@@ -2031,75 +2034,74 @@
         </div>
       </div>
 
-      <!-- Контейнер агента remotion_scaffolder (генерация раскадровки и React/TSX видео-кода) -->
+      <!-- Контейнер видеопроизводства (Оценка целесообразности + Промпты для Gemini Omni 1.2 Flash и сабагентов agy cli) -->
       <div id="drawerRemotionBox" style="display:none;background:#FFFBEB;border:2px solid #F59E0B;border-radius:8px;padding:12px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #FDE68A;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:13px;color:#78350F;">🎬 Агент видеопроизводства (remotion_scaffolder):</strong>
-            <select id="drawerRemotionModelSelect" onchange="checkRemotionAgentConnect()" style="padding:4px 8px;border:1px solid #FCD34D;border-radius:6px;font-size:11.5px;font-weight:600;background:#FFF;color:#0F172A;" title="Выбор агента для генерации видео-кода">
-              <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (OmniRoute · 1.3с)</option>
-              <option value="omniroute:gemini/gemini-3.1-pro-preview">🔷 Gemini 3.1 Pro Preview (OmniRoute)</option>
-              <option value="omniroute:antigravity/gemini-3.8-flash-high">🔷 Gemini 3.8 Flash High (OmniRoute)</option>
-              <option value="deepseek">🔵 DeepSeek Chat (API)</option>
-              <option value="yandex">🟡 YandexGPT Pro</option>
-              <option value="triad">🟢 Локальный Triad-Omni (тезисы в шаблон · 0 ₽)</option>
-            </select>
-            <button class="btn btn--xs" id="btnRemotionConnCheck" type="button" onclick="checkRemotionAgentConnect()" style="border:1px solid #FCD34D;background:#FFF;">🔌 Коннект</button>
-            <span id="remotionConnStatus" class="status-badge" style="font-size:11px;padding:3px 7px;background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;">⚪ Не проверен</span>
+            <strong style="font-size:13px;color:#78350F;">🎬 Видеопроизводство статьи (Google AI Studio · Omni 1.2 Flash + agy cli):</strong>
+            <button class="btn btn--xs btn--ghost" id="btnEvalRemotionNeed" type="button" onclick="evaluateDrawerVideoNeed()" style="border:1px solid #F59E0B;background:#FFF;color:#92400E;font-weight:700;padding:5px 10px;">🔍 Нужно ли видео?</button>
             <select id="drawerRemotionFormatSelect" style="padding:4px 8px;border:1px solid #FCD34D;border-radius:6px;font-size:11.5px;font-weight:600;background:#FFF;color:#0F172A;">
               <option value="9:16">📱 9:16 (Shorts / Reels 1080×1920)</option>
               <option value="16:9">🖥️ 16:9 (YouTube 1920×1080)</option>
             </select>
-            <button class="btn btn--xs btn--ghost" id="btnEvalRemotionNeed" type="button" onclick="evaluateDrawerVideoNeed()" style="border:1px solid #F59E0B;background:#FFF;color:#92400E;font-weight:700;padding:5px 10px;">🔍 Нужно ли видео?</button>
-            <button class="btn btn--xs btn--primary" id="btnRunRemotionAgent" type="button" onclick="generateRemotionVideoCode()" style="background:#D97706;border:none;font-weight:700;padding:5px 10px;">⚡ Сгенерировать код</button>
-            <button class="btn btn--xs" id="btnRenderRemotionMp4" type="button" onclick="renderRemotionVideo(false)" style="background:#0F172A;color:#FFF;border:none;font-weight:700;padding:5px 10px;" title="Собрать готовое MP4 видео на ПК через remotion-engine">🎥 Отрендерить MP4</button>
           </div>
           <button class="btn btn--xs btn--ghost" type="button" onclick="toggleDrawerRemotionBox()" style="border:1px solid #FCD34D;">✕ Скрыть</button>
         </div>
 
-        <!-- Промпты для сторонних видео-студий (Google AI Studio / Veo / Vids) -->
+        <!-- Выбор внешнего генератора или локального agy сабагента -->
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#FEF3C7;border:1px solid #FCD34D;border-radius:6px;padding:6px 10px;margin-bottom:8px;">
-          <span style="font-size:11.5px;font-weight:700;color:#78350F;">🌐 Внешняя студия:</span>
-          <select id="drawerExternalVideoStudioSelect" style="padding:3px 8px;border:1px solid #F59E0B;border-radius:6px;font-size:11.5px;background:#FFF;color:#0F172A;">
-            <option value="google_ai_studio">✨ Google AI Studio / Gemini (Remotion TSX)</option>
-            <option value="google_veo">🎥 Google Veo / Flow / VideoFX (макро-шоты)</option>
+          <span style="font-size:11.5px;font-weight:700;color:#78350F;">🌐 Формат / Студия:</span>
+          <select id="drawerExternalVideoStudioSelect" style="padding:4px 8px;border:1px solid #F59E0B;border-radius:6px;font-size:11.5px;background:#FFF;color:#0F172A;font-weight:600;">
+            <option value="gemini_omni">✨ Google AI Studio · Gemini Omni 1.2 Flash (15с + нативный звук)</option>
+            <option value="google_veo">🎥 Google Veo / Flow / VideoFX (B-roll макросъёмка)</option>
             <option value="google_vids">🎞️ Google Vids / NotebookLM (сценарий + слайды)</option>
+            <option value="agy_footage_editor">🎬 agy cli: footage_editor (монтаж фото/видео + Veo)</option>
+            <option value="agy_drawing_explainer">✏️ agy cli: drawing_explainer (инженерный скетч Remotion)</option>
+            <option value="agy_3d_animator">🎲 agy cli: pcb_3d_animator (3D-плата в Remotion Three.js)</option>
           </select>
-          <button class="btn btn--xs" type="button" onclick="copyExternalStudioVideoPrompt()" style="border:1px solid #F59E0B;background:#FFF;font-weight:600;color:#92400E;">📋 Скопировать промпт</button>
-          <a href="https://aistudio.google.com/" target="_blank" class="btn btn--xs" style="border:1px solid #CBD5E1;background:#FFF;text-decoration:none;color:#0F172A;">Открыть AI Studio ↗</a>
+          <button class="btn btn--xs btn--primary" type="button" onclick="copyExternalStudioVideoPrompt()" style="background:#D97706;border:none;font-weight:700;padding:5px 12px;">📋 Скопировать промпт / ТЗ</button>
+          <a href="https://aistudio.google.com/prompts/new_chat" target="_blank" class="btn btn--xs" style="border:1px solid #CBD5E1;background:#FFF;text-decoration:none;color:#0F172A;font-weight:600;">Открыть AI Studio ↗</a>
         </div>
+
+        <div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:6px;padding:7px 10px;margin-bottom:8px;font-size:11px;color:#92400E;line-height:1.45;">
+          💡 <strong>Изолированная видеостудия:</strong> в дашборде формируется режиссёрский промпт с точными таймкодами (<code>[0.0s–3.5s]</code>), нативным звуком пайки и женским голосом Practico 3. Тяжёлая сборка и рендеринг делегируются в Google AI Studio или локальные сабагенты <code>agy cli</code>.
+        </div>
+
         <div id="drawerRemotionVerdictBox" style="display:none;background:#FFFFFF;border:1px solid #FCD34D;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.45;">
           <!-- Заполняется автоматически оценкой целесообразности видео -->
         </div>
         <div id="drawerRemotionStatus" style="font-size:11.5px;color:#92400E;margin-bottom:8px;">
-          Превращает текущий текст статьи (особенно в голосе Practico 3) в раскадровку и готовый React/TSX проект Remotion (<code>projects/article-ID/src/</code>).
+          Нажмите «🔍 Нужно ли видео?», чтобы проверить потенциал статьи, или выберите формат и скопируйте промпт для AI Studio.
         </div>
         <div id="drawerRemotionResult" style="display:none;flex-direction:column;gap:8px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <strong style="font-size:11.5px;color:#78350F;display:block;margin-bottom:4px;">📋 Раскадровка по шотам:</strong>
-              <textarea id="drawerRemotionStoryboard" readonly style="width:100%;height:200px;padding:8px;border:1px solid #FCD34D;border-radius:6px;font-size:11.5px;line-height:1.45;background:#FFF;color:#1E293B;resize:vertical;"></textarea>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:11.5px;color:#78350F;">📋 Сгенерированный промпт для внешней студии или команда agy cli:</strong>
+              <button class="btn btn--xs" type="button" onclick="copyPromptFromTextarea()" style="border:1px solid #FCD34D;background:#FEF3C7;font-weight:600;">📄 Копировать</button>
             </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <strong style="font-size:11.5px;color:#78350F;">⚛️ Код Composition.tsx:</strong>
-                <button class="btn btn--xs" type="button" onclick="copyRemotionCode()" style="border:1px solid #FCD34D;background:#FEF3C7;">📄 Копировать TSX</button>
-              </div>
-              <textarea id="drawerRemotionCode" readonly style="width:100%;height:200px;padding:8px;border:1px solid #FCD34D;border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.4;background:#FFF;color:#0F172A;resize:vertical;"></textarea>
-            </div>
+            <textarea id="drawerRemotionStoryboard" readonly style="width:100%;height:180px;padding:8px;border:1px solid #FCD34D;border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.45;background:#FFF;color:#1E293B;resize:vertical;"></textarea>
           </div>
-          <div id="drawerRemotionCliBox" style="background:#1E293B;color:#F8FAFC;padding:8px 10px;border-radius:6px;font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span id="drawerRemotionCliText">npx remotion studio ../projects/article-64/src/index.ts</span>
-            <button class="btn btn--xs" type="button" onclick="renderRemotionVideo(true)" style="background:#334155;color:#FFF;border:1px solid #475569;">🖼️ Стоп-кадр</button>
+        </div>
+      </div>
+
+      <!-- Контейнер арт-директора иллюстраций (illustration_planner + solder_illustrator + gen_image.py) -->
+      <div id="drawerIllustrationsBox" style="display:none;background:#F8FAFC;border:2px solid #0F4C81;border-radius:8px;padding:12px;margin-bottom:14px;box-shadow:0 4px 14px rgba(15,76,129,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #CBD5E1;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;color:#0F4C81;">🖼️ Арт-директор иллюстраций статьи (SVG Blueprint · Macro Photo · 3D PCB):</strong>
+            <button class="btn btn--xs btn--ghost" id="btnEvalIllustrationsNeed" type="button" onclick="evaluateDrawerIllustrationsNeed()" style="border:1px solid #0F4C81;background:#FFF;color:#0F4C81;font-weight:700;padding:5px 10px;">🔍 Рассчитать план иллюстраций</button>
           </div>
-          <div id="drawerRemotionMediaBox" style="display:none;background:#0F172A;border-radius:8px;padding:10px;gap:10px;flex-direction:column;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:12px;color:#F8FAFC;" id="drawerRemotionMediaTitle">🎬 Готовый рендер</strong>
-              <a id="drawerRemotionDownloadLink" href="#" download style="display:none;background:#059669;color:#FFF;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:700;text-decoration:none;">⬇ Скачать MP4</a>
-            </div>
-            <video id="drawerRemotionVideoPlayer" controls style="display:none;max-height:320px;width:100%;border-radius:6px;background:#000;"></video>
-            <img id="drawerRemotionStillImg" alt="Стоп-кадр видео" style="display:none;max-height:240px;object-fit:contain;border-radius:6px;" />
-          </div>
+          <button class="btn btn--xs btn--ghost" type="button" onclick="toggleDrawerIllustrationsBox()" style="border:1px solid #CBD5E1;">✕ Скрыть</button>
+        </div>
+
+        <div id="drawerIllustrationsVerdictBox" style="display:none;background:#FFFFFF;border:1px solid #94A3B8;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.45;">
+          <!-- Заполняется автоматически оценкой нормы иллюстраций и списком карточек -->
+        </div>
+        <div id="drawerIllustrationsStatus" style="font-size:11.5px;color:#475569;margin-bottom:8px;">
+          Нажмите «🔍 Рассчитать план иллюстраций», чтобы рассчитать норму (1 визуал на 350–500 слов), распределить форматы и получить готовые промпты для solder_illustrator и gen_image.py.
+        </div>
+        <div id="drawerIllustrationsCardsContainer" style="display:none;flex-direction:column;gap:10px;">
+          <!-- Сюда динамически рендерятся карточки запланированных изображений -->
         </div>
       </div>
 
@@ -2141,9 +2143,14 @@
 
       <div class="drawer-split">
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;flex-wrap:wrap;">
             <label style="font-size:11px;font-weight:700;color:#475569;">Текст статьи (Markdown / HTML)</label>
-            <span id="drawerTextLiveCount" style="font-size:11px;color:#64748B;">0 знаков</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <select id="drawerVersionSelect" onchange="restoreDrawerVersion(this.value)" style="padding:2px 6px;border:1px solid #CBD5E1;border-radius:5px;font-size:11px;background:#FFF;color:#334155;" title="История версий за последние 7 дней">
+                <option value="">🕒 Версии (7 дней)</option>
+              </select>
+              <span id="drawerTextLiveCount" style="font-size:11px;color:#64748B;">0 знаков</span>
+            </div>
           </div>
           <textarea class="drawer-editor-area" id="drawerArticleText" oninput="handleDrawerEditorInput()" placeholder="Нажмите «✍️ Сгенерировать статью (Агент 02 Practico)» для создания текста или вставьте свой черновик..."></textarea>
         </div>

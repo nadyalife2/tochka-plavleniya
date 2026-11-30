@@ -6,250 +6,346 @@ import {
   spring,
   interpolate,
 } from "remotion";
-import React from "react";
 
-// Инженерная палитра «Точки Плавления» (/DESIGN.md)
+// Дизайн-система «Точки Плавления»
 const THEME = {
-  bg: "#FAF6F0",          // Тёплая бумага
-  cardBg: "#F0EAE1",      // Чуть темнее для карточек
-  graphite: "#1A1A1A",    // Основной текст
-  muted: "#666058",       // Второстепенный текст
-  amber: "#D97706",       // Янтарный акцент
-  amberLight: "#FEF3C7",  // Подложка акцента
-  red: "#DC2626",         // Ошибка / опасность
-  green: "#16A34A",       // Успех
-  border: "#D1C9BE",      // Границы
+  bg: "#FAF6F0",        // Тёплая бумага
+  card: "#F3EFE9",      // Карточки
+  cardBorder: "#E5DED5",// Границы карточек
+  text: "#1A1A1A",      // Основной графитовый текст
+  muted: "#6B7280",     // Второстепенный текст
+  accent: "#D97706",    // Янтарный акцент
+  danger: "#DC2626",    // Опасность / предупреждение
+  success: "#16A34A",   // Успех / норма
 };
 
-export const Composition: React.FC = () => {
+// --- Вспомогательные компоненты (SVG вместо внешних либ) ---
+const IconDroplet: React.FC<{ color?: string }> = ({ color = THEME.accent }) => (
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+  </svg>
+);
+
+const IconAlert: React.FC = () => (
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={THEME.danger} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+    <line x1="12" y1="9" x2="12" y2="13" />
+    <line x1="12" y1="17" x2="12.01" y2="17" />
+  </svg>
+);
+
+const IconCheck: React.FC = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={THEME.success} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+// --- Шот 1: HookShot (0-5с) ---
+const HookShot: React.FC = () => {
+  const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  return (
-    <AbsoluteFill style={{ backgroundColor: THEME.bg, fontFamily: "Helvetica, Arial, sans-serif", color: THEME.graphite }}>
-      
-      {/* 1. HookShot (0 - 3с) */}
-      <Sequence from={0} durationInFrames={90}>
-        <HookShot fps={fps} />
-      </Sequence>
+  const titleScale = spring({
+    frame,
+    fps,
+    config: { damping: 12 },
+  });
 
-      {/* 2. ReactionShot (3 - 9с) */}
-      <Sequence from={90} durationInFrames={180}>
-        <ReactionShot fps={fps} />
-      </Sequence>
-
-      {/* 3. ChecklistShot (9 - 16с) */}
-      <Sequence from={270} durationInFrames={210}>
-        <ChecklistShot fps={fps} />
-      </Sequence>
-
-      {/* 4. SafetyShot (16 - 21с) */}
-      <Sequence from={480} durationInFrames={150}>
-        <SafetyShot fps={fps} />
-      </Sequence>
-
-      {/* 5. CTAShot (21 - 25с) */}
-      <Sequence from={630} durationInFrames={120}>
-        <CTAShot fps={fps} />
-      </Sequence>
-
-    </AbsoluteFill>
-  );
-};
-
-// --- КОМПОНЕНТЫ ШОТОВ ---
-
-const HookShot: React.FC<{ fps: number }> = ({ fps }) => {
-  const frame = useCurrentFrame();
-  const progress = spring({ frame, fps, config: { damping: 12 } });
-
-  const opacity = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
+  const cardY = interpolate(frame, [0, 20], [50, 0], {
+    extrapolateRight: "clamp",
+  });
+  const cardOpacity = interpolate(frame, [0, 15], [0, 1], {
+    extrapolateRight: "clamp",
+  });
 
   return (
-    <AbsoluteFill style={{ padding: 80, justifyContent: "center", alignItems: "center", opacity }}>
-      <div style={{
-        transform: `scale(${progress})`,
-        backgroundColor: THEME.cardBg,
-        border: `2px solid ${THEME.border}`,
-        borderRadius: 24,
-        padding: 60,
-        width: "100%",
-        boxShadow: "0 20px 40px rgba(0,0,0,0.05)"
-      }}>
-        <div style={{ 
-          display: "inline-block", 
-          backgroundColor: THEME.amberLight, 
-          color: THEME.amber, 
-          padding: "8:16px", 
-          borderRadius: 8, 
-          fontWeight: 700, 
-          fontSize: 24, 
-          marginBottom: 30,
-          textTransform: "uppercase",
-          letterSpacing: 2
-        }}>
-          Инженерный разбор #64
+    <AbsoluteFill style={{ backgroundColor: THEME.bg, padding: 60, justifyContent: "center", alignItems: "center", fontFamily: "system-ui, sans-serif" }}>
+      <div style={{ textAlign: "center", transform: `scale(${titleScale})`, marginBottom: 40 }}>
+        <div style={{ fontSize: 22, color: THEME.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, marginBottom: 12 }}>
+          Практикум инженера • Статья №64
         </div>
-        <h1 style={{ fontSize: 56, lineHeight: 1.2, margin: "0 0 30px 0", color: THEME.graphite }}>
-          Самодельный флюс из канифоли: <span style={{ color: THEME.amber }}>экономный лайфхак</span> или инженерный мазохизм?
+        <h1 style={{ fontSize: 52, color: THEME.text, lineHeight: 1.2, margin: 0, fontWeight: 800 }}>
+          Самодельный флюс<br />из канифоли
         </h1>
-        <p style={{ fontSize: 28, color: THEME.muted, margin: 0 }}>
-          Что происходит на молекулярном уровне при пайке «бабушкиным» спиртовым самомесом.
-        </p>
+      </div>
+
+      <div style={{
+        opacity: cardOpacity,
+        transform: `translateY(${cardY}px)`,
+        backgroundColor: THEME.card,
+        border: `2px solid ${THEME.cardBorder}`,
+        borderRadius: 24,
+        padding: 40,
+        width: "100%",
+        boxShadow: "0 10px 30px rgba(0,0,0,0.05)"
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 24 }}>
+          <IconDroplet />
+          <div>
+            <div style={{ fontSize: 24, fontWeight: 700, color: THEME.text }}>Состав</div>
+            <div style={{ fontSize: 20, color: THEME.muted }}>20–30% канифоли в изопропаноле</div>
+          </div>
+        </div>
+
+        <div style={{ borderTop: `1px solid ${THEME.cardBorder}`, paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: THEME.success }}>✓ Провода и выводы</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: THEME.danger, marginTop: 8 }}>✕ Мелкий SMD (шаг ≤0.5)</div>
+          </div>
+        </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-const ReactionShot: React.FC<{ fps: number }> = ({ fps }) => {
+// --- Шот 2: MechanismShot (5-13с) ---
+const MechanismShot: React.FC = () => {
   const frame = useCurrentFrame();
-  const scale = spring({ frame, fps, config: { damping: 14 } });
+  const { fps } = useVideoConfig();
+
+  const progress = spring({
+    frame: frame - 15,
+    fps,
+    config: { damping: 15 },
+  });
 
   return (
-    <AbsoluteFill style={{ padding: 80, justifyContent: "center", alignItems: "center" }}>
+    <AbsoluteFill style={{ backgroundColor: THEME.bg, padding: 60, justifyContent: "center", fontFamily: "system-ui, sans-serif" }}>
+      <div style={{ fontSize: 22, color: THEME.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, marginBottom: 8 }}>
+        Физика процесса
+      </div>
+      <h2 style={{ fontSize: 44, color: THEME.text, margin: "0 0 30px 0", fontWeight: 800 }}>
+        Температурное окно
+      </h2>
+
+      {/* Формула */}
       <div style={{
-        transform: `scale(${scale})`,
-        width: "100%",
-        display: "flex",
-        flexDirection: "column",
-        gap: 40
+        backgroundColor: THEME.card,
+        border: `2px solid ${THEME.cardBorder}`,
+        borderRadius: 20,
+        padding: 24,
+        marginBottom: 40,
+        fontSize: 20,
+        fontFamily: "monospace",
+        color: THEME.text,
+        textAlign: "center"
       }}>
-        <div style={{ 
-          backgroundColor: THEME.cardBg, 
-          border: `2px solid ${THEME.border}`, 
-          borderRadius: 20, 
-          padding: 40 
-        }}>
-          <h2 style={{ fontSize: 36, marginTop: 0, color: THEME.amber }}>Химия процесса (t° &lt; 260°C)</h2>
-          <div style={{ fontSize: 28, fontFamily: "monospace", backgroundColor: THEME.bg, padding: 24, borderRadius: 12, border: `1px solid ${THEME.border}` }}>
-            CuO + 2C₁₉H₂₉COOH →<br/>(C₁₉H₂₉COO)₂Cu + H₂O
+        CuO + 2 C₁₉H₂₉COOH → Резинат меди + H₂O
+      </div>
+
+      {/* Термометр / шкала */}
+      <div style={{ backgroundColor: THEME.card, border: `2px solid ${THEME.cardBorder}`, borderRadius: 24, padding: 30 }}>
+        <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 20, color: THEME.text }}>
+          Активность флюса по шкале:
+        </div>
+        
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20 }}>
+            <span>70–80 °C</span>
+            <span style={{ color: THEME.muted }}>Размягчение</span>
           </div>
-          <p style={{ fontSize: 24, color: THEME.muted, marginBottom: 0 }}>
-            Оксид меди растворяется, превращаясь в органическую соль. Металл готов к смачиванию ПОС-61.
-          </p>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, fontWeight: 700, color: THEME.success }}>
+            <span>180–250 °C</span>
+            <span>Активная зона (растворение оксида)</span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, fontWeight: 700, color: THEME.danger }}>
+            <span>&gt; 260 °C</span>
+            <span>Пиролиз и черный нагар</span>
+          </div>
         </div>
 
-        <div style={{ 
-          backgroundColor: "#FEE2E2", 
-          border: `2px solid #FCA5A5`, 
-          borderRadius: 20, 
-          padding: 40 
-        }}>
-          <h2 style={{ fontSize: 36, marginTop: 0, color: THEME.red }}>Ловушка перегрева (&gt; 280°C)</h2>
-          <p style={{ fontSize: 26, color: "#991B1B", margin: 0 }}>
-            Пиролиз смоляных кислот выделяет угарный газ (<strong style={{fontFamily: "monospace"}}>CO</strong>) и следы формальдегида (<strong style={{fontFamily: "monospace"}}>CH₂O</strong>). Флюс превращается в чёрный нерастворимый лак.
-          </p>
+        {/* Анимированный полозок */}
+        <div style={{ marginTop: 30, height: 12, backgroundColor: THEME.cardBorder, borderRadius: 6, overflow: "hidden", position: "relative" }}>
+          <div style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: `${interpolate(progress, [0, 1], [0, 75])}%`,
+            backgroundColor: THEME.accent,
+            borderRadius: 6,
+          }} />
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-const ChecklistShot: React.FC<{ fps: number }> = ({ fps }) => {
+// --- Шот 3: ChecklistShot (13-21с) ---
+const ChecklistShot: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
-  const items = [
-    { text: "Самодельная канифоль «на глаз» (липкая корка, осадок)", status: "err", delay: 10 },
-    { text: "СКФ заводской: 25% канифоль + 75% IPA", status: "ok", delay: 40 },
-    { text: "RMA / ЛТИ-120 с активаторами (требует отмывки)", status: "warn", delay: 70 },
+  const steps = [
+    "Разотрите 10 г канифоли в порошок",
+    "Залейте 7–8 г изопропанола (20-30%)",
+    "Встряхивайте 10–15 минут в банке",
+    "Наносите кистью на холодную плату"
   ];
 
   return (
-    <AbsoluteFill style={{ padding: 80, justifyContent: "center" }}>
-      <h2 style={{ fontSize: 44, marginBottom: 40 }}>Сравнение составов на верстаке</h2>
-      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-        {items.map((item, index) => {
-          const itemProgress = spring({ frame: frame - item.delay, fps, config: { damping: 15 } });
-          const opacity = interpolate(frame - item.delay, [0, 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    <AbsoluteFill style={{ backgroundColor: THEME.bg, padding: 60, justifyContent: "center", fontFamily: "system-ui, sans-serif" }}>
+      <div style={{ fontSize: 22, color: THEME.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, marginBottom: 8 }}>
+        Рецептура
+      </div>
+      <h2 style={{ fontSize: 44, color: THEME.text, margin: "0 0 30px 0", fontWeight: 800 }}>
+        Как приготовить дома
+      </h2>
 
-          let badgeColor = THEME.amber;
-          let badgeText = "⚠️";
-          if (item.status === "ok") { badgeColor = THEME.green; badgeText = "✅"; }
-          if (item.status === "err") { badgeColor = THEME.red; badgeText = "❌"; }
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        {steps.map((step, idx) => {
+          const delay = idx * 15;
+          const itemProgress = spring({
+            frame: frame - delay,
+            fps,
+            config: { damping: 12 },
+          });
 
           return (
-            <div key={index} style={{
-              opacity,
-              transform: `translateY(${(1 - itemProgress) * 30}px)`,
-              backgroundColor: THEME.cardBg,
-              border: `2px solid ${THEME.border}`,
-              padding: 30,
-              borderRadius: 16,
+            <div key={idx} style={{
+              opacity: itemProgress,
+              transform: `translateX(${interpolate(itemProgress, [0, 1], [-50, 0])}px)`,
+              backgroundColor: THEME.card,
+              border: `2px solid ${THEME.cardBorder}`,
+              borderRadius: 20,
+              padding: 24,
               display: "flex",
               alignItems: "center",
-              gap: 24,
-              fontSize: 28
+              gap: 20
             }}>
-              <span style={{ fontSize: 36 }}>{badgeText}</span>
-              <span style={{ fontWeight: 500, color: THEME.graphite }}>{item.text}</span>
+              <IconCheck />
+              <div style={{ fontSize: 24, fontWeight: 600, color: THEME.text }}>
+                {step}
+              </div>
             </div>
           );
         })}
       </div>
-    </AbsoluteFill>
-  );
-};
 
-const SafetyShot: React.FC<{ fps: number }> = ({ fps }) => {
-  const frame = useCurrentFrame();
-  const progress = spring({ frame, fps, config: { damping: 12 } });
-
-  return (
-    <AbsoluteFill style={{ padding: 80, justifyContent: "center", alignItems: "center" }}>
+      {/* Предупреждение о точке вспышки */}
       <div style={{
-        transform: `scale(${progress})`,
-        backgroundColor: THEME.cardBg,
-        border: `3px solid ${THEME.amber}`,
-        borderRadius: 24,
-        padding: 50,
-        width: "100%"
+        marginTop: 30,
+        backgroundColor: "#FEF2F2",
+        border: `2px solid #FCA5A5`,
+        borderRadius: 20,
+        padding: 20,
+        display: "flex",
+        alignItems: "center",
+        gap: 16
       }}>
-        <div style={{ fontSize: 36, color: THEME.amber, fontWeight: 700, marginBottom: 20 }}>
-          ⚠️ Безопасность и здоровье
-        </div>
-        <h3 style={{ fontSize: 38, margin: "0 0 20px 0" }}>Астма пайщика («Rosin Asthma»)</h3>
-        <p style={{ fontSize: 28, lineHeight: 1.5, color: THEME.muted, margin: "0 0 30px 0" }}>
-          Аэрозоли канифоли при постоянном вдыхании сенсибилизируют дыхательные пути.
-        </p>
-        <div style={{ backgroundColor: THEME.bg, padding: 24, borderRadius: 12, border: `1px solid ${THEME.border}`, fontSize: 26 }}>
-          💨 <strong>Вытяжка обязательна:</strong> скорость потока в зоне пайки не менее <strong>0.5 м/с</strong> с угольным фильтром.
+        <IconAlert />
+        <div style={{ fontSize: 20, color: THEME.danger, fontWeight: 700 }}>
+          Точка вспышки IPA ~12 °C! Пары горят от жала.
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-const CTAShot: React.FC<{ fps: number }> = ({ fps }) => {
+// --- Шот 4: SafetyShot (21-28с) ---
+const SafetyShot: React.FC = () => {
   const frame = useCurrentFrame();
-  const progress = spring({ frame, fps, config: { damping: 12 } });
+  const { fps } = useVideoConfig();
+
+  const scale = spring({
+    frame,
+    fps,
+    config: { damping: 10 },
+  });
 
   return (
-    <AbsoluteFill style={{ padding: 80, justifyContent: "center", alignItems: "center", textAlign: "center" }}>
-      <div style={{
-        transform: `scale(${progress})`,
-        backgroundColor: THEME.graphite,
-        color: THEME.bg,
-        borderRadius: 30,
-        padding: 60,
-        width: "100%",
-        boxShadow: "0 25px 50px rgba(0,0,0,0.2)"
-      }}>
-        <h2 style={{ fontSize: 48, margin: "0 0 20px 0" }}>Не экономь на копейках!</h2>
-        <p style={{ fontSize: 28, color: THEME.border, margin: "0 0 40px 0" }}>
-          Читай полный разбор ГОСТов и химических составов на портале инженеров-монтажников.
-        </p>
-        <div style={{
-          display: "inline-block",
-          backgroundColor: THEME.amber,
-          color: THEME.graphite,
-          padding: "20px 40px",
-          borderRadius: 16,
-          fontSize: 32,
-          fontWeight: 700,
-          letterSpacing: 1
-        }}>
+    <AbsoluteFill style={{ backgroundColor: THEME.bg, padding: 60, justifyContent: "center", fontFamily: "system-ui, sans-serif" }}>
+      <div style={{ transform: `scale(${scale})` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20 }}>
+          <IconAlert />
+          <div style={{ fontSize: 22, color: THEME.danger, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>
+            Безопасность и здоровье
+          </div>
+        </div>
+
+        <h2 style={{ fontSize: 48, color: THEME.text, margin: "0 0 30px 0", fontWeight: 800, lineHeight: 1.2 }}>
+          Вред испарений канифоли
+        </h2>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ backgroundColor: THEME.card, border: `2px solid ${THEME.cardBorder}`, borderRadius: 20, padding: 24 }}>
+            <div style={{ fontSize: 24, fontWeight: 700, color: THEME.text, marginBottom: 8 }}>
+              1. Смоляные кислоты
+            </div>
+            <div style={{ fontSize: 20, color: THEME.muted }}>
+              Главный сенсибилизатор. Вызывают профессиональную астму и кашель.
+            </div>
+          </div>
+
+          <div style={{ backgroundColor: THEME.card, border: `2px solid ${THEME.cardBorder}`, borderRadius: 20, padding: 24 }}>
+            <div style={{ fontSize: 24, fontWeight: 700, color: THEME.text, marginBottom: 8 }}>
+              2. Пиролиз (&gt;260 °C)
+            </div>
+            <div style={{ fontSize: 20, color: THEME.muted }}>
+              Формальдегид и альдегиды — раздражают глаза, нос и горло.
+            </div>
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// --- Шот 5: CTAShot (28-35с) ---
+const CTAShot: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const opacity = interpolate(frame, [0, 20], [0, 1], {
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: THEME.bg, padding: 60, justifyContent: "center", alignItems: "center", textAlign: "center", fontFamily: "system-ui, sans-serif" }}>
+      <div style={{ opacity, width: "100%" }}>
+        <div style={{ fontSize: 22, color: THEME.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, marginBottom: 16 }}>
+          Выводы
+        </div>
+        <h2 style={{ fontSize: 46, color: THEME.text, margin: "0 0 30px 0", fontWeight: 800, lineHeight: 1.2 }}>
+          Что выбрать для работы?
+        </h2>
+
+        <div style={{ backgroundColor: THEME.card, border: `2px solid ${THEME.cardBorder}`, borderRadius: 24, padding: 36, marginBottom: 40, textAlign: "left" }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: THEME.text, marginBottom: 12 }}>
+            💡 Золотое правило:
+          </div>
+          <div style={{ fontSize: 20, color: THEME.muted, lineHeight: 1.5 }}>
+            Для проводов достаточно самодельного раствора. Для SMD-компонентов используйте гели с известным классом по IPC J-STD-004 и делайте отмывку.
+          </div>
+        </div>
+
+        <div style={{ fontSize: 28, fontWeight: 800, color: THEME.accent, letterSpacing: 1 }}>
           tochka-plavleniya.ru
         </div>
       </div>
+    </AbsoluteFill>
+  );
+};
+
+// --- Главный композитный компонент ---
+export const ArticleVideo: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <Sequence from={0} durationInFrames={150}>
+        <HookShot />
+      </Sequence>
+      <Sequence from={150} durationInFrames={240}>
+        <MechanismShot />
+      </Sequence>
+      <Sequence from={390} durationInFrames={240}>
+        <ChecklistShot />
+      </Sequence>
+      <Sequence from={630} durationInFrames={210}>
+        <SafetyShot />
+      </Sequence>
+      <Sequence from={840} durationInFrames={210}>
+        <CTAShot />
+      </Sequence>
     </AbsoluteFill>
   );
 };

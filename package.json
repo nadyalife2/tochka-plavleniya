@@ -1,0 +1,14 @@
+{
+  "name": "tochka-plavleniya-video-workspace",
+  "private": true,
+  "workspaces": [
+    "remotion-engine",
+    "projects/*"
+  ],
+  "scripts": {
+    "studio": "npm --workspace=remotion-engine exec -- remotion studio",
+    "render": "npm --workspace=remotion-engine exec -- remotion render",
+    "still": "npm --workspace=remotion-engine exec -- remotion still",
+    "typecheck": "npm --workspace=remotion-engine exec -- tsc --noEmit"
+  }
+}

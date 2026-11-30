@@ -5784,9 +5784,29 @@ function openArticleDrawer(topicId, activeTab = 'brief') {
   const extBox = document.getElementById('drawerExternalPromptBox');
   if (extBox) extBox.style.display = 'none';
   const evalBox = document.getElementById('drawerTopicEvalBox');
-  if (evalBox) evalBox.style.display = 'none';
+  const btnEval = document.getElementById('btnDrawerEvalTopic');
+  const btnEvalM = document.getElementById('btnDrawerEvalMutagen');
+  if (evalBox) {
+    let savedEval = null;
+    if (t.seo_priority_json) {
+      try { savedEval = typeof t.seo_priority_json === 'string' ? JSON.parse(t.seo_priority_json) : t.seo_priority_json; } catch (e) {}
+    }
+    if (savedEval && savedEval.html) {
+      evalBox.style.display = 'block';
+      evalBox.style.background = savedEval.bg || '#F8FAFC';
+      evalBox.style.borderColor = savedEval.border || '#CBD5E1';
+      evalBox.innerHTML = savedEval.html;
+      if (btnEval) btnEval.textContent = '✓ Оценка сделана (обновить)';
+      if (btnEvalM) btnEvalM.textContent = savedEval.withMutagen ? '✓ Мутаген проверен' : '+ Мутаген (0,30 ₽)';
+    } else {
+      evalBox.style.display = 'none';
+      if (btnEval) btnEval.textContent = '📊 Оценить смысл и приоритет';
+      if (btnEvalM) btnEvalM.textContent = '+ Мутаген (0,30 ₽)';
+    }
+  }
   populateDrawerVoicesSelect();
   updateDrawerGenControlsLabel();
+  refreshDrawerVersionSelect(t.id);
 
   // Загружаем SEO-контекст (Wordstat и LSI)
   loadDrawerSeoContext(t.id);
@@ -5935,11 +5955,11 @@ async function updateDrawerAeoScore() {
   }
 
   if (badgeSeo) {
-    badgeSeo.textContent = '⏳ Считаем AEO/GEO...';
+    badgeSeo.innerHTML = '<span class="hourglass-spin">⏳</span> Считаем AEO/GEO...';
     badgeSeo.className = 'status-badge status-badge--review';
   }
   if (badgeStyle) {
-    badgeStyle.textContent = '⏳ Проверка...';
+    badgeStyle.innerHTML = '<span class="hourglass-spin">⏳</span> Проверка...';
     badgeStyle.className = 'status-badge status-badge--review';
   }
   if (bar) bar.style.width = '0%';
@@ -6059,10 +6079,68 @@ async function saveDrawerBrief() {
   }
 }
 
+const VERSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function getLocalArticleVersions(topicId) {
+  if (!topicId) return [];
+  try {
+    const raw = localStorage.getItem(`tchp_versions_${topicId}`);
+    const list = raw ? JSON.parse(raw) : [];
+    const now = Date.now();
+    const fresh = (Array.isArray(list) ? list : []).filter(v => v && v.ts && (now - v.ts) <= VERSION_TTL_MS);
+    if (fresh.length !== list.length) {
+      localStorage.setItem(`tchp_versions_${topicId}`, JSON.stringify(fresh));
+    }
+    return fresh;
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLocalArticleVersion(topicId, text, label = 'Автоснимок') {
+  const clean = (text || '').trim();
+  if (!topicId || !clean) return;
+  try {
+    const list = getLocalArticleVersions(topicId);
+    if (list.length && list[0].text === clean) return;
+    list.unshift({ ts: Date.now(), label, chars: clean.length, text: clean });
+    localStorage.setItem(`tchp_versions_${topicId}`, JSON.stringify(list.slice(0, 25)));
+    refreshDrawerVersionSelect(topicId);
+  } catch (e) {}
+}
+
+function refreshDrawerVersionSelect(topicId) {
+  const sel = document.getElementById('drawerVersionSelect');
+  if (!sel) return;
+  const list = getLocalArticleVersions(topicId);
+  sel.innerHTML = `<option value="">🕒 Версии за 7 дн. (${list.length})</option>` +
+    list.map((v, idx) => {
+      const d = new Date(v.ts);
+      const tm = d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return `<option value="${idx}">${tm} · ${esc(v.label)} (${v.chars} зн.)</option>`;
+    }).join('');
+}
+
+function restoreDrawerVersion(idxStr) {
+  if (idxStr === '' || idxStr === null) return;
+  const idx = Number(idxStr);
+  const tid = CURRENT_DRAWER_TOPIC_ID;
+  const list = getLocalArticleVersions(tid);
+  const item = list[idx];
+  const textEl = document.getElementById('drawerArticleText');
+  if (!item || !textEl) return;
+  saveLocalArticleVersion(tid, textEl.value, 'Перед откатом');
+  textEl.value = item.text;
+  if (typeof handleDrawerEditorInput === 'function') handleDrawerEditorInput();
+  refreshDrawerVersionSelect(tid);
+  showToast(`Восстановлена версия (${item.label}, ${item.chars} зн.)`, 'success');
+}
+
 async function saveDrawerArticleText() {
   const t = (DB_DATA.topics || []).find(x => x.id === CURRENT_DRAWER_TOPIC_ID);
   const text = (document.getElementById('drawerArticleText') || {}).value || '';
   if (t) {
+    saveLocalArticleVersion(t.id, text, 'Сохранение');
     t.content_markdown = text;
     t.chars = text.length;
     showToast(`Черновик статьи #${t.id} сохранён (${t.chars} зн.)`);
@@ -6142,12 +6220,54 @@ async function loadDrawerSeoContext(topicId) {
         (res.lsi_keywords || []).forEach(k => {
           html += `<span class="prio-pill" style="background:#E0F2FE;color:#0369A1;cursor:pointer;" title="LSI-подсказка" onclick="navigator.clipboard.writeText('${esc(k)}'); showToast('Ключ скопирован');">📎 ${esc(k)}</span>`;
         });
-        if (html) chipsEl.innerHTML = html;
+        if (html) {
+          html += `<button class="btn btn--xs btn--primary" type="button" onclick="autoInjectMissingSeoKeys()" title="Найти отсутствующие в тексте запросы и попросить агента органично их встроить">✨ Вшить недостающие в текст</button>`;
+          chipsEl.innerHTML = html;
+        }
       }
       updateDrawerExternalPromptIfOpen();
     }
   } catch (e) {
     console.warn('Failed to load SEO context', e);
+  }
+}
+
+function autoInjectMissingSeoKeys() {
+  const textEl = document.getElementById('drawerArticleText');
+  const instrEl = document.getElementById('drawerReviseInstructions');
+  const text = (textEl ? textEl.value : '').trim();
+  if (!text) {
+    showToast('Сначала напишите или вставьте черновик статьи.', 'warning');
+    return;
+  }
+  const seo = LAST_DRAWER_SEO_CONTEXT || {};
+  const allKeys = [
+    ...(seo.wordstat || []).map(w => w.phrase),
+    ...(seo.lsi_keywords || [])
+  ].filter(Boolean);
+  const low = text.toLowerCase();
+  const missing = allKeys.filter(k => {
+    const clean = String(k).split(':')[0].trim().toLowerCase();
+    return clean && !low.includes(clean);
+  });
+  if (!missing.length) {
+    showToast('✓ Все ключевые запросы уже есть в тексте!', 'success');
+    return;
+  }
+  if (instrEl) {
+    instrEl.value = [
+      'ЗАДАЧА: точечно вшить недостающие SEO-ключи БЕЗ переписывания остального текста.',
+      'ЖЁСТКИЕ ПРАВИЛА:',
+      '1) ЗАПРЕЩЕНО менять заголовок H1, первый абзац (Answer First), формулы, цифры и таблицы.',
+      '2) Остальной текст оставь ДОСЛОВНО без изменений — добавь только 1–3 коротких предложения в подходящий раздел или 1–2 вопроса в блок ### FAQ:.',
+      '3) Обязательно склоняй и согласуй фразы по падежам (НЕ вставляй корявые словосочетания в именительном падеже вроде «пайка медных труб припой и флюс требует» — пиши грамотно: «для пайки медных труб нужен кислотный флюс и другой припой»).',
+      '4) Никаких бытовых/пищевых штампов («кулинары», «борщи») и канцелярита («когда возникает вопрос»).',
+      '5) ФИЛЬТР СМЫСЛА: если запрос не относится к теме статьи (например, про сантехнику/медные трубы в статье про электронику), ПРОПУСТИ его и не вставляй вообще.',
+      `НЕДОСТАЮЩИЕ ФРАЗЫ (бери только подходящие по смыслу): ${missing.slice(0, 6).join('; ')}.`
+    ].join('\n');
+  }
+  if (typeof reviseDrawerArticleText === 'function') {
+    reviseDrawerArticleText();
   }
 }
 
@@ -6579,7 +6699,8 @@ async function evaluateDrawerVideoNeed() {
           <strong style="color:${color};font-size:12.5px;">${_safeEsc(res.verdict_label)}</strong>
           <span class="prio-pill" style="background:#FFF;color:${color};border:1px solid ${color};font-weight:700;">Индекс видео: ${res.video_score}/100</span>
         </div>
-        <div style="margin-bottom:6px;color:#334155;"><strong>Формат:</strong> ${_safeEsc(res.recommended_format)}</div>
+        <div style="margin-bottom:4px;color:#334155;"><strong>Формат:</strong> ${_safeEsc(res.recommended_format)}</div>
+        ${res.recommended_agent_label ? `<div style="margin-bottom:6px;color:#92400E;font-size:11.5px;"><strong>Рекомендуемый сабагент agy cli:</strong> ${_safeEsc(res.recommended_agent_label)}</div>` : ''}
         <ul style="margin:0;padding-left:18px;color:#475569;">
           ${(res.reasons || []).map(r => `<li>${_safeEsc(r)}</li>`).join('')}
         </ul>
@@ -6705,7 +6826,7 @@ async function checkRemotionAgentConnect() {
 }
 
 async function copyExternalStudioVideoPrompt() {
-  const topicId = CURRENT_TOPIC_ID;
+  const topicId = CURRENT_DRAWER_TOPIC_ID || CURRENT_TOPIC_ID;
   if (!topicId) {
     showToast('Сначала откройте статью', 'warning');
     return;
@@ -6713,7 +6834,7 @@ async function copyExternalStudioVideoPrompt() {
   const studioEl = document.getElementById('drawerExternalVideoStudioSelect');
   const formatEl = document.getElementById('drawerRemotionFormatSelect');
   const textEl = document.getElementById('drawerArticleText');
-  const targetStudio = studioEl ? studioEl.value : 'google_ai_studio';
+  const targetStudio = studioEl ? studioEl.value : 'gemini_omni';
   const format = formatEl ? formatEl.value : '9:16';
   const text = textEl ? textEl.value : '';
 
@@ -6730,12 +6851,255 @@ async function copyExternalStudioVideoPrompt() {
       const resBox = document.getElementById('drawerRemotionResult');
       if (sb) sb.value = res.prompt;
       if (resBox) resBox.style.display = 'flex';
-      showToast('✓ Промпт для внешней студии скопирован в буфер!', 'success');
+      const isAgy = targetStudio.startsWith('agy_');
+      const msg = isAgy ? '✓ Команда для agy cli скопирована в буфер!' : '✓ Режиссёрский промпт скопирован в буфер!';
+      showToast(msg, 'success');
     } else {
       showToast(res?.message || 'Не удалось собрать промпт', 'warning');
     }
   } catch (err) {
     showToast('Ошибка копирования промпта: ' + err.message, 'warning');
+  }
+}
+
+function copyPromptFromTextarea() {
+  const sb = document.getElementById('drawerRemotionStoryboard');
+  if (!sb || !sb.value) return;
+  navigator.clipboard?.writeText(sb.value).then(() => {
+    showToast('Скопировано в буфер!', 'success');
+  }).catch(() => {
+    sb.select();
+    document.execCommand('copy');
+    showToast('Скопировано', 'success');
+  });
+}
+
+// -------------------------------------------------------------
+// Иллюстрации статьи: Арт-директор (illustration_planner)
+// -------------------------------------------------------------
+
+function toggleDrawerIllustrationsBox() {
+  const box = document.getElementById('drawerIllustrationsBox');
+  if (!box) return;
+  const willOpen = box.style.display === 'none';
+  box.style.display = willOpen ? 'block' : 'none';
+  if (willOpen) {
+    evaluateDrawerIllustrationsNeed();
+  }
+}
+
+async function evaluateDrawerIllustrationsNeed() {
+  const topicId = CURRENT_DRAWER_TOPIC_ID || CURRENT_TOPIC_ID;
+  if (!topicId) {
+    showToast('Сначала выберите статью', 'warning');
+    return;
+  }
+  const vBox = document.getElementById('drawerIllustrationsVerdictBox');
+  const cardsContainer = document.getElementById('drawerIllustrationsCardsContainer');
+  const statusEl = document.getElementById('drawerIllustrationsStatus');
+  const articleText = (document.getElementById('drawerArticleText') || {}).value?.trim() || '';
+
+  if (vBox) {
+    vBox.style.display = 'block';
+    vBox.innerHTML = '<span style="color:#64748B;">⏳ Арт-директор анализирует структуру текста и нормы плотности...</span>';
+  }
+  if (statusEl) statusEl.textContent = 'Расчёт плотности и распределение форматов (SVG / Macro / 3D)...';
+  if (cardsContainer) cardsContainer.style.display = 'none';
+
+  try {
+    const res = await apiPost('/api/topics/evaluate-illustrations', { id: topicId, text: articleText });
+    if (res && res.status === 'ok') {
+      if (vBox) {
+        vBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <strong style="color:#0F4C81;font-size:13px;">🖼️ План визуализации: ${res.total_images_recommended} иллюстрации (${res.word_count} слов)</strong>
+            <span class="prio-pill" style="background:#F0F9FF;color:#0369A1;border:1px solid #BAE6FD;font-weight:700;">Плотность: 1 визуал / ~${Math.round(res.word_count / res.total_images_recommended)} слов</span>
+          </div>
+          <div style="margin-bottom:6px;color:#334155;font-size:12px;"><strong>Рекомендация:</strong> ${_safeEsc(res.density_desc)}</div>
+          <ul style="margin:0 0 6px 0;padding-left:18px;color:#475569;font-size:11.5px;">
+            ${(res.reasons || []).map(r => `<li>${_safeEsc(r)}</li>`).join('')}
+          </ul>
+        `;
+      }
+
+      if (cardsContainer && res.images && res.images.length > 0) {
+        cardsContainer.innerHTML = res.images.map(img => {
+          const isSvg = img.format === 'svg_blueprint';
+          const isMacro = img.format === 'macro_photo';
+          const is3d = img.format === '3d_pcb';
+          const badgeBg = isSvg ? '#F0FDF4' : isMacro ? '#FFFBEB' : '#EEF2FF';
+          const badgeColor = isSvg ? '#15803D' : isMacro ? '#B45309' : '#4338CA';
+          const borderColor = isSvg ? '#86EFAC' : isMacro ? '#FDE68A' : '#C7D2FE';
+
+          const extStudio = img.options?.path_external?.name || 'Midjourney / FLUX';
+          const extPrompt = img.options?.path_external?.prompt || img.prompt;
+          const localCmd = img.options?.path_local?.cmd || img.executor_cmd;
+          const htmlEmbed = img.html_embed_code || '';
+
+          return `
+            <div style="background:#FFFFFF;border:1.5px solid ${borderColor};border-radius:10px;padding:14px;box-shadow:0 3px 10px rgba(0,0,0,0.04);margin-bottom:8px;">
+              <!-- Верхняя панель: Номер, формат, верстка -->
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="prio-pill" style="background:${badgeBg};color:${badgeColor};border:1px solid ${borderColor};font-weight:800;font-size:12px;">
+                    #${img.index} · ${img.format_label}
+                  </span>
+                  <span class="prio-pill" style="background:#F8FAFC;color:#334155;border:1px solid #CBD5E1;font-weight:600;font-size:11px;">
+                    ${_safeEsc(img.layout_pattern_label)}
+                  </span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button class="btn btn--xs btn--primary" type="button" onclick="copyTextToClipboard('${_escapeQuotes(htmlEmbed)}', 'HTML-код вставки с SEO тегами скопирован!')" style="font-weight:700;display:flex;align-items:center;gap:4px;" title="Скопировать готовый тег <figure> с alt, title, размерами и подписью figcaption">
+                    <span>📋 Скопировать HTML вставки</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Место вставки и техническая цель -->
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:12px;line-height:1.45;">
+                <div style="margin-bottom:3px;color:#0F172A;">
+                  <strong>📍 Место в статье:</strong> <span style="color:#0369A1;font-weight:600;">${_safeEsc(img.target_section)}</span>
+                </div>
+                <div style="color:#334155;">
+                  <strong>🎯 Техническая задача:</strong> ${_safeEsc(img.technical_purpose)}
+                </div>
+                <div style="margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#64748B;">
+                  <span><strong>Файл:</strong> <code>${_safeEsc(img.filename_slug)}</code></span>
+                  <span><strong>Размер:</strong> ${img.dimensions?.width}×${img.dimensions?.height} (${img.dimensions?.aspect})</span>
+                  <span><strong>Alt:</strong> «${_safeEsc(img.seo?.alt)}»</span>
+                </div>
+              </div>
+
+              <!-- ДВА ПУТИ ПОЛУЧЕНИЯ -->
+              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:10px;margin-bottom:8px;">
+                <!-- Путь 1: Внешняя студия -->
+                <div style="background:#FFFDF8;border:1px solid #FDE68A;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                      <strong style="font-size:11.5px;color:#92400E;">🌐 Внешняя студия (${_safeEsc(extStudio)}):</strong>
+                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(extPrompt)}', 'Промпт для студии скопирован!')" style="border:1px solid #FCD34D;background:#FFF;font-size:10.5px;padding:2px 6px;color:#92400E;font-weight:700;">
+                        Копировать промпт
+                      </button>
+                    </div>
+                    <div style="font-family:var(--mono);font-size:10.5px;color:#451A03;background:#FFFFFF;border:1px solid #FEF3C7;border-radius:4px;padding:6px;max-height:65px;overflow-y:auto;white-space:pre-wrap;">${_safeEsc(extPrompt)}</div>
+                  </div>
+                  <div style="font-size:10px;color:#B45309;margin-top:4px;">Соблюдает палитру верстака #FAF6F0 и запрет на неоновый шум</div>
+                </div>
+
+                <!-- Путь 2: Локальный сабагент agy cli -->
+                <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                      <strong style="font-size:11.5px;color:#166534;">⚡ Локальный агент agy cli:</strong>
+                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(localCmd)}', 'Команда agy скопирована!')" style="border:1px solid #86EFAC;background:#FFF;font-size:10.5px;padding:2px 6px;color:#166534;font-weight:700;">
+                        Копировать команду
+                      </button>
+                    </div>
+                    <div style="font-family:var(--mono);font-size:10.5px;color:#052E16;background:#0F172A;color:#38BDF8;border-radius:4px;padding:6px;max-height:65px;overflow-y:auto;white-space:pre-wrap;">$ ${_safeEsc(localCmd)}</div>
+                  </div>
+                  <div style="font-size:10px;color:#15803D;margin-top:4px;">Сборка SVG или генерация через Imagen 3 строго по ГОСТ/IPC</div>
+                </div>
+              </div>
+
+              <!-- Подпись figcaption -->
+              <div style="font-size:11.5px;color:#475569;display:flex;align-items:center;gap:6px;">
+                <strong>Подпись:</strong> <em>${_safeEsc(img.caption)}</em>
+              </div>
+            </div>
+          `;
+        }).join('');
+        cardsContainer.style.display = 'flex';
+      }
+      if (statusEl) statusEl.textContent = 'Готово! Используйте скопированные команды в agy cli или Imagen 3.';
+    } else {
+      if (vBox) vBox.innerHTML = `<span style="color:#DC2626;">${res?.message || 'Не удалось сформировать план'}</span>`;
+      if (statusEl) statusEl.textContent = 'Ошибка формирования плана';
+    }
+  } catch (err) {
+    if (vBox) vBox.innerHTML = `<span style="color:#DC2626;">Ошибка сети: ${_safeEsc(err.message)}</span>`;
+    if (statusEl) statusEl.textContent = 'Ошибка сети';
+  }
+}
+
+function copyTextToClipboard(text, successMsg) {
+  if (!text) return;
+  navigator.clipboard?.writeText(text).then(() => {
+    showToast(successMsg || 'Скопировано в буфер!', 'success');
+  }).catch(() => {
+    showToast('Не удалось скопировать', 'warning');
+  });
+}
+
+function _escapeQuotes(str) {
+  if (!str) return '';
+  return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');
+}
+
+function showInstallHelpModal(opts) {
+  let modal = document.getElementById('installHelpModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'installHelpModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    document.body.appendChild(modal);
+  }
+  const title = opts.title || 'Требуется установка зависимостей';
+  const desc = opts.desc || '';
+  const psCmd = opts.psCmd || '';
+  const cmdCmd = opts.cmdCmd || '';
+  const checkEndpoint = opts.checkEndpoint || '/api/remotion/check';
+
+  modal.style.display = 'flex';
+  modal.innerHTML = `
+    <div style="background:#FFF;border:2px solid #0F172A;border-radius:10px;max-width:620px;width:100%;padding:18px 20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15px;color:#0F172A;">🛠️ ${esc(title)}</strong>
+        <button type="button" onclick="document.getElementById('installHelpModal').style.display='none'" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:#475569;margin-bottom:12px;">${esc(desc)}</div>
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="font-size:11.5px;color:#1E3A8A;">PowerShell:</strong>
+          <button class="btn btn--xs" type="button" onclick="navigator.clipboard.writeText(${JSON.stringify(psCmd)}); showToast('Команда для PowerShell скопирована');">📋 Копировать</button>
+        </div>
+        <pre style="background:#0F172A;color:#F8FAFC;padding:8px 10px;border-radius:6px;font-size:11.5px;overflow-x:auto;margin:0;">${esc(psCmd)}</pre>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="font-size:11.5px;color:#334155;">CMD (Командная строка):</strong>
+          <button class="btn btn--xs" type="button" onclick="navigator.clipboard.writeText(${JSON.stringify(cmdCmd)}); showToast('Команда для CMD скопирована');">📋 Копировать</button>
+        </div>
+        <pre style="background:#1E293B;color:#F8FAFC;padding:8px 10px;border-radius:6px;font-size:11.5px;overflow-x:auto;margin:0;">${esc(cmdCmd)}</pre>
+      </div>
+      <div id="installHelpCheckStatus" style="font-size:12px;color:#475569;margin-bottom:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn--ghost btn--sm" type="button" onclick="document.getElementById('installHelpModal').style.display='none'">Закрыть</button>
+        <button class="btn btn--primary btn--sm" id="btnVerifyInstallModal" type="button">🔍 Проверить</button>
+      </div>
+    </div>
+  `;
+  const vBtn = document.getElementById('btnVerifyInstallModal');
+  if (vBtn) {
+    vBtn.onclick = async () => {
+      const stEl = document.getElementById('installHelpCheckStatus');
+      vBtn.disabled = true;
+      vBtn.innerHTML = '<span class="hourglass-spin">⏳</span> Проверяем...';
+      try {
+        const res = await fetch(checkEndpoint).then(r => r.json());
+        if (res && res.ready) {
+          if (stEl) stEl.innerHTML = '<span style="color:#047857;font-weight:700;">✅ Всё установлено и готово!</span>';
+          showToast('✅ Движок установлен и готов к работе!', 'success');
+          setTimeout(() => { modal.style.display = 'none'; }, 900);
+        } else {
+          if (stEl) stEl.innerHTML = `<span style="color:#B91C1C;">❌ Пока не готово (Node: ${res.has_node ? 'есть' : 'нет'}, Remotion: ${res.has_remotion ? 'есть' : 'нет'}). Выполните команду выше.</span>`;
+        }
+      } catch (e) {
+        if (stEl) stEl.textContent = 'Ошибка проверки: ' + (e.message || e);
+      } finally {
+        vBtn.disabled = false;
+        vBtn.textContent = '🔍 Проверить';
+      }
+    };
   }
 }
 
@@ -6755,9 +7119,9 @@ async function renderRemotionVideo(stillOnly = false) {
     btn.textContent = stillOnly ? '⏳ Стоп-кадр...' : '⏳ Рендер MP4...';
   }
   if (statusEl) {
-    statusEl.textContent = stillOnly
-      ? '⏳ Рендерим стоп-кадр (Remotion still)...'
-      : '⏳ Запускаем рендеринг MP4 видео на сервере (remotion-engine)... Это может занять 15–45 сек.';
+    statusEl.innerHTML = stillOnly
+      ? '<span class="hourglass-spin">⏳</span> Рендерим стоп-кадр (Remotion still)...'
+      : '<span class="hourglass-spin">⏳</span> Запускаем рендеринг MP4 видео на сервере (remotion-engine)... Это может занять 15–45 сек.';
   }
 
   try {
@@ -6792,6 +7156,23 @@ async function renderRemotionVideo(stillOnly = false) {
     } else {
       const msg = res?.message || 'Ошибка рендеринга Remotion';
       if (statusEl) statusEl.textContent = `❌ ${msg}`;
+      if (/remotion-engine не установлен|нет node_modules/i.test(msg)) {
+        showInstallHelpModal({
+          title: 'Не установлены зависимости remotion-engine',
+          desc: 'Чтобы рендерить MP4-видео локально, перейдите в папку remotion-engine и выполните npm install:',
+          psCmd: 'cd "d:\\сайт для пайки\\remotion-engine"; npm install',
+          cmdCmd: 'cd /d "d:\\сайт для пайки\\remotion-engine" && npm install',
+          checkEndpoint: '/api/remotion/check'
+        });
+      } else if (/Failed to launch the browser|browser-executable|chrome|3228369022/i.test(msg)) {
+        showInstallHelpModal({
+          title: 'Не найден или не запускается браузер для рендера Remotion',
+          desc: 'Установите Google Chrome (в C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe) или скачайте браузер Remotion командой ниже:',
+          psCmd: 'cd "d:\\сайт для пайки\\remotion-engine"; .\\node_modules\\.bin\\remotion.cmd browser ensure',
+          cmdCmd: 'cd /d "d:\\сайт для пайки\\remotion-engine" && .\\node_modules\\.bin\\remotion.cmd browser ensure',
+          checkEndpoint: '/api/remotion/check'
+        });
+      }
       showToast(msg, 'warning');
     }
   } catch (err) {
@@ -6819,13 +7200,14 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
   }
   // Для Вордстата/Мутагена обрезаем H1-заголовок по двоеточию/тире и до 4 слов (иначе Вордстат вернёт 0)
   const coreWords = rawPhrase.split(/[:—–\-|]/)[0].trim().split(/\s+/).filter(Boolean);
-  const phrase = coreWords.slice(0, 4).join(' ');
+  let phrase = coreWords.slice(0, 4).join(' ');
+  let broadenedFrom = null;
   if (!box) return;
 
   if (btn) btn.disabled = true;
   if (btnM) btnM.disabled = true;
   box.style.display = 'block';
-  box.innerHTML = `<span style="color:#64748B;">⏳ Проверяем спрос по ключу «${esc(phrase)}» в Вордстате и локальном Мутагене${withMutagen ? ' + платный Мутаген' : ''}...</span>`;
+  box.innerHTML = `<span style="color:#64748B;"><span class="hourglass-spin">⏳</span> Проверяем спрос по ключу «${esc(phrase)}» в Вордстате и локальном Мутагене${withMutagen ? ' + платный Мутаген' : ''}...</span>`;
 
   try {
     const [kwRes, locRes] = await Promise.allSettled([
@@ -6833,13 +7215,35 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
       apiPost('/api/keyword/local_mutagen', { phrase })
     ]);
 
-    const kw = kwRes.status === 'fulfilled' ? kwRes.value : null;
+    let kw = kwRes.status === 'fulfilled' ? kwRes.value : null;
     const loc = (locRes.status === 'fulfilled' && locRes.value && locRes.value.result) ? locRes.value.result : null;
 
-    const ws = kw && kw.wordstat ? kw.wordstat : null;
-    const mg = kw && kw.mutagen ? kw.mutagen : null;
+    let ws = kw && kw.wordstat ? kw.wordstat : null;
+    let mg = kw && kw.mutagen ? kw.mutagen : null;
+    let totalCount = ws ? Number(ws.totalCount || 0) : (mg ? Number(mg.wordstat || 0) : 0);
 
-    const totalCount = ws ? Number(ws.totalCount || 0) : (mg ? Number(mg.wordstat || 0) : 0);
+    // Если точный 3–4-словник слишком узкий (<30/мес), автоматически расширяем до 2–3-словного корня (отсекая прилагательное/глагол в начале)
+    if (totalCount < 30 && coreWords.length >= 3) {
+      const stopLead = /^(самодельный|самодельная|домашний|домашняя|лучший|лучшая|правильный|как|какой|какая|можно|зачем|почему|своими)$/i;
+      const tailWords = stopLead.test(coreWords[0]) ? coreWords.slice(1, 4) : coreWords.slice(-3);
+      const broadPhrase = tailWords.join(' ');
+      if (broadPhrase && broadPhrase.toLowerCase() !== phrase.toLowerCase()) {
+        box.innerHTML = `<span style="color:#64748B;"><span class="hourglass-spin">⏳</span> Мало данных по «${esc(phrase)}» (${totalCount}/мес) — расширяем поиск по корню «${esc(broadPhrase)}»...</span>`;
+        try {
+          const kwBroad = await apiPost('/api/keyword/check', { phrase: broadPhrase, source: 'auto' });
+          const wsBroad = kwBroad && kwBroad.wordstat ? kwBroad.wordstat : null;
+          const cntBroad = wsBroad ? Number(wsBroad.totalCount || 0) : 0;
+          if (cntBroad > totalCount) {
+            broadenedFrom = phrase;
+            phrase = broadPhrase;
+            kw = kwBroad;
+            ws = wsBroad;
+            mg = kwBroad && kwBroad.mutagen ? kwBroad.mutagen : mg;
+            totalCount = cntBroad;
+          }
+        } catch (e) {}
+      }
+    }
     const tailsSum = ws && Array.isArray(ws.results)
       ? ws.results.reduce((acc, r) => acc + Number(r.count || 0), 0)
       : 0;
@@ -6910,9 +7314,12 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
       : '—';
 
     const topTails = ws && Array.isArray(ws.results) && ws.results.length
-      ? ws.results.slice(0, 3).map(r => `${esc(r.phrase)} (${r.count})`).join(' · ')
+      ? ws.results.slice(0, 5).map(r => `${esc(r.phrase)} (${r.count})`).join(' · ')
       : 'нет точных хвостов';
 
+    const scopeNote = broadenedFrom ? ` <span style="color:#64748B;font-size:11px;">(корень «${esc(phrase)}»)</span>` : '';
+
+    box.style.display = 'block';
     box.style.background = verdictBg;
     box.style.borderColor = verdictBorder;
     box.innerHTML = `
@@ -6921,7 +7328,7 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
         <button class="btn btn--xs btn--primary" type="button" onclick="applyEvaluatedPriority()">✓ Применить приоритет</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;color:#1E293B;">
-        <div><strong>Спрос (Вордстат):</strong> ${ws ? `${totalCount.toLocaleString('ru-RU')}/мес (${trendLabel})` : 'недостаточно данных'}</div>
+        <div><strong>Спрос (Вордстат):</strong> ${ws ? `${totalCount.toLocaleString('ru-RU')}/мес (${trendLabel})${scopeNote}` : 'недостаточно данных'}</div>
         <div><strong>Интент выдачи:</strong> ${intentLabel}</div>
         <div><strong>Шанс топа:</strong> ${strong !== null ? `Мутаген strong = <b>${strong}</b>` : `Локальная оценка ${oppScore}/100`}</div>
       </div>
@@ -6929,6 +7336,16 @@ async function evaluateDrawerTopicViability(withMutagen = false) {
         <strong>Близкие запросы:</strong> ${topTails}
       </div>
     `;
+    const evalSnapshot = {
+      pScore, recPrio, phrase, totalCount, withMutagen: !!withMutagen,
+      checked_at: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      bg: verdictBg, border: verdictBorder, html: box.innerHTML
+    };
+    if (btn) btn.textContent = '✓ Оценка сделана (обновить)';
+    if (btnM && withMutagen) btnM.textContent = '✓ Мутаген проверен';
+    const tObj = (DB_DATA.topics || []).find(x => x.id === CURRENT_DRAWER_TOPIC_ID);
+    if (tObj) tObj.seo_priority_json = JSON.stringify(evalSnapshot);
+    apiPost('/api/topics/save-eval', { id: CURRENT_DRAWER_TOPIC_ID, eval_data: evalSnapshot }).catch(() => {});
   } catch (e) {
     box.innerHTML = `<span style="color:#B91C1C;">Не удалось оценить тему: ${esc(e.message || 'ошибка сети')}</span>`;
   } finally {
@@ -6945,8 +7362,16 @@ function applyEvaluatedPriority() {
   if (t) {
     t.priority = LAST_EVALUATED_TOPIC_PRIORITY.priority;
     t.priority_score = LAST_EVALUATED_TOPIC_PRIORITY.score;
+    apiPost('/api/topics/save-eval', {
+      id: t.id,
+      apply_priority: true,
+      priority: t.priority,
+      priority_score: t.priority_score
+    }).then(() => {
+      if (typeof renderKanban === 'function') renderKanban();
+    }).catch(() => {});
   }
-  showToast(`Приоритет выставлен: ${LAST_EVALUATED_TOPIC_PRIORITY.priority} (P${LAST_EVALUATED_TOPIC_PRIORITY.score}) — нажмите «Сохранить бриф»`, 'success');
+  showToast(`Приоритет ${LAST_EVALUATED_TOPIC_PRIORITY.priority} (P${LAST_EVALUATED_TOPIC_PRIORITY.score}) сохранён в базу!`, 'success');
 }
 
 const MODEL_TEST_CACHE = {};
@@ -7126,6 +7551,9 @@ async function reviseDrawerArticleText() {
   }
   const textEl = document.getElementById('drawerArticleText');
   const currentText = textEl ? textEl.value.trim() : '';
+  if (currentText) {
+    saveLocalArticleVersion(topicId, currentText, 'До правки ИИ');
+  }
 
   const voice = (document.getElementById('drawerVoiceSelect') || {}).value || 'practico';
   const provider = (document.getElementById('drawerProviderSelect') || {}).value || CURRENT_AI_PROVIDER || 'auto';
@@ -7259,7 +7687,7 @@ async function runStyleCheck() {
   const voice = voiceSel ? voiceSel.value : 'practico3';
 
   if (badgeStyle) {
-    badgeStyle.textContent = '⏳ Идёт проверка...';
+    badgeStyle.innerHTML = '<span class="hourglass-spin">⏳</span> Идёт проверка...';
     badgeStyle.className = 'status-badge status-badge--review';
   }
   if (descStyle) descStyle.textContent = 'Проверяем ритмику, стоп-фразы и единый голос автора...';
@@ -7308,11 +7736,11 @@ async function runArticleAudit() {
 
   if (descEl) descEl.textContent = 'Сверяем стандарты, сплавы и температуры с базой seo/data/standards/ и локальным агентом...';
   if (badgeEl) {
-    badgeEl.textContent = '⏳ Идёт проверка...';
+    badgeEl.innerHTML = '<span class="hourglass-spin">⏳</span> Идёт проверка...';
     badgeEl.className = 'status-badge status-badge--review';
   }
   if (fragEl) fragEl.style.display = 'none';
-  if (headEl) headEl.textContent = '⏳ Проверка ОТК и стандартов...';
+  if (headEl) headEl.innerHTML = '<span class="hourglass-spin">⏳</span> Проверка ОТК и стандартов...';
   if (subEl) subEl.textContent = 'Ждём ответ от базы стандартов и локального агента Triad-Omni.';
   if (sumEl) sumEl.className = 'drawer-check-summary';
   if (btnApprove) btnApprove.disabled = true;

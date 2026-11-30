@@ -2689,3 +2689,16 @@
     color: #64748B;
     margin-top: 2px;
   }
+
+  @keyframes hourglassFlip {
+    0%   { transform: rotate(0deg); }
+    45%  { transform: rotate(0deg); }
+    55%  { transform: rotate(180deg); }
+    95%  { transform: rotate(180deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .hourglass-spin {
+    display: inline-block;
+    animation: hourglassFlip 1.4s ease-in-out infinite;
+    transform-origin: center;
+  }

@@ -10,6 +10,10 @@ php_portable/
 !theme4/**/*.png
 !media/**/*.png
 !media/**/*.webp
+!public/**/*.png
+!public/**/*.webp
+SolderCam-Pro-local/
+out/
 /headphones_site-20261012T193944Z-1-001/
 .playwright-mcp/
 ux-mcp-server/

@@ -516,6 +516,200 @@ html.dark .article-content img {
   padding: 4px;
 }
 
+/* 10.1 Фирменные UI-паттерны изображений статьи (DESIGN.md Editorial Lab) */
+
+/* Базовый контейнер иллюстрации */
+.article-figure,
+figure.article-figure {
+  margin: 2rem 0;
+  display: block;
+  position: relative;
+  clear: both;
+}
+
+.article-figure img,
+.article-figure svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md, 8px);
+  border: 1.5px solid var(--border-strong, #111111);
+  background-color: var(--color-paper, #ffffff);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  transition: transform var(--duration-base, 200ms) ease, box-shadow var(--duration-base, 200ms) ease;
+}
+
+.article-figure:hover img,
+.article-figure:hover svg {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 1. Паттерн: Полная ширина контентной колонки (Full-width 16:9 / 21:9) */
+.article-figure--full,
+figure.article-figure--full {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.article-figure--full img,
+.article-figure--full svg {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* 2. Паттерн: Боковая врезка справа с обтеканием текстом (Aside Right) */
+.article-figure--aside-right,
+figure.article-figure--aside-right {
+  float: right;
+  width: 340px;
+  max-width: 45%;
+  margin: 0.5rem 0 1.5rem 2rem;
+  clear: right;
+}
+.article-figure--aside-right img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* 3. Паттерн: Боковая врезка слева с обтеканием текстом (Aside Left) */
+.article-figure--aside-left,
+figure.article-figure--aside-left {
+  float: left;
+  width: 340px;
+  max-width: 45%;
+  margin: 0.5rem 2rem 1.5rem 0;
+  clear: left;
+}
+.article-figure--aside-left img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* 4. Паттерн: Двухколоночное сравнение (БРАК vs НОРМА / Comparison 50-50) */
+.article-figure--comparison,
+.article-figure--split,
+figure.article-figure--comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  background: var(--color-paper-subtle, #f2f2f4);
+  border: 1.5px solid var(--border-strong, #111111);
+  border-radius: var(--radius-card, 8px);
+  padding: 1.25rem;
+  margin: 2rem 0;
+}
+.article-figure--comparison .comparison-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.article-figure--comparison .comparison-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  width: fit-content;
+}
+.article-figure--comparison .comparison-badge--defect {
+  background: #FEF2F2;
+  color: #B3261E;
+  border: 1px solid #FCA5A5;
+}
+.article-figure--comparison .comparison-badge--norm {
+  background: #F0FDF4;
+  color: #1A7F4C;
+  border: 1px solid #86EFAC;
+}
+
+/* 5. Паттерн: Инженерный чертёж на миллиметровке (Blueprint Mat) */
+.article-figure--blueprint,
+figure.article-figure--blueprint {
+  background-color: var(--color-paper-subtle, #f2f2f4);
+  background-image: radial-gradient(var(--border-soft, #dcd8d0) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+  border: 1.5px dashed var(--border-strong, #111111);
+  border-radius: var(--radius-card, 8px);
+  padding: 1rem;
+}
+.article-figure--blueprint img,
+.article-figure--blueprint svg {
+  border: 1px solid var(--border-soft, #dcd8d0);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+.article-figure--blueprint .blueprint-stamp {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-ink, #0c0c0c);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-strong, #111111);
+  border-radius: 4px;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+
+/* Инженерная подпись к рисунку */
+.article-figure figcaption,
+.article-figure__caption {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-ink-muted, #4a4a4a);
+  margin-top: 0.75rem;
+  text-align: left;
+}
+.article-figure figcaption .schema-tag {
+  display: inline-block;
+  font-weight: 800;
+  color: var(--color-accent, #D97706);
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-right: 6px;
+  font-size: 0.75rem;
+}
+
+/* Мобильная адаптивность паттернов */
+@media (max-width: 768px) {
+  .article-figure--aside-right,
+  .article-figure--aside-left,
+  figure.article-figure--aside-right,
+  figure.article-figure--aside-left {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 1.5rem 0 !important;
+  }
+  .article-figure--comparison,
+  .article-figure--split {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+    padding: 0.875rem !important;
+  }
+  .article-figure--blueprint {
+    padding: 0.625rem !important;
+  }
+  .article-figure--blueprint .blueprint-stamp {
+    position: static;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+  }
+}
+
 /* Стиль 2: Лабораторный снимок (Полароид с микроскопа) */
 .is-style-polaroid {
   background: var(--color-card, #ffffff);

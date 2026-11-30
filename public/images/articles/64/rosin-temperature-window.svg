@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="100%" height="auto">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;family=IBM+Plex+Sans:wght@500;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Newsreader:ital,wght@1,600&amp;display=swap');
+      .tech-bg { fill: #FAF6F0; }
+      .border-main { stroke: #111111; stroke-width: 1.5; fill: none; }
+      .border-fine { stroke: #DCD8D0; stroke-width: 1; fill: none; }
+      .dot-grid { fill: #E5DFC9; opacity: 0.6; }
+      .text-title { font-family: 'Newsreader', Georgia, serif; font-size: 20px; font-weight: 600; font-style: italic; fill: #0C0C0C; }
+      .text-body { font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 13px; font-weight: 500; fill: #111111; }
+      .text-muted { font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 11px; fill: #4A4A4A; }
+      .text-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #0C0C0C; }
+      .text-hand { font-family: 'Caveat', cursive; font-size: 18px; font-weight: 600; fill: #B3261E; }
+      .text-blueprint { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; fill: #0F4C81; letter-spacing: 1.5px; }
+      .zone-active { fill: #ECFDF5; stroke: #1A7F4C; stroke-width: 1.5; }
+      .zone-danger { fill: #FEF2F2; stroke: #B3261E; stroke-width: 1.5; }
+      .zone-inactive { fill: #F1F5F9; stroke: #94A3B8; stroke-width: 1; }
+      .line-pointer { stroke: #0F4C81; stroke-width: 1.5; stroke-dasharray: 4,3; }
+      .line-danger { stroke: #B3261E; stroke-width: 2; stroke-dasharray: 5,4; }
+      .badge-box { fill: #FFFFFF; stroke: #111111; stroke-width: 1; }
+    </style>
+    <!-- Паттерн точечной сетки чертежа -->
+    <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" class="dot-grid" />
+    </pattern>
+    <!-- Стрелка указателя -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B3261E" />
+    </marker>
+  </defs>
+
+  <!-- 1. Фоновая бумага с чертежной точечной сеткой -->
+  <rect x="0" y="0" width="920" height="460" class="tech-bg" />
+  <rect x="0" y="0" width="920" height="460" fill="url(#dotGrid)" />
+  <rect x="14" y="14" width="892" height="432" class="border-main" />
+  <rect x="18" y="18" width="884" height="424" class="border-fine" />
+
+  <!-- 2. Инженерная шапка чертежа (Technical Stamp) -->
+  <g transform="translate(36, 36)">
+    <rect x="0" y="0" width="168" height="22" class="badge-box" />
+    <text x="8" y="15" class="text-blueprint">ТОЧКА ПЛАВЛЕНИЯ · ЛАБ</text>
+    <text x="180" y="15" class="text-mono" font-size="11" fill="#4A4A4A">[РЕГЛАМЕНТ ГОСТ 19113-84 · СХЕМА #64]</text>
+
+    <text x="0" y="46" class="text-title">Температурный коридор сосновой канифоли и спиртоканифоли</text>
+    <text x="0" y="65" class="text-muted">Разделение фазы размягчения, активного флюсования и термического пиролиза смоляных кислот</text>
+  </g>
+
+  <!-- 3. Основная шкала температур (0 °C .. 400 °C) -->
+  <g transform="translate(60, 150)">
+    <!-- Ось шкалы (длина 800px -> 2px на 1 градус) -->
+    <!-- 0..180 °C (Неактивная фаза) -->
+    <rect x="0" y="20" width="360" height="54" class="zone-inactive" />
+    <text x="12" y="52" class="text-body" font-size="12">1. Твёрдая смола / Размягчение</text>
+    <text x="12" y="66" class="text-muted">70–80 °C: стеклование исчезает</text>
+
+    <!-- 180..250 °C (АКТИВНОЕ ОКНО ФЛЮСОВАНИЯ) -->
+    <rect x="360" y="12" width="140" height="70" class="zone-active" />
+    <!-- Угловые метки активного окна -->
+    <path d="M 364 16 L 364 26 M 496 16 L 496 26" stroke="#1A7F4C" stroke-width="2" />
+    <text x="372" y="36" class="text-body" font-weight="700" fill="#1A7F4C">2. АКТИВНОЕ ОКНО</text>
+    <text x="372" y="52" class="text-mono" font-size="11" fill="#0C0C0C">180–250 °C</text>
+    <text x="372" y="70" class="text-muted" font-size="10">CuO + 2RCOOH → (RCOO)₂Cu</text>
+
+    <!-- 250..280 °C (Буферная зона испарения) -->
+    <rect x="500" y="20" width="60" height="54" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+    <text x="506" y="52" class="text-mono" font-size="10" fill="#92400E">Буфер</text>
+
+    <!-- 280..400 °C (ЗОНА ДЕСТРУКЦИИ И НАГАРА) -->
+    <rect x="560" y="20" width="240" height="54" class="zone-danger" />
+    <text x="572" y="44" class="text-body" font-weight="700" fill="#B3261E">3. ПИРОЛИЗ И ОБУГЛИВАНИЕ</text>
+    <text x="572" y="62" class="text-muted">Формальдегид, нагар на жале, проф. астма</text>
+
+    <!-- Линейка шкалы с делениями -->
+    <line x1="0" y1="20" x2="800" y2="20" stroke="#111111" stroke-width="2" />
+    <!-- Метки градусов -->
+    <g font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">
+      <line x1="0" y1="14" x2="0" y2="20" stroke="#111111" stroke-width="2" />
+      <text x="0" y="8">0 °C</text>
+
+      <line x1="160" y1="14" x2="160" y2="20" stroke="#111111" stroke-width="1.5" />
+      <text x="160" y="8">80 °C</text>
+
+      <line x1="360" y1="10" x2="360" y2="20" stroke="#1A7F4C" stroke-width="2.5" />
+      <text x="360" y="6" fill="#1A7F4C">180 °C</text>
+
+      <line x1="500" y1="10" x2="500" y2="20" stroke="#1A7F4C" stroke-width="2.5" />
+      <text x="500" y="6" fill="#1A7F4C">250 °C</text>
+
+      <line x1="560" y1="8" x2="560" y2="20" stroke="#B3261E" stroke-width="2.5" />
+      <text x="560" y="4" fill="#B3261E">280 °C</text>
+
+      <line x1="680" y1="14" x2="680" y2="20" stroke="#D97706" stroke-width="2" />
+      <text x="680" y="8" fill="#D97706">340 °C</text>
+
+      <line x1="800" y1="14" x2="800" y2="20" stroke="#111111" stroke-width="2" />
+      <text x="800" y="8">400 °C</text>
+    </g>
+
+    <!-- Вертикальная красная черта порога пиролиза -->
+    <line x1="560" y1="20" x2="560" y2="120" class="line-danger" />
+    <rect x="515" y="124" width="90" height="20" fill="#FEF2F2" stroke="#B3261E" rx="3" />
+    <text x="560" y="138" class="text-mono" font-size="10" fill="#B3261E" text-anchor="middle">ПОРОГ &gt; 280 °C</text>
+
+    <!-- Метка рабочей температуры жала (320–350 °C) -->
+    <g transform="translate(670, 94)">
+      <rect x="-65" y="0" width="130" height="42" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" rx="4" />
+      <text x="0" y="18" class="text-mono" font-size="11" fill="#78350F" text-anchor="middle">ЖАЛО: 320–350 °C</text>
+      <text x="0" y="32" class="text-muted" font-size="10" text-anchor="middle">ПОС-61 · контакт 2–3 сек</text>
+      <line x1="0" y1="0" x2="0" y2="-20" stroke="#D97706" stroke-width="1.5" marker-end="url(#arrow)" />
+    </g>
+  </g>
+
+  <!-- 4. Рукописные заметки мастера (Caveat Margins) -->
+  <g transform="translate(60, 310)">
+    <!-- Заметка 1: Активное окно -->
+    <g>
+      <path d="M 390 10 Q 370 40 330 45" fill="none" stroke="#0F4C81" stroke-width="1.5" marker-end="url(#arrow)" />
+      <text x="140" y="55" class="text-hand" fill="#0F4C81">Оксид растворяется только здесь!</text>
+      <text x="140" y="72" class="text-muted">Галтель припоя вогнутая, смачивание &lt; 30°</text>
+    </g>
+
+    <!-- Заметка 2: Предупреждение о вытяжке -->
+    <g transform="translate(480, 0)">
+      <path d="M 120 10 Q 150 35 180 35" fill="none" stroke="#B3261E" stroke-width="1.5" marker-end="url(#arrow-red)" />
+      <text x="195" y="42" class="text-hand">Вытяжка обязательна! Пар не должен идти в лицо.</text>
+      <text x="195" y="60" class="text-muted">Смоляные кислоты вызывают аллергическую астму (HSE INDG 249)</text>
+    </g>
+  </g>
+
+  <!-- 5. Нижняя чертёжная плашка подписи -->
+  <g transform="translate(36, 420)">
+    <line x1="0" y1="0" x2="848" y2="0" stroke="#DCD8D0" stroke-width="1" />
+    <text x="0" y="16" class="text-muted" font-size="10">ИСТОЧНИКИ: ГОСТ 19113-84 (Канифоль сосновая), ГОСТ 21931-76 (Припои оловянно-свинцовые), HSE UK INDG249</text>
+    <text x="848" y="16" class="text-mono" font-size="10" fill="#0F4C81" text-anchor="end">ТОЧКА-ПЛАВЛЕНИЯ.RU</text>
+  </g>
+</svg>
