@@ -8165,9 +8165,9 @@ async function duoChatSend() {
     const res = await fetch(API_BASE + '/api/duo/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: q, session_id: _duoCurrentSession, max_tokens: 768 })
+      body: JSON.stringify({ query: q, session_id: _duoCurrentSession, max_tokens: 384 })
     }).then(r => r.json());
-    const ans = res.answer || res.content || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || res.error || 'Нет ответа от шлюза';
+    const ans = res.response || res.answer || res.content || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || res.error || 'Нет ответа от шлюза';
     box.innerHTML += `<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:6px;padding:8px 10px;margin-bottom:8px;">
       <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px;">Duo-Omni (${_duoEsc(res.tier || 'Mi 10T')})</div>
       <div style="white-space:pre-wrap;">${_duoEsc(ans)}</div>
