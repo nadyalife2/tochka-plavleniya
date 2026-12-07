@@ -3291,8 +3291,9 @@ async function refreshClusterTelemetry(btnTrigger) {
             diagNode2.textContent = isDuo ? '⚪ Не в сети (192.168.31.48:8000)' : '⚪ Не в сети (:8081)';
             diagNode2.style.color = '#64748B';
           } else {
+            const n2Info = [n2.temp, n2.battery || n2.power_mode].filter(v => v && v !== 'Н/Д').join(' · ');
             diagNode2.textContent = isDuo
-              ? `🟢 Онлайн (Redmi Note 4 · ${n2.power_mode || 'DC-DC 4.18V'})`
+              ? `🟢 Онлайн (Redmi Note 4${n2Info ? ' · ' + n2Info : ''})`
               : `🟢 Онлайн (${n2.temp || '24.0°C'} · ${n2.battery || 'АКБ 99%'})`;
             diagNode2.style.color = '#059669';
           }

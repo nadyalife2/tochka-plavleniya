@@ -379,14 +379,30 @@ def check_cluster_telemetry() -> dict:
                         n2_url = f"http://{n2_ip}:{n2_port}" if n2_ip else ""
                         if n2_url and n2_url.rstrip("/") != host.rstrip("/"):
                             try:
-                                with urllib.request.urlopen(f"{n2_url}/health", timeout=0.7) as r2:
+                                with urllib.request.urlopen(f"{n2_url}/api/cluster/status", timeout=2.0) as r2:
                                     n2["reachable"] = (r2.status == 200)
+                                    r2_data = json.loads(r2.read().decode("utf-8"))
+                                    r2_bat = r2_data.get("battery") if isinstance(r2_data, dict) else None
+                                    if isinstance(r2_bat, dict):
+                                        cap = str(r2_bat.get("capacity") or "").strip()
+                                        tmp = str(r2_bat.get("temp") or "").strip()
+                                        if cap and cap not in ("Н/Д", "N/A"):
+                                            n2["battery"] = cap if "АКБ" in cap else f"АКБ {cap}"
+                                            n2["power_mode"] = n2["battery"]
+                                        if tmp and tmp not in ("Н/Д", "N/A"):
+                                            n2["temp"] = tmp
                             except Exception:
                                 n2["reachable"] = False
                                 n2["ok"] = False
                                 n2["status"] = "OFFLINE"
                         else:
                             n2["reachable"] = bool(n2.get("ok", True))
+                            top_bat = raw.get("battery") if isinstance(raw, dict) else None
+                            if isinstance(top_bat, dict) and top_bat.get("capacity"):
+                                n2["battery"] = f"АКБ {top_bat['capacity']}"
+                                n2["power_mode"] = n2["battery"]
+                                if top_bat.get("temp"):
+                                    n2["temp"] = top_bat["temp"]
                     triad_data = {"status": "online", "host": host, "details": raw}
                     break
         except Exception:
