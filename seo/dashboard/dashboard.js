@@ -65,7 +65,7 @@ function setGlobalProvider(val) {
   if (sSel && sSel.value !== CURRENT_AI_PROVIDER) sSel.value = CURRENT_AI_PROVIDER;
   const pNames = {
     auto: '⚡ Авто-каскад (Triad 0₽ → OmniRoute → Claude → DeepSeek → Yandex)',
-    triad: '🐺 Triad-Omni Edge Cluster (Qwen3.5-9B) — 0 ₽, без VPN',
+    triad: '🐺 Duo-Omni Edge Cluster (Qwen3.5-9B) — 0 ₽, без VPN',
     omniroute: '🌐 OmniRoute Gateway (:20128, 1909 моделей)',
     'omniroute:gemini/gemini-4-argon': '🔷 Gemini 4 Argon (OmniRoute)',
     'omniroute:antigravity/gemini-3.8-flash-high': '🔷 Gemini 3.8 Flash High (OmniRoute · Antigravity)',
@@ -153,8 +153,8 @@ const SAAS_VIEW_TITLES = {
   analysis: 'Разведка / Спрос и Мутаген',
   publish: 'Публикация в WordPress',
   export: 'Публикация в WordPress',
-  system: 'Система & Edge-кластер Triad-Omni',
-  models: 'Система & Edge-кластер Triad-Omni',
+  system: 'Система & Edge-кластер Duo-Omni',
+  models: 'Система & Edge-кластер Duo-Omni',
   agents: 'Конвейер 9 инженерных агентов',
   humanizer: 'Humanizer Studio & Вычитка',
   backups: 'Резервные копии SQLite',
@@ -3248,33 +3248,44 @@ async function refreshClusterTelemetry(btnTrigger) {
       const n3 = nodes.node3 || {};
 
       if (isTriadOnline) {
+        const isDuo = details.cluster_mode === 'duo';
+        const gwHost = (t.host || 'http://192.168.31.161:8000').replace(/^https?:\/\//, '');
+        const n1Thermal = (n1.thermal && n1.thermal.text) ? ` · ${n1.thermal.text}` : '';
         if (node1) { node1.className = 'telemetry-node-badge online'; node1.innerHTML = '<span class="pulse-dot"></span> NODE-1 (Mi 10T) :8080 · ONLINE'; }
-        if (node2) { node2.className = 'telemetry-node-badge online'; node2.innerHTML = '<span class="pulse-dot"></span> NODE-2 (Nord N10) :8081 · ONLINE'; }
-        if (node3) { node3.className = 'telemetry-node-badge online'; node3.innerHTML = '<span class="pulse-dot"></span> NODE-3 (Redmi 4) :8000 · ONLINE'; }
+        if (node2) {
+          node2.className = 'telemetry-node-badge online';
+          node2.innerHTML = isDuo
+            ? '<span class="pulse-dot"></span> NODE-2 (Redmi 4 Hub) :8000 · ONLINE'
+            : '<span class="pulse-dot"></span> NODE-2 (Nord N10) :8081 · ONLINE';
+        }
+        if (node3) { node3.className = 'telemetry-node-badge online'; node3.innerHTML = `<span class="pulse-dot"></span> ${isDuo ? 'DUO-GW' : 'NODE-3'} (${gwHost}) · ONLINE`; }
         if (cardNode1) { cardNode1.className = 'telemetry-node-badge online'; cardNode1.textContent = '🟢 :8080 ОНЛАЙН'; cardNode1.style = 'font-size:10.5px;padding:2px 8px;'; }
-        if (cardNode2) { cardNode2.className = 'telemetry-node-badge online'; cardNode2.textContent = '🟢 :8081 / :8082'; cardNode2.style = 'font-size:10.5px;padding:2px 8px;'; }
+        if (cardNode2) { cardNode2.className = 'telemetry-node-badge online'; cardNode2.textContent = isDuo ? '🟢 HUB :8000' : '🟢 :8081 / :8082'; cardNode2.style = 'font-size:10.5px;padding:2px 8px;'; }
         if (cardNode3) { cardNode3.className = 'telemetry-node-badge online'; cardNode3.textContent = '🟢 :8000 ОНЛАЙН'; cardNode3.style = 'font-size:10.5px;padding:2px 8px;'; }
         if (footerNode3) {
           footerNode3.style.cssText = 'font-size:11px;color:#047857;background:#ECFDF5;padding:4px 8px;border-radius:4px;border:1px solid #A7F3D0;';
-          const b3 = n3.battery || (n3.power_mode && n3.power_mode.match(/\d+%/)?.[0]) || '55%';
-          footerNode3.innerHTML = `✓ Шлюз подключён к сети (192.168.31.48:8000 · ${b3} · Fast-Path активен)`;
+          const b3 = n3.battery || n1.battery || 'АКБ ОК';
+          footerNode3.innerHTML = `✓ Шлюз подключён (${gwHost} · ${b3} · Fast-Path v4.9)`;
         }
         if (diagNode1) {
-          diagNode1.textContent = `🟢 Онлайн (${n1.temp || '28.5°C'} · ${n1.battery || 'АКБ 95%'})`;
+          diagNode1.textContent = `🟢 Онлайн (${n1.temp || '38°C'} · ${n1.battery || 'АКБ'}${n1Thermal})`;
           diagNode1.style.color = '#059669';
         }
         if (diagNode2) {
-          diagNode2.textContent = `🟢 Онлайн (${n2.temp || '24.0°C'} · ${n2.battery || 'АКБ 99%'})`;
+          diagNode2.textContent = isDuo
+            ? `🟢 Онлайн (Redmi Note 4 · ${n2.power_mode || 'DC-DC 4.18V'})`
+            : `🟢 Онлайн (${n2.temp || '24.0°C'} · ${n2.battery || 'АКБ 99%'})`;
           diagNode2.style.color = '#059669';
         }
         if (diagNode3) {
-          const b3 = n3.battery || (n3.power_mode && n3.power_mode.match(/\d+%/)?.[0]) || '55%';
-          diagNode3.textContent = `🟢 Онлайн (${n3.temp || '27.0°C'} · ${b3})`;
-          diagNode3.title = 'Fast-Path 0.02ms · Шлюз Router v4.9';
+          diagNode3.textContent = `🟢 Онлайн (${gwHost} · Router v4.9)`;
+          diagNode3.title = 'Fast-Path · RAG · SQLite Chat History (60d TTL)';
           diagNode3.style.color = '#059669';
         }
-        if (headerClusterText) headerClusterText.textContent = 'Письмо локально (Mi 10T) · Шлюз онлайн';
-        if (todayClusterText) todayClusterText.textContent = 'Mi 10T (генератор) · Nord N10 (QA-аудитор) · Redmi 4 (шлюз :8000)';
+        if (headerClusterText) headerClusterText.textContent = `Duo-Omni онлайн (${gwHost})`;
+        if (todayClusterText) todayClusterText.textContent = isDuo
+          ? `Mi 10T 9B (:8080) · Шлюз Duo-Omni (${gwHost}) · Redmi 4 Hub`
+          : 'Mi 10T (генератор) · Nord N10 (QA-аудитор) · Redmi 4 (шлюз :8000)';
       } else {
         // Узлы в режиме ожидания или офлайн
         if (node1) { node1.className = 'telemetry-node-badge standby'; node1.innerHTML = '<span class="pulse-dot" style="background:#F59E0B;"></span> NODE-1 (Mi 10T) · Ожидание'; }
@@ -3705,11 +3716,11 @@ const CRAFTSMAN_DOSSIER = {
   },
   bear: {
     title: 'AI Шеф-редактор конвейера',
-    role: 'Оркестратор · Локальный Агент Triad-Omni (Mi 10T + Nord N10 + Redmi 4)',
+    role: 'Оркестратор · Локальный Агент Duo-Omni (Mi 10T + Nord N10 + Redmi 4)',
     icon: '⚡',
     agentTarget: 'assistant',
     docs: `
-      <strong>Архитектура кластера Triad-Omni v4.9:</strong><br>
+      <strong>Архитектура кластера Duo-Omni v4.9:</strong><br>
       • <strong>NODE-1 (Brain):</strong> Xiaomi Mi 10T 5G (Snapdragon 865, 8GB LPDDR5) — порт <code>:8080</code> (Qwen3.5-9B).<br>
       • <strong>NODE-2 (Reflexes & RAG):</strong> OnePlus Nord N10 5G (Snapdragon 690, 6GB) — порт <code>:8081</code> (LFM2.5-8B + BGE-M3).<br>
       • <strong>NODE-3 (Gateway Hub):</strong> Xiaomi Redmi Note 4 (Snapdragon 625) — порт <code>:8000</code>.<br>
@@ -4330,7 +4341,7 @@ function renderCraftsmanWorkbench(agentId) {
       <div style="background:#09090B;border:1.5px solid #EAB308;border-radius:8px;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
           <div style="font-weight:800;color:#FACC15;font-size:13px;display:flex;align-items:center;gap:6px;">
-            🐻 КОМАНДНЫЙ ЦЕНТР АРТЕЛИ & ТЕЛЕМЕТРИЯ TRIAD-OMNI
+            🐻 КОМАНДНЫЙ ЦЕНТР АРТЕЛИ & ТЕЛЕМЕТРИЯ Duo-Omni
           </div>
           <span style="background:#713F12;color:#FEF08A;padding:2px 8px;border-radius:4px;font-size:11px;">Snapdragon 865 + 690 + 625</span>
         </div>
@@ -6972,32 +6983,32 @@ async function evaluateDrawerIllustrationsNeed() {
 
               <!-- ДВА ПУТИ ПОЛУЧЕНИЯ -->
               <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:10px;margin-bottom:8px;">
-                <!-- Путь 1: Внешняя студия -->
+                <!-- Путь 1: Сторонний помощник -->
                 <div style="background:#FFFDF8;border:1px solid #FDE68A;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                      <strong style="font-size:11.5px;color:#92400E;">🌐 Внешняя студия (${_safeEsc(extStudio)}):</strong>
-                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(extPrompt)}', 'Промпт для студии скопирован!')" style="border:1px solid #FCD34D;background:#FFF;font-size:10.5px;padding:2px 6px;color:#92400E;font-weight:700;">
+                      <strong style="font-size:11.5px;color:#92400E;">🌐 Сторонний помощник (${_safeEsc(extStudio)}):</strong>
+                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(extPrompt)}', 'Промпт для стороннего помощника скопирован!')" style="border:1px solid #FCD34D;background:#FFF;font-size:10.5px;padding:2px 6px;color:#92400E;font-weight:700;">
                         Копировать промпт
                       </button>
                     </div>
                     <div style="font-family:var(--mono);font-size:10.5px;color:#451A03;background:#FFFFFF;border:1px solid #FEF3C7;border-radius:4px;padding:6px;max-height:65px;overflow-y:auto;white-space:pre-wrap;">${_safeEsc(extPrompt)}</div>
                   </div>
-                  <div style="font-size:10px;color:#B45309;margin-top:4px;">Соблюдает палитру верстака #FAF6F0 и запрет на неоновый шум</div>
+                  <div style="font-size:10px;color:#B45309;margin-top:4px;">Вставьте в Midjourney, FLUX, ChatGPT или Gemini — стиль верстака #FAF6F0 уже зашит</div>
                 </div>
 
-                <!-- Путь 2: Локальный сабагент agy cli -->
+                <!-- Путь 2: Наш агент Claude батником -->
                 <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                      <strong style="font-size:11.5px;color:#166534;">⚡ Локальный агент agy cli:</strong>
-                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(localCmd)}', 'Команда agy скопирована!')" style="border:1px solid #86EFAC;background:#FFF;font-size:10.5px;padding:2px 6px;color:#166534;font-weight:700;">
-                        Копировать команду
+                      <strong style="font-size:11.5px;color:#166534;">⚡ Наш агент Claude (батником OmniRoute):</strong>
+                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(localCmd)}', 'Команда для батника Claude скопирована!')" style="border:1px solid #86EFAC;background:#FFF;font-size:10.5px;padding:2px 6px;color:#166534;font-weight:700;">
+                        Копировать батник
                       </button>
                     </div>
-                    <div style="font-family:var(--mono);font-size:10.5px;color:#052E16;background:#0F172A;color:#38BDF8;border-radius:4px;padding:6px;max-height:65px;overflow-y:auto;white-space:pre-wrap;">$ ${_safeEsc(localCmd)}</div>
+                    <div style="font-family:var(--mono);font-size:10.5px;color:#052E16;background:#0F172A;color:#38BDF8;border-radius:4px;padding:6px;max-height:65px;overflow-y:auto;white-space:pre-wrap;">${_safeEsc(localCmd)}</div>
                   </div>
-                  <div style="font-size:10px;color:#15803D;margin-top:4px;">Сборка SVG или генерация через Imagen 3 строго по ГОСТ/IPC</div>
+                  <div style="font-size:10px;color:#15803D;margin-top:4px;">Авто-триаж на 2 смартфонах, сборка SVG/3D/Фото и Авто-ОТК по /DESIGN.md</div>
                 </div>
               </div>
 
@@ -7741,7 +7752,7 @@ async function runArticleAudit() {
   }
   if (fragEl) fragEl.style.display = 'none';
   if (headEl) headEl.innerHTML = '<span class="hourglass-spin">⏳</span> Проверка ОТК и стандартов...';
-  if (subEl) subEl.textContent = 'Ждём ответ от базы стандартов и локального агента Triad-Omni.';
+  if (subEl) subEl.textContent = 'Ждём ответ от базы стандартов и локального агента Duo-Omni.';
   if (sumEl) sumEl.className = 'drawer-check-summary';
   if (btnApprove) btnApprove.disabled = true;
   if (typeof updateDrawerAeoScore === 'function') {
@@ -7904,7 +7915,7 @@ async function publishCurrentArticleFromDrawer() {
   }
 }
 
-/* Diagnostics Modal (Triad-Omni) */
+/* Diagnostics Modal (Duo-Omni) */
 function openClusterDiagnostics() {
   const modal = document.getElementById('clusterDiagnosticsModal');
   if (modal) modal.classList.add('open');
@@ -7942,7 +7953,7 @@ function handleCommandPaletteSearch(query) {
     { title: 'Темы & Канбан-доска', meta: 'Раздел', action: () => { closeCommandPalette(); switchTab('topics'); } },
     { title: 'Разведка & Выдача (SERP)', meta: 'Раздел', action: () => { closeCommandPalette(); switchTab('recon'); } },
     { title: 'Публикация в WordPress', meta: 'Раздел', action: () => { closeCommandPalette(); switchTab('publish'); } },
-    { title: 'Система & Edge-кластер Triad-Omni', meta: 'Раздел', action: () => { closeCommandPalette(); switchTab('system'); } },
+    { title: 'Система & Edge-кластер Duo-Omni', meta: 'Раздел', action: () => { closeCommandPalette(); switchTab('system'); } },
     { title: '+ Новая статья (Бриф)', meta: 'Действие', action: () => { closeCommandPalette(); openNewArticleDrawer(); } },
     { title: 'Аппаратная диагностика кластера (4.18V)', meta: 'Диагностика', action: () => { closeCommandPalette(); openClusterDiagnostics(); } },
     { title: 'Создать бэкап SQLite', meta: 'Система', action: () => { closeCommandPalette(); if (typeof createBackup === 'function') createBackup(); } }
@@ -8002,4 +8013,153 @@ document.addEventListener('keydown', (e) => {
     if (typeof closeHumanizerModal === 'function') closeHumanizerModal();
     if (typeof closeCompetitorRadarModal === 'function') closeCompetitorRadarModal();
   }
+});
+
+// ==================== Duo-Omni Persistent Chat (SQLite 60d TTL) ====================
+let _duoCurrentSession = 'dashboard_main';
+
+function _duoEsc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function _duoRenderMessages(msgs) {
+  const box = document.getElementById('duoChatMessages');
+  if (!box) return;
+  if (!Array.isArray(msgs) || msgs.length === 0) {
+    box.innerHTML = '<div style="color:var(--muted);">История сессии пуста. Задайте вопрос агенту Duo-Omni.</div>';
+    return;
+  }
+  box.innerHTML = msgs.map((m) => {
+    const isUser = m.role === 'user';
+    const bg = isUser ? '#FFFFFF' : '#ECFDF5';
+    const border = isUser ? '#E2E8F0' : '#A7F3D0';
+    const label = isUser ? 'Вы' : 'Duo-Omni (Mi 10T)';
+    return `<div style="background:${bg};border:1px solid ${border};border-radius:6px;padding:8px 10px;margin-bottom:8px;">
+      <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px;">${label}</div>
+      <div style="white-space:pre-wrap;">${_duoEsc(m.content)}</div>
+    </div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+async function duoChatLoadList() {
+  const sel = document.getElementById('duoChatSessionSelect');
+  if (!sel) return;
+  try {
+    const res = await fetch(API_BASE + '/api/duo/chats').then(r => r.json());
+    const chats = Array.isArray(res.chats) ? res.chats : [];
+    const options = [`<option value="dashboard_main">Основной чат (dashboard_main)</option>`];
+    const seen = new Set(['dashboard_main']);
+    chats.forEach((c) => {
+      if (!c.session_id || seen.has(c.session_id)) return;
+      seen.add(c.session_id);
+      const title = (c.title || c.session_id).slice(0, 36);
+      options.push(`<option value="${_duoEsc(c.session_id)}">${_duoEsc(title)} (${c.msg_count || 0})</option>`);
+    });
+    if (!seen.has(_duoCurrentSession)) {
+      options.push(`<option value="${_duoEsc(_duoCurrentSession)}">${_duoEsc(_duoCurrentSession)}</option>`);
+    }
+    sel.innerHTML = options.join('');
+    sel.value = _duoCurrentSession;
+    await duoChatSelect(_duoCurrentSession);
+  } catch (e) {
+    // Шлюз может быть временно недоступен
+  }
+}
+
+async function duoChatSelect(sessionId) {
+  _duoCurrentSession = (sessionId || 'dashboard_main').trim() || 'dashboard_main';
+  try {
+    const res = await fetch(API_BASE + '/api/duo/chats/messages?session_id=' + encodeURIComponent(_duoCurrentSession)).then(r => r.json());
+    _duoRenderMessages(res.messages || []);
+  } catch (e) {
+    const box = document.getElementById('duoChatMessages');
+    if (box) box.innerHTML = '<div style="color:#B91C1C;">Не удалось загрузить историю чата.</div>';
+  }
+}
+
+function duoChatNew() {
+  const sid = 'dash_' + Date.now().toString(36);
+  _duoCurrentSession = sid;
+  const sel = document.getElementById('duoChatSessionSelect');
+  if (sel) {
+    const opt = document.createElement('option');
+    opt.value = sid;
+    opt.textContent = 'Новый чат (' + sid + ')';
+    sel.appendChild(opt);
+    sel.value = sid;
+  }
+  _duoRenderMessages([]);
+}
+
+async function duoChatDelete() {
+  if (!_duoCurrentSession) return;
+  try {
+    await fetch(API_BASE + '/api/duo/chats/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: _duoCurrentSession })
+    });
+    _duoCurrentSession = 'dashboard_main';
+    await duoChatLoadList();
+  } catch (e) {
+    // ignore
+  }
+}
+
+function duoChatPreset(kind) {
+  const inp = document.getElementById('duoChatInput');
+  if (!inp) return;
+  if (kind === 'gost') {
+    inp.value = 'Проверь режим пайки: припой ПОС-61 по ГОСТ 21931-76, температура жала 290 °C, флюс канифольный. Есть ли нарушения?';
+  } else if (kind === 'alt') {
+    inp.value = 'Составь короткий технический alt-тег (до 12 слов) для фото пайки медного провода ПОС-61.';
+  } else if (kind === 'temp') {
+    inp.value = 'Укажи температурное окно активации сосновой канифоли и риск перегрева выше 350 °C.';
+  }
+  inp.focus();
+}
+
+async function duoChatSend() {
+  const inp = document.getElementById('duoChatInput');
+  const btn = document.getElementById('duoChatSendBtn');
+  const box = document.getElementById('duoChatMessages');
+  if (!inp || !btn || !box) return;
+  const q = inp.value.trim();
+  if (!q) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Думает...';
+  box.innerHTML += `<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:6px;padding:8px 10px;margin-bottom:8px;">
+    <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px;">Вы</div>
+    <div style="white-space:pre-wrap;">${_duoEsc(q)}</div>
+  </div>`;
+  box.scrollTop = box.scrollHeight;
+  inp.value = '';
+
+  try {
+    const res = await fetch(API_BASE + '/api/duo/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: q, session_id: _duoCurrentSession, max_tokens: 768 })
+    }).then(r => r.json());
+    const ans = res.answer || res.content || (res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || res.error || 'Нет ответа от шлюза';
+    box.innerHTML += `<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:6px;padding:8px 10px;margin-bottom:8px;">
+      <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px;">Duo-Omni (${_duoEsc(res.tier || 'Mi 10T')})</div>
+      <div style="white-space:pre-wrap;">${_duoEsc(ans)}</div>
+    </div>`;
+    box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    box.innerHTML += `<div style="color:#B91C1C;padding:6px 0;">Ошибка запроса к Duo-Omni: ${_duoEsc(e.message || e)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Спросить Duo-Omni';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => { if (typeof duoChatLoadList === 'function') duoChatLoadList(); }, 1200);
 });

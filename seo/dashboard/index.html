@@ -19,7 +19,7 @@
         <span>ТОЧКА ПЛАВЛЕНИЯ</span>
         <span class="brand-bar__tag">v3.4</span>
       </div>
-      <div class="saas-sidebar__brand-sub">EDITORIAL SAAS · TRIAD-OMNI</div>
+      <div class="saas-sidebar__brand-sub">EDITORIAL SAAS · Duo-Omni</div>
     </div>
 
     <nav class="saas-nav" id="mainSaasNav">
@@ -72,7 +72,7 @@
       <div class="saas-topbar__left">
         <button class="saas-mobile-toggle" type="button" onclick="toggleSaasSidebar()">☰ Меню</button>
         <h1 class="saas-topbar__title" id="activeViewTitle">Сегодня / Пульт редакции</h1>
-        <button class="agent-chip-quiet" onclick="openClusterDiagnostics()" title="Аппаратный статус Triad-Omni & Диагностика">
+        <button class="agent-chip-quiet" onclick="openClusterDiagnostics()" title="Аппаратный статус Duo-Omni & Диагностика">
           <span class="pulse-dot"></span>
           <span id="headerClusterText">Письмо локально (Mi 10T) · Шлюз онлайн</span>
         </button>
@@ -209,7 +209,7 @@
         <!-- Quiet status strip -->
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;font-size:12px;color:#64748B;flex-wrap:wrap;gap:8px;">
           <div>
-            <strong style="color:#0F172A;">⚡ Triad-Omni:</strong> <span id="todayClusterSummaryText">Mi 10T (генератор) · Nord N10 (QA-аудитор) · Redmi 4 (шлюз)</span>
+            <strong style="color:#0F172A;">⚡ Duo-Omni:</strong> <span id="todayClusterSummaryText">Mi 10T (генератор) · Nord N10 (QA-аудитор) · Redmi 4 (шлюз)</span>
           </div>
           <div>
             <strong style="color:#0F172A;">📊 Разведка:</strong> <span id="todayMutagenText">Локальный Мутаген 0 ₽ · FTS5 RAG активен</span>
@@ -667,17 +667,17 @@
         <button class="btn btn--sm btn--primary" type="button" onclick="exportColabDataset()" title="Собрать датасет статей (score >= 80) в JSONL ChatML для Google Colab Unsloth">
           ⚡ Экспорт датасета (Colab)
         </button>
-        <button class="btn btn--sm" type="button" onclick="refreshClusterTelemetry()" title="Опросить шлюзы Triad-Omni (:8000) и OmniRoute (:20128)">
+        <button class="btn btn--sm" type="button" onclick="refreshClusterTelemetry()" title="Опросить шлюзы Duo-Omni (:8000) и OmniRoute (:20128)">
           🔄 Опросить кластер
         </button>
       </div>
     </div>
 
-    <!-- Кластерная телеметрия: Triad-Omni & OmniRoute Live Bar -->
+    <!-- Кластерная телеметрия: Duo-Omni & OmniRoute Live Bar -->
     <div class="cluster-telemetry-bar">
       <div>
         <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">
-          Аппаратный кластер Triad-Omni Edge AI & OmniRoute Gateway:
+          Аппаратный кластер Duo-Omni Edge AI & OmniRoute Gateway:
         </div>
         <div class="cluster-telemetry__nodes" id="clusterTelemetryNodes">
           <span class="telemetry-node-badge online" id="node1Badge" title="NODE-1: Xiaomi Mi 10T 5G (Snapdragon 865, 8GB) — Qwen3.5-9B-UD-Q3_K_XL">
@@ -705,8 +705,8 @@
       <div style="display:flex;align-items:center;gap:10px;">
         <span style="font-weight:700;font-size:12.5px;color:#0F172A;">🛠️ Базовый канал генерации:</span>
         <select id="agentProviderSelect" onchange="setGlobalProvider(this.value)" style="padding:5px 10px;border:1px solid #CBD5E1;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px;">
-          <option value="auto">⚡ Авто-каскад (Triad-Omni 0₽ → OmniRoute → Claude → DeepSeek → Yandex)</option>
-          <option value="triad">🐺 Triad-Omni Edge Cluster (Qwen3.5-9B) — 0 ₽, без VPN</option>
+          <option value="auto">⚡ Авто-каскад (Duo-Omni 0₽ → OmniRoute → Claude → DeepSeek → Yandex)</option>
+          <option value="triad">🐺 Duo-Omni Edge Cluster (Qwen3.5-9B) — 0 ₽, без VPN</option>
           <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (OmniRoute · быстрая)</option>
           <option value="omniroute:antigravity/gemini-3.8-flash-high">🔷 Gemini 3.8 Flash High (OmniRoute · Antigravity)</option>
           <option value="omniroute:antigravity/claude-sonnet-4-6">🟣 Claude Sonnet 4.6 (OmniRoute · Antigravity)</option>
@@ -880,7 +880,7 @@
         <div class="craftsman-controls">
           <label style="font-size:10px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">МОДЕЛЬ ЭТАПА (HOT-SWAP):</label>
           <select class="craftsman-model-select" id="modelSelect-writer1" onchange="updateCraftsmanModel('writer1', this.value)">
-            <option value="triad">Triad-Omni: Qwen3.5-9B (Node-1, 0 ₽)</option>
+            <option value="triad">Duo-Omni: Qwen3.5-9B (Node-1, 0 ₽)</option>
             <option value="omniroute">OmniRoute: DeepSeek-R1 / Auto</option>
             <option value="claude">Claude Sonnet 4.6 (Antigravity)</option>
             <option value="deepseek">DeepSeek Chat (api.deepseek.com)</option>
@@ -908,7 +908,7 @@
         <div class="craftsman-controls">
           <label style="font-size:10px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">МОДЕЛЬ ЭТАПА (HOT-SWAP):</label>
           <select class="craftsman-model-select" id="modelSelect-writer2">
-            <option value="triad">Triad-Omni: Qwen3.5-9B (0 ₽)</option>
+            <option value="triad">Duo-Omni: Qwen3.5-9B (0 ₽)</option>
             <option value="omniroute">OmniRoute: Gemini / Claude</option>
             <option value="claude">Claude Sonnet 4.6</option>
           </select>
@@ -1044,12 +1044,12 @@
     </div>
   </section>
 
-  <!-- TAB 7: TRIAD-OMNI MODELS & EDGE CLUSTER -->
+  <!-- TAB 7: Duo-Omni MODELS & EDGE CLUSTER -->
   <section class="tab-view" id="view-models">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
       <div>
         <h2 style="margin:0;font-size:17px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;">
-          <span>📱 Аппаратный кластер Triad-Omni Edge AI & Маршрутизация моделей</span>
+          <span>📱 Аппаратный кластер Duo-Omni Edge AI & Маршрутизация моделей</span>
         </h2>
         <div style="font-size:12px;color:var(--muted);margin-top:3px;">
           Гетерогенный кластер мобильных ARM-узлов (Xiaomi Mi 10T, OnePlus Nord N10, Redmi Note 4) с прямым питанием 4.18V и облачный шлюз OmniRoute (754 модели).
@@ -1076,7 +1076,7 @@
             <option value="omniroute:openrouter/nvidia/nemotron-3-ultra-550b-a55b:free">🟢 NVIDIA Nemotron 550B Free (OmniRoute)</option>
             <option value="omniroute:perplexity-web/pplx-sonar">🔎 Perplexity Sonar (OmniRoute)</option>
             <option value="omniroute:perplexity-web/pplx-sonnet">🔎 Perplexity Sonnet (OmniRoute)</option>
-            <option value="triad">🐺 Triad-Omni (0 ₽)</option>
+            <option value="triad">🐺 Duo-Omni (0 ₽)</option>
             <option value="omniroute">🌐 OmniRoute Auto (:20128)</option>
             <option value="claude">🟣 Локальный Claude (Antigravity CLI)</option>
             <option value="deepseek">🔵 DeepSeek Chat</option>
@@ -1154,7 +1154,7 @@
           Питание: <strong>DC-DC 4.18V без батареи</strong>
         </div>
         <div style="font-size:11px;color:#047857;background:#ECFDF5;padding:4px 8px;border-radius:4px;border:1px solid #A7F3D0;" id="node3CardFooter">
-          ✓ Шлюз подключён к сети (192.168.31.48:8000 · Fast-Path активен)
+          ✓ Шлюз подключён к сети (192.168.31.161:8000 · Fast-Path v4.9)
         </div>
       </div>
 
@@ -1175,6 +1175,39 @@
         <div style="font-size:11px;color:#1D4ED8;background:#EFF6FF;padding:4px 8px;border-radius:4px;border:1px solid #BFDBFE;">
           ✓ Надежный резерв для сложных задач
         </div>
+      </div>
+    </div>
+
+    <!-- Панель прямого чата с Duo-Omni (SQLite-история 60 дней) -->
+    <div class="saas-panel-card" style="padding:18px 20px;margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;font-size:14px;font-weight:700;color:var(--ink);">Duo-Omni Ассистент (Mi 10T · SQLite-история 60 дней)</h3>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Прямой диалог со шлюзом <code>:8000</code>: FTS5 RAG, фактчек ГОСТ/IPC, генерация alt-тегов и сохранение контекста на смартфоне.</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <select id="duoChatSessionSelect" onchange="duoChatSelect(this.value)" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink);max-width:220px;">
+            <option value="dashboard_main">Основной чат (dashboard_main)</option>
+          </select>
+          <button type="button" class="btn btn--xs" onclick="duoChatNew()" style="border-color:#CBD5E1;border-radius:6px;">+ Новый чат</button>
+          <button type="button" class="btn btn--xs" onclick="duoChatDelete()" style="border-color:#FCA5A5;color:#B91C1C;border-radius:6px;">Удалить</button>
+          <button type="button" class="btn btn--xs" onclick="duoChatLoadList()" style="border-color:#CBD5E1;border-radius:6px;">Обновить</button>
+        </div>
+      </div>
+
+      <div id="duoChatMessages" style="min-height:140px;max-height:280px;overflow-y:auto;background:#F8FAFC;border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;font-size:12.5px;line-height:1.55;color:var(--ink);">
+        <div style="color:var(--muted);">Выберите чат или задайте вопрос агенту Duo-Omni...</div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" class="btn btn--xs" onclick="duoChatPreset('gost')" style="border-color:#CBD5E1;border-radius:6px;">Фактчек ГОСТ/IPC</button>
+        <button type="button" class="btn btn--xs" onclick="duoChatPreset('alt')" style="border-color:#CBD5E1;border-radius:6px;">Alt-тег для фото</button>
+        <button type="button" class="btn btn--xs" onclick="duoChatPreset('temp')" style="border-color:#CBD5E1;border-radius:6px;">Температурное окно</button>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:stretch;">
+        <input id="duoChatInput" type="text" placeholder="Задайте инженерный вопрос (например: температура плавления ПОС-61 по ГОСТ 21931-76)..." onkeydown="if(event.key==='Enter'){duoChatSend();}" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--ink);background:#fff;">
+        <button type="button" id="duoChatSendBtn" class="btn btn--xs" onclick="duoChatSend()" style="background:#0F172A;color:#FFF;border:none;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer;">Спросить Duo-Omni</button>
       </div>
     </div>
 
@@ -1451,7 +1484,7 @@
 
     <div style="border-bottom:1.5px solid #27272A;padding-bottom:12px;margin-bottom:14px;">
       <h2 style="margin:0;font-size:18px;font-weight:800;color:#FFF;display:flex;align-items:center;gap:8px;">
-        <span>⚙️ Маршрутизация кластера Triad-Omni и YAML-автозамена</span>
+        <span>⚙️ Маршрутизация кластера Duo-Omni и YAML-автозамена</span>
       </h2>
       <div style="font-size:12px;color:#A1A1AA;margin-top:4px;">
         Управление узлами инференса, мониторинг доступности портов и правила аварийного переключения (Failover) при отказе смартфонов.
@@ -1840,7 +1873,7 @@
             <option value="omniroute:nvidia/nemotron-3.5-super-vl-120b-a12b">NVIDIA Nemotron 3.5 Super 120B (OmniRoute)</option>
             <option value="omniroute:openrouter/nvidia/nemotron-3-ultra-550b-a55b:free">NVIDIA Nemotron 3 Ultra 550B Free (OmniRoute)</option>
             <option value="omniroute:perplexity-web/pplx-sonnet">Perplexity Sonnet (OmniRoute · pplx-web)</option>
-            <option value="triad:qwen3.5-9b-tochka">Triad-Omni Qwen3.5-9B (Локальный, 0₽)</option>
+            <option value="triad:qwen3.5-9b-tochka">Duo-Omni Qwen3.5-9B (Локальный, 0₽)</option>
             <option value="oxion:claude-sonnet-5">Claude Sonnet 5 (Oxion)</option>
             <option value="oxion:gemini-3.7-flash">Gemini 3.7 Flash (Oxion)</option>
             <option value="oxion:gpt-5.6-luna">GPT-5.6 Luna (Oxion)</option>
@@ -1986,7 +2019,7 @@
               <option value="omniroute:openrouter/nvidia/nemotron-3-ultra-550b-a55b:free">🟢 NVIDIA Nemotron 550B Free (OmniRoute)</option>
               <option value="omniroute:perplexity-web/pplx-sonar">🔎 Perplexity Sonar (OmniRoute)</option>
               <option value="omniroute:perplexity-web/pplx-sonnet">🔎 Perplexity Sonnet (OmniRoute)</option>
-              <option value="triad">🐺 Triad-Omni (0 ₽)</option>
+              <option value="triad">🐺 Duo-Omni (0 ₽)</option>
               <option value="omniroute">🌐 OmniRoute Auto (:20128)</option>
               <option value="claude">🟣 Локальный Claude (Antigravity CLI)</option>
               <option value="deepseek">🔵 DeepSeek Chat</option>
@@ -2204,7 +2237,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;">
           <select id="styleReviewerSelect" onchange="checkSelectedStyleAgent()" style="padding:4px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:11.5px;background:#FFF;color:#0F172A;" title="Выбор агента для проверки голоса и ритмики">
-            <option value="triad">🟢 Локальный Triad-Omni (Qwen · 0 ₽)</option>
+            <option value="triad">🟢 Локальный Duo-Omni (Qwen · 0 ₽)</option>
             <option value="omniroute:antigravity/claude-opus-4-6-thinking">🟣 Claude Opus 4.6 Thinking (OmniRoute)</option>
             <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (OmniRoute)</option>
             <option value="deepseek">🔵 DeepSeek Chat</option>
@@ -2305,14 +2338,14 @@
 </aside>
 
 <!-- ==========================================================================
-     DIAGNOSTICS & TELEMETRY MODAL (TRIAD-OMNI)
+     DIAGNOSTICS & TELEMETRY MODAL (Duo-Omni)
      ========================================================================== -->
 <div class="cmd-palette-backdrop" id="clusterDiagnosticsModal" onclick="if(event.target===this)closeClusterDiagnostics()">
   <div class="cmd-palette-modal" style="width:680px;padding:20px 24px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid #E2E8F0;padding-bottom:10px;">
       <h3 style="margin:0;font-size:16px;font-weight:700;color:#0F172A;display:flex;align-items:center;gap:8px;">
         <span class="pulse-dot"></span>
-        <span>Аппаратный кластер Triad-Omni & Fast Router v4.9</span>
+        <span>Аппаратный кластер Duo-Omni & Fast Router v4.9</span>
       </h3>
       <button class="drawer-close-btn" type="button" onclick="closeClusterDiagnostics()">✕</button>
     </div>

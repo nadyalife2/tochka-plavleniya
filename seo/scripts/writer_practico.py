@@ -309,35 +309,51 @@ def _get_triad_lock(endpoint: str) -> threading.Lock:
         return lock
 
 
-def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://127.0.0.1:8000", min_chars: int = 300, timeout: float = 15.0, fast_qa: bool = False) -> str | None:
-    """Локальный кластер Triad-Omni Edge AI (Node-1 Mi 10T + Node-2 Nord N10).
-
-    Эндпоинт OpenAI-совместимый: /v1/chat/completions на узлах или шлюзе.
-    0 рублей затрат, 100% приватность, без VPN.
-    """
+def _triad_endpoints(base_url: str, fast_qa: bool) -> list[str]:
+    env_url = (os.getenv("DUO_OMNI_URL") or os.getenv("TRIAD_OMNI_URL") or "").strip().rstrip("/")
+    candidates = []
+    if env_url:
+        candidates.append(env_url)
+    # Приоритет шлюза omni_fast_router_v4_9.py на Mi 10T (:8000) — в нём RAG, скиллы, история и thermal guard
+    candidates.append("http://192.168.31.161:8000")
     if fast_qa:
-        endpoints = [
+        candidates.extend([
             "http://192.168.31.57:8081",
             "http://192.168.31.161:8080",
             "http://192.168.31.48:8000",
             base_url,
-        ]
-        max_tok = 90
+        ])
     else:
-        endpoints = [
+        candidates.extend([
             "http://192.168.31.161:8080",
             "http://192.168.31.57:8081",
             "http://192.168.31.48:8000",
             "http://127.0.0.1:8080",
             "http://127.0.0.1:8081",
             base_url,
-        ]
-        max_tok = 4096
+        ])
+    seen: list[str] = []
+    for ep in candidates:
+        clean = (ep or "").strip().rstrip("/")
+        if clean and clean not in seen:
+            seen.append(clean)
+    return seen
+
+
+def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://192.168.31.161:8000", min_chars: int = 300, timeout: float = 65.0, fast_qa: bool = False) -> str | None:
+    """Локальный кластер Duo-Omni / Triad-Omni Edge AI (Node-1 Mi 10T + Node-2).
+
+    Эндпоинт OpenAI-совместимый: /v1/chat/completions на шлюзе :8000 или узлах.
+    0 рублей затрат, 100% приватность, без VPN.
+    """
+    endpoints = _triad_endpoints(base_url, fast_qa)
+    max_tok = 160 if fast_qa else 1024
+    effective_timeout = max(float(timeout), 60.0) if not fast_qa else max(float(timeout), 55.0)
 
     for ep in endpoints:
         base_ep = ep.rstrip("/")
         try:
-            with urllib.request.urlopen(f"{base_ep}/health", timeout=1.5) as hresp:
+            with urllib.request.urlopen(f"{base_ep}/health", timeout=2.0) as hresp:
                 if hresp.status != 200:
                     continue
         except Exception:
@@ -360,23 +376,37 @@ def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://127
         data_bytes = json.dumps(body, ensure_ascii=False).encode("utf-8")
 
         lock = _get_triad_lock(base_ep)
-        try:
-            with lock:
-                req = urllib.request.Request(
-                    f"{base_ep}/v1/chat/completions",
-                    data=data_bytes,
-                    headers={"Content-Type": "application/json"},
-                )
-                print(f"   (Triad-Omni: опрашиваю узел {base_ep})...", flush=True)
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-            content = data["choices"][0]["message"]["content"]
-            content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
-            if len(content) >= min_chars:
-                print(f"   (Triad-Omni узел {ep} успешно вернул {len(content)} символов)", flush=True)
-                return content
-        except Exception:
-            continue
+        for attempt in range(2):
+            try:
+                with lock:
+                    req = urllib.request.Request(
+                        f"{base_ep}/v1/chat/completions",
+                        data=data_bytes,
+                        headers={"Content-Type": "application/json"},
+                    )
+                    print(f"   (Duo-Omni: опрашиваю узел {base_ep})...", flush=True)
+                    with urllib.request.urlopen(req, timeout=effective_timeout) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                tier = str(data.get("tier") or "")
+                model_name = str(data.get("model") or "")
+                content = data["choices"][0]["message"]["content"]
+                content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
+                if (
+                    "BUSY_SHEDDING" in tier
+                    or "BUSY_SHEDDING" in model_name
+                    or content.startswith("⏳ Мозг сейчас занят")
+                ):
+                    if attempt == 0:
+                        import time as _t
+                        _t.sleep(5.0)
+                        continue
+                    break
+                if len(content) >= min_chars:
+                    print(f"   (Duo-Omni узел {ep} успешно вернул {len(content)} символов)", flush=True)
+                    return content
+                break
+            except Exception:
+                break
     return None
 
 

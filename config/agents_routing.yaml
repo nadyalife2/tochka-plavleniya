@@ -2,9 +2,10 @@
 # Точка Плавления · tochka-plavleniya.ru · Triad-Omni Edge AI Cluster
 
 cluster:
-  node1_brain: "http://192.168.31.161:8080" # Xiaomi Mi 10T 5G (Qwen3.5-9B)
+  duo_gateway: "http://192.168.31.161:8000"  # Duo-Omni Fast Router v4.9 (Mi 10T)
+  node1_brain: "http://192.168.31.161:8080"  # Xiaomi Mi 10T 5G (Qwen3.5-9B)
   node2_reflex: "http://192.168.31.57:8081"  # OnePlus Nord N10 5G (LFM2.5-8B)
-  node3_gateway: "http://127.0.0.1:8000"     # Xiaomi Redmi Note 4 (Master Hub)
+  node3_gateway: "http://192.168.31.48:8000" # Xiaomi Redmi Note 4 (Master Hub)
   omniroute_hub: "http://127.0.0.1:20128"    # OmniRoute Federated Gateway
 
 craftsmen:

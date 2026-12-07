@@ -336,13 +336,38 @@ def voice_generate(model: str, system_prompt: str, user_prompt: str,
     return oxion_chat(model_id, system_prompt, user_prompt, max_tokens=max_tokens, temperature=temperature)
 
 
+def _duo_omni_hosts() -> list[str]:
+    env_url = (os.getenv("DUO_OMNI_URL") or os.getenv("TRIAD_OMNI_URL") or "").strip().rstrip("/")
+    hosts = [h for h in (env_url, "http://192.168.31.161:8000", "http://127.0.0.1:8000", "http://192.168.31.48:8000") if h]
+    return list(dict.fromkeys(hosts))
+
+
+def _proxy_duo_omni(method: str, endpoint: str, body: dict | None = None, timeout: float = 65.0) -> tuple[int, dict]:
+    """Проксирует запросы к живому шлюзу Duo-Omni (omni_fast_router_v4_9.py)."""
+    data_bytes = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"} if data_bytes is not None else {}
+    last_err = "Шлюз Duo-Omni (:8000) недоступен"
+    for host in _duo_omni_hosts():
+        try:
+            req = urllib.request.Request(f"{host}{endpoint}", data=data_bytes, headers=headers, method=method)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+                if isinstance(raw, dict):
+                    raw.setdefault("_host", host)
+                return resp.status, raw
+        except Exception as ex:
+            last_err = str(ex)[:140]
+            continue
+    return 503, {"status": "error", "ok": False, "error": last_err}
+
+
 def check_cluster_telemetry() -> dict:
-    """Опрашивает кластер Triad-Omni (:8000) и шлюз OmniRoute (:20128)."""
+    """Опрашивает кластер Duo-Omni / Triad-Omni (:8000) и шлюз OmniRoute (:20128)."""
     triad_data = {"status": "offline", "nodes": []}
-    for host in ("http://127.0.0.1:8000", "http://192.168.31.48:8000"):
+    for host in _duo_omni_hosts():
         try:
             req = urllib.request.Request(f"{host}/api/cluster/status")
-            with urllib.request.urlopen(req, timeout=1.0) as resp:
+            with urllib.request.urlopen(req, timeout=2.0) as resp:
                 if resp.status == 200:
                     raw = json.loads(resp.read().decode("utf-8"))
                     triad_data = {"status": "online", "host": host, "details": raw}
@@ -1590,6 +1615,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json(check_cluster_telemetry())
             except Exception as ex:  # noqa: BLE001
                 self.send_json({"status": "error", "message": str(ex)}, 500)
+            return
+
+        if path == "/api/duo/chats":
+            code, data = _proxy_duo_omni("GET", "/api/chats", timeout=4.0)
+            self.send_json(data, code)
+            return
+
+        if path == "/api/duo/chats/messages":
+            sid = (query.get("session_id", ["default"])[0] or "default").strip()
+            ep = f"/api/chats/messages?session_id={urllib.parse.quote(sid)}"
+            code, data = _proxy_duo_omni("GET", ep, timeout=4.0)
+            self.send_json(data, code)
             return
 
         if path == "/api/omniroute/models":
@@ -3040,7 +3077,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 usr_rag = f"БАЗА:\n{rag.get('summary', '')[:400]}\n\nФРАГМЕНТ:\n{extract}"
                 agent_reply = None
                 try:
-                    agent_reply = call_triad_omni(usr_rag, sys_rag, min_chars=5, timeout=25.0, fast_qa=True)
+                    agent_reply = call_triad_omni(usr_rag, sys_rag, min_chars=5, timeout=60.0, fast_qa=True)
                 except Exception:
                     agent_reply = None
                 if agent_reply and agent_reply.strip():
@@ -3110,8 +3147,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 if provider == "triad":
                     from writer_practico import call_triad_omni
-                    agent_reply = call_triad_omni(usr_style, sys_style, min_chars=10, timeout=30.0, fast_qa=True)
-                    used_agent = "Triad-Omni (Node-2 Qwen)"
+                    agent_reply = call_triad_omni(usr_style, sys_style, min_chars=10, timeout=60.0, fast_qa=True)
+                    used_agent = "Duo-Omni (Mi 10T Qwen 9B)"
                 elif provider.startswith("omniroute:"):
                     m_id = provider.split(":", 1)[1].strip()
                     from writer_practico import call_omniroute
@@ -3422,7 +3459,7 @@ export const ArticleVideo: React.FC = () => (
                 usr_triad = f"{row['title']}. {lead}"
                 triad_reply = None
                 try:
-                    triad_reply = call_triad_omni(usr_triad, sys_triad, min_chars=12, timeout=28.0, fast_qa=True)
+                    triad_reply = call_triad_omni(usr_triad, sys_triad, min_chars=12, timeout=60.0, fast_qa=True)
                 except Exception:
                     triad_reply = None
 
@@ -3626,23 +3663,23 @@ export const ArticleVideo: React.FC = () => (
                 )
             elif studio_target == "agy_footage_editor":
                 prompt_out = (
-                    f'agy "Вызови footage_editor. В projects/01-footage-editor/public/media/ лежат материалы к статье #{tid} «{title}». '
+                    f'"D:\\claude code\\tchp-media-edit.bat" "В projects/01-footage-editor/public/media/ лежат материалы к статье #{tid} «{title}». '
                     f'Собери timeline.json ({video_format}) на 30–45 секунд: сними таймкоды через faster-whisper в transcript.json (0 токенов), '
-                    'на фото сделай плавный Ken Burns, на видео Smart Zoom 1.4x на зону пайки, выведи пословные субтитры через @remotion/captions '
+                    'на фото сделай плавный Ken Burns, на видео Smart Zoom 1.4x и SpotlightLoupe на зону пайки, выведи пословные субтитры через @remotion/captions '
                     f'и сделай контрольный стоп-кадр still Main --frame=60."'
                 )
             elif studio_target == "agy_drawing_explainer":
                 prompt_out = (
-                    f'agy "Вызови drawing_explainer. Создай обучающую видео-объяснялку в projects/02-drawing-explainer/ по статье #{tid} «{title}». '
-                    f'Сформируй scenes.json на 3 сцены ({video_format}): хук с проблемой, схему механизма/температур и интерактивный чек-лист. '
-                    'Сгенерируй векторные SVG в src/drawings/ с анимацией прорисовки через evolvePath() (@remotion/paths) '
+                    f'"D:\\claude code\\tchp-video-create.bat" "Создай обучающую видео-объяснялку в projects/02-drawing-explainer/ по статье #{tid} «{title}». '
+                    f'Сформируй scenes.json на 3 сцены ({video_format}): хук с проблемой, схему механизма/температур с ThermalHUD и финальный OTKStampCard. '
+                    'Подключи озвучку через scripts/tts_subtitles.py, звуки верстака (sfx/*.wav), векторные SVG через evolvePath() (@remotion/paths) '
                     'строго по палитре /DESIGN.md (#FAF6F0 бумага, #1A1A1A графит, #D97706 янтарный акцент) и сделай контрольный стоп-кадр still Main --frame=45."'
                 )
             elif studio_target in ("agy_3d_animator", "pcb_3d"):
                 prompt_out = (
-                    f'agy "Вызови pcb_3d_animator. Создай 3D-анимацию печатной платы в projects/03-pcb-3d/ по статье #{tid} «{title}». '
+                    f'"D:\\claude code\\tchp-video-create.bat" "Создай 3D-анимацию печатной платы в projects/03-pcb-3d/ по статье #{tid} «{title}». '
                     f'Сформируй camera_timeline.json ({video_format}) на 15 секунд (450 кадров): '
-                    'начальный кинематографичный облёт платы FR-4, плавный макро-наезд камеры на чип/зону пайки, подсвети регламент '
+                    'начальный кинематографичный облёт платы FR-4, плавный макро-наезд камеры на чип/зону пайки, добавь ThermalHUD и OTKStampCard '
                     'по ГОСТ 21931-76 / IPC-A-610H и сделай контрольный стоп-кадр still PCB3DVideo --frame=60."'
                 )
             else:
@@ -3692,58 +3729,33 @@ export const ArticleVideo: React.FC = () => (
                 rec_count = 5
                 density_desc = "4–5 иллюстраций (инженерный лонгрид с полным комплектом схем и макро)"
 
-            # ПРИОРИТЕТНОЕ ДЕЛЕГИРОВАНИЕ ЛОКАЛЬНОМУ АГЕНТУ НА 2-Х СМАРТФОНАХ (Triad-Omni Edge AI)
+            # ПРИОРИТЕТНОЕ ДЕЛЕГИРОВАНИЕ ЛОКАЛЬНОМУ АГЕНТУ (Duo-Omni / Triad-Omni Edge AI)
             triad_agent_used = False
             triad_note = ""
-            for ep in ("http://192.168.31.161:8080", "http://192.168.31.57:8081", "http://127.0.0.1:8000"):
-                try:
-                    with urllib.request.urlopen(f"{ep}/health", timeout=0.8) as hresp:
-                        if hresp.status != 200:
-                            continue
-                except Exception:
-                    continue
-
-                sm_prompt = (
-                    f"<|im_start|>system\nТы арт-директор портала Точка Плавления (/DESIGN.md). "
-                    f"Правило: 1 визуал на 350-500 слов.<|im_end|>\n"
-                    f"<|im_start|>user\nСтатья: «{title}» ({wc} слов). Сколько нужно картинок? Ответь в 3-4 словах.<|im_end|>\n"
-                    f"<|im_start|>assistant\n<think>\n</think>\n"
+            try:
+                from writer_practico import call_triad_omni
+                triad_ans = call_triad_omni(
+                    f"Статья: «{title}» ({wc} слов). Сколько нужно картинок по правилу 1 визуал на 350–500 слов? Ответь в 3–4 словах.",
+                    "Ты арт-директор портала Точка Плавления (/DESIGN.md). Правило: 1 визуал на 350–500 слов.",
+                    min_chars=3,
+                    timeout=55.0,
+                    fast_qa=True,
                 )
-                req_data = json.dumps({
-                    "prompt": sm_prompt,
-                    "n_predict": 25,
-                    "temperature": 0.1,
-                    "stream": True,
-                    "stop": ["<|im_end|>", "\n\n"]
-                }).encode("utf-8")
-
-                try:
-                    req_node = urllib.request.Request(f"{ep}/completion", data=req_data, headers={"Content-Type": "application/json"})
-                    with urllib.request.urlopen(req_node, timeout=22.0) as resp_node:
-                        tokens = []
-                        for line in resp_node:
-                            if line.startswith(b"data: "):
-                                d_chunk = json.loads(line[6:])
-                                c_tok = d_chunk.get("content")
-                                if c_tok:
-                                    tokens.append(c_tok)
-                        triad_ans = "".join(tokens).strip()
-                        if triad_ans:
-                            triad_agent_used = True
-                            triad_note = f"«{triad_ans}» ({ep})"
-                            digit_match = re.search(r"\b([1-6])\b", triad_ans)
-                            if digit_match:
-                                rec_count = int(digit_match.group(1))
-                            break
-                except Exception:
-                    continue
+                if triad_ans:
+                    triad_agent_used = True
+                    triad_note = f"«{triad_ans.strip()}» (Duo-Omni)"
+                    digit_match = re.search(r"\b([1-6])\b", triad_ans)
+                    if digit_match:
+                        rec_count = int(digit_match.group(1))
+            except Exception:
+                pass
 
             reasons = [
                 f"📏 Объём текста: {wc} слов. Согласно стандарту (/DESIGN.md), норма плотности — 1 иллюстрация на 350–500 слов (рекомендовано {rec_count} шт).",
                 "🎯 Принцип нулевого мусора: запрещены стоковые картинки; каждое изображение обучает физике, задаёт стандарт ГОСТ/IPC или предостерегает от брака."
             ]
             if triad_agent_used:
-                reasons.insert(0, f"📱 Экспертиза смартфона (Triad-Omni): {triad_note}")
+                reasons.insert(0, f"📱 Экспертиза смартфона (Duo-Omni): {triad_note}")
 
             text_low = article_text.lower()
             title_low = title.lower()
@@ -3973,17 +3985,20 @@ export const ArticleVideo: React.FC = () => (
                     "schema_json": json.dumps(schema_dict, ensure_ascii=False)
                 }
 
-                # Два пути получения
+                # Два пути получения: сторонний помощник vs наш Claude-агент батником
+                claude_bat_cmd = (
+                    f'"D:\\claude code\\tchp-images.bat" "Для статьи #{tid} создай {file_url} ({aspect}, паттерн {pattern}): {img.get("technical_purpose")}"'
+                )
                 img["options"] = {
                     "path_external": {
                         "name": external_studio,
                         "prompt": external_prompt,
-                        "instructions": "Скопируйте готовый промпт для Midjourney / FLUX / Recraft."
+                        "instructions": "Скопируйте готовый промпт для вставки в сторонний помощник (Midjourney / FLUX / ChatGPT / Gemini)."
                     },
                     "path_local": {
-                        "name": local_agent,
-                        "cmd": img.get("executor_cmd"),
-                        "instructions": "Выполните команду в терминале через agy cli для мгновенной генерации."
+                        "name": f"Claude Code ({local_agent})",
+                        "cmd": claude_bat_cmd,
+                        "instructions": "Запустите нашего агента Claude батником через OmniRoute (с триажем на смартфонах и авто-ОТК)."
                     }
                 }
 
@@ -4025,7 +4040,7 @@ export const ArticleVideo: React.FC = () => (
                 "word_count": wc,
                 "total_images_recommended": len(images),
                 "density_desc": density_desc,
-                "evaluated_by": "Triad-Omni Edge AI (Смартфон Mi 10T)" if triad_agent_used else "Локальный алгоритм (ПК)",
+                "evaluated_by": "Duo-Omni Edge AI (Смартфон Mi 10T)" if triad_agent_used else "Локальный алгоритм (ПК)",
                 "reasons": reasons,
                 "images": images,
             })
@@ -4957,7 +4972,11 @@ export const ArticleVideo: React.FC = () => (
             label = "Неизвестный агент"
             if prov == "triad":
                 alive = []
-                for nname, url in [("NODE-2", "http://192.168.31.57:8081/health"), ("NODE-1", "http://192.168.31.161:8080/health")]:
+                for nname, url in [
+                    ("DUO-GW :8000", "http://192.168.31.161:8000/health"),
+                    ("NODE-1 :8080", "http://192.168.31.161:8080/health"),
+                    ("NODE-2 :8081", "http://192.168.31.57:8081/health"),
+                ]:
                     try:
                         with urllib.request.urlopen(url, timeout=2.0) as r:
                             if r.status == 200:
@@ -4969,7 +4988,7 @@ export const ArticleVideo: React.FC = () => (
                     online = True
                     label = f"На связи ({', '.join(alive)} · {ms} мс)"
                 else:
-                    label = "Оффлайн (узлы :8081/:8080 не отвечают)"
+                    label = "Оффлайн (узлы :8000/:8080/:8081 не отвечают)"
             elif prov.startswith("omniroute"):
                 try:
                     with urllib.request.urlopen("http://127.0.0.1:20128/v1/models", timeout=2.0) as r:
@@ -5003,6 +5022,31 @@ export const ArticleVideo: React.FC = () => (
                 else:
                     label = "Нет ключа YANDEX_AI_API_KEY / FOLDER_ID"
             self.send_json({"status": "ok", "provider": prov, "online": online, "label": label})
+            return
+
+        if path == "/api/duo/chat":
+            q_text = (payload.get("query") or payload.get("message") or "").strip()
+            sid = (payload.get("session_id") or "dashboard_main").strip()
+            max_tok = int(payload.get("max_tokens") or 768)
+            if not q_text:
+                self.send_json({"status": "error", "error": "Пустой запрос"}, 400)
+                return
+            code, data = _proxy_duo_omni(
+                "POST",
+                "/api/query",
+                {"query": q_text, "session_id": sid, "max_tokens": max_tok},
+                timeout=75.0,
+            )
+            self.send_json(data, code)
+            return
+
+        if path == "/api/duo/chats/delete":
+            sid = (payload.get("session_id") or "").strip()
+            if not sid:
+                self.send_json({"status": "error", "error": "Не указан session_id"}, 400)
+                return
+            code, data = _proxy_duo_omni("POST", "/api/chats/delete", {"session_id": sid}, timeout=5.0)
+            self.send_json(data, code)
             return
 
         # 6.4. База знаний, Graphify и генерация датасета LoRA (Енот-Датасетник)
