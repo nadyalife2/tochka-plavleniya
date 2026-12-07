@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="100%" height="auto">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Caveat:wght@600&amp;display=swap');
+      
+      .bg { fill: #FAF6F0; }
+      .grid-major { stroke: #E5DCD0; stroke-width: 1.5; stroke-dasharray: 4 4; }
+      .grid-minor { stroke: #F0EAE1; stroke-width: 0.75; }
+      
+      .border-outer { fill: none; stroke: #0C0C0C; stroke-width: 3; }
+      .border-inner { fill: none; stroke: #0C0C0C; stroke-width: 1; }
+      
+      .stamp-box { fill: #FAF6F0; stroke: #0C0C0C; stroke-width: 1.5; }
+      .stamp-text-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #0C0C0C; letter-spacing: 1px; }
+      .stamp-text-val { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #0C0C0C; }
+      
+      .axis { stroke: #0C0C0C; stroke-width: 2; marker-end: url(#arrow); }
+      .axis-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; fill: #0C0C0C; }
+      
+      .zone-danger-low { fill: #B3261E; fill-opacity: 0.08; }
+      .zone-safe { fill: #1A7F4C; fill-opacity: 0.12; }
+      .zone-danger-high { fill: #B3261E; fill-opacity: 0.12; }
+      
+      .zone-border-danger { stroke: #B3261E; stroke-width: 2; stroke-dasharray: 6 4; }
+      .zone-border-safe { stroke: #1A7F4C; stroke-width: 2.5; }
+      
+      .curve { fill: none; stroke: #0F4C81; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+      .optimal-line { stroke: #D97706; stroke-width: 2; stroke-dasharray: 4 4; }
+      
+      .label-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #0C0C0C; }
+      .label-desc { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; fill: #333333; }
+      .label-badge-safe { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #1A7F4C; }
+      .label-badge-danger { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #B3261E; }
+      
+      .handwritten { font-family: 'Caveat', cursive; font-size: 18px; fill: #B3261E; }
+      .handwritten-safe { font-family: 'Caveat', cursive; font-size: 18px; fill: #1A7F4C; }
+      
+      .marker-dot { stroke: #0C0C0C; stroke-width: 1.5; }
+    </style>
+    
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0C0C0C"/>
+    </marker>
+  </defs>
+
+  <!-- Background Paper -->
+  <rect width="1200" height="675" class="bg"/>
+
+  <!-- Millimeter Grid (Minor) -->
+  <g class="grid-minor">
+    <path d="M 0,45 H 1200 M 0,90 H 1200 M 0,135 H 1200 M 0,180 H 1200 M 0,225 H 1200 M 0,270 H 1200 M 0,315 H 1200 M 0,360 H 1200 M 0,405 H 1200 M 0,450 H 1200 M 0,495 H 1200 M 0,540 H 1200 M 0,585 H 1200 M 0,630 H 1200" />
+    <path d="M 90,0 V 675 M 180,0 V 675 M 270,0 V 675 M 360,0 V 675 M 450,0 V 675 M 540,0 V 675 M 630,0 V 675 M 720,0 V 675 M 810,0 V 675 M 900,0 V 675 M 990,0 V 675 M 1080,0 V 675 M 1170,0 V 675" />
+  </g>
+
+  <!-- Millimeter Grid (Major) -->
+  <g class="grid-major">
+    <path d="M 0,135 H 1200 M 0,270 H 1200 M 0,405 H 1200 M 0,540 H 1200" />
+    <path d="M 270,0 V 675 M 540,0 V 675 M 810,0 V 675 M 1080,0 V 675" />
+  </g>
+
+  <!-- Blueprint Outer Border & Framing -->
+  <rect x="24" y="24" width="1152" height="627" class="border-outer"/>
+  <rect x="30" y="30" width="1140" height="615" class="border-inner"/>
+
+  <!-- Title Header -->
+  <text x="60" y="65" class="label-title">[СХЕМА-64] ТЕРМОФИЗИЧЕСКИЙ ПРОФИЛЬ ПАЙКИ: АКТИВНОЕ ОКНО И ЗОНЫ РИСКА</text>
+  <text x="60" y="85" class="label-desc">Диаграмма технологических температурных режимов (ГОСТ Р / IPC-A-610)</text>
+
+  <!-- Zones Background Fill -->
+  <!-- Low Danger Zone (< 180 °C) -->
+  <rect x="100" y="140" width="220" height="380" class="zone-danger-low"/>
+  <line x1="320" y1="140" x2="320" y2="520" class="zone-border-danger"/>
+
+  <!-- Safe Active Window (180 °C - 250 °C) -->
+  <rect x="320" y="140" width="380" height="380" class="zone-safe"/>
+  <!-- Upper limit boundary -->
+  <line x1="700" y1="140" x2="700" y2="520" class="zone-border-safe"/>
+
+  <!-- High Danger / Pyrolysis Zone (> 280 °C) -->
+  <rect x="780" y="140" width="320" height="380" class="zone-danger-high"/>
+  <line x1="780" y1="140" x2="780" y2="520" class="zone-border-danger"/>
+
+  <!-- Grid Axes -->
+  <line x1="100" y1="520" x2="1120" y2="520" class="axis"/>
+  <line x1="100" y1="520" x2="100" y2="110" class="axis"/>
+
+  <!-- Axis Labels -->
+  <text x="1080" y="545" class="axis-label" text-anchor="end">ТЕМПЕРАТУРА (°C)</text>
+  <text x="90" y="100" class="axis-label" text-anchor="middle">АКТИВНОСТЬ ФЛЮСА / РИСК</text>
+
+  <!-- Temperature Ticks & Labels -->
+  <g class="stamp-text-val">
+    <line x1="100" y1="515" x2="100" y2="525" stroke="#0C0C0C"/>
+    <text x="100" y="540" text-anchor="middle">100 °C</text>
+    
+    <line x1="320" y1="515" x2="320" y2="525" stroke="#0C0C0C"/>
+    <text x="320" y="540" text-anchor="middle" font-weight="700">180 °C</text>
+    
+    <line x1="510" y1="515" x2="510" y2="525" stroke="#0C0C0C"/>
+    <text x="510" y="540" text-anchor="middle">215–230 °C</text>
+    
+    <line x1="700" y1="515" x2="700" y2="525" stroke="#0C0C0C"/>
+    <text x="700" y="540" text-anchor="middle" font-weight="700">250 °C</text>
+    
+    <line x1="780" y1="515" x2="780" y2="525" stroke="#0C0C0C"/>
+    <text x="780" y="540" text-anchor="middle" font-weight="700">280 °C</text>
+    
+    <line x1="1020" y1="515" x2="1020" y2="525" stroke="#0C0C0C"/>
+    <text x="1020" y="540" text-anchor="middle">350 °C</text>
+  </g>
+
+  <!-- Zone Header Badges -->
+  <rect x="120" y="160" width="180" height="30" fill="#FAF6F0" stroke="#B3261E" stroke-width="1"/>
+  <text x="210" y="180" class="label-badge-danger" text-anchor="middle">ХОЛОДНАЯ ПАЙКА</text>
+
+  <rect x="340" y="160" width="340" height="30" fill="#FAF6F0" stroke="#1A7F4C" stroke-width="1.5"/>
+  <text x="510" y="180" class="label-badge-safe" text-anchor="middle">БЕЗОПАСНОЕ АКТИВНОЕ ОКНО</text>
+
+  <rect x="800" y="160" width="280" height="30" fill="#FAF6F0" stroke="#B3261E" stroke-width="1"/>
+  <text x="940" y="180" class="label-badge-danger" text-anchor="middle">ЗОНА ПИРОЛИЗА И ДЕФЕКТОВ</text>
+
+  <!-- Detailed Descriptions inside Zones -->
+  <text x="210" y="220" class="stamp-text-val" text-anchor="middle">Недостаточная активация</text>
+  <text x="210" y="238" class="stamp-text-val" text-anchor="middle">флюса, остатки кислот,</text>
+  <text x="210" y="256" class="stamp-text-val" text-anchor="middle">непропай и микротрещины</text>
+
+  <text x="510" y="220" class="stamp-text-val" text-anchor="middle" font-weight="600" fill="#1A7F4C">Оптимальный смачивающий слой</text>
+  <text x="510" y="238" class="stamp-text-val" text-anchor="middle">Сниженное поверхностное натяжение,</text>
+  <text x="510" y="256" class="stamp-text-val" text-anchor="middle">формирование интерметаллидов (IMC)</text>
+
+  <text x="940" y="220" class="stamp-text-val" text-anchor="middle">Выгорание флюса, окисление</text>
+  <text x="940" y="238" class="stamp-text-val" text-anchor="middle">меди, отслоение контактных</text>
+  <text x="940" y="256" class="stamp-text-val" text-anchor="middle">площадок (платы)</text>
+
+  <!-- Graphical Curve (Wetting & Efficiency Index) -->
+  <!-- M 100,480 Q 250,470 320,400 T 510,220 T 700,400 Q 750,460 780,490 T 1100,510 -->
+  <path d="M 100,490 Q 200,485 320,430 T 510,240 T 700,430 Q 740,480 780,500 T 1100,515" class="curve"/>
+
+  <!-- Optimal Temperature Peak Marker -->
+  <circle cx="510" cy="240" r="6" fill="#D97706" class="marker-dot"/>
+  <line x1="510" y1="240" x2="510" y2="520" class="optimal-line"/>
+  <text x="510" y="224" class="stamp-text-val" font-weight="700" fill="#D97706" text-anchor="middle">ПИК СМАЧИВАНИЯ (215–230 °C)</text>
+
+  <!-- Handwritten Field Notes -->
+  <text x="130" y="440" class="handwritten">[!] Риск образования</text>
+  <text x="130" y="460" class="handwritten">мостиков и непропая</text>
+
+  <text x="530" y="320" class="handwritten-safe">✓ Идеальное соединение</text>
+  <text x="530" y="340" class="handwritten-safe">(интерметаллид Cu-Sn)</text>
+
+  <text x="810" y="440" class="handwritten">[!] Перегрев текстолита!</text>
+  <text x="810" y="460" class="handwritten">Деструкция связующего</text>
+
+  <!-- OTK Stamp Block (Bottom Right) -->
+  <g transform="translate(860, 560)">
+    <rect x="0" y="0" width="280" height="65" class="stamp-box"/>
+    <line x1="0" y1="20" x2="280" y2="20" stroke="#0C0C0C" stroke-width="1"/>
+    <line x1="140" y1="20" x2="140" y2="65" stroke="#0C0C0C" stroke-width="1"/>
+    <text x="10" y="14" class="stamp-text-title">[ОТК-2026 · ГОСТ Р]</text>
+    <text x="150" y="14" class="stamp-text-val">СТАТУС: УТВЕРЖДЕНО</text>
+    <text x="10" y="35" class="stamp-text-val">КОНТРОЛЬ: IPC-A-610G</text>
+    <text x="150" y="35" class="stamp-text-val">ИНСПЕКТОР: #04</text>
+    <text x="10" y="53" class="stamp-text-val">МАСШТАБ: 1:1 (VECTOR)</text>
+    <text x="150" y="53" class="stamp-text-val">ЛИСТ: 1 / 1</text>
+  </g>
+
+</svg>

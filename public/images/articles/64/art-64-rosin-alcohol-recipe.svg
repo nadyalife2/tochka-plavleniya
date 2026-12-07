@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="100%" height="auto">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Caveat:wght@600;700&amp;display=swap');
+
+      .bg { fill: #FAF6F0; }
+      .grid-major { stroke: #E5DCD0; stroke-width: 1.5; stroke-dasharray: 4 4; }
+      .grid-minor { stroke: #F0EAE1; stroke-width: 0.75; }
+
+      .border-outer { fill: none; stroke: #0C0C0C; stroke-width: 3; }
+      .border-inner { fill: none; stroke: #0C0C0C; stroke-width: 1; }
+
+      .card-shadow { fill: #E5DCD0; }
+      .card-paper { fill: #FFFFFF; stroke: #0C0C0C; stroke-width: 1.8; }
+      .card-safe { fill: #FFFFFF; stroke: #1A7F4C; stroke-width: 2; }
+      .card-danger { fill: #FDECEC; stroke: #B3261E; stroke-width: 2; stroke-dasharray: 6 4; }
+      .stamp-box { fill: #FAF6F0; stroke: #0C0C0C; stroke-width: 1.5; }
+
+      .sans-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 19px; font-weight: 700; fill: #0C0C0C; }
+      .sans-h { font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; font-weight: 700; fill: #0C0C0C; }
+      .sans-p { font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; fill: #262626; }
+      .sans-p-bold { font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; font-weight: 600; fill: #0C0C0C; }
+
+      .mono-bold { font-family: 'JetBrains Mono', monospace; font-weight: 700; fill: #0C0C0C; }
+      .mono { font-family: 'JetBrains Mono', monospace; fill: #4A4A4A; }
+      .stamp-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #0C0C0C; letter-spacing: 0.5px; }
+      .stamp-val { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #0C0C0C; }
+
+      .hand-red { font-family: 'Caveat', cursive; font-size: 20px; font-weight: 700; fill: #B3261E; }
+      .hand-blue { font-family: 'Caveat', cursive; font-size: 19px; font-weight: 700; fill: #0F4C81; }
+      .hand-amber { font-family: 'Caveat', cursive; font-size: 18px; font-weight: 600; fill: #D97706; }
+
+      .sketch-ink { fill: none; stroke: #0C0C0C; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .sketch-thin { fill: none; stroke: #0C0C0C; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0C0C0C"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B3261E"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81"/>
+    </marker>
+
+    <pattern id="copper-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#D97706" fill-opacity="0.28"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#D97706" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="fr4-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <rect width="10" height="10" fill="#E5DCD0" fill-opacity="0.5"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#A89F91" stroke-width="1.2"/>
+    </pattern>
+    <linearGradient id="solder-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" class="bg"/>
+  <g class="grid-minor">
+    <path d="M 0,45 H 1200 M 0,90 H 1200 M 0,135 H 1200 M 0,180 H 1200 M 0,225 H 1200 M 0,270 H 1200 M 0,315 H 1200 M 0,360 H 1200 M 0,405 H 1200 M 0,450 H 1200 M 0,495 H 1200 M 0,540 H 1200 M 0,585 H 1200 M 0,630 H 1200" />
+    <path d="M 90,0 V 675 M 180,0 V 675 M 270,0 V 675 M 360,0 V 675 M 450,0 V 675 M 540,0 V 675 M 630,0 V 675 M 720,0 V 675 M 810,0 V 675 M 900,0 V 675 M 990,0 V 675 M 1080,0 V 675 M 1170,0 V 675" />
+  </g>
+  <g class="grid-major">
+    <path d="M 0,135 H 1200 M 0,270 H 1200 M 0,405 H 1200 M 0,540 H 1200" />
+    <path d="M 270,0 V 675 M 540,0 V 675 M 810,0 V 675 M 1080,0 V 675" />
+  </g>
+
+  <rect x="24" y="24" width="1152" height="627" class="border-outer"/>
+  <rect x="30" y="30" width="1140" height="615" class="border-inner"/>
+
+  <text x="54" y="64" class="sans-title">[СХЕМА-64.2] РЕЦЕПТУРА И ХИМИЯ СПИРТО-КАНИФОЛЬНОГО ФЛЮСА (СКФ)</text>
+  <text x="54" y="86" class="mono" font-size="12">Базовый безотмывочный состав класса ROL0 · ГОСТ 19113-84 + ИПС 99,7%</text>
+
+  <g transform="translate(938, 44) rotate(-1)">
+    <rect x="0" y="0" width="208" height="40" rx="4" fill="#FFFDF5" stroke="#0C0C0C" stroke-width="1.5"/>
+    <rect x="64" y="-7" width="80" height="12" fill="#FFC700" fill-opacity="0.7" stroke="#0C0C0C" stroke-width="0.8"/>
+    <text x="104" y="26" class="mono-bold" font-size="13" text-anchor="middle">ПРОПОРЦИЯ 30 : 70</text>
+  </g>
+
+  <rect x="57" y="113" width="310" height="188" rx="6" class="card-shadow"/>
+  <rect x="54" y="110" width="310" height="188" rx="6" class="card-paper"/>
+  <rect x="54" y="110" width="310" height="8" rx="2" fill="#FFC700"/>
+  <text x="72" y="138" class="mono-bold" font-size="11.5" fill="#D97706">01 // КАНИФОЛЬ · 30 г (30%)</text>
+  <text x="72" y="162" class="sans-h">Сосновая, высший сорт</text>
+  <text x="72" y="188" class="sans-p">• ГОСТ 19113-84</text>
+  <text x="72" y="210" class="sans-p">• C₂₀H₃₀O₂ (смол. к-та)</text>
+  <text x="72" y="232" class="sans-p">• Раздробить в порошок</text>
+  <text x="72" y="252" class="sans-p">  для растворения</text>
+  <text x="72" y="272" class="sans-p">  без подогрева</text>
+
+  <g transform="translate(254, 168)">
+    <polygon points="36,12 68,4 88,28 76,62 42,66 20,42" fill="#FFC700" fill-opacity="0.85" stroke="#0C0C0C" stroke-width="1.8" stroke-linejoin="round"/>
+    <polygon points="36,12 58,34 88,28 68,4" fill="#D97706" fill-opacity="0.45"/>
+    <polyline points="36,12 58,34 42,66" class="sketch-thin"/>
+    <line x1="58" y1="34" x2="88" y2="28" class="sketch-thin"/>
+    <line x1="20" y1="42" x2="58" y2="34" class="sketch-thin"/>
+    <line x1="42" y1="18" x2="52" y2="26" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+
+    <polygon points="6,64 26,56 38,76 24,94 4,84" fill="#D97706" fill-opacity="0.8" stroke="#0C0C0C" stroke-width="1.6" stroke-linejoin="round"/>
+    <polyline points="6,64 22,74 38,76" class="sketch-thin"/>
+    <line x1="22" y1="74" x2="24" y2="94" class="sketch-thin"/>
+
+    <polygon points="48,84 58,80 62,92 50,95" fill="#FFC700" stroke="#0C0C0C" stroke-width="1.3"/>
+    <circle cx="72" cy="86" r="4" fill="#D97706" stroke="#0C0C0C" stroke-width="1.2"/>
+    <circle cx="82" cy="94" r="2.8" fill="#FFC700" stroke="#0C0C0C" stroke-width="1.1"/>
+    <circle cx="38" cy="100" r="2.5" fill="#D97706" stroke="#0C0C0C" stroke-width="1.1"/>
+    <text x="48" y="114" class="mono" font-size="9.5" text-anchor="middle">янтарные куски</text>
+  </g>
+
+  <circle cx="382" cy="204" r="13" fill="#FAF6F0" stroke="#0C0C0C" stroke-width="1.5"/>
+  <path d="M 376,204 H 388 M 382,198 V 210" stroke="#0C0C0C" stroke-width="2.2" stroke-linecap="round"/>
+
+  <rect x="403" y="113" width="322" height="188" rx="6" class="card-shadow"/>
+  <rect x="400" y="110" width="322" height="188" rx="6" class="card-paper"/>
+  <rect x="400" y="110" width="322" height="8" rx="2" fill="#0F4C81"/>
+  <text x="418" y="138" class="mono-bold" font-size="11.5" fill="#0F4C81">02 // ИПС · 70 мл (70%)</text>
+  <text x="418" y="162" class="sans-h">Изопропанол 99,7%</text>
+  <text x="418" y="188" class="sans-p">• Без воды (0% коррозии)</text>
+  <text x="418" y="210" class="sans-p">• Стекло с плотной крышкой</text>
+  <text x="418" y="232" class="sans-p">• Растворение за 2–4 ч</text>
+  <text x="418" y="252" class="sans-p">  при T = 20–25 °C</text>
+
+  <g transform="translate(612, 134)">
+    <rect x="34" y="6" width="28" height="14" rx="2" fill="#0F4C81" stroke="#0C0C0C" stroke-width="1.6"/>
+    <path d="M 38,20 V 36 L 16,66 V 132 Q 16,142 26,142 H 70 Q 80,142 80,132 V 66 L 58,36 V 20" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 18,84 Q 34,88 48,84 Q 62,80 78,84 V 132 Q 78,140 70,140 H 26 Q 18,140 18,132 Z" fill="#0F4C81" fill-opacity="0.16"/>
+    <path d="M 18,84 Q 34,88 48,84 Q 62,80 78,84" fill="none" stroke="#0F4C81" stroke-width="1.6"/>
+    <path d="M 68,96 H 76 M 70,108 H 76 M 68,120 H 76" stroke="#0F4C81" stroke-width="1.2"/>
+    <rect x="26" y="96" width="38" height="28" rx="2" fill="#FAF6F0" stroke="#0C0C0C" stroke-width="1.1"/>
+    <text x="45" y="109" class="mono-bold" font-size="9" fill="#0F4C81" text-anchor="middle">ИПС</text>
+    <text x="45" y="120" class="mono" font-size="8" text-anchor="middle">99,7%</text>
+    <line x1="23" y1="68" x2="23" y2="128" stroke="#0F4C81" stroke-width="1.5" stroke-opacity="0.35" stroke-linecap="round"/>
+  </g>
+
+  <path d="M 730,206 Q 755,192 778,206" fill="none" stroke="#0C0C0C" stroke-width="2" marker-end="url(#arrow-ink)"/>
+  <text x="754" y="186" class="hand-amber" text-anchor="middle">взболтать</text>
+
+  <rect x="789" y="113" width="360" height="188" rx="6" class="card-shadow"/>
+  <rect x="786" y="110" width="360" height="188" rx="6" class="card-safe"/>
+  <rect x="786" y="110" width="360" height="8" rx="2" fill="#1A7F4C"/>
+  <text x="804" y="138" class="mono-bold" font-size="11.5" fill="#1A7F4C">РЕЗУЛЬТАТ // ФЛЮС СКФ 100 г</text>
+  <text x="804" y="162" class="sans-h">Готовый состав (IPC ROL0)</text>
+  <text x="804" y="188" class="sans-p">• Окно: 180–250 °C</text>
+  <text x="804" y="210" class="sans-p">• Остаток: R &gt; 10¹¹ Ом</text>
+  <text x="804" y="232" class="sans-p">• Для меди, латуни</text>
+  <text x="804" y="252" class="sans-p">  и ремонта плат PCB</text>
+
+  <g transform="translate(1018, 128)">
+    <path d="M 38,34 V 52 L 16,80 V 142 Q 16,152 26,152 H 78 Q 88,152 88,142 V 80 L 66,52 V 34" fill="#FFFDF5" stroke="#0C0C0C" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M 18,98 Q 35,103 52,98 Q 69,93 86,98 V 142 Q 86,150 78,150 H 26 Q 18,150 18,142 Z" fill="#FFC700" fill-opacity="0.45"/>
+    <path d="M 18,98 Q 35,103 52,98 Q 69,93 86,98" fill="none" stroke="#D97706" stroke-width="1.6"/>
+    <polygon points="28,140 38,136 42,145 30,147" fill="#D97706" stroke="#0C0C0C" stroke-width="1"/>
+    <polygon points="56,142 66,138 72,146 58,148" fill="#D97706" stroke="#0C0C0C" stroke-width="1"/>
+    <circle cx="48" cy="128" r="2.2" fill="#D97706"/>
+    <circle cx="64" cy="120" r="1.8" fill="#D97706"/>
+    <path d="M 42,34 V 16 Q 42,6 52,6 Q 62,6 62,16 V 34 Z" fill="#0C0C0C"/>
+    <rect x="34" y="28" width="36" height="8" rx="2" fill="#1A7F4C" stroke="#0C0C0C" stroke-width="1.2"/>
+    <path d="M 49,36 V 106 L 52,118 L 55,106 V 36" fill="#FFFFFF" fill-opacity="0.7" stroke="#0C0C0C" stroke-width="1.1"/>
+    <path d="M 52,120 C 49,124 48,128 52,130 C 56,128 55,124 52,120 Z" fill="#D97706" stroke="#0C0C0C" stroke-width="0.9"/>
+    <rect x="24" y="106" width="56" height="22" rx="2" fill="#FFFFFF" stroke="#1A7F4C" stroke-width="1.1"/>
+    <text x="52" y="121" class="mono-bold" font-size="9.5" fill="#1A7F4C" text-anchor="middle">СКФ 30/70</text>
+  </g>
+
+  <text x="488" y="330" class="hand-red" text-anchor="middle">Не греть на открытом огне!</text>
+  <path d="M 594,322 Q 642,320 656,282" fill="none" stroke="#B3261E" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+
+  <rect x="57" y="351" width="668" height="200" rx="6" class="card-shadow"/>
+  <rect x="54" y="348" width="668" height="200" rx="6" class="card-paper"/>
+  <text x="74" y="373" class="sans-h">Механизм очистки меди в разрезе (180–250 °C)</text>
+
+  <rect x="74" y="384" width="628" height="32" rx="4" fill="#FAF6F0" stroke="#DCD8D0" stroke-width="1.2"/>
+  <text x="388" y="405" class="mono-bold" font-size="13.5" fill="#0F4C81" text-anchor="middle">CuO + 2 C₁₉H₂₉COOH  →  (C₁₉H₂₉COO)₂Cu + H₂O↑</text>
+
+  <text x="74" y="438" class="mono-bold" font-size="11" fill="#D97706">1. РАСТВОРЕНИЕ ОКСИДА CuO</text>
+  <g transform="translate(74, 448)">
+    <rect x="0" y="66" width="276" height="20" fill="url(#fr4-hatch)" stroke="#0C0C0C" stroke-width="1.4"/>
+    <text x="12" y="80" class="mono" font-size="9">FR-4</text>
+    <rect x="28" y="46" width="220" height="20" fill="url(#copper-hatch)" stroke="#0C0C0C" stroke-width="1.4"/>
+    <text x="138" y="60" class="mono-bold" font-size="10" text-anchor="middle">Медь (Cu)</text>
+    <path d="M 28,46 V 39 Q 52,36 78,40 Q 108,35 138,40 Q 168,36 198,40 Q 226,37 248,40 V 46 Z" fill="#7C2D12" stroke="#0C0C0C" stroke-width="1.2"/>
+    <text x="58" y="33" class="mono-bold" font-size="9.5" fill="#B3261E">Оксид CuO</text>
+    <path d="M 86,39 Q 145,14 218,39 Z" fill="#FFC700" fill-opacity="0.55" stroke="#D97706" stroke-width="1.5"/>
+    <path d="M 134,12 Q 128,4 136,-2 M 166,14 Q 160,6 168,0" fill="none" stroke="#0F4C81" stroke-width="1.4" stroke-linecap="round"/>
+    <text x="150" y="9" class="mono-bold" font-size="9" fill="#0F4C81">H₂O↑ + ИПС↑</text>
+    <text x="152" y="32" class="mono-bold" font-size="9.5" fill="#0C0C0C" text-anchor="middle">СКФ</text>
+  </g>
+
+  <path d="M 360,492 H 390" fill="none" stroke="#0C0C0C" stroke-width="2.2" marker-end="url(#arrow-ink)"/>
+
+  <text x="402" y="438" class="mono-bold" font-size="11" fill="#1A7F4C">2. СМАЧИВАНИЕ ПОС-61 (θ &lt; 30°)</text>
+  <g transform="translate(402, 448)">
+    <rect x="0" y="66" width="300" height="20" fill="url(#fr4-hatch)" stroke="#0C0C0C" stroke-width="1.4"/>
+    <text x="12" y="80" class="mono" font-size="9">FR-4</text>
+    <rect x="24" y="46" width="150" height="20" fill="url(#copper-hatch)" stroke="#0C0C0C" stroke-width="1.4"/>
+    <text x="99" y="60" class="mono-bold" font-size="10" text-anchor="middle">Чистая Cu</text>
+    <path d="M 24,46 Q 34,39 46,46 Z" fill="#FFC700" stroke="#D97706" stroke-width="1"/>
+    <path d="M 152,46 Q 163,39 174,46 Z" fill="#FFC700" stroke="#D97706" stroke-width="1"/>
+    <path d="M 42,46 Q 99,14 156,46 Z" fill="url(#solder-sheen)" stroke="#0C0C0C" stroke-width="1.6"/>
+    <path d="M 72,34 Q 96,24 118,31" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <text x="99" y="41" class="mono-bold" font-size="9.5" text-anchor="middle">ПОС-61</text>
+    <path d="M 156,46 L 176,34" stroke="#1A7F4C" stroke-width="1.3" stroke-dasharray="2 2"/>
+    <path d="M 166,46 A 12,12 0 0 0 163,41" fill="none" stroke="#1A7F4C" stroke-width="1.6"/>
+    <text x="179" y="34" class="mono-bold" font-size="9.5" fill="#1A7F4C">θ &lt; 30°</text>
+  </g>
+
+  <text x="642" y="472" class="hand-blue" text-anchor="middle">Смыть спиртом</text>
+  <text x="642" y="492" class="hand-blue" text-anchor="middle">при желании</text>
+  <path d="M 588,484 Q 574,492 566,492" fill="none" stroke="#0F4C81" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#arrow-blue)"/>
+
+  <rect x="742" y="348" width="404" height="200" rx="6" class="card-danger"/>
+  <rect x="1032" y="358" width="102" height="22" rx="4" fill="#B3261E"/>
+  <text x="1083" y="373" class="mono-bold" font-size="10.5" fill="#FFFFFF" text-anchor="middle">СТОП · БРАК</text>
+  <text x="760" y="373" class="mono-bold" font-size="13.5" fill="#B3261E">ЧЕГО ДОБАВЛЯТЬ НЕЛЬЗЯ</text>
+
+  <circle cx="770" cy="404" r="8" fill="#B3261E"/>
+  <path d="M 766,400 L 774,408 M 774,400 L 766,408" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="786" y="408" class="sans-p-bold">Кислоты (HCl, H₃PO₄) и ZnCl₂:</text>
+  <text x="786" y="426" class="sans-p">разъедают дорожки PCB за 2–4 недели.</text>
+
+  <circle cx="770" cy="454" r="8" fill="#B3261E"/>
+  <path d="M 766,450 L 774,458 M 774,450 L 766,458" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="786" y="458" class="sans-p-bold">Глицерин без отмывки:</text>
+  <text x="786" y="476" class="sans-p">тянет влагу, даёт утечку тока и коррозию.</text>
+
+  <circle cx="770" cy="504" r="8" fill="#B3261E"/>
+  <path d="M 766,500 L 774,508 M 774,500 L 766,508" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="786" y="508" class="sans-p-bold">Водка / 70% спирт с водой:</text>
+  <text x="786" y="526" class="sans-p">канифоль мутнеет и выпадает в осадок.</text>
+
+  <g transform="translate(54, 566)">
+    <rect x="0" y="0" width="1092" height="68" class="stamp-box"/>
+    <line x1="790" y1="0" x2="790" y2="68" stroke="#0C0C0C" stroke-width="1.5"/>
+    <line x1="790" y1="23" x2="1092" y2="23" stroke="#0C0C0C" stroke-width="1"/>
+    <line x1="790" y1="45" x2="1092" y2="45" stroke="#0C0C0C" stroke-width="1"/>
+    <line x1="941" y1="0" x2="941" y2="68" stroke="#0C0C0C" stroke-width="1"/>
+
+    <text x="18" y="28" class="sans-h">ТОЧКА ПЛАВЛЕНИЯ · Схема приготовления и химии флюса СКФ (30/70)</text>
+    <text x="18" y="50" class="mono" font-size="11">Стандарт: ГОСТ 19113-84 (Канифоль сосновая) · IPC J-STD-004 (Класс R / ROL0)</text>
+
+    <text x="802" y="15" class="stamp-title">[ОТК-2026 · ГОСТ Р]</text>
+    <text x="953" y="15" class="stamp-val">СТАТУС: УТВЕРЖДЕНО</text>
+    <text x="802" y="38" class="stamp-val">ДОКУМЕНТ: ART-64-FIG-3</text>
+    <text x="953" y="38" class="stamp-val">КЛАСС: ROL0</text>
+    <text x="802" y="60" class="stamp-val">МАСШТАБ: 1:1 (VECTOR)</text>
+    <text x="953" y="60" class="stamp-val">ЛИСТ: 1 / 1</text>
+  </g>
+</svg>

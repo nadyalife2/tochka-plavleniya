@@ -4018,8 +4018,15 @@ export const ArticleVideo: React.FC = () => (
                 }
 
                 # Два пути получения: сторонний помощник vs наш Claude-агент батником
+                sketch_rules = (
+                    "Стиль /DESIGN.md: «Инженерный блокнот лаборатории электроники», живой скетч-чертёж на тёплой миллиметровке #FAF6F0 "
+                    "с точечной/миллиметровой сеткой, контур #0C0C0C, синий #0F4C81, янтарь #D97706/#FFC700, норма #1A7F4C, брак #B3261E; "
+                    "шрифты IBM Plex Sans, JetBrains Mono (ГОСТ/IPC, °C с пробелом), рукописные заметки Caveat со скетч-стрелками и штамп [ОТК-2026]; "
+                    "живые скетч-силуэты и разрезы (не сухие прямоугольники), viewBox 1200x675 (16:9); строго без неона, фиолетовых градиентов, глассморфизма и эмодзи."
+                )
                 claude_bat_cmd = (
-                    f'"D:\\claude code\\tchp-images.bat" "Для статьи #{tid} создай {file_url} ({aspect}, паттерн {pattern}): {img.get("technical_purpose")}"'
+                    f'"D:\\claude code\\tchp-images.bat" "Для статьи #{tid} создай {file_url} ({aspect}, паттерн {pattern}): '
+                    f'{img.get("technical_purpose")}. {sketch_rules}"'
                 )
                 img["options"] = {
                     "path_external": {
