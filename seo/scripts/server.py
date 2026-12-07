@@ -378,11 +378,10 @@ def check_cluster_telemetry() -> dict:
     if triad_data["status"] == "offline":
         triad_data = {
             "status": "standby",
-            "cluster_name": "Triad-Omni Edge AI v4.9",
+            "cluster_name": "Duo-Omni Edge AI v4.9",
             "nodes": [
                 {"name": "NODE-1 (Brain)", "device": "Xiaomi Mi 10T 5G", "model": "Qwen3.5-9B-UD", "port": 8080, "state": "standby"},
-                {"name": "NODE-2 (Reflexes)", "device": "OnePlus Nord N10 5G", "model": "LFM2.5-8B + RAG", "port": 8081, "state": "standby"},
-                {"name": "NODE-3 (Gateway)", "device": "Redmi Note 4", "model": "Fast-Path Router", "port": 8000, "state": "standby"},
+                {"name": "NODE-2 (Master Hub)", "device": "Redmi Note 4", "model": "FTS5 & Kiosk Deck", "port": 8000, "state": "standby"},
             ]
         }
 
@@ -3082,10 +3081,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     agent_reply = None
                 if agent_reply and agent_reply.strip():
                     rag["agent_verdict"] = agent_reply.strip()
-                    rag["summary"] = (rag.get("summary") or "") + "\n\n🤖 Локальный агент (Triad-Omni):\n" + agent_reply.strip()
+                    rag["summary"] = (rag.get("summary") or "") + "\n\n🤖 Локальный агент (Duo-Omni):\n" + agent_reply.strip()
                 else:
                     rag["agent_verdict"] = None
-                    rag["summary"] = (rag.get("summary") or "") + "\n\n⚠️ Локальный агент Triad-Omni не ответил (сверка выполнена по базе seo/data/standards/)."
+                    rag["summary"] = (rag.get("summary") or "") + "\n\n⚠️ Локальный агент Duo-Omni не ответил (сверка выполнена по базе seo/data/standards/)."
             else:
                 rag["agent_verdict"] = "Детерминированная RAG-сверка (seo/data/standards/) без риска галлюцинаций 3B-модели."
 
@@ -3470,7 +3469,7 @@ export const ArticleVideo: React.FC = () => (
                         if len(cleaned) >= 6:
                             triad_bullets.append(cleaned[:68])
                 if len(triad_bullets) >= 2:
-                    used_model = "Triad-Omni (тезисы в шаблон)"
+                    used_model = "Duo-Omni (тезисы в шаблон)"
                     sb, code = _build_templated_remotion_tsx(tid, row["title"], article_text, triad_bullets[:3])
                 else:
                     used_model = "offline-remotion-template (резерв)"
@@ -3558,7 +3557,7 @@ export const ArticleVideo: React.FC = () => (
             comp_file = proj_dir / "Composition.tsx"
             comp_file.write_text(tsx_code, encoding="utf-8")
 
-            dur_frames = 300 if ("offline" in str(used_model) or "Triad-Omni" in str(used_model)) else 900
+            dur_frames = 300 if ("offline" in str(used_model) or "Duo-Omni" in str(used_model) or "Triad-Omni" in str(used_model)) else 900
             index_code = (
                 "import React from 'react';\n"
                 "import { registerRoot, Composition } from 'remotion';\n"
@@ -4360,7 +4359,7 @@ export const ArticleVideo: React.FC = () => (
                 elif provider == "triad":
                     from writer_practico import call_triad_omni
                     revised_text = call_triad_omni(revise_prompt, system_prompt)
-                    used_model = "Triad-Omni (Qwen3.5-9B)"
+                    used_model = "Duo-Omni (Qwen3.5-9B)"
                 elif provider == "claude":
                     from writer_practico import call_antigravity_cli
                     revised_text = call_antigravity_cli(f"{system_prompt}\n\n{revise_prompt}")

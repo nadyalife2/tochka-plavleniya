@@ -683,11 +683,11 @@
           <span class="telemetry-node-badge online" id="node1Badge" title="NODE-1: Xiaomi Mi 10T 5G (Snapdragon 865, 8GB) — Qwen3.5-9B-UD-Q3_K_XL">
             <span class="pulse-dot"></span> NODE-1 (Mi 10T) :8080 · Qwen3.5-9B
           </span>
-          <span class="telemetry-node-badge online" id="node2Badge" title="NODE-2: OnePlus Nord N10 5G (Snapdragon 690, 6GB) — LFM2.5-8B + BGE-M3 + RAG">
-            <span class="pulse-dot"></span> NODE-2 (Nord N10) :8081 · LFM2.5 + RAG
+          <span class="telemetry-node-badge online" id="node2Badge" title="NODE-2: Xiaomi Redmi Note 4 (Snapdragon 625, DC-DC 4.18V) — Master Hub & FTS5">
+            <span class="pulse-dot"></span> NODE-2 (Redmi 4 Hub) :8000 · FTS5
           </span>
-          <span class="telemetry-node-badge online" id="node3Badge" title="NODE-3: Xiaomi Redmi Note 4 (Snapdragon 625, DC-DC 4.18V) — Router v4.9">
-            <span class="pulse-dot"></span> NODE-3 (Redmi 4) :8000 · Fast Router
+          <span class="telemetry-node-badge online" id="node3Badge" title="DUO-GW: Fast-Path Router v4.9 (192.168.31.161:8000)">
+            <span class="pulse-dot"></span> DUO-GW (192.168.31.161:8000) · Router v4.9
           </span>
           <span class="telemetry-node-badge online" id="omniRouteBadge" title="OmniRoute Gateway (:20128) — 754 модели без VPN">
             <span class="pulse-dot"></span> OmniRoute :20128 · 754 Моделей
@@ -1120,38 +1120,38 @@
         </div>
       </div>
 
-      <!-- Узел 2: Nord N10 -->
+      <!-- Узел 2: Redmi Note 4 Hub (Duo-Omni) -->
       <div class="saas-panel-card" style="padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;">
-            <span>⚡ NODE-2 (Рефлексы & RAG)</span>
+            <span>⚡ NODE-2 (Master Hub & RAG)</span>
           </strong>
-          <span class="telemetry-node-badge standby" id="node2CardBadge" style="font-size:10.5px;padding:2px 8px;">⚪ :8081 ОЖИДАНИЕ</span>
+          <span class="telemetry-node-badge standby" id="node2CardBadge" style="font-size:10.5px;padding:2px 8px;">⚪ HUB :8000</span>
         </div>
         <div style="font-size:12px;color:var(--ink-secondary);line-height:1.5;margin-bottom:10px;">
-          <strong>OnePlus Nord N10 5G</strong> (Snapdragon 690, 6GB)<br>
-          Модели: <code>LFM2.5-8B</code> + <code>BGE-M3</code><br>
-          База знаний: SQLite FTS5 RAG (~4 мс)<br>
-          Защита батареи: <strong>Battery Guard 24/7</strong>
+          <strong>Xiaomi Redmi Note 4</strong> (DC-DC 4.18V)<br>
+          Роль: <strong>Master Hub, FTS5 RAG &amp; Kiosk Deck</strong><br>
+          База знаний: SQLite FTS5 + 60d Chat History<br>
+          Защита батареи: <strong>Прямое питание без АКБ</strong>
         </div>
         <div style="font-size:11px;color:#047857;background:#ECFDF5;padding:4px 8px;border-radius:4px;border:1px solid #A7F3D0;">
           ✓ Семантический поиск и факты офлайн
         </div>
       </div>
 
-      <!-- Узел 3: Redmi Note 4 -->
+      <!-- Шлюз Duo-Omni Router v4.9 -->
       <div class="saas-panel-card" style="padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;">
-            <span>🛡️ NODE-3 (Шлюз телеметрии)</span>
+            <span>🛡️ DUO-GW (Шлюз телеметрии)</span>
           </strong>
           <span class="telemetry-node-badge online" id="node3CardBadge" style="font-size:10.5px;padding:2px 8px;">🟢 :8000 ОНЛАЙН</span>
         </div>
         <div style="font-size:12px;color:var(--ink-secondary);line-height:1.5;margin-bottom:10px;">
-          <strong>Xiaomi Redmi Note 4</strong> (Snapdragon 625)<br>
-          Сервис: <strong>Fast-Path Router v4.9</strong><br>
-          Regex-команды за 0.02 мс без расхода токенов<br>
-          Питание: <strong>DC-DC 4.18V без батареи</strong>
+          <strong>Xiaomi Mi 10T</strong> (192.168.31.161:8000)<br>
+          Сервис: <strong>Fast-Path Router v4.9 (Duo-Omni)</strong><br>
+          Regex-команды, Web Fast-Path &amp; SQLite-чаты<br>
+          Питание: <strong>Thermal Guard + Bypass</strong>
         </div>
         <div style="font-size:11px;color:#047857;background:#ECFDF5;padding:4px 8px;border-radius:4px;border:1px solid #A7F3D0;" id="node3CardFooter">
           ✓ Шлюз подключён к сети (192.168.31.161:8000 · Fast-Path v4.9)
