@@ -77,6 +77,12 @@ skills:
 3. Образование растворимого резината меди $(C_{19}H_{29}COO)_2Cu$ и капли воды $H_2O$.
 4. Свободная чистая медь смачивается жидким оловянно-свинцовым припоем.
 
+### Тип Г: «Технические векторные чертежи из 3D-модели (`forma draw`)»
+Для ортогональных и изометрических чертежей (жало паяльника, разрез контактной площадки, корпус/радиатор с TEG) можно рендерить точный SVG без GPU через `scripts/forma_cad.py` (`wrong-nebula/forma`):
+- `python scripts/forma_cad.py --preset solder_tip --svg public/images/articles/<id>/tip-blueprint.svg`
+- `python scripts/forma_cad.py --preset teg_radiator --svg projects/teg_radiator.svg --render scratch/teg_radiator.png`
+Скрипт автоматически подставляет тёплый бумажный фон `#FAF6F0` по `/DESIGN.md`. При необходимости добавь сверху чертёжную рамку и выноски на русском.
+
 ---
 
 ## 5. Формат выдачи и сохранение файлов

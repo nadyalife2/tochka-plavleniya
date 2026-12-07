@@ -14,8 +14,13 @@ model: flash
 2. **Шаблонный подход (Data-driven):**
    - 3D-движок (`PCB3DComp.tsx`, `ProceduralPCB.tsx`) уже собран и отлажен на базе `@remotion/three` и React Three Fiber.
    - Ты не переписываешь Three.js код с нуля под каждый ролик. Для каждого нового видео ты генерируешь или правишь только файл сценария **`camera_timeline.json`**.
-3. **Модели плат (.glb):**
+3. **Модели плат и деталей (.glb) без Blender (`forma-3d`):**
    - Если пользователь положил в `public/models/` 3D-модель (экспорт из KiCad/FreeCAD/Blender в формате `.glb`), укажи путь к ней в JSON.
+   - Для быстрой генерации лёгких `.glb`-моделей (жало паяльника, контактные площадки, корпус/радиатор с TEG для изобретательского трека) в один-два пайпа без тяжёлого Blender используй **`scripts/forma_cad.py`** (на базе `wrong-nebula/forma` / `npx -y forma-3d`):
+     - `python scripts/forma_cad.py --preset solder_pad --glb remotion-engine/public/models/solder_pad.glb`
+     - `python scripts/forma_cad.py --preset solder_tip --glb remotion-engine/public/models/t12_tip.glb`
+     - `python scripts/forma_cad.py --preset teg_radiator --glb projects/teg_radiator.glb`
+     - Или свой `.forma`-скрипт через `--script`.
    - Если внешней модели нет — автоматически работает процедурная плата с микроконтроллером QFN, SMD-компонентами и золочёными дорожками.
 
 ## Эстетика «Точки Плавления» (/DESIGN.md)
