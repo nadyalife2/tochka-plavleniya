@@ -370,6 +370,23 @@ def check_cluster_telemetry() -> dict:
             with urllib.request.urlopen(req, timeout=2.0) as resp:
                 if resp.status == 200:
                     raw = json.loads(resp.read().decode("utf-8"))
+                    # Проверяем реальную доступность node2 на LAN, если это не тот же host
+                    nodes = raw.get("nodes") if isinstance(raw, dict) else None
+                    if isinstance(nodes, dict) and isinstance(nodes.get("node2"), dict):
+                        n2 = nodes["node2"]
+                        n2_ip = (n2.get("ip") or "").strip()
+                        n2_port = n2.get("port") or 8000
+                        n2_url = f"http://{n2_ip}:{n2_port}" if n2_ip else ""
+                        if n2_url and n2_url.rstrip("/") != host.rstrip("/"):
+                            try:
+                                with urllib.request.urlopen(f"{n2_url}/health", timeout=0.7) as r2:
+                                    n2["reachable"] = (r2.status == 200)
+                            except Exception:
+                                n2["reachable"] = False
+                                n2["ok"] = False
+                                n2["status"] = "OFFLINE"
+                        else:
+                            n2["reachable"] = bool(n2.get("ok", True))
                     triad_data = {"status": "online", "host": host, "details": raw}
                     break
         except Exception:

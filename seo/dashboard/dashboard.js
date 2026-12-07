@@ -3251,16 +3251,23 @@ async function refreshClusterTelemetry(btnTrigger) {
         const isDuo = details.cluster_mode === 'duo';
         const gwHost = (t.host || 'http://192.168.31.161:8000').replace(/^https?:\/\//, '');
         const n1Thermal = (n1.thermal && n1.thermal.text) ? ` · ${n1.thermal.text}` : '';
+        const n2Online = Boolean(n2.reachable !== undefined ? n2.reachable : (n2.ok !== false && n2.status === 'ONLINE'));
         if (node1) { node1.className = 'telemetry-node-badge online'; node1.innerHTML = '<span class="pulse-dot"></span> NODE-1 (Mi 10T) :8080 · ONLINE'; }
         if (node2) {
-          node2.className = 'telemetry-node-badge online';
+          node2.className = n2Online ? 'telemetry-node-badge online' : 'telemetry-node-badge standby';
           node2.innerHTML = isDuo
-            ? '<span class="pulse-dot"></span> NODE-2 (Redmi 4 Hub) :8000 · ONLINE'
-            : '<span class="pulse-dot"></span> NODE-2 (Nord N10) :8081 · ONLINE';
+            ? (n2Online ? '<span class="pulse-dot"></span> NODE-2 (Redmi 4 Hub) :8000 · ONLINE' : '<span class="pulse-dot" style="background:#94A3B8;"></span> NODE-2 (Redmi 4 Hub) · ОФФЛАЙН')
+            : (n2Online ? '<span class="pulse-dot"></span> NODE-2 (Nord N10) :8081 · ONLINE' : '<span class="pulse-dot" style="background:#94A3B8;"></span> NODE-2 (Nord N10) · ОФФЛАЙН');
         }
         if (node3) { node3.className = 'telemetry-node-badge online'; node3.innerHTML = `<span class="pulse-dot"></span> ${isDuo ? 'DUO-GW' : 'NODE-3'} (${gwHost}) · ONLINE`; }
         if (cardNode1) { cardNode1.className = 'telemetry-node-badge online'; cardNode1.textContent = '🟢 :8080 ОНЛАЙН'; cardNode1.style = 'font-size:10.5px;padding:2px 8px;'; }
-        if (cardNode2) { cardNode2.className = 'telemetry-node-badge online'; cardNode2.textContent = isDuo ? '🟢 HUB :8000' : '🟢 :8081 / :8082'; cardNode2.style = 'font-size:10.5px;padding:2px 8px;'; }
+        if (cardNode2) {
+          cardNode2.className = n2Online ? 'telemetry-node-badge online' : 'telemetry-node-badge standby';
+          cardNode2.textContent = n2Online ? (isDuo ? '🟢 HUB :8000' : '🟢 :8081 ОНЛАЙН') : '⚪ ОФФЛАЙН';
+          cardNode2.style = n2Online
+            ? 'font-size:10.5px;padding:2px 8px;'
+            : 'font-size:10.5px;padding:2px 8px;background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;';
+        }
         if (cardNode3) { cardNode3.className = 'telemetry-node-badge online'; cardNode3.textContent = '🟢 :8000 ОНЛАЙН'; cardNode3.style = 'font-size:10.5px;padding:2px 8px;'; }
         if (footerNode3) {
           footerNode3.style.cssText = 'font-size:11px;color:#047857;background:#ECFDF5;padding:4px 8px;border-radius:4px;border:1px solid #A7F3D0;';
@@ -3271,11 +3278,24 @@ async function refreshClusterTelemetry(btnTrigger) {
           diagNode1.textContent = `🟢 Онлайн (${n1.temp || '38°C'} · ${n1.battery || 'АКБ'}${n1Thermal})`;
           diagNode1.style.color = '#059669';
         }
+        const diagNode2Role = document.getElementById('diagNode2Role');
+        const diagNode2Title = document.getElementById('diagNode2Title');
+        const diagNode3Role = document.getElementById('diagNode3Role');
+        const diagNode3Title = document.getElementById('diagNode3Title');
+        if (diagNode2Role) diagNode2Role.textContent = isDuo ? 'NODE-2 (Master Hub)' : 'NODE-2 (QA & RAG)';
+        if (diagNode2Title) diagNode2Title.textContent = isDuo ? 'Redmi Note 4 (:8000)' : 'Nord N10 (:8081)';
+        if (diagNode3Role) diagNode3Role.textContent = isDuo ? 'DUO-GW (Шлюз)' : 'NODE-3 (Шлюз)';
+        if (diagNode3Title) diagNode3Title.textContent = isDuo ? 'Mi 10T Router (:8000)' : 'Redmi Note 4 (:8000)';
         if (diagNode2) {
-          diagNode2.textContent = isDuo
-            ? `🟢 Онлайн (Redmi Note 4 · ${n2.power_mode || 'DC-DC 4.18V'})`
-            : `🟢 Онлайн (${n2.temp || '24.0°C'} · ${n2.battery || 'АКБ 99%'})`;
-          diagNode2.style.color = '#059669';
+          if (!n2Online) {
+            diagNode2.textContent = isDuo ? '⚪ Не в сети (192.168.31.48:8000)' : '⚪ Не в сети (:8081)';
+            diagNode2.style.color = '#64748B';
+          } else {
+            diagNode2.textContent = isDuo
+              ? `🟢 Онлайн (Redmi Note 4 · ${n2.power_mode || 'DC-DC 4.18V'})`
+              : `🟢 Онлайн (${n2.temp || '24.0°C'} · ${n2.battery || 'АКБ 99%'})`;
+            diagNode2.style.color = '#059669';
+          }
         }
         if (diagNode3) {
           diagNode3.textContent = `🟢 Онлайн (${gwHost} · Router v4.9)`;
