@@ -5066,7 +5066,7 @@ export const ArticleVideo: React.FC = () => (
             code, data = _proxy_duo_omni(
                 "POST",
                 "/api/query",
-                {"query": q_text, "session_id": sid, "max_tokens": max_tok},
+                {"prompt": q_text, "session_id": sid, "max_tokens": max_tok},
                 timeout=75.0,
             )
             self.send_json(data, code)
