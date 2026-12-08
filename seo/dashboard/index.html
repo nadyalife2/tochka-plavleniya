@@ -708,6 +708,7 @@
           <option value="auto">⚡ Авто-каскад (Duo-Omni 0₽ → OmniRoute → Claude → DeepSeek → Yandex)</option>
           <option value="triad">🐺 Duo-Omni Edge Cluster (Qwen3.5-9B) — 0 ₽, без VPN</option>
           <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (OmniRoute · быстрая)</option>
+          <option value="omniroute:gemini/gemini-3.1-pro-preview">🔷 Gemini 3.1 Pro Preview (OmniRoute)</option>
           <option value="omniroute:antigravity/gemini-3.8-flash-high">🔷 Gemini 3.8 Flash High (OmniRoute · Antigravity)</option>
           <option value="omniroute:antigravity/claude-sonnet-4-6">🟣 Claude Sonnet 4.6 (OmniRoute · Antigravity)</option>
           <option value="omniroute:antigravity/claude-opus-4-6-thinking">🟣 Claude Opus 4.6 Thinking (OmniRoute · Antigravity)</option>
@@ -1069,6 +1070,8 @@
           <select id="systemProviderSelect" onchange="setGlobalProvider(this.value)" style="padding:5px 10px;border:1px solid #CBD5E1;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px;background:#FFF;">
             <option value="auto">⚡ Авто-каскад</option>
             <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (OmniRoute · быстрая)</option>
+            <option value="omniroute:gemini/gemini-3.1-pro-preview">🔷 Gemini 3.1 Pro Preview (OmniRoute)</option>
+          <option value="omniroute:gemini/gemini-3.1-pro-preview">🔷 Gemini 3.1 Pro Preview (OmniRoute)</option>
             <option value="omniroute:antigravity/gemini-3.8-flash-high">🔷 Gemini 3.8 Flash High (OmniRoute · Antigravity)</option>
             <option value="omniroute:antigravity/claude-sonnet-4-6">🟣 Claude Sonnet 4.6 (OmniRoute · Antigravity)</option>
             <option value="omniroute:antigravity/claude-opus-4-6-thinking">🟣 Claude Opus 4.6 Thinking (OmniRoute · Antigravity)</option>
@@ -1899,10 +1902,15 @@
       <div style="display:flex;align-items:center;gap:8px;">
         <span style="font-size:12px;font-weight:800;color:var(--text);">🤖 Канал ИИ:</span>
         <select id="modalProviderSelect" onchange="setGlobalProvider(this.value)" style="padding:5px 8px;border:1.5px solid var(--border);font-size:12px;font-weight:700;background:#FFF;cursor:pointer;">
-          <option value="auto">⚡ Авто-каскад (Claude → DeepSeek → Yandex)</option>
-          <option value="claude">🟣 Claude Sonnet — VPN ON</option>
-          <option value="deepseek">🔵 DeepSeek Chat — VPN не нужен</option>
-          <option value="yandex">🟡 YandexGPT Pro 32k — VPN не нужен</option>
+          <option value="auto">⚡ Авто-каскад (Duo-Omni → OmniRoute → Claude → DeepSeek → Yandex)</option>
+          <option value="triad">🐺 Duo-Omni (0 ₽, без VPN)</option>
+          <option value="omniroute:gemini/gemini-4-argon">🔷 Gemini 4 Argon (OmniRoute)</option>
+          <option value="omniroute:gemini/gemini-3.1-pro-preview">🔷 Gemini 3.1 Pro Preview (OmniRoute)</option>
+          <option value="omniroute:antigravity/claude-sonnet-4-6">🟣 Claude Sonnet 4.6 (OmniRoute)</option>
+          <option value="omniroute">🌐 OmniRoute Auto (:20128)</option>
+          <option value="claude">🟣 Локальный Claude (Antigravity CLI)</option>
+          <option value="deepseek">🔵 DeepSeek Chat — без VPN</option>
+          <option value="yandex">🟡 YandexGPT Pro 32k — без VPN</option>
         </select>
       </div>
       <div style="font-size:11px;color:var(--muted);">
@@ -2003,10 +2011,8 @@
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <select id="drawerVoiceSelect" onchange="updateDrawerExternalPromptIfOpen(); updateDrawerGenControlsLabel();" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-weight:600;background:#FFF;color:#0F172A;" title="Выбор голоса и агента-автора">
-              <option value="practico">🐱 Practico 1 (02-writer · Инженер)</option>
-              <option value="practico2">🦊 Practico 2 (02-writer-2 · Практик и сметы)</option>
-              <option value="practico3">💡 Practico 3 (02-writer-3 · Объяснялка + Автор)</option>
+            <select id="drawerVoiceSelect" onchange="updateDrawerExternalPromptIfOpen(); updateDrawerGenControlsLabel();" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-weight:600;background:#FFF;color:#0F172A;" title="Единый голос автора Practico">
+              <option value="practico" selected>Practico — единый голос автора</option>
             </select>
             <select id="drawerProviderSelect" onchange="setGlobalProvider(this.value)" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-weight:600;background:#FFF;color:#0F172A;" title="Канал / модель ИИ">
               <option value="auto">⚡ Авто-каскад</option>
@@ -2341,7 +2347,7 @@
      DIAGNOSTICS & TELEMETRY MODAL (Duo-Omni)
      ========================================================================== -->
 <div class="cmd-palette-backdrop" id="clusterDiagnosticsModal" onclick="if(event.target===this)closeClusterDiagnostics()">
-  <div class="cmd-palette-modal" style="width:680px;padding:20px 24px;">
+  <div class="cmd-palette-modal" style="width:min(680px, 95vw);padding:20px 24px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid #E2E8F0;padding-bottom:10px;">
       <h3 style="margin:0;font-size:16px;font-weight:700;color:#0F172A;display:flex;align-items:center;gap:8px;">
         <span class="pulse-dot"></span>
@@ -2354,7 +2360,7 @@
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;" id="diagCardNode1">
         <div style="font-size:11px;color:#64748B;">NODE-1 (Мозг)</div>
         <strong style="font-size:13px;color:#0F172A;">Mi 10T (:8080)</strong>
-        <div id="diagNode1Badge" style="font-size:11px;color:#059669;margin-top:2px;font-weight:600;">🟢 Онлайн · Qwen 9B</div>
+        <div id="diagNode1Badge" style="font-size:11px;color:#64748B;margin-top:2px;font-weight:600;">⚪ Проверка...</div>
       </div>
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;" id="diagCardNode2">
         <div id="diagNode2Role" style="font-size:11px;color:#64748B;">NODE-2 (Master Hub)</div>
@@ -2364,7 +2370,7 @@
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;" id="diagCardNode3">
         <div id="diagNode3Role" style="font-size:11px;color:#64748B;">DUO-GW (Шлюз)</div>
         <strong id="diagNode3Title" style="font-size:13px;color:#0F172A;">Mi 10T Router (:8000)</strong>
-        <div id="diagNode3Badge" style="font-size:11px;color:#059669;margin-top:2px;font-weight:600;">🟢 Онлайн · Router v4.9</div>
+        <div id="diagNode3Badge" style="font-size:11px;color:#64748B;margin-top:2px;font-weight:600;">⚪ Проверка...</div>
       </div>
     </div>
 

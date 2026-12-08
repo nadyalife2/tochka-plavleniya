@@ -12,6 +12,28 @@ import time
 from pathlib import Path
 
 
+PRESET_TEMPLATES = {
+    "custom": "{prompt}",
+    "explosion": (
+        "Smooth studio product explosion animation of electronics assembly: {prompt}. "
+        "Clean exploded view floating gently over a warm #FAF6F0 workbench mat, "
+        "showing copper pad, solder fillet, flux layer, and iron tip separated in 3D space. "
+        "Soft natural laboratory lighting, crisp metal reflections, zero text, zero neon."
+    ),
+    "orbit360": (
+        "Smooth 360-degree orbital camera rotation around electronics hardware: {prompt}. "
+        "Placed on a clean anti-static workbench mat (#FAF6F0 background), "
+        "studio softbox lighting, subtle amber rim light (#D97706), shallow depth of field, "
+        "zero text overlays, zero purple glow."
+    ),
+    "solder_macro": (
+        "Extreme macro close-up slow motion video of soldering: {prompt}. "
+        "Molten Sn60Pb40 solder wetting bright copper pad, gentle amber pine rosin flux smoke, "
+        "natural workshop lighting, 100mm macro lens, zero text."
+    ),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Generate B-roll clip via Gemini API (Gemini Omni 1.2 Flash / Veo)"
@@ -20,6 +42,12 @@ def main():
         "--prompt",
         required=True,
         help="Visual prompt in English detailing scene, motion, lighting, and textures",
+    )
+    parser.add_argument(
+        "--preset",
+        default="custom",
+        choices=list(PRESET_TEMPLATES.keys()),
+        help="Camera/motion preset (custom, explosion, orbit360, solder_macro)",
     )
     parser.add_argument(
         "--out",
@@ -80,9 +108,11 @@ def main():
     out_path.parent.mkdir(parents=True, exist_ok=True)
     client = genai.Client(api_key=api_key)
 
+    final_prompt = PRESET_TEMPLATES[args.preset].format(prompt=args.prompt)
+
     kwargs = {
         "model": args.model,
-        "prompt": args.prompt,
+        "prompt": final_prompt,
         "config": types.GenerateVideosConfig(
             aspect_ratio=args.aspect,
             number_of_videos=1,
@@ -96,8 +126,8 @@ def main():
             sys.exit(1)
         kwargs["image"] = types.Image.from_file(location=str(img_path))
 
-    print(f"Starting video generation ({args.model}, aspect: {args.aspect})...")
-    print(f"Prompt: {args.prompt[:120]}...")
+    print(f"Starting video generation ({args.model}, preset: {args.preset}, aspect: {args.aspect})...")
+    print(f"Prompt: {final_prompt[:120]}...")
 
     try:
         operation = client.models.generate_videos(**kwargs)

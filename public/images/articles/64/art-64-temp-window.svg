@@ -1,167 +1,148 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="100%" height="auto">
   <defs>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Caveat:wght@600&amp;display=swap');
-      
+      @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Caveat:wght@600;700&amp;display=swap');
       .bg { fill: #FAF6F0; }
-      .grid-major { stroke: #E5DCD0; stroke-width: 1.5; stroke-dasharray: 4 4; }
-      .grid-minor { stroke: #F0EAE1; stroke-width: 0.75; }
-      
-      .border-outer { fill: none; stroke: #0C0C0C; stroke-width: 3; }
-      .border-inner { fill: none; stroke: #0C0C0C; stroke-width: 1; }
-      
-      .stamp-box { fill: #FAF6F0; stroke: #0C0C0C; stroke-width: 1.5; }
-      .stamp-text-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: #0C0C0C; letter-spacing: 1px; }
-      .stamp-text-val { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #0C0C0C; }
-      
-      .axis { stroke: #0C0C0C; stroke-width: 2; marker-end: url(#arrow); }
-      .axis-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; fill: #0C0C0C; }
-      
-      .zone-danger-low { fill: #B3261E; fill-opacity: 0.08; }
-      .zone-safe { fill: #1A7F4C; fill-opacity: 0.12; }
-      .zone-danger-high { fill: #B3261E; fill-opacity: 0.12; }
-      
-      .zone-border-danger { stroke: #B3261E; stroke-width: 2; stroke-dasharray: 6 4; }
-      .zone-border-safe { stroke: #1A7F4C; stroke-width: 2.5; }
-      
-      .curve { fill: none; stroke: #0F4C81; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-      .optimal-line { stroke: #D97706; stroke-width: 2; stroke-dasharray: 4 4; }
-      
-      .label-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #0C0C0C; }
-      .label-desc { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; fill: #333333; }
-      .label-badge-safe { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #1A7F4C; }
-      .label-badge-danger { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #B3261E; }
-      
-      .handwritten { font-family: 'Caveat', cursive; font-size: 18px; fill: #B3261E; }
-      .handwritten-safe { font-family: 'Caveat', cursive; font-size: 18px; fill: #1A7F4C; }
-      
-      .marker-dot { stroke: #0C0C0C; stroke-width: 1.5; }
+      .grid-pencil { stroke: #E9E1D4; stroke-width: 1; }
+      .ink { stroke: #1E1E1E; stroke-linecap: round; stroke-linejoin: round; }
+      .mono { font-family: 'JetBrains Mono', monospace; fill: #374151; font-variant-numeric: tabular-nums; }
+      .mono-b { font-family: 'JetBrains Mono', monospace; font-weight: 700; fill: #1E1E1E; font-variant-numeric: tabular-nums; }
+      .hand { font-family: 'Caveat', cursive; font-weight: 600; fill: #1E1E1E; }
     </style>
-    
-    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0C0C0C"/>
+    <marker id="ink-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1,1 L 9,5 L 1,9" fill="none" stroke="#1E1E1E" stroke-width="1.6" stroke-linecap="round"/>
     </marker>
+    <pattern id="fr4-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <rect width="8" height="8" fill="#E6D5B8"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#A68B64" stroke-width="1"/>
+    </pattern>
+    <pattern id="solder-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+      <rect width="5" height="5" fill="#7D8997"/>
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#475569" stroke-width="0.9"/>
+    </pattern>
   </defs>
 
-  <!-- Background Paper -->
+  <!-- Бумага блокнота с лёгкой карандашной сеткой -->
   <rect width="1200" height="675" class="bg"/>
+  <g class="grid-pencil">
+    <path d="M 0,68 H 1200 M 0,136 H 1200 M 0,204 H 1200 M 0,272 H 1200 M 0,340 H 1200 M 0,408 H 1200 M 0,476 H 1200 M 0,544 H 1200 M 0,612 H 1200"/>
+    <path d="M 150,0 V 675 M 300,0 V 675 M 450,0 V 675 M 600,0 V 675 M 750,0 V 675 M 900,0 V 675 M 1050,0 V 675"/>
+  </g>
+  <rect x="28" y="24" width="1144" height="627" fill="none" stroke="#CFC5B4" stroke-width="1.2"/>
 
-  <!-- Millimeter Grid (Minor) -->
-  <g class="grid-minor">
-    <path d="M 0,45 H 1200 M 0,90 H 1200 M 0,135 H 1200 M 0,180 H 1200 M 0,225 H 1200 M 0,270 H 1200 M 0,315 H 1200 M 0,360 H 1200 M 0,405 H 1200 M 0,450 H 1200 M 0,495 H 1200 M 0,540 H 1200 M 0,585 H 1200 M 0,630 H 1200" />
-    <path d="M 90,0 V 675 M 180,0 V 675 M 270,0 V 675 M 360,0 V 675 M 450,0 V 675 M 540,0 V 675 M 630,0 V 675 M 720,0 V 675 M 810,0 V 675 M 900,0 V 675 M 990,0 V 675 M 1080,0 V 675 M 1170,0 V 675" />
+  <!-- Стикер со скотчем сверху справа -->
+  <g transform="translate(848, 34) rotate(-1.5)">
+    <rect x="3" y="4" width="302" height="52" fill="#DED5C6" fill-opacity="0.6"/>
+    <rect x="0" y="0" width="302" height="52" fill="#F6EFE2" stroke="#1E1E1E" stroke-width="1.3"/>
+    <rect x="113" y="-9" width="76" height="15" fill="#FACC15" fill-opacity="0.45" stroke="#B45309" stroke-width="0.6"/>
+    <text x="151" y="19" class="mono" font-size="11" text-anchor="middle">ЖАЛО ПОС-61: 260–300 °C</text>
+    <text x="151" y="42" class="hand" font-size="19" text-anchor="middle">в точке спая: 180–250 °C</text>
   </g>
 
-  <!-- Millimeter Grid (Major) -->
-  <g class="grid-major">
-    <path d="M 0,135 H 1200 M 0,270 H 1200 M 0,405 H 1200 M 0,540 H 1200" />
-    <path d="M 270,0 V 675 M 540,0 V 675 M 810,0 V 675 M 1080,0 V 675" />
+  <!-- Зоны графика без жёстких рамок -->
+  <rect x="150" y="128" width="300" height="232" fill="#B3261E" fill-opacity="0.06"/>
+  <rect x="450" y="128" width="270" height="232" fill="#1A7F4C" fill-opacity="0.08"/>
+  <rect x="834" y="128" width="276" height="232" fill="#78716C" fill-opacity="0.08"/>
+
+  <line x1="450" y1="128" x2="450" y2="360" stroke="#B3261E" stroke-width="1.3" stroke-dasharray="5 5"/>
+  <line x1="720" y1="128" x2="720" y2="360" stroke="#1A7F4C" stroke-width="1.3" stroke-dasharray="5 5"/>
+  <line x1="834" y1="128" x2="834" y2="360" stroke="#57534E" stroke-width="1.3" stroke-dasharray="5 5"/>
+
+  <!-- Заголовки зон НАД заливкой без пересечения границ -->
+  <text x="300" y="116" class="hand" font-size="18.5" text-anchor="middle">1 // недогрев &lt; 180 °C</text>
+  <text x="585" y="116" class="hand" font-size="18.5" text-anchor="middle">2 // окно 180–250 °C</text>
+  <text x="612" y="156" class="hand" font-size="18" text-anchor="middle">пик 215–230 °C</text>
+  <text x="972" y="116" class="hand" font-size="18.5" text-anchor="middle">3 // пиролиз &gt; 280 °C</text>
+
+  <!-- Оси от руки -->
+  <path d="M 150,360 L 150,104" fill="none" stroke="#1E1E1E" stroke-width="1.8" marker-end="url(#ink-arr)"/>
+  <path d="M 150,360 L 1124,360" fill="none" stroke="#1E1E1E" stroke-width="1.8" marker-end="url(#ink-arr)"/>
+  <text x="72" y="236" class="hand" font-size="23" transform="rotate(-90 72 236)" text-anchor="middle">активность смачивания</text>
+
+  <!-- Шкала температур -->
+  <g class="mono" font-size="11.5">
+    <text x="150" y="382" text-anchor="middle">100 °C</text>
+    <text x="342" y="382" text-anchor="middle">150 °C</text>
+    <text x="534" y="382" text-anchor="middle">200 °C</text>
+    <text x="726" y="382" text-anchor="middle">250 °C</text>
+    <text x="918" y="382" text-anchor="middle">300 °C</text>
+    <text x="1110" y="382" text-anchor="middle">350 °C</text>
   </g>
 
-  <!-- Blueprint Outer Border & Framing -->
-  <rect x="24" y="24" width="1152" height="627" class="border-outer"/>
-  <rect x="30" y="30" width="1140" height="615" class="border-inner"/>
+  <!-- Чернильно-синяя кривая активности -->
+  <path d="M 150,348 C 285,336 390,305 462,258 C 525,216 570,174 612,174 C 660,174 715,244 776,304 C 804,332 820,340 834,344 C 910,354 1015,356 1110,357" fill="none" stroke="#1E407A" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="612" y1="176" x2="612" y2="360" stroke="#1E407A" stroke-width="1.1" stroke-dasharray="4 4"/>
+  <circle cx="612" cy="174" r="4.5" fill="#FAF6F0" stroke="#1E407A" stroke-width="2.2"/>
 
-  <!-- Title Header -->
-  <text x="60" y="65" class="label-title">[СХЕМА-64] ТЕРМОФИЗИЧЕСКИЙ ПРОФИЛЬ ПАЙКИ: АКТИВНОЕ ОКНО И ЗОНЫ РИСКА</text>
-  <text x="60" y="85" class="label-desc">Диаграмма технологических температурных режимов (ГОСТ Р / IPC-A-610)</text>
+  <!-- Лёгкая линия-разделитель без коробок -->
+  <line x1="68" y1="398" x2="1132" y2="398" stroke="#CFC5B4" stroke-width="1.2"/>
+  <line x1="412" y1="410" x2="412" y2="584" stroke="#CFC5B4" stroke-width="1.1" stroke-dasharray="4 4"/>
+  <line x1="786" y1="410" x2="786" y2="584" stroke="#CFC5B4" stroke-width="1.1" stroke-dasharray="4 4"/>
 
-  <!-- Zones Background Fill -->
-  <!-- Low Danger Zone (< 180 °C) -->
-  <rect x="100" y="140" width="220" height="380" class="zone-danger-low"/>
-  <line x1="320" y1="140" x2="320" y2="520" class="zone-border-danger"/>
-
-  <!-- Safe Active Window (180 °C - 250 °C) -->
-  <rect x="320" y="140" width="380" height="380" class="zone-safe"/>
-  <!-- Upper limit boundary -->
-  <line x1="700" y1="140" x2="700" y2="520" class="zone-border-safe"/>
-
-  <!-- High Danger / Pyrolysis Zone (> 280 °C) -->
-  <rect x="780" y="140" width="320" height="380" class="zone-danger-high"/>
-  <line x1="780" y1="140" x2="780" y2="520" class="zone-border-danger"/>
-
-  <!-- Grid Axes -->
-  <line x1="100" y1="520" x2="1120" y2="520" class="axis"/>
-  <line x1="100" y1="520" x2="100" y2="110" class="axis"/>
-
-  <!-- Axis Labels -->
-  <text x="1080" y="545" class="axis-label" text-anchor="end">ТЕМПЕРАТУРА (°C)</text>
-  <text x="90" y="100" class="axis-label" text-anchor="middle">АКТИВНОСТЬ ФЛЮСА / РИСК</text>
-
-  <!-- Temperature Ticks & Labels -->
-  <g class="stamp-text-val">
-    <line x1="100" y1="515" x2="100" y2="525" stroke="#0C0C0C"/>
-    <text x="100" y="540" text-anchor="middle">100 °C</text>
-    
-    <line x1="320" y1="515" x2="320" y2="525" stroke="#0C0C0C"/>
-    <text x="320" y="540" text-anchor="middle" font-weight="700">180 °C</text>
-    
-    <line x1="510" y1="515" x2="510" y2="525" stroke="#0C0C0C"/>
-    <text x="510" y="540" text-anchor="middle">215–230 °C</text>
-    
-    <line x1="700" y1="515" x2="700" y2="525" stroke="#0C0C0C"/>
-    <text x="700" y="540" text-anchor="middle" font-weight="700">250 °C</text>
-    
-    <line x1="780" y1="515" x2="780" y2="525" stroke="#0C0C0C"/>
-    <text x="780" y="540" text-anchor="middle" font-weight="700">280 °C</text>
-    
-    <line x1="1020" y1="515" x2="1020" y2="525" stroke="#0C0C0C"/>
-    <text x="1020" y="540" text-anchor="middle">350 °C</text>
+  <!-- УЗЕЛ 1: НЕЛЬЗЯ · БРАК (шарик припоя θ > 90°) -->
+  <text x="72" y="422" class="mono-b" font-size="10.5" fill="#B3261E">НЕЛЬЗЯ · БРАК</text>
+  <text x="396" y="422" class="hand" font-size="18" text-anchor="end">перспектива 10:1</text>
+  <g transform="translate(64, 444) scale(0.92)">
+    <polygon points="10,72 150,72 150,86 10,86" fill="url(#fr4-hatch)" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="10,72 34,58 174,58 150,72" fill="#EFE4D2" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="150,72 174,58 174,72 150,86" fill="#C9B393" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="34,62 50,52 138,52 122,62" fill="#D97706" stroke="#1E1E1E" stroke-width="1.2"/>
+    <polygon points="34,62 122,62 122,67 34,67" fill="#9A4F04" stroke="#1E1E1E" stroke-width="1.1"/>
+    <path d="M 52,58 C 44,44 50,24 78,24 C 106,24 112,44 104,58 Z" fill="#9AA5B1" stroke="#1E1E1E" stroke-width="1.4"/>
+    <path d="M 78,24 C 106,24 112,44 104,58 L 80,58 Z" fill="url(#solder-shade)"/>
+    <path d="M 56,34 Q 64,28 74,31" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <rect x="68" y="-12" width="18" height="44" fill="#E2E8F0" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="86,-12 94,-17 94,27 86,32" fill="#94A3B8" stroke="#1E1E1E" stroke-width="1.2"/>
+    <path d="M 52,56 Q 48,49 54,44" fill="none" stroke="#B3261E" stroke-width="1.5"/>
   </g>
+  <text x="242" y="474" class="hand" font-size="19">шарик, плохое</text>
+  <text x="242" y="495" class="hand" font-size="19">смачивание</text>
+  <text x="242" y="518" class="mono" font-size="10.5">угол θ &gt; 90°</text>
+  <text x="242" y="542" class="hand" font-size="18" fill="#4A4A4A">FR-4 / медь / припой</text>
 
-  <!-- Zone Header Badges -->
-  <rect x="120" y="160" width="180" height="30" fill="#FAF6F0" stroke="#B3261E" stroke-width="1"/>
-  <text x="210" y="180" class="label-badge-danger" text-anchor="middle">ХОЛОДНАЯ ПАЙКА</text>
-
-  <rect x="340" y="160" width="340" height="30" fill="#FAF6F0" stroke="#1A7F4C" stroke-width="1.5"/>
-  <text x="510" y="180" class="label-badge-safe" text-anchor="middle">БЕЗОПАСНОЕ АКТИВНОЕ ОКНО</text>
-
-  <rect x="800" y="160" width="280" height="30" fill="#FAF6F0" stroke="#B3261E" stroke-width="1"/>
-  <text x="940" y="180" class="label-badge-danger" text-anchor="middle">ЗОНА ПИРОЛИЗА И ДЕФЕКТОВ</text>
-
-  <!-- Detailed Descriptions inside Zones -->
-  <text x="210" y="220" class="stamp-text-val" text-anchor="middle">Недостаточная активация</text>
-  <text x="210" y="238" class="stamp-text-val" text-anchor="middle">флюса, остатки кислот,</text>
-  <text x="210" y="256" class="stamp-text-val" text-anchor="middle">непропай и микротрещины</text>
-
-  <text x="510" y="220" class="stamp-text-val" text-anchor="middle" font-weight="600" fill="#1A7F4C">Оптимальный смачивающий слой</text>
-  <text x="510" y="238" class="stamp-text-val" text-anchor="middle">Сниженное поверхностное натяжение,</text>
-  <text x="510" y="256" class="stamp-text-val" text-anchor="middle">формирование интерметаллидов (IMC)</text>
-
-  <text x="940" y="220" class="stamp-text-val" text-anchor="middle">Выгорание флюса, окисление</text>
-  <text x="940" y="238" class="stamp-text-val" text-anchor="middle">меди, отслоение контактных</text>
-  <text x="940" y="256" class="stamp-text-val" text-anchor="middle">площадок (платы)</text>
-
-  <!-- Graphical Curve (Wetting & Efficiency Index) -->
-  <!-- M 100,480 Q 250,470 320,400 T 510,220 T 700,400 Q 750,460 780,490 T 1100,510 -->
-  <path d="M 100,490 Q 200,485 320,430 T 510,240 T 700,430 Q 740,480 780,500 T 1100,515" class="curve"/>
-
-  <!-- Optimal Temperature Peak Marker -->
-  <circle cx="510" cy="240" r="6" fill="#D97706" class="marker-dot"/>
-  <line x1="510" y1="240" x2="510" y2="520" class="optimal-line"/>
-  <text x="510" y="224" class="stamp-text-val" font-weight="700" fill="#D97706" text-anchor="middle">ПИК СМАЧИВАНИЯ (215–230 °C)</text>
-
-  <!-- Handwritten Field Notes -->
-  <text x="130" y="440" class="handwritten">[!] Риск образования</text>
-  <text x="130" y="460" class="handwritten">мостиков и непропая</text>
-
-  <text x="530" y="320" class="handwritten-safe">✓ Идеальное соединение</text>
-  <text x="530" y="340" class="handwritten-safe">(интерметаллид Cu-Sn)</text>
-
-  <text x="810" y="440" class="handwritten">[!] Перегрев текстолита!</text>
-  <text x="810" y="460" class="handwritten">Деструкция связующего</text>
-
-  <!-- OTK Stamp Block (Bottom Right) -->
-  <g transform="translate(860, 560)">
-    <rect x="0" y="0" width="280" height="65" class="stamp-box"/>
-    <line x1="0" y1="20" x2="280" y2="20" stroke="#0C0C0C" stroke-width="1"/>
-    <line x1="140" y1="20" x2="140" y2="65" stroke="#0C0C0C" stroke-width="1"/>
-    <text x="10" y="14" class="stamp-text-title">[ОТК-2026 · ГОСТ Р]</text>
-    <text x="150" y="14" class="stamp-text-val">СТАТУС: УТВЕРЖДЕНО</text>
-    <text x="10" y="35" class="stamp-text-val">КОНТРОЛЬ: IPC-A-610G</text>
-    <text x="150" y="35" class="stamp-text-val">ИНСПЕКТОР: #04</text>
-    <text x="10" y="53" class="stamp-text-val">МАСШТАБ: 1:1 (VECTOR)</text>
-    <text x="150" y="53" class="stamp-text-val">ЛИСТ: 1 / 1</text>
+  <!-- УЗЕЛ 2: ТАК МОЖНО · ОК (галтель θ < 30°) -->
+  <text x="436" y="422" class="mono-b" font-size="10.5" fill="#1A7F4C">ТАК МОЖНО · ОК</text>
+  <text x="770" y="422" class="hand" font-size="18" text-anchor="end">перспектива 10:1</text>
+  <g transform="translate(426, 444) scale(0.92)">
+    <polygon points="10,72 150,72 150,86 10,86" fill="url(#fr4-hatch)" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="10,72 34,58 174,58 150,72" fill="#EFE4D2" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="150,72 174,58 174,72 150,86" fill="#C9B393" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="30,62 46,52 142,52 126,62" fill="#D97706" stroke="#1E1E1E" stroke-width="1.2"/>
+    <polygon points="30,62 126,62 126,67 30,67" fill="#9A4F04" stroke="#1E1E1E" stroke-width="1.1"/>
+    <path d="M 38,59 C 56,56 66,44 68,24 H 88 C 90,44 100,56 118,59 Z" fill="#CBD5E1" stroke="#1E1E1E" stroke-width="1.4"/>
+    <path d="M 88,24 C 90,44 100,56 118,59 H 82 Z" fill="url(#solder-shade)"/>
+    <path d="M 50,55 Q 64,46 68,31" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <rect x="68" y="-12" width="18" height="44" fill="#E2E8F0" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="86,-12 94,-17 94,27 86,32" fill="#94A3B8" stroke="#1E1E1E" stroke-width="1.2"/>
+    <path d="M 38,59 L 52,51" stroke="#1A7F4C" stroke-width="1.4"/>
   </g>
+  <text x="606" y="474" class="hand" font-size="19">плавная галтель</text>
+  <text x="606" y="495" class="hand" font-size="19">и мениск</text>
+  <text x="606" y="518" class="mono" font-size="10.5">угол θ &lt; 30°</text>
+  <text x="606" y="542" class="hand" font-size="18" fill="#4A4A4A">FR-4 / медь / припой</text>
 
+  <!-- УЗЕЛ 3: НЕЛЬЗЯ · БРАК (перегрев > 280 °C) -->
+  <text x="808" y="422" class="mono-b" font-size="10.5" fill="#B3261E">НЕЛЬЗЯ · БРАК</text>
+  <text x="1132" y="422" class="hand" font-size="18" text-anchor="end">перспектива 10:1</text>
+  <g transform="translate(800, 444) scale(0.92)">
+    <polygon points="10,72 150,72 150,86 10,86" fill="url(#fr4-hatch)" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="10,72 34,58 174,58 150,72" fill="#EFE4D2" stroke="#1E1E1E" stroke-width="1.3"/>
+    <polygon points="150,72 174,58 174,72 150,86" fill="#C9B393" stroke="#1E1E1E" stroke-width="1.3"/>
+    <path d="M 24,79 Q 60,74 96,80 Q 124,76 142,80" fill="none" stroke="#B3261E" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <path d="M 38,61 H 104 L 136,42 L 146,46 L 112,65 H 38 Z" fill="#D97706" stroke="#1E1E1E" stroke-width="1.3"/>
+    <path d="M 48,60 C 56,48 86,46 102,58 Z" fill="#374151" stroke="#1E1E1E" stroke-width="1.2"/>
+    <path d="M 74,44 Q 70,34 76,26" fill="none" stroke="#B3261E" stroke-width="1.2" stroke-dasharray="2 2"/>
+  </g>
+  <text x="980" y="474" class="hand" font-size="19">нагар и</text>
+  <text x="980" y="495" class="hand" font-size="19">расслоение</text>
+  <text x="980" y="518" class="mono" font-size="10.5">отрыв медного пада</text>
+  <text x="980" y="542" class="hand" font-size="18" fill="#B3261E">перегрев &gt; 280 °C</text>
+
+  <!-- Лёгкая нижняя строка-штамп -->
+  <line x1="68" y1="596" x2="1132" y2="596" stroke="#4A4A4A" stroke-width="1.2"/>
+  <line x1="330" y1="606" x2="330" y2="636" stroke="#CFC5B4" stroke-width="1"/>
+  <line x1="870" y1="606" x2="870" y2="636" stroke="#CFC5B4" stroke-width="1"/>
+  <text x="199" y="625" class="mono" font-size="11.5" text-anchor="middle">[ОТК-2026 · ГОСТ Р]</text>
+  <text x="600" y="626" class="hand" font-size="19.5" text-anchor="middle">термоокно активности канифоли и профиль спая</text>
+  <text x="1001" y="625" class="mono" font-size="11.5" text-anchor="middle">ДОКУМЕНТ: ART-64-FIG-1</text>
 </svg>

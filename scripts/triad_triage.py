@@ -24,12 +24,11 @@ ROUTER_ENDPOINTS = [
     os.getenv("DUO_OMNI_URL", "").strip().rstrip("/"),
     "http://192.168.31.161:8000",
     "http://192.168.31.48:8000",
-    "http://127.0.0.1:8000",
 ]
 
 NODES = [
     ("Node-1 Mi10T (9B)", "http://192.168.31.161:8080/completion"),
-    ("Node-2 NordN10 (8B)", "http://192.168.31.57:8081/completion"),
+    ("Node-2 RedmiNote4 (Hub)", "http://192.168.31.48:8000/api/query"),
 ]
 
 

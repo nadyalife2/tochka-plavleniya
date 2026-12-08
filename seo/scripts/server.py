@@ -25,7 +25,7 @@ import urllib.request
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -338,7 +338,7 @@ def voice_generate(model: str, system_prompt: str, user_prompt: str,
 
 def _duo_omni_hosts() -> list[str]:
     env_url = (os.getenv("DUO_OMNI_URL") or os.getenv("TRIAD_OMNI_URL") or "").strip().rstrip("/")
-    hosts = [h for h in (env_url, "http://192.168.31.161:8000", "http://127.0.0.1:8000", "http://192.168.31.48:8000") if h]
+    hosts = [h for h in (env_url, "http://192.168.31.161:8000", "http://192.168.31.48:8000") if h]
     return list(dict.fromkeys(hosts))
 
 
@@ -380,7 +380,10 @@ def check_cluster_telemetry() -> dict:
                         if n2_url and n2_url.rstrip("/") != host.rstrip("/"):
                             try:
                                 with urllib.request.urlopen(f"{n2_url}/api/cluster/status", timeout=2.0) as r2:
-                                    n2["reachable"] = (r2.status == 200)
+                                    is_n2_ok = (r2.status == 200)
+                                    n2["reachable"] = is_n2_ok
+                                    n2["ok"] = is_n2_ok
+                                    n2["status"] = "ONLINE" if is_n2_ok else "OFFLINE"
                                     r2_data = json.loads(r2.read().decode("utf-8"))
                                     r2_bat = r2_data.get("battery") if isinstance(r2_data, dict) else None
                                     if isinstance(r2_bat, dict):
@@ -403,7 +406,17 @@ def check_cluster_telemetry() -> dict:
                                 n2["power_mode"] = n2["battery"]
                                 if top_bat.get("temp"):
                                     n2["temp"] = top_bat["temp"]
-                    triad_data = {"status": "online", "host": host, "details": raw}
+                    nodes_list = []
+                    if isinstance(nodes, dict):
+                        for nk, nv in nodes.items():
+                            if isinstance(nv, dict):
+                                nodes_list.append({
+                                    "name": nv.get("name") or nk,
+                                    "state": "online" if nv.get("ok") or nv.get("reachable") else "offline",
+                                    "ip": nv.get("ip", ""),
+                                    "port": nv.get("port", 8000),
+                                })
+                    triad_data = {"status": "online", "host": host, "details": raw, "nodes": nodes_list}
                     break
         except Exception:
             continue
@@ -496,6 +509,8 @@ def resolve_route_alive(route_str: str, nodes_status: dict | None = None) -> boo
         return False
     if nodes_status is None:
         nodes_status = {}
+    if "duo_gateway" in route_str:
+        return bool(nodes_status.get("duo_gateway", {}).get("alive", False) or nodes_status.get("node1_brain", {}).get("alive", False))
     if "node3" in route_str or "local_cluster" in route_str:
         return bool(nodes_status.get("node3_gateway", {}).get("alive", False))
     if route_str.startswith("local_"):
@@ -559,7 +574,7 @@ def check_all_agents_health(simulation_offline: list = None) -> dict:
             "primary": primary,
             "fallback_1": fallback_1,
             "primary_alive": is_primary_alive,
-            "failover_available": is_fb1_alive or is_fb2_alive
+            "failover_available": is_fb1_alive or is_fb2_alive or is_fb3_alive
         }
 
     return {
@@ -1553,6 +1568,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(content)
                 return
 
+        if path.startswith("/public/images/"):
+            rel = path.lstrip("/")
+            base_pub = (ROOT / "public" / "images").resolve()
+            target = (ROOT / rel).resolve()
+            if str(target).startswith(str(base_pub)) and target.is_file():
+                ext = target.suffix.lower()
+                ctype = {
+                    ".svg": "image/svg+xml; charset=utf-8",
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".png": "image/png",
+                    ".webp": "image/webp",
+                }.get(ext, "application/octet-stream")
+                data = target.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Access-Control-Allow-Origin", self._allowed_origin())
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            self.send_json({"status": "error", "message": "Файл не найден"}, 404)
+            return
+
         if path == "/api/dataset/download":
             ds_path = ROOT / "scratch" / "lora_training_dataset.jsonl"
             if not ds_path.exists():
@@ -1655,8 +1695,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/duo/chats/messages":
+            query = parse_qs(url.query)
             sid = (query.get("session_id", ["default"])[0] or "default").strip()
-            ep = f"/api/chats/messages?session_id={urllib.parse.quote(sid)}"
+            ep = f"/api/chats/messages?session_id={quote(sid)}"
             code, data = _proxy_duo_omni("GET", ep, timeout=4.0)
             self.send_json(data, code)
             return
@@ -2571,11 +2612,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             max_tokens=6000,
                         )
                     except Exception as e_oxion:
-                        answer, used, review_json = run_offline_reviewer(
-                            text=text, title=row["title"] if row else "", target_id=target_id,
-                            is_critical=critical, agent=agent
-                        )
-                        extra_response["review"] = review_json
+                        try:
+                            from writer_practico import call_triad_omni
+                            triad_ans = call_triad_omni(
+                                f"Проведи краткий инженерный {label} статьи #{target_id} «{row['title']}» по ГОСТ/IPC и голосу Practico:\n\n{text[:3500]}",
+                                system_prompt,
+                                min_chars=80,
+                                timeout=45.0,
+                            )
+                            if triad_ans:
+                                answer = triad_ans
+                                used = "duo-omni:qwen3.5-9b (local OTK fallback)"
+                        except Exception:
+                            pass
+                        if not answer:
+                            answer, used, review_json = run_offline_reviewer(
+                                text=text, title=row["title"] if row else "", target_id=target_id,
+                                is_critical=critical, agent=agent
+                            )
+                            extra_response["review"] = review_json
 
                     verdict = "done"
                     low_ans = answer.lower()
@@ -2698,8 +2753,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         length = int(self.headers.get("Content-Length", 0))
-        if length > 5 * 1024 * 1024:
-            self.send_json({"status": "error", "message": "Payload too large (max 5MB)"}, 413)
+        max_bytes = 25 * 1024 * 1024 if path == "/api/illustrations/upload" else 10 * 1024 * 1024
+        if length > max_bytes:
+            self.send_json({"status": "error", "message": f"Файл слишком большой (макс. {max_bytes // (1024 * 1024)} МБ)"}, 413)
             return
 
         body = self.rfile.read(length).decode("utf-8", "replace") if length > 0 else "{}"
@@ -2889,7 +2945,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         with get_connection() as conn:
                             r = conn.execute("SELECT content_markdown FROM topics WHERE id = ?", (tid,)).fetchone()
                             text = (r["content_markdown"] if r else "") or ""
-                    author_label = res.get("model_used") or f"Агент 02 ({voice} · {provider})"
+                    author_label = res.get("model") or res.get("model_used") or f"Агент 02 ({voice} · {provider})"
                 except Exception as ex:
                     self.send_json({
                         "status": "error",
@@ -3001,7 +3057,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "error": f"Ошибка: {type(ex).__name__}: {str(ex)[:120]}",
                     }
 
-            with ThreadPoolExecutor(max_workers=len(requested_voices)) as executor:
+            # Для локального Duo-Omni выполняем последовательно (max_workers=1), чтобы не вызывать preempt/BUSY_SHEDDING на Mi 10T
+            pool_workers = 1 if provider in ("triad", "auto") else len(requested_voices)
+            with ThreadPoolExecutor(max_workers=pool_workers) as executor:
                 variants = list(executor.map(_generate_one_voice, requested_voices))
 
             self.send_json({
@@ -3121,7 +3179,49 @@ class DashboardHandler(BaseHTTPRequestHandler):
             else:
                 rag["agent_verdict"] = "Детерминированная RAG-сверка (seo/data/standards/) без риска галлюцинаций 3B-модели."
 
-            self.send_json({"status": "ok", "rag": rag})
+            visual_qa = None
+            try:
+                from visual_qa import verify_article_images
+                visual_qa = verify_article_images(
+                    article_text,
+                    title=(payload.get("title") or "").strip(),
+                    use_duo_omni=True,
+                )
+            except Exception as ex_vqa:
+                visual_qa = {"status": "error", "issues": [str(ex_vqa)[:120]], "warnings": [], "items": []}
+
+            self.send_json({"status": "ok", "rag": rag, "visual_qa": visual_qa})
+            return
+
+        # 1.8.2b. Добавление недостающего стандарта в seo/data/standards/standards_registry.json
+        if path == "/api/standards/add":
+            code = (payload.get("code") or "").strip()
+            std_title = (payload.get("title") or "").strip()
+            version = (payload.get("version") or "").strip()
+            scope = (payload.get("scope") or "").strip()
+            if not code:
+                self.send_json({"status": "error", "message": "Укажите код стандарта (например: IPC-A-610)"}, 400)
+                return
+            try:
+                from standards_rag import add_standard_to_registry
+                if not std_title and bool(payload.get("auto_fill", True)):
+                    try:
+                        from writer_practico import call_triad_omni
+                        hint = call_triad_omni(
+                            f"Назови кратко в 1 строку официальное название и статус стандарта «{code}» в пайке/электронике.",
+                            "Ты инженер-стандартизатор. Отвечай 1 короткой строкой без воды.",
+                            min_chars=8,
+                            timeout=10.0,
+                            fast_qa=True,
+                        )
+                        if hint:
+                            std_title = hint.splitlines()[0].strip()[:140]
+                    except Exception:
+                        pass
+                saved = add_standard_to_registry(code=code, title=std_title, version=version, scope=scope)
+                self.send_json({"status": "ok", "standard": saved})
+            except Exception as ex_std:
+                self.send_json({"status": "error", "message": str(ex_std)[:140]}, 400)
             return
 
         # 1.8.2c. Проверка голоса, ритмики (Burstiness) и Anti-Slop выбранным агентом
@@ -3800,34 +3900,44 @@ export const ArticleVideo: React.FC = () => (
             if "канифол" in combined:
                 hero_subject = "янтарная сосновая канифоль высшего сорта (ГОСТ 19113-84) рядом с медной платой"
                 hero_prompt = (
-                    "Authentic documentary macro photography: raw translucent golden-amber pine rosin chunks "
-                    "next to a clean FR-4 copper clad board, warm natural ring light, graphite tools in background, "
-                    "laboratory workbench mat, #FAF6F0 warm paper background, zero neon, zero purple glow, crisp depth of field."
+                    "Documentary macro photography (16:9, 1376x768) inside an authentic electronics engineering lab workbench. "
+                    "Foreground: raw translucent golden-amber pine rosin chunks (ГОСТ 19113-84) with natural fractured glass-like facets, "
+                    "beside a small amber glass bottle of 99% isopropyl alcohol, a clean copper-clad FR-4 PCB test coupon with bright brushed copper, "
+                    "a coil of Sn61Pb39 (ПОС-61) solder wire, and a bevel soldering iron tip resting on a brass sponge holder. "
+                    "Lighting: soft natural overhead daylight diffused from a workbench lamp, crisp specular highlights on copper and rosin, "
+                    "warm #FAF6F0 paper mat / birch wood background. Shot on 50mm f/2.8 macro lens, realistic grain, true-to-life colors. "
+                    "Zero neon, zero purple/cyberpunk glow, zero HUD overlays, zero synthetic watermarks or distorted text."
                 )
             elif "припой" in combined or "пос-" in combined or "бессвинц" in combined:
                 hero_subject = "пруток или катушка припоя ПОС-61 (ГОСТ 21931-76) рядом с жалом паяльника"
                 hero_prompt = (
-                    "Authentic documentary macro photography: spool of Sn61Pb39 solder wire with clean shiny cross-section "
-                    "next to a bevel soldering tip at workbench, graphite tools, #FAF6F0 paper mat, warm directional ring light, "
-                    "true-to-life reflections, zero neon, zero synthetic glow."
+                    "Documentary macro photography (16:9, 1376x768) on an authentic electronics workbench. "
+                    "Foreground: spool and fresh-cut cross-section of Sn61Pb39 (ПОС-61) solder wire next to a clean tinned 900M bevel soldering iron tip "
+                    "forming a mirror-bright concave solder fillet on a copper FR-4 pad. Natural graphite tweezers and flux jar softly blurred in background. "
+                    "Warm #FAF6F0 technical mat surface, soft directional daylight, 50mm f/2.8 macro, true-to-life metallic reflections. "
+                    "Zero neon, zero purple glow, zero sci-fi HUD, zero watermarks."
                 )
             elif "паяльник" in combined or "станци" in combined or "жало" in combined:
                 hero_subject = "жало паяльника с зеркально залуженным смачиваемым пояском"
                 hero_prompt = (
-                    "Authentic documentary macro photography: pristine 900M bevel soldering iron tip with a mirror-bright "
-                    "wetted solder fillet, clean ceramic heater collar, copper clad board on workbench, #FAF6F0 mat, zero neon."
+                    "Documentary macro photography (16:9, 1376x768) on an authentic electronics workbench: "
+                    "pristine 900M bevel soldering iron tip with a mirror-bright wetted solder band, clean ceramic heater collar, "
+                    "brass tip-cleaning shavings and FR-4 copper test board on a warm #FAF6F0 paper mat. "
+                    "Soft natural workbench daylight, 50mm f/2.8 macro lens, crisp metal texture. Zero neon, zero purple glow, zero synthetic overlays."
                 )
             elif "qfn" in combined or "bga" in combined or "smd" in combined:
                 hero_subject = "SMD микросхема на печатной плате с вогнутыми галтелями припоя"
                 hero_prompt = (
-                    "Authentic documentary macro photography: QFN chip mounted on high-density FR-4 PCB with perfectly formed "
-                    "concave solder fillets per IPC-A-610 Class 3, clean matte solder mask, zero neon."
+                    "Documentary macro photography (16:9, 1376x768) of a QFN/SMD IC mounted on a matte green/amber FR-4 PCB "
+                    "with clean concave solder fillets per IPC-A-610 Class 3, fine-pitch copper pads, and stainless steel tweezers nearby. "
+                    "Warm directional ring light, 65mm macro lens, sharp focal plane on solder joints, #FAF6F0 mat background. Zero neon, zero glow."
                 )
             else:
                 hero_subject = f"макро-композиция рабочего верстака по теме «{title}»"
                 hero_prompt = (
-                    f"Authentic documentary macro photography: electronics workbench scene focusing on {title}, "
-                    "clean FR-4 board, graphite tools, warm natural ring lighting, #FAF6F0 paper-like background mat, zero neon, zero fantasy glow."
+                    f"Documentary macro photography (16:9, 1376x768) on an authentic electronics workbench illustrating: {title}. "
+                    "Clean copper FR-4 board, precision tweezers, solder wire, warm directional daylight, #FAF6F0 paper mat background, "
+                    "50mm f/2.8 macro lens, true-to-life metallic reflections. Zero neon, zero purple glow, zero sci-fi HUD."
                 )
 
             images.append({
@@ -3847,10 +3957,16 @@ export const ArticleVideo: React.FC = () => (
             has_temps = any(x in text_low for x in ["°c", "градус", "180", "250", "300", "350", "температур", "нагрев"])
             if has_temps:
                 svg_temp_prompt = (
-                    f"Векторный чертёж SVG в эстетике /DESIGN.md: горизонтальная температурная линейка 0–400 °C "
-                    f"для темы «{title}». Подсветить активное окно 180–250 °C (зеленый #1A7F4C / янтарный #D97706), "
-                    f"порог деградации/пиролиза >280 °C (красный #B3261E), температуру жала 320–350 °C. "
-                    f"Чистая сетка, технический шрифт JetBrains Mono, рукописные заметки Caveat, палитра #FAF6F0 / #111111."
+                    f"Нарисуй живой инженерный скетч (1200x675, 16:9) на листе блокнота лаборатории электроники по теме «{title}» — "
+                    f"НЕ стерильный вектор и НЕ нейросетевые карточки-коробки.\n"
+                    f"Стиль: контуры от руки, карандашная штриховка, тёплая бумага блокнота #FAF6F0 с неяркой сеткой, "
+                    f"рукописные подписи (Caveat) + моноширинные цифры (JetBrains Mono).\n"
+                    f"1) Сверху справа под лёгким наклоном — стикер со скотчем: «ЖАЛО ПОС-61: 260–300 °C / в точке спая: 180–250 °C».\n"
+                    f"2) По центру — график активности смачивания (ось Y: «активность смачивания», ось X: 100..350 °C с шагом 50 °C): "
+                    f"три мягкие зоны «1 // недогрев < 180 °C», «2 // окно 180–250 °C», «3 // пиролиз > 280 °C» и чернильно-синяя кривая с пиком 215–230 °C без наложения текста на кривую.\n"
+                    f"3) Снизу — три объёмные цветные зарисовки в перспективе 10:1 (плотный бежево-охристый FR-4, медь с бликом, металл вывода, серо-стальной припой): "
+                    f"«НЕЛЬЗЯ · БРАК» (шарик θ > 90°), «ТАК МОЖНО · ОК» (вогнутый мениск θ < 30°), «НЕЛЬЗЯ · БРАК» (перегрев > 280 °C: нагар, трещина в FR-4 и отрыв медного пада).\n"
+                    f"4) Нижний штамп: «[ОТК-2026 · ГОСТ Р] | термоокно активности и профиль спая | ДОКУМЕНТ: ART-{tid}-FIG-2»."
                 )
                 images.append({
                     "index": len(images) + 1,
@@ -3869,10 +3985,12 @@ export const ArticleVideo: React.FC = () => (
             has_defects = any(x in text_low for x in ["брак", "дефект", "ошибк", "непропай", "мостик", "холодная", "мениск", "галтел", "смачива", "перегрев", "норма", "ipc"])
             if has_defects and len(images) < rec_count + 1:
                 svg_defect_prompt = (
-                    f"Инженерный чертёж SVG (БРАК vs НОРМА): двухколоночное сравнение разреза паяного соединения. "
-                    f"Слева: Дефект (непропай, угол смачивания >90°, шарик припоя без галтели, красный акцент #B3261E, штамп «БРАК»). "
-                    f"Справа: Норма по IPC-A-610 (вогнутый мениск, угол смачивания <30°, зелёный акцент #1A7F4C, штамп «НОРМА»). "
-                    f"Выноски с размерами, шрифты JetBrains Mono и Caveat, фон #FAF6F0."
+                    f"Нарисуй живой инженерный скетч (1200x675, 16:9) на тёплой бумаге блокнота #FAF6F0 с карандашной сеткой по теме «{title}». "
+                    f"Без рамок-коробок и ИИ-градиентов: живой контур лайнером, плотная штриховка и объёмные 3D-разрезы в перспективе 10:1 "
+                    f"(бежево-охристый FR-4, медная дорожка с бликом, металлический вывод, серо-стальной припой).\n"
+                    f"Слева: «НЕЛЬЗЯ · БРАК» — непропай, выпуклый шарик припоя, угол смачивания θ > 90°, красная пометка #B3261E.\n"
+                    f"Справа: «ТАК МОЖНО · ОК» — правильная вогнутая галтель по IPC-A-610, угол θ < 30°, зелёная пометка #1A7F4C.\n"
+                    f"Сверху справа стикер со скотчем: «Критерий ОТК: вогнутый мениск θ < 30°». Снизу штамп: «[ОТК-2026 · IPC-A-610] | ДОКУМЕНТ: ART-{tid}-FIG-3»."
                 )
                 images.append({
                     "index": len(images) + 1,
@@ -3891,9 +4009,12 @@ export const ArticleVideo: React.FC = () => (
             has_chem = any(x in text_low for x in ["абиетинов", "кислот", "оксид", "cuo", "cu2o", "спирт", "раствор", "смыв", "флюс", "реакц"])
             if has_chem and len(images) < rec_count + 1:
                 svg_chem_prompt = (
-                    f"Векторная схема механизма очистки оксидной пленки: медная поверхность Cu + пленка CuO + капля флюса. "
-                    f"Молекулярная реакция C19H29COOH + CuO -> соль меди + H2O. Очищенная блестящая медь, готовая к смачиванию. "
-                    f"Шрифты JetBrains Mono, чистые векторные стрелки, цвета #0F4C81 и #D97706 на фоне #FAF6F0."
+                    f"Нарисуй живой инженерный скетч (1200x675, 16:9) на тёплой бумаге блокнота #FAF6F0 с карандашной сеткой: "
+                    f"приготовление и химизм спиртоканифольного флюса по теме «{title}». Без коробок и пластиковых теней, "
+                    f"свободный контур от руки, карандашная штриховка, шрифты Caveat и JetBrains Mono.\n"
+                    f"Слева: стеклянная банка с крышкой «20–30% канифоли (2–3 г) + 99% ИПС (7–8 г)», перечёркнутое пламя «ОГНЕОПАСНО: вспышка +12 °C!». "
+                    f"Справа: схема очистки меди при нагреве 180–250 °C — плёнка CuO + капля флюса -> реакция «CuO + 2 C19H29COOH -> (C19H29COO)2Cu + H2O» -> чистая блестящая медь.\n"
+                    f"Сверху справа стикер со скотчем: «ГОСТ 19113-84 · Без кислот и нашатыря». Снизу штамп: «[ОТК-2026 · ГОСТ 19113-84] | ДОКУМЕНТ: ART-{tid}-FIG-4»."
                 )
                 images.append({
                     "index": len(images) + 1,
@@ -3948,14 +4069,9 @@ export const ArticleVideo: React.FC = () => (
                     height = 675 if i == 0 else 600
                     aspect = "16:9" if i == 0 else "4:3"
                     file_ext = "jpg"
-                    local_agent = "gen_image.py (Imagen 3)"
-                    external_studio = "Midjourney v6.1 / FLUX.1 Pro / Imagen 3"
-                    external_prompt = (
-                        f"/imagine prompt: Authentic documentary macro photography inside a clean electronics engineering workshop: "
-                        f"{img.get('prompt')}, 50mm f/2.8 macro lens, soft overhead ring light, #FAF6F0 warm paper workbench, "
-                        f"sharp focal plane, true-to-life reflections --ar {aspect} --style raw --v 6.1 "
-                        f"--no neon, purple glow, cyberpunk, futuristic hud, 3d cartoon, text watermark"
-                    )
+                    local_agent = "gen_image_omni.py (Nano Banana 2 / Imagen 3)"
+                    external_studio = "Nano Banana 2 / Gemini 3.1 Flash Image / FLUX.1 Pro"
+                    external_prompt = img.get("prompt") or ""
                 elif img_format == "svg_blueprint":
                     if "defect" in img_id:
                         pattern = "comparison"
@@ -3969,13 +4085,9 @@ export const ArticleVideo: React.FC = () => (
                     height = 675
                     aspect = "16:9"
                     file_ext = "svg"
-                    local_agent = "solder_illustrator (SVG Blueprint)"
-                    external_studio = "Recraft V3 (Vector Blueprint) / SVG Generator"
-                    external_prompt = (
-                        f"Clean technical engineering blueprint vector diagram in style of /DESIGN.md: {img.get('prompt')}, "
-                        f"palette #FAF6F0 paper background, #0C0C0C ink, #D97706 amber accents, JetBrains Mono font, "
-                        f"isometric or orthogonal schematic, SVG clean lines, zero neon, zero gradient clutter."
-                    )
+                    local_agent = "Nano Banana 2 / solder_illustrator"
+                    external_studio = "Nano Banana 2 / Gemini 3.1 Flash Image / SVG Blueprint"
+                    external_prompt = img.get("prompt") or ""
                 else: # 3d_pcb
                     pattern = "full"
                     pattern_label = "🧊 3D-сцена печатной платы (Remotion Three.js 16:9)"
@@ -3990,6 +4102,17 @@ export const ArticleVideo: React.FC = () => (
 
                 filename_slug = f"{img_id}.{file_ext}"
                 file_url = f"/public/images/articles/{tid}/{filename_slug}"
+                exists_on_disk = False
+                existing_bytes = 0
+                art_dir = ROOT / "public" / "images" / "articles" / str(tid)
+                for _cand_ext in ("png", "jpg", "jpeg", "webp", "svg"):
+                    _cand_path = art_dir / f"{img_id}.{_cand_ext}"
+                    if _cand_path.is_file() and _cand_path.stat().st_size > 200:
+                        filename_slug = _cand_path.name
+                        file_url = f"/public/images/articles/{tid}/{filename_slug}"
+                        exists_on_disk = True
+                        existing_bytes = _cand_path.stat().st_size
+                        break
 
                 img["layout_pattern"] = pattern
                 img["layout_pattern_label"] = pattern_label
@@ -3997,6 +4120,8 @@ export const ArticleVideo: React.FC = () => (
                 img["dimensions"] = {"width": width, "height": height, "aspect": aspect}
                 img["filename_slug"] = filename_slug
                 img["file_url"] = file_url
+                img["exists_on_disk"] = exists_on_disk
+                img["existing_bytes"] = existing_bytes
 
                 # SEO-пакет
                 schema_dict = {
@@ -4019,10 +4144,11 @@ export const ArticleVideo: React.FC = () => (
 
                 # Два пути получения: сторонний помощник vs наш Claude-агент батником
                 sketch_rules = (
-                    "Стиль /DESIGN.md: «Инженерный блокнот лаборатории электроники», живой скетч-чертёж на тёплой миллиметровке #FAF6F0 "
-                    "с точечной/миллиметровой сеткой, контур #0C0C0C, синий #0F4C81, янтарь #D97706/#FFC700, норма #1A7F4C, брак #B3261E; "
-                    "шрифты IBM Plex Sans, JetBrains Mono (ГОСТ/IPC, °C с пробелом), рукописные заметки Caveat со скетч-стрелками и штамп [ОТК-2026]; "
-                    "живые скетч-силуэты и разрезы (не сухие прямоугольники), viewBox 1200x675 (16:9); строго без неона, фиолетовых градиентов, глассморфизма и эмодзи."
+                    "Стиль /DESIGN.md: «Очеловеченный скетч на бумаге блокнота лаборатории электроники» (#FAF6F0, лёгкая карандашная сетка). "
+                    "Строго БЕЗ коробок-рамок вокруг блоков и БЕЗ тяжёлых теней/пластиковых градиентов! "
+                    "Объём через плотные непустотелые формы в перспективе (заливка + теневая грань + светлый блик + штриховка), контуры от руки, "
+                    "цвета: тушь #0C0C0C, чернильный синий #0F4C81, медь/янтарь #D97706/#FFC700, норма #1A7F4C, брак #B3261E; "
+                    "шрифты JetBrains Mono (tabular-nums) + Caveat (рукописные заметки), наклонный стикер со скотчем сверху справа и лёгкая строка-штамп [ОТК-2026 · ГОСТ Р] снизу, viewBox 1200x675."
                 )
                 claude_bat_cmd = (
                     f'"D:\\claude code\\tchp-images.bat" "Для статьи #{tid} создай {file_url} ({aspect}, паттерн {pattern}): '
@@ -4083,6 +4209,209 @@ export const ArticleVideo: React.FC = () => (
                 "reasons": reasons,
                 "images": images,
             })
+            return
+
+        # 1.8.4b2. Генерация SVG-чертежа (/DESIGN.md) или макро-фото прямо из интерфейса через OmniRoute
+        if path == "/api/illustrations/generate":
+            file_url = (payload.get("file_url") or "").strip()
+            purpose = (payload.get("technical_purpose") or payload.get("prompt") or "").strip()
+            pattern = (payload.get("pattern") or "blueprint").strip()
+            title = (payload.get("title") or "").strip()
+            chosen_model = (payload.get("model") or "").strip()
+            if not file_url.startswith("/public/images/articles/") or ".." in file_url:
+                self.send_json({"status": "error", "message": "Недопустимый путь file_url"}, 400)
+                return
+            if not purpose:
+                self.send_json({"status": "error", "message": "Не указано техническое задание"}, 400)
+                return
+
+            base_pub = (ROOT / "public" / "images" / "articles").resolve()
+            out_path = (ROOT / file_url.lstrip("/")).resolve()
+            if not str(out_path).startswith(str(base_pub)):
+                self.send_json({"status": "error", "message": "Путь вне разрешённой директории"}, 403)
+                return
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+
+            is_image_model = any(k in chosen_model.lower() for k in ("image", "banana", "flux", "imagen", "recraft", "ideogram"))
+
+            if out_path.suffix.lower() == ".svg" and not is_image_model:
+                from writer_practico import call_omniroute
+                sys_svg = (
+                    "Ты — инженер-иллюстратор портала «Точка Плавления» (/DESIGN.md). "
+                    "Сгенерируй ТОЛЬКО чистый валидный SVG-код (<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 675\" width=\"100%\" height=\"auto\">...</svg>) без Markdown.\n"
+                    "Эталонный стиль — «Очеловеченный скетч на бумаге блокнота» (НЕ стерильный вектор и НЕ нейросетевые коробки):\n"
+                    "1) Фон #FAF6F0 с ненавязчивой карандашной сеткой (#EDE6DA). Без тяжёлых рамок-коробок и без hard-shadow.\n"
+                    "2) Объём через плотные непустотелые формы в перспективе (у каждого элемента своя заливка, тёмная теневая грань, светлый блик и карандашная штриховка).\n"
+                    "3) Цвета: тушь #0C0C0C, чернильный синий #0F4C81, медь/янтарь #D97706/#FFC700, норма #1A7F4C, брак #B3261E.\n"
+                    "4) Шрифты (@import JetBrains Mono + Caveat): рукописные заметки, наклонный стикер со скотчем сверху справа и лёгкая строка-штамп [ОТК-2026 · ГОСТ Р] снизу. Все тексты без наложений."
+                )
+                usr_svg = (
+                    f"Статья: «{title}».\n"
+                    f"Паттерн: {pattern}.\n"
+                    f"Техническая задача: {purpose}.\n"
+                    "Верни только готовый SVG 1200x675 на русском языке."
+                )
+                raw_svg = None
+                cands = [
+                    "gemini/gemini-3-flash-preview",
+                    "gemini/gemini-4-argon",
+                    "gemini/gemini-3.1-pro-preview",
+                    "antigravity/gemini-3-flash",
+                    "auto/gemini",
+                ]
+                if chosen_model and chosen_model not in cands:
+                    cands.insert(0, chosen_model)
+                elif chosen_model in cands:
+                    cands.remove(chosen_model)
+                    cands.insert(0, chosen_model)
+                used_m = cands[0]
+                for cand in cands:
+                    try:
+                        raw_svg = call_omniroute(usr_svg, sys_svg, model=cand)
+                        if raw_svg and "<svg" in raw_svg and "</svg>" in raw_svg:
+                            used_m = cand
+                            break
+                    except Exception:
+                        raw_svg = None
+                if not raw_svg or "<svg" not in raw_svg:
+                    self.send_json({"status": "error", "message": "OmniRoute (Gemini) не вернул валидный SVG"}, 502)
+                    return
+                m_svg = re.search(r"<svg[\s\S]*?</svg>", raw_svg, flags=re.IGNORECASE)
+                if not m_svg:
+                    self.send_json({"status": "error", "message": "Не найден блок <svg>...</svg> в ответе модели"}, 502)
+                    return
+                svg_code = m_svg.group(0).strip()
+                out_path.write_text(svg_code, encoding="utf-8")
+                self.send_json({
+                    "status": "ok",
+                    "file_url": file_url,
+                    "bytes": len(svg_code.encode("utf-8")),
+                    "model": used_m,
+                })
+                return
+
+            # Если выбрана image-модель (напр. Nano Banana 2), а в плане стоял .svg — сохраняем .jpg с тем же именем
+            if out_path.suffix.lower() == ".svg" and is_image_model:
+                out_path = out_path.with_suffix(".jpg")
+                file_url = str(Path(file_url).with_suffix(".jpg")).replace("\\", "/")
+
+            # Растровое фото (Macro Photo / Nano Banana Sketch) через OmniRoute
+            try:
+                sys.path.insert(0, str(ROOT / "scripts"))
+                from gen_image_omni import DESIGN_STYLE_SUFFIX, request_image
+                if pattern in ("blueprint", "comparison", "sketch"):
+                    sketch_suffix = (
+                        ", hand-drawn engineering notebook sketch on open cream #FAF6F0 millimeter paper, "
+                        "black fountain-pen ink outlines, real graphite pencil cross-hatching, subtle colored-pencil fills, "
+                        "tilted cream sticky note with masking tape, zero UI box-cards, zero plastic gradients, zero neon."
+                    )
+                    full_prompt = purpose + sketch_suffix
+                else:
+                    full_prompt = purpose + DESIGN_STYLE_SUFFIX
+                img_cands = [
+                    "gemini/gemini-3.1-flash-image",
+                    "gemini/gemini-3.1-flash-image-preview",
+                    "gemini/gemini-2.5-flash-image",
+                    "gemini/gemini-3-pro-image",
+                    "gemini/gemini-3-pro-image-preview",
+                    "gemini/gemini-nano-banana-2.1",
+                    "nvidia/black-forest-labs/flux.1-dev",
+                ]
+                if chosen_model:
+                    if chosen_model in img_cands:
+                        img_cands.remove(chosen_model)
+                    img_cands.insert(0, chosen_model)
+                last_err = ""
+                for m_img in img_cands:
+                    try:
+                        img_bytes = request_image(m_img, full_prompt, "1024x576")
+                        if len(img_bytes) < 15000:
+                            raise RuntimeError(f"Suspiciously small image ({len(img_bytes)} bytes)")
+                        out_path.write_bytes(img_bytes)
+                        self.send_json({
+                            "status": "ok",
+                            "file_url": file_url,
+                            "bytes": len(img_bytes),
+                            "model": m_img,
+                        })
+                        return
+                    except Exception as ex:
+                        last_err = f"{m_img}: {str(ex)[:100]}"
+                        continue
+                self.send_json({"status": "error", "message": f"Растровые модели OmniRoute временно недоступны ({last_err})"}, 502)
+            except Exception as ex:
+                self.send_json({"status": "error", "message": f"Ошибка генерации: {str(ex)[:140]}"}, 500)
+            return
+
+        # 1.8.4b3. Проверка доступности выбранной модели иллюстраций в OmniRoute
+        if path == "/api/illustrations/test-model":
+            import time as _t
+            m_id = (payload.get("model") or "").strip()
+            if not m_id:
+                self.send_json({"status": "error", "online": False, "label": "Не указан ID модели"}, 400)
+                return
+            t0 = _t.perf_counter()
+            is_img = any(k in m_id.lower() for k in ("image", "banana", "flux", "imagen", "recraft", "ideogram"))
+            try:
+                if is_img:
+                    sys.path.insert(0, str(ROOT / "scripts"))
+                    from gen_image_omni import request_image
+                    b = request_image(m_id, "Simple clean pencil line on #FAF6F0 paper", "1024x576")
+                    ms = int((_t.perf_counter() - t0) * 1000)
+                    if len(b) >= 5000:
+                        self.send_json({"status": "ok", "online": True, "label": f"🟢 Отвечает ({ms} мс · {len(b)//1024} КБ)"})
+                    else:
+                        self.send_json({"status": "ok", "online": False, "label": f"⚠️ Пустой ответ ({len(b)} Б)"})
+                else:
+                    from writer_practico import call_omniroute
+                    ans = call_omniroute("Ответь словом OK", "Отвечай одним словом", model=m_id, min_chars=1)
+                    ms = int((_t.perf_counter() - t0) * 1000)
+                    if ans:
+                        self.send_json({"status": "ok", "online": True, "label": f"🟢 Отвечает ({ms} мс)"})
+                    else:
+                        self.send_json({"status": "ok", "online": False, "label": "🔴 Нет ответа от модели"})
+            except Exception as ex:
+                ms = int((_t.perf_counter() - t0) * 1000)
+                self.send_json({"status": "ok", "online": False, "label": f"🔴 Ошибка ({ms} мс): {str(ex)[:80]}"})
+            return
+
+        # 1.8.4b4. Прямая вставка/загрузка готового изображения (Ctrl+V / файл / Drag&Drop) в public/images/articles/
+        if path == "/api/illustrations/upload":
+            import base64 as _b64
+            file_url = (payload.get("file_url") or "").strip()
+            data_url = (payload.get("data_url") or "").strip()
+            if not file_url.startswith("/public/images/articles/") or ".." in file_url:
+                self.send_json({"status": "error", "message": "Недопустимый путь file_url"}, 400)
+                return
+            if ";base64," not in data_url:
+                self.send_json({"status": "error", "message": "Ожидается base64 data_url изображения"}, 400)
+                return
+            header, b64_body = data_url.split(";base64,", 1)
+            ext = ".jpg"
+            if "image/png" in header:
+                ext = ".png"
+            elif "image/webp" in header:
+                ext = ".webp"
+            elif "image/svg+xml" in header:
+                ext = ".svg"
+            base_pub = (ROOT / "public" / "images" / "articles").resolve()
+            out_path = (ROOT / file_url.lstrip("/")).resolve()
+            if out_path.suffix.lower() != ext and ext in (".png", ".jpg", ".webp", ".svg"):
+                out_path = out_path.with_suffix(ext)
+                file_url = str(Path(file_url).with_suffix(ext)).replace("\\", "/")
+            if not str(out_path).startswith(str(base_pub)):
+                self.send_json({"status": "error", "message": "Путь вне разрешённой директории"}, 403)
+                return
+            try:
+                raw_bytes = _b64.b64decode(b64_body)
+                if len(raw_bytes) < 200:
+                    self.send_json({"status": "error", "message": "Файл слишком мал"}, 400)
+                    return
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_bytes(raw_bytes)
+                self.send_json({"status": "ok", "file_url": file_url, "bytes": len(raw_bytes)})
+            except Exception as ex:
+                self.send_json({"status": "error", "message": f"Ошибка сохранения: {str(ex)[:120]}"}, 500)
             return
 
         # 1.8.4c. Генерация растровой иллюстрации через scripts/gen_image.py (Imagen 3)
@@ -4273,12 +4602,13 @@ export const ArticleVideo: React.FC = () => (
 
                 elif spec == "triad" or spec.startswith("triad:"):
                     tel = check_cluster_telemetry()
-                    alive_nodes = [n for n in (tel.get("nodes") or []) if n.get("state") in ("online", "alive")]
-                    if tel.get("status") == "online" or alive_nodes:
+                    triad_info = tel.get("triad") or {}
+                    alive_nodes = [n for n in (triad_info.get("nodes") or []) if n.get("state") in ("online", "alive")]
+                    if triad_info.get("status") == "online" or alive_nodes:
                         ok = True
                         msg = f"Кластер онлайн ({len(alive_nodes)} узл.)"
                     else:
-                        msg = "Triad-Omni (:8000/:8080) сейчас в standby/оффлайн"
+                        msg = "Duo-Omni (:8000/:8080) сейчас в standby/оффлайн"
 
                 elif spec == "claude" or spec.startswith("antigravity:"):
                     ask_ps1 = ROOT / ".agents" / "skills" / "antigravity-consult" / "scripts" / "ask.ps1"
@@ -4322,9 +4652,9 @@ export const ArticleVideo: React.FC = () => (
                 else:  # auto
                     tel = check_cluster_telemetry()
                     omni_ok = (tel.get("omniroute") or {}).get("status") == "online"
-                    triad_ok = tel.get("status") == "online"
+                    triad_ok = (tel.get("triad") or {}).get("status") == "online"
                     ok = triad_ok or omni_ok
-                    msg = f"Triad: {'OK' if triad_ok else 'off'} · OmniRoute: {'OK' if omni_ok else 'off'}"
+                    msg = f"Duo-Omni: {'OK' if triad_ok else 'off'} · OmniRoute: {'OK' if omni_ok else 'off'}"
 
             except Exception as ex:  # noqa: BLE001
                 ok = False
@@ -4410,14 +4740,29 @@ export const ArticleVideo: React.FC = () => (
                     used_model = "DeepSeek Chat"
                 elif provider == "yandex":
                     revised_text, used_model = yandex_chat(system_prompt, revise_prompt, max_tokens=12000)
-                else:  # auto: быстрая надёжная связка OmniRoute Gemini 4 Argon -> Claude -> Triad
-                    from writer_practico import call_omniroute, call_triad_omni
-                    revised_text = (
-                        call_omniroute(revise_prompt, system_prompt, model="gemini/gemini-4-argon")
-                        or call_omniroute(revise_prompt, system_prompt, model="antigravity/claude-sonnet-4-6")
-                        or call_triad_omni(revise_prompt, system_prompt)
-                    )
-                    used_model = "Авто (OmniRoute)"
+                else:  # auto: быстрая надёжная связка OmniRoute -> DeepSeek -> Yandex (без долгого зависания на телефоне для длинных текстов)
+                    from writer_practico import call_deepseek, call_omniroute, call_triad_omni
+                    revised_text = call_omniroute(revise_prompt, system_prompt, model="gemini/gemini-4-argon")
+                    if not revised_text:
+                        revised_text = call_omniroute(revise_prompt, system_prompt, model="antigravity/claude-sonnet-4-6")
+                    if not revised_text:
+                        try:
+                            revised_text = call_deepseek(revise_prompt, system_prompt)
+                            if revised_text:
+                                used_model = "DeepSeek Chat (auto fallback)"
+                        except Exception:
+                            revised_text = None
+                    if not revised_text and len(revise_prompt) <= 3500:
+                        revised_text = call_triad_omni(revise_prompt, system_prompt, timeout=45.0)
+                        if revised_text:
+                            used_model = "Duo-Omni (Qwen3.5-9B)"
+                    if not revised_text:
+                        try:
+                            revised_text, used_model = yandex_chat(system_prompt, revise_prompt, max_tokens=12000)
+                        except Exception:
+                            revised_text = None
+                    if used_model == provider:
+                        used_model = "Авто (OmniRoute)"
             except Exception as ex:
                 self.send_json({"status": "error", "message": f"Ошибка модели: {str(ex)[:140]}"}, 503)
                 return
@@ -5014,7 +5359,7 @@ export const ArticleVideo: React.FC = () => (
                 for nname, url in [
                     ("DUO-GW :8000", "http://192.168.31.161:8000/health"),
                     ("NODE-1 :8080", "http://192.168.31.161:8080/health"),
-                    ("NODE-2 :8081", "http://192.168.31.57:8081/health"),
+                    ("NODE-2 :8000", "http://192.168.31.48:8000/health"),
                 ]:
                     try:
                         with urllib.request.urlopen(url, timeout=2.0) as r:
@@ -5178,7 +5523,7 @@ export const ArticleVideo: React.FC = () => (
                 highlight = "card-craftsman-writer"
                 reply = (
                     "Вся артель зверей на местах: "
-                    "🦫 Бобёр строит брифы на NODE-2 (Nord N10), "
+                    "🦫 Бобёр строит брифы на NODE-2 (Redmi Note 4), "
                     "🐱 Кот паяет тексты на NODE-1 (Mi 10T), "
                     "🦊 Лис считает сметы через OmniRoute, "
                     "🦡 Барсук чертит векторные SVG-термопрофили, "
@@ -5189,9 +5534,24 @@ export const ArticleVideo: React.FC = () => (
 
             else:
                 highlight = "card-craftsman-writer"
-                reply = (
-                    f"Приветствую! На нашей ферме {total_topics} тем и {written} готовых лонгридов. "
-                    "Спросите меня: «На чем мы остановились?», «Что уже сделали?», «Что нужно сделать дальше?» "
+                duo_reply = None
+                try:
+                    from writer_practico import call_triad_omni
+                    duo_reply = call_triad_omni(
+                        f"Контекст проекта «Точка Плавления»: всего тем {total_topics}, готовых статей {written}. Ответь кратко (2-4 предложения) на вопрос пользователя: {raw_msg}",
+                        "Ты Бригадир (помощник) редакции «Точка Плавления». Отвечай по делу, без воды, на русском.",
+                        min_chars=15,
+                        timeout=14.0,
+                        fast_qa=True,
+                    )
+                except Exception:
+                    duo_reply = None
+                if duo_reply:
+                    reply = duo_reply
+                else:
+                    reply = (
+                        f"Приветствую! На нашей ферме {total_topics} тем и {written} готовых лонгридов. "
+                        "Спросите меня: «На чем мы остановились?», «Что уже сделали?», «Что нужно сделать дальше?» "
                     "или «Кто из зверей сейчас занят?» — и я сразу покажу мастера на верстаке!"
                 )
 

@@ -45,10 +45,18 @@ def verify_text_against_standards(text: str) -> dict[str, Any]:
                     })
                 break
 
-    # Поиск упомянутых в тексте ГОСТ / IPC / ГН / СанПиН, которых нет в базе
+    # Поиск упомятых в тексте ГОСТ / IPC / МЭК / IEC / ISO / ASTM / HSE / ГН / СанПиН, которых нет в базе
     raw_refs = set()
-    for m in re.finditer(r"(?:ГОСТ\s*(?:Р\s*)?\d[\d\.\-]*|IPC[\s\-]J[\-\s]STD[\-\s]\d+[A-Z]?|ГН\s*\d[\d\.\-]*|СанПиН\s*\d[\d\.\-]*)", text, flags=re.IGNORECASE):
-        raw_refs.add(re.sub(r"\s+", " ", m.group(0)).strip())
+    ref_pattern = (
+        r"(?:ГОСТ\s*(?:Р\s*)?(?:МЭК\s*)?\d[\d\.\-]*|"
+        r"IPC[\s\-](?:J[\-\s]STD|A|WHMA|TM|2221)[\-\s]*\d[\dA-Z\.\-]*|"
+        r"(?:МЭК|IEC|ISO|ASTM)\s+\d[\d\.\-]*|"
+        r"HSE\s+[A-Z]+\s*\d+|"
+        r"ГН\s*\d[\d\.\-]*|"
+        r"СанПиН\s*\d[\d\.\-]*)"
+    )
+    for m in re.finditer(ref_pattern, text, flags=re.IGNORECASE):
+        raw_refs.add(re.sub(r"\s+", " ", m.group(0)).strip().rstrip("."))
 
     all_known_aliases = {a.lower() for s in standards for a in (s.get("aliases") or [])}
     missing: list[str] = []
@@ -92,3 +100,60 @@ def verify_text_against_standards(text: str) -> dict[str, Any]:
         "issues": issues,
         "summary": "\n".join(parts) if parts else "В тексте не найдено ссылок на стандарты из seo/data/standards/.",
     }
+
+
+def add_standard_to_registry(
+    code: str,
+    title: str = "",
+    version: str = "",
+    scope: str = "",
+) -> dict[str, Any]:
+    """Добавляет или обновляет стандарт в `seo/data/standards/standards_registry.json`."""
+    from datetime import date
+
+    clean_code = re.sub(r"\s+", " ", (code or "").strip())
+    if not clean_code:
+        raise ValueError("Код стандарта не может быть пустым")
+
+    std_id = re.sub(
+        r"[^A-Za-z0-9\-]+",
+        "-",
+        clean_code.upper().replace("ГОСТ", "GOST").replace("МЭК", "IEC").replace("САНПИН", "SANPIN"),
+    ).strip("-")
+    aliases = [clean_code]
+    if "-" in clean_code:
+        aliases.append(clean_code.replace("-", " "))
+    num_part = re.search(r"\d[\d\.\-]{2,}", clean_code)
+    if num_part and num_part.group(0) not in aliases:
+        aliases.append(num_part.group(0))
+
+    registry = load_standards_registry()
+    standards = registry.setdefault("standards", [])
+    existing = next(
+        (s for s in standards if s.get("id") == std_id or any(a.lower() == clean_code.lower() for a in (s.get("aliases") or []))),
+        None,
+    )
+    entry = {
+        "id": std_id,
+        "aliases": list(dict.fromkeys(aliases)),
+        "title": (title or f"Нормативный документ {clean_code}").strip(),
+        "version": (version or "добавлен через ОТК").strip(),
+        "scope": (scope or "пайка и электроника").strip(),
+    }
+    if existing:
+        existing["aliases"] = list(dict.fromkeys((existing.get("aliases") or []) + entry["aliases"]))
+        if title:
+            existing["title"] = entry["title"]
+        if version:
+            existing["version"] = entry["version"]
+        if scope:
+            existing["scope"] = entry["scope"]
+        saved = existing
+    else:
+        standards.append(entry)
+        saved = entry
+
+    registry["updated_at"] = date.today().isoformat()
+    REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REGISTRY_PATH.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return saved

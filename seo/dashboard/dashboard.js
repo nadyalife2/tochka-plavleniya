@@ -320,6 +320,8 @@ function switchTab(name) {
     export: 'tabBtnPublish',
     system: 'tabBtnSystem',
     models: 'tabBtnSystem',
+    agents: 'tabBtnSystem',
+    humanizer: 'tabBtnSystem',
     backups: 'tabBtnSystem',
   };
   const activeNavBtnId = navIdMap[name] || navIdMap[targetView];
@@ -2421,9 +2423,15 @@ function initGlobalKeyboardShortcuts() {
   if (_globalShortcutsInitialized) return;
   _globalShortcutsInitialized = true;
   document.addEventListener('keydown', e => {
-    // Cmd/Ctrl + Enter = Save in text editor
+    // Cmd/Ctrl + Enter = Save in text editor (drawer or legacy view)
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-      const activeTab = document.querySelector('.tab-view[style*="block"]')?.id;
+      const drawerTextActive = document.getElementById('drawerPaneText')?.classList.contains('active');
+      if (drawerTextActive && typeof saveDrawerArticleText === 'function') {
+        e.preventDefault();
+        saveDrawerArticleText();
+        return;
+      }
+      const activeTab = document.querySelector('.tab-view.active')?.id || document.querySelector('.tab-view[style*="block"]')?.id;
       if (activeTab === 'view-text' || activeTab === 'modalPanelText') {
         e.preventDefault();
         saveEditedArticleText();
@@ -6168,33 +6176,41 @@ function restoreDrawerVersion(idxStr) {
   showToast(`Восстановлена версия (${item.label}, ${item.chars} зн.)`, 'success');
 }
 
-async function saveDrawerArticleText() {
+async function saveDrawerArticleText(silent = false) {
   const t = (DB_DATA.topics || []).find(x => x.id === CURRENT_DRAWER_TOPIC_ID);
   const text = (document.getElementById('drawerArticleText') || {}).value || '';
   if (t) {
     saveLocalArticleVersion(t.id, text, 'Сохранение');
     t.content_markdown = text;
     t.chars = text.length;
-    showToast(`Черновик статьи #${t.id} сохранён (${t.chars} зн.)`);
     renderTodayView();
     try {
       const res = await apiPost('/api/topics/update-text', { id: t.id, content_markdown: text });
       if (res && res.status === 'ok') {
+        try { localStorage.removeItem('tchp_drawer_draft_' + t.id); } catch (_) {}
         if (typeof res.score_total === 'number') {
           t.score_total = res.score_total;
           const sb = document.getElementById('drawerStatScoreBadge');
           if (sb) sb.textContent = `${res.score_total}/100`;
         }
-        showToast(`Черновик статьи #${t.id} сохранён в БД (${t.chars} зн.${typeof res.score_total === 'number' ? ', ОТК ' + res.score_total + '/100' : ''})`, 'success');
+        if (!silent) {
+          showToast(`Черновик статьи #${t.id} сохранён в БД (${t.chars} зн.${typeof res.score_total === 'number' ? ', ОТК ' + res.score_total + '/100' : ''})`, 'success');
+        }
+      } else if (!silent) {
+        showToast('Ошибка сохранения на сервере (локальная копия сохранена)', 'error');
       }
     } catch (e) {
       console.warn('Failed to persist article text to server', e);
+      if (!silent) showToast('Нет связи с сервером — текст сохранён только локально', 'warning');
     }
   }
 }
 
 function handleDrawerEditorInput() {
   const text = (document.getElementById('drawerArticleText') || {}).value || '';
+  if (CURRENT_DRAWER_TOPIC_ID) {
+    try { localStorage.setItem('tchp_drawer_draft_' + CURRENT_DRAWER_TOPIC_ID, text); } catch (_) {}
+  }
   const chars = text.length;
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   
@@ -6948,29 +6964,46 @@ async function evaluateDrawerIllustrationsNeed() {
             <span class="prio-pill" style="background:#F0F9FF;color:#0369A1;border:1px solid #BAE6FD;font-weight:700;">Плотность: 1 визуал / ~${Math.round(res.word_count / res.total_images_recommended)} слов</span>
           </div>
           <div style="margin-bottom:6px;color:#334155;font-size:12px;"><strong>Рекомендация:</strong> ${_safeEsc(res.density_desc)}</div>
-          <ul style="margin:0 0 6px 0;padding-left:18px;color:#475569;font-size:11.5px;">
+          <ul style="margin:0 0 8px 0;padding-left:18px;color:#475569;font-size:11.5px;">
             ${(res.reasons || []).map(r => `<li>${_safeEsc(r)}</li>`).join('')}
           </ul>
+          <!-- Панель управления моделями генерации (Выбор / Проверка / Добавление) -->
+          <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;margin-top:6px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:11.5px;color:#0F172A;">🤖 Модель для «Сгенерировать»:</strong>
+              <select id="illuModelSelect" style="font-size:11.5px;padding:4px 8px;border:1px solid #CBD5E1;border-radius:6px;background:#FFF;color:#0F172A;max-width:290px;"></select>
+              <button type="button" class="btn btn--xs" id="illuTestModelBtn" onclick="illuTestSelectedModel()" style="border-color:#94A3B8;background:#FFF;border-radius:6px;font-weight:600;">🔍 Проверить модель</button>
+              <button type="button" class="btn btn--xs" onclick="illuToggleAddModel()" style="border-color:#94A3B8;background:#FFF;border-radius:6px;font-weight:600;">+ Добавить модель</button>
+              <span id="illuModelStatusBadge" style="font-size:11px;color:#64748B;"></span>
+            </div>
+            <div id="illuAddModelBox" style="display:none;margin-top:6px;align-items:center;gap:6px;">
+              <input id="illuNewModelInput" type="text" placeholder="ID модели OmniRoute (напр. gemini/gemini-3.1-flash-lite-image)" style="flex:1;font-size:11.5px;padding:4px 8px;border:1px solid #CBD5E1;border-radius:6px;background:#FFF;">
+              <button type="button" class="btn btn--xs btn--primary" onclick="illuSaveNewModel()">Сохранить</button>
+            </div>
+          </div>
         `;
+        if (typeof illuPopulateModels === 'function') illuPopulateModels();
       }
 
       if (cardsContainer && res.images && res.images.length > 0) {
-        cardsContainer.innerHTML = res.images.map(img => {
+        window._illuPlannedItems = res.images;
+        cardsContainer.innerHTML = res.images.map((img, i) => {
           const isSvg = img.format === 'svg_blueprint';
           const isMacro = img.format === 'macro_photo';
-          const is3d = img.format === '3d_pcb';
           const badgeBg = isSvg ? '#F0FDF4' : isMacro ? '#FFFBEB' : '#EEF2FF';
           const badgeColor = isSvg ? '#15803D' : isMacro ? '#B45309' : '#4338CA';
           const borderColor = isSvg ? '#86EFAC' : isMacro ? '#FDE68A' : '#C7D2FE';
 
-          const extStudio = img.options?.path_external?.name || 'Midjourney / FLUX';
-          const extPrompt = img.options?.path_external?.prompt || img.prompt;
-          const localCmd = img.options?.path_local?.cmd || img.executor_cmd;
+          const extStudio = img.options?.path_external?.name || 'Nano Banana / FLUX / Gemini';
+          const extPrompt = img.options?.path_external?.prompt || img.prompt || img.technical_purpose || '';
+          const localCmd = img.options?.path_local?.cmd || img.executor_cmd || '';
           const htmlEmbed = img.html_embed_code || '';
+          const schemaJson = img.seo?.schema_json || '{}';
+          const loadHint = i === 0 ? 'loading="eager" fetchpriority="high" (LCP)' : 'loading="lazy" decoding="async"';
 
           return `
             <div style="background:#FFFFFF;border:1.5px solid ${borderColor};border-radius:10px;padding:14px;box-shadow:0 3px 10px rgba(0,0,0,0.04);margin-bottom:8px;">
-              <!-- Верхняя панель: Номер, формат, верстка -->
+              <!-- Верхняя панель: Номер, формат, верстка, кнопки вставки -->
               <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span class="prio-pill" style="background:${badgeBg};color:${badgeColor};border:1px solid ${borderColor};font-weight:800;font-size:12px;">
@@ -6980,69 +7013,99 @@ async function evaluateDrawerIllustrationsNeed() {
                     ${_safeEsc(img.layout_pattern_label)}
                   </span>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <button class="btn btn--xs btn--primary" type="button" onclick="copyTextToClipboard('${_escapeQuotes(htmlEmbed)}', 'HTML-код вставки с SEO тегами скопирован!')" style="font-weight:700;display:flex;align-items:center;gap:4px;" title="Скопировать готовый тег <figure> с alt, title, размерами и подписью figcaption">
-                    <span>📋 Скопировать HTML вставки</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn--xs" type="button" onclick="illuInsertIntoArticle(${i})" style="background:#1A7F4C;color:#FFF;border:none;border-radius:6px;font-weight:700;" title="Вставить готовый тег <figure> прямо в текст статьи в нужный раздел">
+                    ➕ Вставить в текст статьи
+                  </button>
+                  <button class="btn btn--xs btn--primary" type="button" onclick="illuCopyHtmlEmbed(${i})" style="font-weight:700;">
+                    📋 HTML вставки
                   </button>
                 </div>
               </div>
 
-              <!-- Место вставки и техническая цель -->
-              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:12px;line-height:1.45;">
+              <!-- Размеры, место вставки и SEO/GEO-метаданные -->
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:12px;line-height:1.5;">
                 <div style="margin-bottom:3px;color:#0F172A;">
-                  <strong>📍 Место в статье:</strong> <span style="color:#0369A1;font-weight:600;">${_safeEsc(img.target_section)}</span>
+                  <strong>📍 Куда вставить в текст:</strong> <span style="color:#0369A1;font-weight:600;">${_safeEsc(img.target_section)}</span>
                 </div>
-                <div style="color:#334155;">
+                <div style="color:#334155;margin-bottom:4px;">
                   <strong>🎯 Техническая задача:</strong> ${_safeEsc(img.technical_purpose)}
                 </div>
-                <div style="margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#64748B;">
-                  <span><strong>Файл:</strong> <code>${_safeEsc(img.filename_slug)}</code></span>
-                  <span><strong>Размер:</strong> ${img.dimensions?.width}×${img.dimensions?.height} (${img.dimensions?.aspect})</span>
-                  <span><strong>Alt:</strong> «${_safeEsc(img.seo?.alt)}»</span>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#475569;border-top:1px dashed #CBD5E1;padding-top:5px;">
+                  <span><strong>📐 Размеры:</strong> ${img.dimensions?.width || 1200}×${img.dimensions?.height || 675} px (${img.dimensions?.aspect || '16:9'}) · <code>${loadHint}</code></span>
+                  <span><strong>📁 Файл:</strong> <code>${_safeEsc(img.filename_slug)}</code></span>
+                </div>
+                <div style="font-size:11px;color:#334155;margin-top:4px;">
+                  <strong>🔎 SEO / GEO-метатеги:</strong>
+                  <code>alt</code>: «${_safeEsc(img.seo?.alt)}» ·
+                  <code>title</code>: «${_safeEsc(img.seo?.title)}» ·
+                  <button type="button" class="btn btn--xs" onclick="copyTextToClipboard('${_escapeQuotes(schemaJson)}', 'Schema.org ImageObject JSON-LD скопирован!')" style="border-color:#CBD5E1;background:#FFF;font-size:10px;padding:1px 6px;">📋 Schema.org JSON-LD</button>
                 </div>
               </div>
 
-              <!-- ДВА ПУТИ ПОЛУЧЕНИЯ -->
+              <!-- ДВА ПУТИ: Промпт для стороннего ИИ + Поле Вставить изображение -->
               <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:10px;margin-bottom:8px;">
-                <!-- Путь 1: Сторонний помощник -->
                 <div style="background:#FFFDF8;border:1px solid #FDE68A;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                      <strong style="font-size:11.5px;color:#92400E;">🌐 Сторонний помощник (${_safeEsc(extStudio)}):</strong>
-                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(extPrompt)}', 'Промпт для стороннего помощника скопирован!')" style="border:1px solid #FCD34D;background:#FFF;font-size:10.5px;padding:2px 6px;color:#92400E;font-weight:700;">
+                      <strong style="font-size:11.5px;color:#92400E;">🌐 Промпт для стороннего ИИ (${_safeEsc(extStudio)}):</strong>
+                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard(document.getElementById('illuPrompt_${i}').value, 'Промпт скопирован!')" style="border:1px solid #FCD34D;background:#FFF;font-size:10.5px;padding:2px 6px;color:#92400E;font-weight:700;">
                         Копировать промпт
                       </button>
                     </div>
-                    <div style="font-family:var(--mono);font-size:10.5px;color:#451A03;background:#FFFFFF;border:1px solid #FEF3C7;border-radius:4px;padding:6px;max-height:65px;overflow-y:auto;white-space:pre-wrap;">${_safeEsc(extPrompt)}</div>
+                    <textarea id="illuPrompt_${i}" style="width:100%;height:68px;font-family:var(--mono);font-size:10.5px;color:#451A03;background:#FFFFFF;border:1px solid #FEF3C7;border-radius:4px;padding:6px;resize:vertical;">${_safeEsc(extPrompt)}</textarea>
                   </div>
-                  <div style="font-size:10px;color:#B45309;margin-top:4px;">Вставьте в Midjourney, FLUX, ChatGPT или Gemini — стиль верстака #FAF6F0 уже зашит</div>
+                  <div style="font-size:10px;color:#B45309;margin-top:4px;">Редактируемый промпт для Nano Banana / Midjourney / ChatGPT / Gemini</div>
                 </div>
 
-                <!-- Путь 2: Наш агент Claude батником -->
                 <div style="background:#F0FDF4;border:1px solid #86EFAC;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                      <strong style="font-size:11.5px;color:#166534;">⚡ Наш агент Claude (батником OmniRoute):</strong>
-                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(localCmd)}', 'Команда для батника Claude скопирована!')" style="border:1px solid #86EFAC;background:#FFF;font-size:10.5px;padding:2px 6px;color:#166534;font-weight:700;">
+                      <strong style="font-size:11.5px;color:#166534;">📥 Вставить готовое изображение:</strong>
+                      <button class="btn btn--xs btn--ghost" type="button" onclick="copyTextToClipboard('${_escapeQuotes(localCmd)}', 'Команда для батника скопирована!')" style="border:1px solid #86EFAC;background:#FFF;font-size:10.5px;padding:2px 6px;color:#166534;font-weight:700;">
                         Копировать батник
                       </button>
                     </div>
-                    <div style="font-family:var(--mono);font-size:10.5px;color:#052E16;background:#0F172A;color:#38BDF8;border-radius:4px;padding:6px;max-height:65px;overflow-y:auto;white-space:pre-wrap;">${_safeEsc(localCmd)}</div>
+                    <div tabindex="0"
+                         onpaste="illuHandlePaste(event, ${i}, '${_escapeQuotes(img.file_url || '')}')"
+                         ondragover="event.preventDefault();this.style.borderColor='#0F4C81';"
+                         ondragleave="this.style.borderColor='#86EFAC';"
+                         ondrop="illuHandleDrop(event, ${i}, '${_escapeQuotes(img.file_url || '')}')"
+                         style="border:1.5px dashed #86EFAC;border-radius:6px;background:#FFFFFF;padding:8px;text-align:center;font-size:11px;color:#166534;cursor:pointer;outline:none;">
+                      Кликните сюда и нажмите <strong>Ctrl+V</strong>, перетащите файл или
+                      <label style="color:#0F4C81;text-decoration:underline;cursor:pointer;font-weight:700;">
+                        выберите с диска
+                        <input type="file" accept="image/*" style="display:none;" onchange="illuHandleFileInput(this, ${i}, '${_escapeQuotes(img.file_url || '')}')">
+                      </label>
+                    </div>
                   </div>
-                  <div style="font-size:10px;color:#15803D;margin-top:4px;">Авто-триаж на 2 смартфонах, сборка SVG/3D/Фото и Авто-ОТК по /DESIGN.md</div>
+                  <div style="font-size:10px;color:#15803D;margin-top:4px;">Сохраняется в <code>${_safeEsc(img.file_url)}</code> и сразу обновляет превью</div>
                 </div>
               </div>
 
-              <!-- Подпись figcaption -->
-              <div style="font-size:11.5px;color:#475569;display:flex;align-items:center;gap:6px;">
-                <strong>Подпись:</strong> <em>${_safeEsc(img.caption)}</em>
+              <!-- Подпись figcaption + Кнопка Сгенерировать выбранной моделью -->
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div style="font-size:11.5px;color:#475569;display:flex;align-items:center;gap:6px;">
+                  <strong>Подпись:</strong> <em>${_safeEsc(img.caption)}</em>
+                </div>
+                <button type="button" class="btn btn--xs" id="illuGenBtn_${i}" onclick="generateIllustrationInUI(${i}, '${_escapeQuotes(img.file_url || '')}', '${_escapeQuotes(img.technical_purpose || '')}', '${_escapeQuotes(img.layout_pattern || 'blueprint')}', '${_escapeQuotes((document.getElementById('drawerTitle')?.textContent || '').trim())}')" style="background:#0F4C81;color:#FFFFFF;border:none;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;">
+                  ⚡ Сгенерировать
+                </button>
+              </div>
+              <div id="illuPreview_${i}" style="margin-top:8px;${img.exists_on_disk ? 'display:block;' : 'display:none;'}">
+                ${img.exists_on_disk ? `
+                  <div style="border:1px solid #1A7F4C;border-radius:6px;padding:8px;background:#FAF6F0;">
+                    <div style="font-size:11px;color:#1A7F4C;font-weight:700;margin-bottom:6px;">✓ Уже загружено на диск: ${_safeEsc(img.file_url)} (${Math.round((img.existing_bytes || 0) / 1024)} КБ)</div>
+                    <img src="${API_BASE}${_safeEsc(img.file_url)}?t=${Date.now()}" alt="Preview" style="width:100%;max-height:320px;object-fit:contain;border:1px solid #0C0C0C;border-radius:4px;background:#FAF6F0;">
+                  </div>
+                ` : ''}
               </div>
             </div>
           `;
         }).join('');
         cardsContainer.style.display = 'flex';
       }
-      if (statusEl) statusEl.textContent = 'Готово! Используйте скопированные команды в agy cli или Imagen 3.';
+      if (statusEl) statusEl.textContent = 'Готово! Выберите модель, нажмите «Сгенерировать» или вставьте своё изображение.';
     } else {
       if (vBox) vBox.innerHTML = `<span style="color:#DC2626;">${res?.message || 'Не удалось сформировать план'}</span>`;
       if (statusEl) statusEl.textContent = 'Ошибка формирования плана';
@@ -7050,6 +7113,258 @@ async function evaluateDrawerIllustrationsNeed() {
   } catch (err) {
     if (vBox) vBox.innerHTML = `<span style="color:#DC2626;">Ошибка сети: ${_safeEsc(err.message)}</span>`;
     if (statusEl) statusEl.textContent = 'Ошибка сети';
+  }
+}
+
+const _ILLU_DEFAULT_MODELS = [
+  { id: 'gemini/gemini-3.1-flash-image', label: 'gemini/gemini-3.1-flash-image (Nano Banana 2)' },
+  { id: 'gemini/gemini-3.1-flash-image-preview', label: 'gemini/gemini-3.1-flash-image-preview' },
+  { id: 'gemini/gemini-2.5-flash-image', label: 'gemini/gemini-2.5-flash-image (Nano Banana)' },
+  { id: 'gemini/gemini-3-pro-image', label: 'gemini/gemini-3-pro-image (Nano Banana Pro)' },
+  { id: 'gemini/gemini-nano-banana-2.1', label: 'gemini/gemini-nano-banana-2.1' },
+  { id: 'gemini/gemini-3-flash-preview', label: 'gemini/gemini-3-flash-preview (SVG)' },
+  { id: 'gemini/gemini-4-argon', label: 'gemini/gemini-4-argon (SVG)' },
+  { id: 'gemini/gemini-3.1-pro-preview', label: 'gemini/gemini-3.1-pro-preview (SVG)' },
+  { id: 'nvidia/black-forest-labs/flux.1-dev', label: 'nvidia/black-forest-labs/flux.1-dev' },
+];
+
+function illuPopulateModels(selectId) {
+  const sel = document.getElementById('illuModelSelect');
+  if (!sel) return;
+  let custom = [];
+  try { custom = JSON.parse(localStorage.getItem('tchp_illu_custom_models') || '[]'); } catch (e) { custom = []; }
+  const all = [..._ILLU_DEFAULT_MODELS];
+  custom.forEach(m => {
+    if (m && !all.some(x => x.id === m)) all.push({ id: m, label: m + ' (моя)' });
+  });
+  const prev = selectId || sel.value || all[0].id;
+  sel.innerHTML = all.map(m => `<option value="${_safeEsc(m.id)}">${_safeEsc(m.label)}</option>`).join('');
+  if (all.some(m => m.id === prev)) sel.value = prev;
+}
+
+function illuToggleAddModel() {
+  const box = document.getElementById('illuAddModelBox');
+  if (!box) return;
+  box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+  if (box.style.display === 'flex') {
+    const inp = document.getElementById('illuNewModelInput');
+    if (inp) inp.focus();
+  }
+}
+
+function illuSaveNewModel() {
+  const inp = document.getElementById('illuNewModelInput');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  let custom = [];
+  try { custom = JSON.parse(localStorage.getItem('tchp_illu_custom_models') || '[]'); } catch (e) { custom = []; }
+  if (!custom.includes(val)) custom.push(val);
+  localStorage.setItem('tchp_illu_custom_models', JSON.stringify(custom));
+  illuPopulateModels(val);
+  inp.value = '';
+  const box = document.getElementById('illuAddModelBox');
+  if (box) box.style.display = 'none';
+  showToast('Модель добавлена: ' + val, 'success');
+}
+
+async function illuTestSelectedModel() {
+  const sel = document.getElementById('illuModelSelect');
+  const badge = document.getElementById('illuModelStatusBadge');
+  const btn = document.getElementById('illuTestModelBtn');
+  if (!sel || !badge) return;
+  const model = sel.value;
+  if (btn) btn.disabled = true;
+  badge.textContent = '⏳ Проверяю...';
+  badge.style.color = '#0F4C81';
+  try {
+    const res = await fetch(API_BASE + '/api/illustrations/test-model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model })
+    }).then(r => r.json());
+    badge.textContent = res.label || (res.online ? '🟢 Отвечает' : '🔴 Не отвечает');
+    badge.style.color = res.online ? '#1A7F4C' : '#B3261E';
+  } catch (err) {
+    badge.textContent = '🔴 Ошибка сети';
+    badge.style.color = '#B3261E';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function _illuShowSavedPreview(idx, fileUrl, bytes, subtitle) {
+  const preview = document.getElementById(`illuPreview_${idx}`);
+  if (!preview) return;
+  const bust = '?t=' + Date.now();
+  preview.style.display = 'block';
+  preview.innerHTML = `
+    <div style="border:1px solid #1A7F4C;border-radius:6px;padding:8px;background:#FAF6F0;">
+      <div style="font-size:11px;color:#1A7F4C;font-weight:700;margin-bottom:6px;">✓ Сохранено: ${_safeEsc(fileUrl)} (${Math.round((bytes || 0) / 1024)} КБ · ${_safeEsc(subtitle)})</div>
+      <img src="${API_BASE}${_safeEsc(fileUrl)}${bust}" alt="Preview" style="width:100%;max-height:320px;object-fit:contain;border:1px solid #0C0C0C;border-radius:4px;background:#FAF6F0;">
+    </div>
+  `;
+}
+
+async function _illuParseJsonSafe(resp) {
+  const ct = (resp.headers.get('content-type') || '').toLowerCase();
+  const raw = await resp.text();
+  if (!ct.includes('application/json')) {
+    throw new Error(`HTTP ${resp.status}: сервер вернул не JSON (возможно, нужно перезапустить server.py)`);
+  }
+  const parsed = JSON.parse(raw);
+  if (!resp.ok && parsed && !parsed.message) {
+    parsed.message = `HTTP ${resp.status}`;
+  }
+  return parsed;
+}
+
+async function _illuUploadDataUrl(idx, fileUrl, dataUrl) {
+  const preview = document.getElementById(`illuPreview_${idx}`);
+  if (preview) {
+    preview.style.display = 'block';
+    preview.innerHTML = '<div style="font-size:11.5px;color:#0F4C81;padding:6px;">⏳ Сохраняю вставленное изображение...</div>';
+  }
+  try {
+    const resp = await fetch(API_BASE + '/api/illustrations/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_url: fileUrl, data_url: dataUrl })
+    });
+    const res = await _illuParseJsonSafe(resp);
+    if (res && res.status === 'ok') {
+      _illuShowSavedPreview(idx, res.file_url, res.bytes, 'загружено вручную');
+      showToast('Иллюстрация сохранена в ' + res.file_url, 'success');
+    } else if (preview) {
+      preview.innerHTML = `<div style="font-size:11.5px;color:#B3261E;">⚠️ ${_safeEsc(res?.message || 'Ошибка загрузки')}</div>`;
+    }
+  } catch (err) {
+    if (preview) preview.innerHTML = `<div style="font-size:11.5px;color:#B3261E;">Ошибка сети: ${_safeEsc(err.message)}</div>`;
+  }
+}
+
+function _illuReadBlob(blob, idx, fileUrl) {
+  const reader = new FileReader();
+  reader.onload = () => _illuUploadDataUrl(idx, fileUrl, reader.result);
+  reader.readAsDataURL(blob);
+}
+
+function illuHandlePaste(event, idx, fileUrl) {
+  const items = (event.clipboardData && event.clipboardData.items) || [];
+  for (const it of items) {
+    if (it.type && it.type.startsWith('image/')) {
+      event.preventDefault();
+      const f = it.getAsFile();
+      if (f) _illuReadBlob(f, idx, fileUrl);
+      return;
+    }
+  }
+}
+
+function illuHandleDrop(event, idx, fileUrl) {
+  event.preventDefault();
+  const f = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) _illuReadBlob(f, idx, fileUrl);
+}
+
+function illuHandleFileInput(input, idx, fileUrl) {
+  const f = input && input.files && input.files[0];
+  if (f) _illuReadBlob(f, idx, fileUrl);
+}
+
+function illuCopyHtmlEmbed(idx) {
+  const item = (window._illuPlannedItems || [])[idx];
+  const htmlEmbed = item?.html_embed_code || '';
+  if (!htmlEmbed) {
+    showToast('HTML-код вставки пуст', 'warning');
+    return;
+  }
+  copyTextToClipboard(htmlEmbed, 'HTML-код вставки с SEO тегами скопирован!');
+}
+
+function illuInsertIntoArticle(idx, targetSection, htmlEmbed) {
+  const ta = document.getElementById('drawerArticleText');
+  if (!ta) {
+    showToast('Откройте редактор текста статьи', 'warning');
+    return;
+  }
+  const item = (window._illuPlannedItems || [])[idx] || {};
+  const embed = htmlEmbed || item.html_embed_code || '';
+  const sectionHint = targetSection || item.target_section || '';
+  const fileUrl = item.file_url || '';
+  if (!embed) {
+    showToast('Нет кода вставки для иллюстрации #' + (idx + 1), 'warning');
+    return;
+  }
+  const text = ta.value || '';
+  if (fileUrl && text.includes(fileUrl)) {
+    showToast('Иллюстрация #' + (idx + 1) + ' уже вставлена в текст статьи.', 'info');
+    return;
+  }
+  const cleanSection = String(sectionHint).replace(/^Раздел:\s*/i, '').trim().toLowerCase();
+  const lines = text.split('\n');
+  let insertAt = -1;
+  if (cleanSection) {
+    for (let i = 0; i < lines.length; i++) {
+      if (/^#{2,3}\s+/.test(lines[i]) && lines[i].toLowerCase().includes(cleanSection.slice(0, 18))) {
+        insertAt = i + 1;
+        break;
+      }
+    }
+  }
+  if (insertAt >= 0) {
+    lines.splice(insertAt, 0, '', embed, '');
+    ta.value = lines.join('\n');
+  } else {
+    ta.value = (text ? text + '\n\n' : '') + embed + '\n';
+  }
+  ta.dispatchEvent(new Event('input'));
+  if (typeof saveDrawerArticleText === 'function') {
+    saveDrawerArticleText(true);
+  }
+  showToast('Иллюстрация #' + (idx + 1) + ' вставлена в текст и сохранена!', 'success');
+}
+
+async function generateIllustrationInUI(idx, fileUrl, purpose, pattern, title) {
+  const btn = document.getElementById(`illuGenBtn_${idx}`);
+  const preview = document.getElementById(`illuPreview_${idx}`);
+  const sel = document.getElementById('illuModelSelect');
+  const promptEl = document.getElementById(`illuPrompt_${idx}`);
+  if (!btn || !fileUrl) return;
+  const chosenModel = sel ? sel.value : 'gemini/gemini-3.1-flash-image';
+  const activePurpose = (promptEl && promptEl.value.trim()) ? promptEl.value.trim() : purpose;
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Генерация (' + chosenModel.split('/').pop() + ')...';
+  if (preview) {
+    preview.style.display = 'block';
+    preview.innerHTML = `<div style="font-size:11.5px;color:#0F4C81;padding:6px;">Генерирую через <code>${_safeEsc(chosenModel)}</code>...</div>`;
+  }
+  try {
+    const resp = await fetch(API_BASE + '/api/illustrations/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file_url: fileUrl, technical_purpose: activePurpose, pattern, title, model: chosenModel })
+    });
+    const res = await _illuParseJsonSafe(resp);
+    if (res && res.status === 'ok') {
+      btn.textContent = '✓ Готово (' + (res.model || chosenModel) + ')';
+      btn.style.background = '#1A7F4C';
+      _illuShowSavedPreview(idx, res.file_url, res.bytes, res.model || chosenModel);
+      showToast('Иллюстрация сохранена в ' + res.file_url, 'success');
+    } else {
+      btn.textContent = origText;
+      if (preview) {
+        preview.innerHTML = `<div style="font-size:11.5px;color:#B3261E;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:6px;padding:8px;">⚠️ ${_safeEsc(res?.message || 'Ошибка генерации')}</div>`;
+      }
+    }
+  } catch (err) {
+    btn.textContent = origText;
+    if (preview) {
+      preview.innerHTML = `<div style="font-size:11.5px;color:#B3261E;">Ошибка сети: ${_safeEsc(err.message)}</div>`;
+    }
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -7661,7 +7976,8 @@ function copyDrawerTextToHumanizer() {
   const input = document.getElementById('humanizerInput');
   if (input) {
     input.value = text;
-    if (typeof runHumanizerAnalysis === 'function') runHumanizerAnalysis();
+    if (typeof updateHumanizerCharCount === 'function') updateHumanizerCharCount();
+    if (typeof runHumanizerAudit === 'function') runHumanizerAudit();
   }
 }
 
@@ -7779,10 +8095,11 @@ async function runArticleAudit() {
   if (typeof updateDrawerAeoScore === 'function') {
     updateDrawerAeoScore();
   }
-  runStyleCheck();
   try {
-    const res = await apiPost('/api/topics/verify-standards', { text });
+    const titleStr = (document.getElementById('drawerTitle')?.textContent || '').trim();
+    const res = await apiPost('/api/topics/verify-standards', { text, title: titleStr });
     const rag = (res && res.rag) || {};
+    const vqa = (res && res.visual_qa) || null;
     if (descEl) {
       const matched = Array.isArray(rag.matched) ? rag.matched : [];
       const alloys = Array.isArray(rag.matched_alloys) ? rag.matched_alloys : [];
@@ -7804,10 +8121,33 @@ async function runArticleAudit() {
           '</ul></div>';
       }
       if (missing.length) {
-        html += `<div style="margin-top:4px;color:#B45309;"><strong>⚠ Не найдено в базе:</strong> ${esc(missing.join(', '))}</div>`;
+        html += `<div style="margin-top:6px;padding:8px 10px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:6px;color:#92400E;">`;
+        html += `<div><strong>⚠ Не найдено в базе:</strong> ${esc(missing.join(', '))}</div>`;
+        html += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;">`;
+        html += missing.map(mCode => `<button type="button" class="btn btn--xs btn--primary" onclick="addMissingStandardQuick('${esc(mCode).replace(/'/g, "\\'")}')" style="font-size:11px;">➕ Добавить ${esc(mCode)}</button>`).join('');
+        html += `</div></div>`;
       }
       if (issues.length) {
         html += `<div style="margin-top:4px;color:#DC2626;"><strong>❌ Замечания:</strong> ${esc(issues.join(' '))}</div>`;
+      }
+      if (vqa) {
+        const vCount = vqa.count || 0;
+        const vOk = vqa.ok_count || 0;
+        const vIssues = Array.isArray(vqa.issues) ? vqa.issues : [];
+        const vWarns = Array.isArray(vqa.warnings) ? vqa.warnings : [];
+        const vBorder = vIssues.length ? '#FCA5A5' : (vWarns.length ? '#FCD34D' : '#A7F3D0');
+        const vBg = vIssues.length ? '#FEF2F2' : (vWarns.length ? '#FFFBEB' : '#F0FDF4');
+        html += `<div style="margin-top:10px;padding:8px 10px;border:1px solid ${vBorder};background:${vBg};border-radius:6px;font-size:12px;">`;
+        html += `<div style="font-weight:700;color:#0F172A;margin-bottom:4px;">🖼️ Визуальный ОТК иллюстраций: ${vOk}/${vCount} ОК ${vqa.local_vision ? '· Vision ON' : '· Pillow + Duo-Omni'}</div>`;
+        if (Array.isArray(vqa.items) && vqa.items.length) {
+          html += '<ul style="margin:2px 0 4px 16px;padding:0;color:#334155;">' +
+            vqa.items.map(it => `<li><strong>Рис. ${it.index}</strong> (${esc(it.real_size)}, ${it.size_kb} КБ) — ${it.ok ? '✓' : '⚠'} ${esc(it.section)}</li>`).join('') +
+            '</ul>';
+        }
+        if (vIssues.length) html += `<div style="color:#B91C1C;">❌ ${esc(vIssues.join(' · '))}</div>`;
+        if (vWarns.length) html += `<div style="color:#B45309;">⚠ ${esc(vWarns.join(' · '))}</div>`;
+        if (vqa.duo_omni_verdict) html += `<div style="margin-top:4px;color:#0F4C81;"><strong>🤖 Duo-Omni ОТК:</strong> ${esc(vqa.duo_omni_verdict)}</div>`;
+        html += '</div>';
       }
       descEl.innerHTML = html || esc(rag.summary || 'Ссылки на стандарты не найдены.');
     }
@@ -7848,6 +8188,39 @@ async function runArticleAudit() {
     }
   } catch (e) {
     if (descEl) descEl.textContent = 'Ошибка сверки стандартов: ' + (e.message || e);
+    if (badgeEl) {
+      badgeEl.textContent = 'Ошибка проверки';
+      badgeEl.className = 'status-badge status-badge--fix';
+    }
+    if (headEl) headEl.textContent = 'Ошибка сверки ОТК';
+    if (subEl) subEl.textContent = e.message || 'Сервер не ответил вовремя.';
+  }
+  if (typeof runStyleCheck === 'function') {
+    runStyleCheck();
+  }
+}
+
+async function addMissingStandardQuick(code) {
+  if (!code) return;
+  const titleVal = prompt(`Название стандарта «${code}» (оставьте пустым для авто-определения или базовой записи):`, '');
+  if (titleVal === null) return;
+  const verVal = prompt(`Версия / год стандарта «${code}» (например: 2020 или действующий):`, 'действующий');
+  if (verVal === null) return;
+  try {
+    const res = await apiPost('/api/standards/add', {
+      code,
+      title: titleVal.trim(),
+      version: verVal.trim(),
+      auto_fill: !titleVal.trim(),
+    });
+    if (res && res.status === 'ok') {
+      showToast(`Стандарт «${code}» добавлен в seo/data/standards/! Перепроверяю...`, 'success');
+      await runArticleAudit();
+    } else {
+      showToast(res?.message || 'Не удалось добавить стандарт', 'error');
+    }
+  } catch (e) {
+    showToast('Ошибка при добавлении стандарта: ' + (e.message || e), 'error');
   }
 }
 
@@ -8118,16 +8491,18 @@ function duoChatNew() {
 
 async function duoChatDelete() {
   if (!_duoCurrentSession) return;
+  if (!confirm('Удалить выбранную сессию чата Duo-Omni?')) return;
   try {
-    await fetch(API_BASE + '/api/duo/chats/delete', {
+    const resp = await fetch(API_BASE + '/api/duo/chats/delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ session_id: _duoCurrentSession })
     });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
     _duoCurrentSession = 'dashboard_main';
     await duoChatLoadList();
   } catch (e) {
-    // ignore
+    if (typeof showToast === 'function') showToast('Не удалось удалить чат Duo-Omni', 'error');
   }
 }
 

@@ -121,4 +121,20 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  // 6. Интерактивная шторка БРАК vs НОРМА (Before/After Comparison Slider)
+  document.querySelectorAll('.article-comparison-slider').forEach(slider => {
+    const range = slider.querySelector('.article-comparison-slider__range');
+    if (!range) return;
+
+    const updateSplit = (val) => {
+      const clamped = Math.min(98, Math.max(2, Number(val) || 50));
+      slider.style.setProperty('--split-pos', clamped + '%');
+      range.setAttribute('aria-valuenow', String(clamped));
+    };
+
+    range.addEventListener('input', (e) => updateSplit(e.target.value));
+    range.addEventListener('change', (e) => updateSplit(e.target.value));
+    updateSplit(range.value || 50);
+  });
 });
