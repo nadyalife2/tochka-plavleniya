@@ -8,9 +8,9 @@ providers:
   triad_cluster:
     name: "Локальный мобильный кластер Triad-Omni"
     nodes:
-      duo_gateway: "http://192.168.31.161:8000/v1"
+      duo_gateway: "http://192.168.31.48:8000/v1"
       node1_brain: "http://192.168.31.161:8080/v1"
-      node2_reflex: "http://192.168.31.48:8000/v1"
+      node1_guard: "http://192.168.31.161:8088"
       node3_gateway: "http://192.168.31.48:8000"
       omniroute: "http://127.0.0.1:20128"
     active: true
@@ -51,7 +51,7 @@ animals:
   clara:
     name: "Сорока Клара"
     role: "Поиск семантики, LSI и ГОСТ-радар"
-    primary: "triad:node2_reflex" # LFM2.5-8B + BGE-M3
+    primary: "triad:node3_gateway" # LFM2.5-8B + BGE-M3
     alternatives:
       alt1: "deepseek/deepseek-chat"
       alt2: "qwen/qwen-2.5-32b-instruct"
@@ -95,7 +95,7 @@ animals:
   bruno:
     name: "Барсук Бруно"
     role: "Инженер термопрофиля и векторных SVG схем"
-    primary: "triad:node2_reflex" # Нативный SVG генератор
+    primary: "triad:node3_gateway" # Нативный SVG генератор
     alternatives:
       alt1: "anthropic/claude-3.5-sonnet"
       alt2: "qwen/qwen-2.5-coder-32b-instruct"
@@ -128,7 +128,7 @@ animals:
   rocky:
     name: "Енот Рокки"
     role: "Хранитель Базы Знаний, оцифровка PDF и LoRA датасеты"
-    primary: "triad:node2_reflex" # pypdf + Graphify + BGE-M3
+    primary: "triad:node3_gateway" # pypdf + Graphify + BGE-M3
     alternatives:
       alt1: "deepseek/deepseek-chat"
       alt2: "qwen/qwen-2.5-72b-instruct"

@@ -338,7 +338,7 @@ def voice_generate(model: str, system_prompt: str, user_prompt: str,
 
 def _duo_omni_hosts() -> list[str]:
     env_url = (os.getenv("DUO_OMNI_URL") or os.getenv("TRIAD_OMNI_URL") or "").strip().rstrip("/")
-    hosts = [h for h in (env_url, "http://192.168.31.161:8000", "http://192.168.31.48:8000") if h]
+    hosts = [h for h in (env_url, "http://192.168.31.48:8000", "http://192.168.31.161:8000") if h]
     return list(dict.fromkeys(hosts))
 
 
@@ -417,6 +417,12 @@ def check_cluster_telemetry() -> dict:
                                     "port": nv.get("port", 8000),
                                 })
                     triad_data = {"status": "online", "host": host, "details": raw, "nodes": nodes_list}
+                    try:
+                        with urllib.request.urlopen("http://192.168.31.161:8088/health", timeout=1.5) as tg_resp:
+                            if tg_resp.status == 200:
+                                triad_data["thermal_guard"] = json.loads(tg_resp.read().decode("utf-8"))
+                    except Exception:
+                        pass
                     break
         except Exception:
             continue
@@ -424,10 +430,10 @@ def check_cluster_telemetry() -> dict:
     if triad_data["status"] == "offline":
         triad_data = {
             "status": "standby",
-            "cluster_name": "Duo-Omni Edge AI v4.9",
+            "cluster_name": "Triad-Omni Edge AI v4.9",
             "nodes": [
-                {"name": "NODE-1 (Brain)", "device": "Xiaomi Mi 10T 5G", "model": "Qwen3.5-9B-UD", "port": 8080, "state": "standby"},
-                {"name": "NODE-2 (Master Hub)", "device": "Redmi Note 4", "model": "FTS5 & Kiosk Deck", "port": 8000, "state": "standby"},
+                {"name": "NODE-1 (Brain)", "device": "Xiaomi Mi 10T 5G", "model": "LFM2.5-8B-A1B-Q4_0 (KleidiAI)", "port": 8080, "state": "standby"},
+                {"name": "NODE-3 (Gateway & Memory)", "device": "Xiaomi Redmi Note 4", "model": "omni_fast_router_v4_9 + FTS5", "port": 8000, "state": "standby"},
             ]
         }
 
@@ -2405,7 +2411,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     voice_row = voices.get("practico")
                 prov = (payload.get("provider") or "").strip().lower()
                 if prov == "triad":
-                    model_spec = "triad:qwen3.5-9b-tochka"
+                    model_spec = "triad:lfm2.5-8b-a1b-q4_0"
                 elif prov == "claude":
                     model_spec = "antigravity:claude-sonnet-4-6"
                 elif prov.startswith("omniroute:"):
@@ -2511,7 +2517,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 voice_row = voices.get(voice) or voices.get("practico2")
                 prov = (payload.get("provider") or "").strip().lower()
                 if prov == "triad":
-                    model_spec = "triad:qwen3.5-9b-tochka"
+                    model_spec = "triad:lfm2.5-8b-a1b-q4_0"
                 elif prov == "claude":
                     model_spec = "antigravity:claude-sonnet-4-6"
                 elif prov.startswith("omniroute:"):
@@ -3148,9 +3154,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not article_text:
                 self.send_json({"status": "error", "message": "Передайте текст статьи для сверки"}, 400)
                 return
-            from standards_rag import verify_text_against_standards
+            from standards_rag import auto_fetch_and_register_missing_standards, verify_text_against_standards
 
             rag = verify_text_against_standards(article_text)
+            if rag.get("missing") and payload.get("auto_fetch", True):
+                auto_added = auto_fetch_and_register_missing_standards(rag["missing"])
+                if auto_added:
+                    rag = verify_text_against_standards(article_text)
+                    rag["auto_added"] = auto_added
             use_llm = bool(payload.get("use_llm"))
             if use_llm:
                 import re as _re
@@ -3203,7 +3214,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"status": "error", "message": "Укажите код стандарта (например: IPC-A-610)"}, 400)
                 return
             try:
-                from standards_rag import add_standard_to_registry
+                from standards_rag import add_standard_to_registry, ingest_standard_document
+                source_url = (payload.get("source_url") or "").strip()
+                raw_text = (payload.get("raw_text") or "").strip()
                 if not std_title and bool(payload.get("auto_fill", True)):
                     try:
                         from writer_practico import call_triad_omni
@@ -3219,7 +3232,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     except Exception:
                         pass
                 saved = add_standard_to_registry(code=code, title=std_title, version=version, scope=scope)
-                self.send_json({"status": "ok", "standard": saved})
+                doc_txt_path = None
+                if source_url or raw_text:
+                    doc_txt_path = ingest_standard_document(saved["id"], source_url=source_url, raw_text=raw_text)
+                self.send_json({"status": "ok", "standard": saved, "doc_txt_path": doc_txt_path})
             except Exception as ex_std:
                 self.send_json({"status": "error", "message": str(ex_std)[:140]}, 400)
             return
@@ -3733,53 +3749,59 @@ export const ArticleVideo: React.FC = () => (
 
             width, height = (1080, 1920) if video_format == "9:16" else (1920, 1080)
             title = row["title"]
-            snippet = article_text[:4500]
-            bullets = _extract_deterministic_bullets(article_text)
-            b1 = bullets[0] if len(bullets) > 0 else title
-            b2 = bullets[1] if len(bullets) > 1 else "180–250 °C active flux window; 320–350 °C tip setpoint"
-            b3 = bullets[2] if len(bullets) > 2 else "Clean shiny solder fillet, fume extraction required"
+            clean_md = re.sub(r"<figure[\s\S]*?</figure>", "", article_text, flags=re.IGNORECASE)
+            clean_md = re.sub(r"<[^>]+>", "", clean_md)
+            snippet = clean_md[:4500]
+            bullets = _extract_deterministic_bullets(clean_md)
+            b1 = bullets[0] if len(bullets) > 0 else "Медь покрыта оксидом, поэтому припой без флюса скатывается в шарик."
+            b2 = bullets[1] if len(bullets) > 1 else "Канифоль работает в окне 180–250 °C, а выше 280 °C сгорает в нагар."
+            b3 = bullets[2] if len(bullets) > 2 else "Для ПОС-61 держите жало 320–350 °C и включайте вытяжку в 10–15 см."
 
-            if studio_target in ("gemini_omni", "google_ai_studio"):
-                prompt_out = (
-                    f"Generate a 15-second locked cinematic macro video with native audio using Gemini Omni 1.2 Flash "
-                    f"(aspect ratio: {video_format}, {width}x{height}, 24fps) inside a clean electronics engineering laboratory.\n\n"
-                    "AUDIO & SOUNDSCAPE (NATIVE STEREO AUDIO):\n"
-                    "Authentic close-up electronics workbench acoustics throughout the entire shot: subtle crisp sizzle of pine rosin flux "
-                    "contacting the heated copper PCB pad, light metallic tap of solder wire, and the steady quiet background hum of a benchtop "
-                    "activated-carbon fume extractor. Zero background music, zero sound effects, zero synthetic chimes.\n\n"
-                    "NARRATOR & VOICE DIRECTION (CRITICAL — PRACTICO 3):\n"
-                    "Single consistent female engineer narrator throughout the entire video — calm, warm, clear mezzo-soprano, steady unhurried cadence, "
-                    "matter-of-fact practical tone, respectful address (Вы), zero theatrical hype, zero culinary or food metaphors. "
-                    "Strictly preserve the exact same narrator voice timbre, pitch, resonance, and cadence across every timestamp with zero voice drift or speaker switching.\n\n"
-                    "CONSISTENCY & VISUAL ANCHORS:\n"
-                    "Strictly maintain a 100% 1:1 faithful reproduction of all provided reference images and details throughout the entire shot:\n"
-                    "- Workbench layout: clean light paper-tone workbench mat ([location_style_image_0]), graphite tools, amber rosin jars, "
-                    "diffuse warm overhead ring light (#FAF6F0 paper palette, #1A1A1A tools, #D97706 amber rosin, zero sci-fi neon, zero glassmorphism).\n"
-                    "- Tooling geometry: soldering iron with clean 900M bevel tip at 320–350 °C, Sn61Pb39 (ПОС-61) solder wire, PCB copper traces ([tool_macro_image_1]).\n"
-                    "Zero visual drift, warping, or alteration across frames.\n\n"
-                    f"SUBJECT: «{title}».\n\n"
-                    "TIMED ACTIONS AND SPOKEN CUES:\n"
-                    f"[0.0s–3.5s] Extreme macro close-up on an oxidized copper PCB pad: molten solder initially beads up without wetting; then a droplet of pine rosin flux touches the heated copper and sizzles softly, instantly dispersing the dull oxide layer. Female engineer narrator speaks calmly and clearly, finishing before 3.5s: \"{b1}\"\n"
-                    f"[3.5s–7.5s] Side-angle macro: the 320–350 °C soldering iron tip smoothly melts Sn61Pb39 wire onto the pad; the oxide dissolves and mirror-bright solder wets the copper into a clean concave fillet while faint white rosin vapor is pulled smoothly sideways into the fume extractor nozzle 12 cm away. Same female engineer narrator continues without changing tone: \"{b2}\"\n"
-                    f"[7.5s–11.5s] Smooth rack-focus to a labeled amber glass bottle of rosin flux next to the clean completed joint and an isopropyl alcohol swab; crisp comparison hold. Same female engineer narrator concludes cleanly before 11.5s: \"{b3}\"\n"
-                    "[11.5s–14.5s] Silent peaceful workshop hold on the finished bright solder joint with authentic background fume extraction hum. Zero spoken words after 14.5s.\n\n"
-                    "Strictly preserve realistic physics, accurate copper/solder surface reflections, clean technical labels if visible, identical narrator voice, and zero visual drift."
+            if studio_target in ("gemini_omni", "google_ai_studio", "google_veo"):
+                art_dir = ROOT / "public" / "images" / "articles" / str(tid)
+                ref_file = None
+                for cand_pat in (f"art-{tid}-temp-window.*", f"art-{tid}-defect-vs-norm.*", f"art-{tid}-hero-macro.*"):
+                    matches = sorted(art_dir.glob(cand_pat)) if art_dir.exists() else []
+                    raster = [m for m in matches if m.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
+                    if raster:
+                        ref_file = raster[0]
+                        break
+                ref_note = (
+                    f"Референс стиля (16:9): public/images/articles/{tid}/{ref_file.name}"
+                    + (" (ВНИМАНИЕ: для 9:16 не обрезайте края, держите центральный объект в кадре!)" if video_format == "9:16" else "")
+                    if ref_file
+                    else "Стиль: скетч на миллиметровке #FAF6F0"
                 )
-            elif studio_target == "google_veo":
+                voice_cfg = (
+                    "ЕДИНЫЙ ГОЛОС ДИКТОРА (PRACTICO): один и тот же спокойный, уверенный женский голос (меццо-сопрано), "
+                    "чистая русская речь без спешки, уважительный практичный тон, без фоновой музыки и спецэффектов. "
+                    "Темп ролика следует за естественным ритмом речи (без жёстких таймкодов)."
+                )
+                style_cfg = (
+                    f"ФОРМАТ: {video_format} ({width}×{height}). "
+                    "СТИЛЬ: живой инженерный скетч на тёплой бумаге блокнота #FAF6F0 с тонкой сеткой, "
+                    "контуры тушью #0C0C0C, медь/канифоль #D97706, кривые #0F4C81, норма #1A7F4C, брак #B3261E. "
+                    "Без неона, без лишнего текста на экране (только короткие цифры и штампы «БРАК» / «ОК»)."
+                )
                 prompt_out = (
-                    f"A locked cinematic documentary macro shot ({video_format}, {width}x{height}) inside a clean electronics engineering workshop "
-                    f"(if reference photos are attached, maintain 100% 1:1 faithful reproduction of [location_style_image_0] with zero visual drift or alteration) "
-                    "with authentic workbench acoustics—subtle crisp sizzle of rosin flux, light metallic tap of solder wire, and the quiet steady hum of a benchtop carbon fume extractor. "
-                    "Warm natural overhead ring light (#FAF6F0 paper-like workbench mat, graphite tools, amber rosin tones, zero sci-fi neon).\n\n"
-                    "VOICE CONSISTENCY (CRITICAL): Single consistent female engineer narrator throughout the entire video — calm, warm, clear mezzo-soprano, steady unhurried pacing, practical matter-of-fact tone, zero theatrical hype, zero background music. "
-                    "Strictly preserve the exact same narrator voice timbre, pitch, and cadence across every timestamp with zero voice drift or speaker switching.\n\n"
-                    f"Subject: «{title}».\n\n"
-                    "Strict visual action and voiceover timing:\n"
-                    f"[0.0s–3.5s] Extreme macro close-up on an oxidized copper PCB pad: molten solder initially beads up like mercury, then rosin flux touches the heated copper and sizzles softly. Female engineer narrator speaks calmly and clearly: \"{b1}\"\n"
-                    f"[3.5s–8.0s] Side-angle macro of the soldering iron tip (320–350 °C) melting Sn61Pb39 wire smoothly onto the pad; the oxide dissolves and the solder wets the copper into a mirror-bright fillet while faint white rosin vapor is pulled sideways into the fume extractor nozzle 12 cm away. Same female engineer narrator continues without changing tone: \"{b2}\"\n"
-                    f"[8.0s–12.0s] Smooth rack-focus to a labeled amber glass bottle of rosin flux next to a clean SMD board and isopropyl alcohol swab; crisp comparison hold. Same female engineer narrator concludes cleanly before 12.0s: \"{b3}\"\n"
-                    "[12.0s–14.0s] Silent peaceful workshop hold on the finished bright solder joint with zero spoken words after 12.0s.\n\n"
-                    "Strictly preserve realistic physics, accurate copper/solder reflections, clean typography if any label appears, identical narrator voice, and zero visual drift."
+                    f"{style_cfg}\n{voice_cfg}\n{ref_note}\n\n"
+                    f"Тема: «{title}»\n"
+                    "Ниже — 3 РАЗДЕЛЬНЫХ ПРОМПТА ПО СЦЕНАМ (генерируйте каждую сцену отдельным клипом, чтобы не было путаницы объектов и обрезки текста):\n\n"
+                    "=== СЦЕНА 1 (Проблема: почему припой скатывается шариком) ===\n"
+                    f"Aspect ratio {video_format} ({width}×{height}). Hand-drawn ink sketch on #FAF6F0 grid paper: "
+                    "copper PCB pad covered with dull oxide layer (`CuO`) and a beaded solder ball (`θ > 90°`, red stamp `БРАК`). "
+                    "Smooth gentle pen-drawing animation, zero extra tools, zero background music.\n"
+                    f"Озвучка (спокойный женский голос, русский): «{b1[:130]}»\n\n"
+                    "=== СЦЕНА 2 (Механизм: термоокно и правильная галтель) ===\n"
+                    f"Aspect ratio {video_format} ({width}×{height}). Hand-drawn ink sketch on #FAF6F0 grid paper: "
+                    "blue bell curve of flux activity (`180–250 °C` green active window, peak `215–230 °C`) beside a smooth concave solder fillet (`θ < 30°`, green stamp `ОК`). "
+                    "No dropper or pipette. Clean legible numbers, zero background music.\n"
+                    f"Озвучка (тот же спокойный женский голос, русский): «{b2[:130]}»\n\n"
+                    "=== СЦЕНА 3 (Режим и безопасность на верстаке) ===\n"
+                    f"Aspect ratio {video_format} ({width}×{height}). Hand-drawn ink sketch on #FAF6F0 grid paper: "
+                    "clean electric soldering iron (thick insulated handle, metal barrel, chisel tip marked `320–350 °C`) heating the pad "
+                    "with an arrow `10–15 cm` showing fume extraction sideways and stamp `[ОТК-2026]`.\n"
+                    f"Озвучка (тот же спокойный женский голос, русский): «{b3[:130]}»"
                 )
             elif studio_target == "google_vids":
                 prompt_out = (
@@ -5357,9 +5379,9 @@ export const ArticleVideo: React.FC = () => (
             if prov == "triad":
                 alive = []
                 for nname, url in [
-                    ("DUO-GW :8000", "http://192.168.31.161:8000/health"),
+                    ("NODE-3 :8000", "http://192.168.31.48:8000/health"),
                     ("NODE-1 :8080", "http://192.168.31.161:8080/health"),
-                    ("NODE-2 :8000", "http://192.168.31.48:8000/health"),
+                    ("NODE-1 Guard :8088", "http://192.168.31.161:8088/health"),
                 ]:
                     try:
                         with urllib.request.urlopen(url, timeout=2.0) as r:
@@ -5372,7 +5394,7 @@ export const ArticleVideo: React.FC = () => (
                     online = True
                     label = f"На связи ({', '.join(alive)} · {ms} мс)"
                 else:
-                    label = "Оффлайн (узлы :8000/:8080/:8081 не отвечают)"
+                    label = "Оффлайн (узлы :8000/:8080/:8088 не отвечают)"
             elif prov.startswith("omniroute"):
                 try:
                     with urllib.request.urlopen("http://127.0.0.1:20128/v1/models", timeout=2.0) as r:

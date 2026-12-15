@@ -3257,7 +3257,7 @@ async function refreshClusterTelemetry(btnTrigger) {
 
       if (isTriadOnline) {
         const isDuo = details.cluster_mode === 'duo';
-        const gwHost = (t.host || 'http://192.168.31.161:8000').replace(/^https?:\/\//, '');
+        const gwHost = (t.host || 'http://192.168.31.48:8000').replace(/^https?:\/\//, '');
         const n1Thermal = (n1.thermal && n1.thermal.text) ? ` · ${n1.thermal.text}` : '';
         const n2Online = Boolean(n2.reachable !== undefined ? n2.reachable : (n2.ok !== false && n2.status === 'ONLINE'));
         if (node1) { node1.className = 'telemetry-node-badge online'; node1.innerHTML = '<span class="pulse-dot"></span> NODE-1 (Mi 10T) :8080 · ONLINE'; }
@@ -3749,11 +3749,10 @@ const CRAFTSMAN_DOSSIER = {
     icon: '⚡',
     agentTarget: 'assistant',
     docs: `
-      <strong>Архитектура кластера Duo-Omni v4.9:</strong><br>
-      • <strong>NODE-1 (Brain):</strong> Xiaomi Mi 10T 5G (Snapdragon 865, 8GB LPDDR5) — порт <code>:8080</code> (Qwen3.5-9B).<br>
-      • <strong>NODE-2 (Reflexes & RAG):</strong> OnePlus Nord N10 5G (Snapdragon 690, 6GB) — порт <code>:8081</code> (LFM2.5-8B + BGE-M3).<br>
-      • <strong>NODE-3 (Gateway Hub):</strong> Xiaomi Redmi Note 4 (Snapdragon 625) — порт <code>:8000</code>.<br>
-      • <strong>Резервный шлюз:</strong> OmniRoute — порт <code>:20128</code> (754 модели, авто-каскад).
+      <strong>Архитектура кластера Triad-Omni / SolderCam-Pro:</strong><br>
+      • <strong>NODE-1 (Brain):</strong> Xiaomi Mi 10T 5G (Snapdragon 865, 8GB LPDDR5) — порт <code>:8080</code> (<code>LFM2.5-8B-A1B-Q4_0.gguf</code>, llama.cpp + KleidiAI) и <code>:8088</code> (ThermalPowerGuard + TriadOmni_Cluster_Hub).<br>
+      • <strong>NODE-3 (Gateway & Memory):</strong> Xiaomi Redmi Note 4 (Snapdragon 625) — порт <code>:8000</code> (<code>omni_fast_router_v4_9.py</code>, FTS5 RAG <code>omni_knowledge.db</code>, Wikipedia/Jina/web_cache, SSE).<br>
+      • <strong>Резервный шлюз:</strong> OmniRoute — порт <code>:20128</code> (авто-каскад).
     `,
     task: `
       Координация работы всех верстаков, контроль энергопотребления смартфонов, автоматический failover и выпуск готовых статей в релиз.
@@ -4372,20 +4371,20 @@ function renderCraftsmanWorkbench(agentId) {
           <div style="font-weight:800;color:#FACC15;font-size:13px;display:flex;align-items:center;gap:6px;">
             🐻 КОМАНДНЫЙ ЦЕНТР АРТЕЛИ & ТЕЛЕМЕТРИЯ Duo-Omni
           </div>
-          <span style="background:#713F12;color:#FEF08A;padding:2px 8px;border-radius:4px;font-size:11px;">Snapdragon 865 + 690 + 625</span>
+          <span style="background:#713F12;color:#FEF08A;padding:2px 8px;border-radius:4px;font-size:11px;">Snapdragon 865 + 625</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:8px;margin-bottom:12px;">
           <div style="background:#18181D;border:1px solid #27272A;border-radius:6px;padding:8px;">
             <div style="font-size:11px;color:#A1A1AA;">NODE-1: Mi 10T 5G</div>
-            <div style="font-size:12px;font-weight:bold;color:#4ADE80;">:8080 · Qwen3.5-9B</div>
+            <div style="font-size:12px;font-weight:bold;color:#4ADE80;">:8080 · LFM2.5-8B-A1B-Q4_0</div>
           </div>
           <div style="background:#18181D;border:1px solid #27272A;border-radius:6px;padding:8px;">
-            <div style="font-size:11px;color:#A1A1AA;">NODE-2: Nord N10 5G</div>
-            <div style="font-size:12px;font-weight:bold;color:#4ADE80;">:8081 · LFM2.5 + BGE-M3</div>
+            <div style="font-size:11px;color:#A1A1AA;">NODE-1 Guard</div>
+            <div style="font-size:12px;font-weight:bold;color:#4ADE80;">:8088 · ThermalPowerGuard</div>
           </div>
           <div style="background:#18181D;border:1px solid #27272A;border-radius:6px;padding:8px;">
             <div style="font-size:11px;color:#A1A1AA;">NODE-3: Redmi Note 4</div>
-            <div style="font-size:12px;font-weight:bold;color:#4ADE80;">:8000 · Master Hub</div>
+            <div style="font-size:12px;font-weight:bold;color:#4ADE80;">:8000 · Fast Router + FTS5</div>
           </div>
           <div style="background:#18181D;border:1px solid #27272A;border-radius:6px;padding:8px;">
             <div style="font-size:11px;color:#A1A1AA;">OmniRoute Federation</div>
@@ -4726,12 +4725,12 @@ function renderModelsConfigContent(animalId) {
   const info = ANIMAL_NAMES_MAP[animalId] || { name: animalId, role: '', icon: '🐾' };
 
   const LOCAL_REC = {
-    clara: { id: 'triad:node2_reflex', name: 'Triad Node-2 (Nord N10 LFM2.5-8B / BGE-M3)' },
-    soroka: { id: 'triad:node2_reflex', name: 'Triad Node-2 (Nord N10 LFM2.5-8B / BGE-M3)' },
-    boris: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (Qwen3.5-9B)' },
-    bobr: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (Qwen3.5-9B)' },
-    felix: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (Qwen3.5-9B)' },
-    kot: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (Qwen3.5-9B)' },
+    clara: { id: 'triad:node3_gateway', name: 'Triad Node-3: Redmi Note 4 (FTS5 RAG + Fast-Path)' },
+    soroka: { id: 'triad:node3_gateway', name: 'Triad Node-3: Redmi Note 4 (FTS5 RAG + Fast-Path)' },
+    boris: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (LFM2.5-8B-A1B-Q4_0)' },
+    bobr: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (LFM2.5-8B-A1B-Q4_0)' },
+    felix: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (LFM2.5-8B-A1B-Q4_0)' },
+    kot: { id: 'triad:node1_brain', name: 'Triad Node-1: Mi 10T 5G (LFM2.5-8B-A1B-Q4_0)' },
     reynard: { id: 'triad:node3_gateway', name: 'Triad Node-3 Fast-Path Regex (0.02ms)' },
     lis: { id: 'triad:node3_gateway', name: 'Triad Node-3 Fast-Path Regex (0.02ms)' },
     bruno: { id: 'local_vector_svg', name: 'Нативный SVG-генератор термопрофилей' },
@@ -8130,6 +8129,13 @@ async function runArticleAudit() {
       if (issues.length) {
         html += `<div style="margin-top:4px;color:#DC2626;"><strong>❌ Замечания:</strong> ${esc(issues.join(' '))}</div>`;
       }
+      const evSnips = Array.isArray(rag.evidence_snippets) ? rag.evidence_snippets : [];
+      if (evSnips.length) {
+        html += `<div style="margin-top:6px;padding:6px 8px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;font-size:11.5px;color:#334155;">`;
+        html += `<strong>📄 Выдержки из скачанных первоисточников (docs_txt/):</strong><ul style="margin:3px 0 0 16px;padding:0;">`;
+        html += evSnips.map(s => `<li><code>${esc(s.file)}</code> [${esc(s.term)}]: «${esc(s.snippet)}»</li>`).join('');
+        html += `</ul></div>`;
+      }
       if (vqa) {
         const vCount = vqa.count || 0;
         const vOk = vqa.ok_count || 0;
@@ -8206,11 +8212,14 @@ async function addMissingStandardQuick(code) {
   if (titleVal === null) return;
   const verVal = prompt(`Версия / год стандарта «${code}» (например: 2020 или действующий):`, 'действующий');
   if (verVal === null) return;
+  const urlVal = prompt(`URL открытого PDF/HTML стандарта «${code}» (необязательно — если указать, скачаем и переведём в текст docs_txt/):`, '');
+  if (urlVal === null) return;
   try {
     const res = await apiPost('/api/standards/add', {
       code,
       title: titleVal.trim(),
       version: verVal.trim(),
+      source_url: urlVal.trim(),
       auto_fill: !titleVal.trim(),
     });
     if (res && res.status === 'ok') {

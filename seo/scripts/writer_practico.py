@@ -298,6 +298,17 @@ _TRIAD_LOCKS_GUARD = threading.Lock()
 _TRIAD_ENDPOINT_LOCKS: dict[str, threading.Lock] = {}
 
 
+PRACTICO_LOCAL_PROMPT = """Ты — автор инженерного блога «Точка Плавления» (голос Practico): практик у верстака, пишешь живым русским языком, на «Вы», без воды и канцелярита.
+Правила текста:
+- Сразу после H1 дай прямой ответ с цифрами (до 40 слов), затем 1 живую фразу-образ для новичка.
+- Триада: факт -> физический механизм -> практическое последствие.
+- Вставь 2–3 коротких ироничных замечания над маркетингом или мифами (например, 400 °C на ПОС-61), но не над читателем.
+- В разделе безопасности — только строгие факты и нормы без шуток.
+- НИКОГДА не пиши в тексте названия правил или теги («Answer First:», «Здоровая ирония:», «[SKILL: ...]»).
+- Запрещены штампы: «идеальный результат», «абсолютно безопасно», «в заключение», «стоит отметить».
+Эталоны: ПОС-61 плавится при 183 °C (жало 270–310 °C, контакт 1.5–3 с по ГОСТ Р МЭК 61191-1); SAC305 — 217 °C (жало 320–350 °C)."""
+
+
 def _get_triad_lock(endpoint: str) -> threading.Lock:
     with _TRIAD_LOCKS_GUARD:
         lock = _TRIAD_ENDPOINT_LOCKS.get(endpoint)
@@ -312,18 +323,18 @@ def _triad_endpoints(base_url: str, fast_qa: bool) -> list[str]:
     candidates = []
     if env_url:
         candidates.append(env_url)
-    # Приоритет шлюза omni_fast_router_v4_9.py на Mi 10T (:8000) — в нём RAG, скиллы, thermal guard и stateless режим
-    candidates.append("http://192.168.31.161:8000")
+    # Приоритет шлюза omni_fast_router_v4_9.py на Redmi Note 4 (NODE-3, :8000)
+    candidates.append("http://192.168.31.48:8000")
     if fast_qa:
         candidates.extend([
-            "http://192.168.31.48:8000",
             "http://192.168.31.161:8080",
+            "http://192.168.31.161:8000",
             base_url,
         ])
     else:
         candidates.extend([
             "http://192.168.31.161:8080",
-            "http://192.168.31.48:8000",
+            "http://192.168.31.161:8000",
             base_url,
         ])
     seen: list[str] = []
@@ -334,17 +345,18 @@ def _triad_endpoints(base_url: str, fast_qa: bool) -> list[str]:
     return seen
 
 
-def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://192.168.31.161:8000", min_chars: int = 300, timeout: float = 95.0, fast_qa: bool = False) -> str | None:
-    """Локальный кластер Duo-Omni Edge AI (Node-1 Mi 10T :8000/:8080 + Node-2 Redmi Note 4 :8000).
+def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://192.168.31.48:8000", min_chars: int = 300, timeout: float = 95.0, fast_qa: bool = False) -> str | None:
+    """Локальный кластер Triad-Omni Edge AI (NODE-1 Mi 10T :8080 + NODE-3 Redmi Note 4 :8000).
 
-    Эндпоинт OpenAI-совместимый: /v1/chat/completions на шлюзе :8000 или узлах.
+    Эндпоинт OpenAI-совместимый: /v1/chat/completions на шлюзе :8000 или узле :8080.
     0 рублей затрат, 100% приватность, без VPN.
     """
     endpoints = _triad_endpoints(base_url, fast_qa)
-    max_tok = 220 if fast_qa else 2048
+    max_tok = 220 if fast_qa else 1600
     effective_timeout = max(float(timeout), 95.0) if not fast_qa else max(5.0, float(timeout))
     if fast_qa and effective_timeout <= 20.0:
         endpoints = endpoints[:1]
+    effective_sys = PRACTICO_LOCAL_PROMPT if len(system_prompt or "") > 1200 else system_prompt
 
     for ep in endpoints:
         base_ep = ep.rstrip("/")
@@ -361,15 +373,12 @@ def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://192
             continue
 
         messages = [
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": effective_sys},
             {"role": "user", "content": prompt},
         ]
-        if ":8080" in base_ep:
-            # Прямой llama-server (:8080): отключаем <think> пустым prefill
-            messages.append({"role": "assistant", "content": "<think>\n</think>\n"})
 
         body = {
-            "model": "qwen3.5-9b-tochka",
+            "model": "lfm2.5-8b-a1b-q4_0",
             "messages": messages,
             "temperature": 0.35,
             "max_tokens": max_tok,
@@ -394,7 +403,9 @@ def call_triad_omni(prompt: str, system_prompt: str, base_url: str = "http://192
                 tier = str(data.get("tier") or "")
                 model_name = str(data.get("model") or "")
                 content = data["choices"][0]["message"]["content"]
-                content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
+                content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL)
+                content = re.sub(r"<think>.*$", "", content, flags=re.DOTALL)
+                content = re.sub(r"\[SKILL:[^\]]+\]", "", content).strip()
                 if (
                     "BUSY_SHEDDING" in tier
                     or "BUSY_SHEDDING" in model_name
@@ -796,6 +807,23 @@ def write_article_for_topic(topic_id: int | str, voice: str = "practico", provid
     if safety_220v_ctx:
         user_prompt += f"\n{safety_220v_ctx}\n"
 
+    # Инжекция подтверждённых стандартов из локального RAG (seo/data/standards/)
+    try:
+        from standards_rag import auto_fetch_and_register_missing_standards, verify_text_against_standards
+        std_res = verify_text_against_standards(f"{topic['title']}\n{user_prompt[:2500]}")
+        if std_res.get("missing"):
+            if auto_fetch_and_register_missing_standards(std_res["missing"], max_items=2):
+                std_res = verify_text_against_standards(f"{topic['title']}\n{user_prompt[:2500]}")
+        if std_res.get("matched") or std_res.get("evidence_snippets"):
+            std_lines = []
+            for m in std_res.get("matched", [])[:5]:
+                std_lines.append(f"- {m.get('id')} ({m.get('version')}): {m.get('title')}")
+            for sn in std_res.get("evidence_snippets", [])[:3]:
+                std_lines.append(f"- Выдержка [{sn.get('source')}]: {sn.get('snippet')[:260]}")
+            user_prompt += "\nПОДТВЕРЖДЁННЫЕ СТАНДАРТЫ (seo/data/standards/):\n" + "\n".join(std_lines) + "\n"
+    except Exception:
+        pass
+
     user_prompt += """
 ТРЕБОВАНИЯ К ФОРМАТУ СТАТЬИ:
 1. Первый абзац Answer First строго до 40 слов: прямой ответ на суть темы.
@@ -815,14 +843,30 @@ def write_article_for_topic(topic_id: int | str, voice: str = "practico", provid
     generated_text = None
     model_used = ""
 
-    def try_triad() -> str | None:
-        nonlocal model_used
+    def _passes_local_quality_gate(text: str | None) -> bool:
+        if not text:
+            return False
+        s = text.strip()
+        if len(s) < 2500:
+            return False
+        if s.count("\n## ") < 3:
+            return False
+        if re.search(r"^(?:Answer First|Здоровая ирония|Ирония)\s*:", s, flags=re.MULTILINE):
+            return False
+        return True
+
+    def try_triad(strict_gate: bool = False) -> str | None:
+        nonlocal model_used, user_prompt
         print("   (Пробую локальный кластер Triad-Omni Edge AI)...", flush=True)
         text = call_triad_omni(user_prompt, system_prompt)
-        if text:
-            model_used = f"Triad-Omni Edge Cluster (Qwen3.5-9B), {voice_name}"
-        else:
+        if not text:
             print("   (Triad-Omni шлюз :8000 оффлайн или не ответил)...", flush=True)
+            return None
+        if strict_gate and not _passes_local_quality_gate(text):
+            print(f"   (Quality Gate: черновик кластера {len(text)} зн. передан оркестратору на доработку)...", flush=True)
+            user_prompt += f"\n\nЧЕРНОВИК ЛОКАЛЬНОГО КЛАСТЕРА (РАСШИРЬ ДО 5 500–7 000 ЗНАКОВ В ЕДИНОМ ГОЛОСЕ PRACTICO БЕЗ ЯРЛЫКОВ):\n{text[:3000]}\n"
+            return None
+        model_used = f"Triad-Omni Edge Cluster (LFM2.5-8B-A1B-Q4_0), {voice_name}"
         return text
 
     def try_omniroute() -> str | None:
@@ -887,7 +931,7 @@ def write_article_for_topic(topic_id: int | str, voice: str = "practico", provid
         generated_text = try_yandex()
     else:  # auto: каскад с приоритетом локального инференса (0 ₽) -> OmniRoute -> Claude -> DeepSeek -> Yandex
         print(f"   [1/3] Запрос к модели (голос: {voice_name}, канал: авто)...", flush=True)
-        generated_text = try_triad() or try_omniroute() or try_claude() or try_deepseek() or try_yandex()
+        generated_text = try_triad(strict_gate=True) or try_omniroute() or try_claude() or try_deepseek() or try_yandex()
 
     if not generated_text or len(generated_text) < 1500:
         raise RuntimeError("Модель вернула слишком короткий текст.")
@@ -931,7 +975,7 @@ def write_article_for_topic(topic_id: int | str, voice: str = "practico", provid
     print(f"\n✓ СТАТЬЯ #{tid} УСПЕШНО НАПИСАНА ГОЛОСОМ: {voice_name.upper()}")
     print(f"  • Объём: {chars_count} знаков")
     print(f"  • Оценка качества: {report['total']}/100 — {report['verdict']}")
-    print(f"  • Файл: {out_file}")
+    print(f"  • Файл: {out_file if save_to_db else '(dry-run, не сохранён)'}")
     return {
         "topic_id": tid,
         "chars": chars_count,

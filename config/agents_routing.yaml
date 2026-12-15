@@ -2,17 +2,17 @@
 # Точка Плавления · tochka-plavleniya.ru · Triad-Omni Edge AI Cluster
 
 cluster:
-  duo_gateway: "http://192.168.31.161:8000"  # Duo-Omni Fast Router v4.9 (Mi 10T)
-  node1_brain: "http://192.168.31.161:8080"  # Xiaomi Mi 10T 5G (Qwen3.5-9B)
-  node2_reflex: "http://192.168.31.48:8000"  # Xiaomi Redmi Note 4 (Node-2 Master Hub)
-  node3_gateway: "http://192.168.31.48:8000" # Xiaomi Redmi Note 4 (Alias)
+  duo_gateway: "http://192.168.31.48:8000"   # Redmi Note 4 (NODE-3): omni_fast_router_v4_9.py
+  node1_brain: "http://192.168.31.161:8080"  # Xiaomi Mi 10T 5G (NODE-1): LFM2.5-8B-A1B-Q4_0.gguf (llama.cpp + KleidiAI)
+  node1_guard: "http://192.168.31.161:8088"  # Xiaomi Mi 10T 5G (NODE-1): ThermalPowerGuard & TriadOmni_Cluster_Hub
+  node3_gateway: "http://192.168.31.48:8000" # Xiaomi Redmi Note 4 (NODE-3): FTS5 RAG (omni_knowledge.db) + Web + SSE
   omniroute_hub: "http://127.0.0.1:20128"    # OmniRoute Federated Gateway
 
 craftsmen:
   soroka:
     name: "Сорока-Разведчица"
     role: "00-research (LSI & Конкуренты)"
-    primary: "triad:node2_reflex"
+    primary: "triad:node3_gateway"
     fallback_1: "omniroute:auto/thinking"
     fallback_2: "local_heuristic"
     auto_failover: true
@@ -30,8 +30,8 @@ craftsmen:
   kot:
     name: "Кот-Паяльщик (Practico 1)"
     role: "02-writer (Физика пайки & ПОС-61)"
-    primary: "omniroute:claude-sonnet-4-6"
-    fallback_1: "triad:node1_brain"
+    primary: "triad:node1_brain"
+    fallback_1: "omniroute:claude-sonnet-4-6"
     fallback_2: "omniroute:deepseek-chat"
     auto_failover: true
     status: "alive"
@@ -39,8 +39,8 @@ craftsmen:
   lis:
     name: "Лис-Прагматик (Practico 2)"
     role: "02-writer-2 (Сметы & Экономика)"
-    primary: "omniroute:auto/thinking"
-    fallback_1: "triad:node1_brain"
+    primary: "triad:node1_brain"
+    fallback_1: "omniroute:auto/thinking"
     fallback_2: "local_heuristic"
     auto_failover: true
     status: "alive"
@@ -72,7 +72,7 @@ craftsmen:
   raccoon:
     name: "Енот-Датасетник"
     role: "06-knowledge (Graphify & LoRA Dataset)"
-    primary: "triad:node2_reflex"
+    primary: "triad:node3_gateway"
     fallback_1: "triad:node1_brain"
     fallback_2: "omniroute:auto/thinking"
     auto_failover: true

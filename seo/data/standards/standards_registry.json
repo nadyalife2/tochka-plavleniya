@@ -1,11 +1,14 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-16",
   "description": "Локальная база стандартов и нормативов для RAG-проверки (NODE-2) проекта «Точка Плавления». Всегда указывается точный код, версия/год и статус документа.",
   "standards": [
     {
       "id": "GOST-19113-84",
-      "aliases": ["ГОСТ 19113-84", "19113-84"],
+      "aliases": [
+        "ГОСТ 19113-84",
+        "19113-84"
+      ],
       "title": "Канифоль сосновая. Технические условия",
       "version": "действующий, с Изм. № 1 (1990), № 2 (1996)",
       "scope": "канифоль, флюс, смоляные кислоты",
@@ -18,7 +21,10 @@
     },
     {
       "id": "GOST-21931-76",
-      "aliases": ["ГОСТ 21931-76", "21931-76"],
+      "aliases": [
+        "ГОСТ 21931-76",
+        "21931-76"
+      ],
       "title": "Припои оловянно-свинцовые в изделиях. Технические условия",
       "version": "действующий, с Изм. № 1 (1983), № 2 (1987), № 3 (1996)",
       "scope": "ПОС-61, ПОС-40, ПОС-63, проволока, трубка с флюсом",
@@ -31,7 +37,10 @@
     },
     {
       "id": "GOST-21930-76",
-      "aliases": ["ГОСТ 21930-76", "21930-76"],
+      "aliases": [
+        "ГОСТ 21930-76",
+        "21930-76"
+      ],
       "title": "Припои оловянно-свинцовые. Марки (в чушках и слитках)",
       "version": "1976 (действующий)",
       "scope": "марки припоев ПОС-61, ПОС-40, химический состав",
@@ -43,19 +52,50 @@
     },
     {
       "id": "IPC-J-STD-004",
-      "aliases": ["IPC J-STD-004", "J-STD-004", "IPC-J-STD-004B", "IPC-J-STD-004C"],
+      "aliases": [
+        "IPC J-STD-004",
+        "J-STD-004",
+        "IPC-J-STD-004B",
+        "IPC-J-STD-004C"
+      ],
       "title": "Requirements for Soldering Fluxes",
       "version": "Rev B / Rev C (актуальная: C, 2022)",
       "scope": "флюсы, классы активности, ROL0, ROL1, ROM0, ROM1, ROH0, ROH1, no-clean",
       "facts": {
-        "valid_classes": ["ROL0", "ROL1", "ROM0", "ROM1", "ROH0", "ROH1", "REL0", "REL1", "REM0", "REM1", "REH0", "REH1", "ORL0", "ORL1", "ORM0", "ORM1", "ORH0", "ORH1"],
-        "invalid_or_deprecated": ["RO (неполный класс без активности)", "RMA (устаревший военный термин MIL-F-14256, заменён на ROL1/ROM1)"],
+        "valid_classes": [
+          "ROL0",
+          "ROL1",
+          "ROM0",
+          "ROM1",
+          "ROH0",
+          "ROH1",
+          "REL0",
+          "REL1",
+          "REM0",
+          "REM1",
+          "REH0",
+          "REH1",
+          "ORL0",
+          "ORL1",
+          "ORM0",
+          "ORM1",
+          "ORH0",
+          "ORH1"
+        ],
+        "invalid_or_deprecated": [
+          "RO (неполный класс без активности)",
+          "RMA (устаревший военный термин MIL-F-14256, заменён на ROL1/ROM1)"
+        ],
         "note": "Самодельный флюс из канифоли не имеет официального класса IPC J-STD-004, так как не проходил стандартизированные испытания (SIR, коррозия)."
       }
     },
     {
       "id": "IPC-J-STD-001",
-      "aliases": ["IPC J-STD-001", "J-STD-001", "IPC-J-STD-001H"],
+      "aliases": [
+        "IPC J-STD-001",
+        "J-STD-001",
+        "IPC-J-STD-001H"
+      ],
       "title": "Requirements for Soldered Electrical and Electronic Assemblies",
       "version": "Rev H (2020) / Rev J",
       "scope": "монтаж электроники, отмывка, температурные режимы, SAC305",
@@ -67,7 +107,11 @@
     },
     {
       "id": "HSE-INDG-249",
-      "aliases": ["HSE INDG 249", "INDG 249", "EH40"],
+      "aliases": [
+        "HSE INDG 249",
+        "INDG 249",
+        "EH40"
+      ],
       "title": "Controlling health risks from rosin (colophony)-based solder flux fume",
       "version": "INDG249 (rev2, UK HSE) / EH40/2005 (2020)",
       "local_doc": "seo/data/standards/docs/HSE_INDG249.pdf",
@@ -80,7 +124,11 @@
     },
     {
       "id": "NIOSH-OSHA-ROSIN",
-      "aliases": ["NIOSH", "OSHA", "NIOSH Pocket Guide"],
+      "aliases": [
+        "NIOSH",
+        "OSHA",
+        "NIOSH Pocket Guide"
+      ],
       "title": "Rosin core solder pyrolysis products (as formaldehyde)",
       "version": "NIOSH REL / OSHA PEL (актуальная база CDC)",
       "scope": "пиролиз канифоли, формальдегид, альдегиды",
@@ -90,11 +138,56 @@
         "pyrolysis_onset_c": "260–280",
         "hobby_safe_dose": "Данных о безопасной дозе для хобби-пайки нет."
       }
+    },
+    {
+      "id": "IPC-A-610",
+      "aliases": [
+        "IPC-A-610",
+        "IPC A 610",
+        "610"
+      ],
+      "title": "Нормативный документ IPC-A-610",
+      "version": "действующий",
+      "scope": "пайка и электроника"
+    },
+    {
+      "id": "GOST-12-1-005-88",
+      "aliases": [
+        "ГОСТ 12.1.005-88",
+        "ГОСТ 12.1.005 88",
+        "12.1.005-88"
+      ],
+      "title": "ГОСТ 12.1.005-88 Система стандартов безопасности труда. Общие санитарно-гигиенические требования к воздуху рабочей зоны",
+      "version": "1988, в Российской Федерации заменен на Р 2.2.2006-05 и СанПиН 1.2.3685-21 (на территории РФ не применяется) [auto]",
+      "scope": "Требования к воздуху рабочей зоны производственных помещений."
+    },
+    {
+      "id": "IPC-J-STD-006C",
+      "aliases": [
+        "IPC J-STD-006C",
+        "IPC J STD 006C",
+        "006"
+      ],
+      "title": "IPC J-STD-006C",
+      "version": "2023 [auto]",
+      "scope": "Применение к стандартам сварных соединений и техническим условиям"
     }
   ],
   "alloys": {
-    "ПОС-61": { "melting_c": "183–190", "iron_tip_c": "320–350", "standard": "ГОСТ 21931-76 (1976)" },
-    "ПОС-40": { "melting_c": "183–238", "iron_tip_c": "330–360", "standard": "ГОСТ 21931-76 (1976)" },
-    "SAC305": { "melting_c": "217–220", "iron_tip_c": "340–370", "standard": "IPC J-STD-006C / IPC J-STD-001H" }
+    "ПОС-61": {
+      "melting_c": "183–190",
+      "iron_tip_c": "320–350",
+      "standard": "ГОСТ 21931-76 (1976)"
+    },
+    "ПОС-40": {
+      "melting_c": "183–238",
+      "iron_tip_c": "330–360",
+      "standard": "ГОСТ 21931-76 (1976)"
+    },
+    "SAC305": {
+      "melting_c": "217–220",
+      "iron_tip_c": "340–370",
+      "standard": "IPC J-STD-006C / IPC J-STD-001H"
+    }
   }
 }
