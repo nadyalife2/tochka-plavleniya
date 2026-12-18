@@ -33,6 +33,13 @@ try:
 except Exception:
     pass
 
+# Исключаем локальные адреса (localhost и узлы кластера Triad-Omni) из системного HTTP_PROXY
+_LOCAL_NO_PROXY = "127.0.0.1,localhost,192.168.31.161,192.168.31.48,192.168.31.57,192.168.0.0/16"
+for _np_key in ("NO_PROXY", "no_proxy"):
+    _cur_np = os.environ.get(_np_key, "")
+    _merged = [x.strip() for x in (_cur_np + "," + _LOCAL_NO_PROXY).split(",") if x.strip()]
+    os.environ[_np_key] = ",".join(dict.fromkeys(_merged))
+
 ROOT = Path(__file__).resolve().parents[2]
 SEO = ROOT / "seo"
 DATA = SEO / "data"
