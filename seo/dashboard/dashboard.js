@@ -370,6 +370,17 @@ function switchTab(name) {
   const view = document.getElementById('view-' + targetView);
   if (view) view.classList.add('active');
 
+  const rNav = document.getElementById('globalReconSubnav');
+  if (rNav) {
+    const isRecon = ['radar', 'analysis', 'gaps', 'competitors'].includes(targetView);
+    rNav.style.display = isRecon ? 'flex' : 'none';
+    if (isRecon) {
+      rNav.querySelectorAll('.recon-subnav-btn').forEach(btn => {
+        btn.classList.toggle('active', !!btn.getAttribute('onclick')?.includes("'" + targetView + "'"));
+      });
+    }
+  }
+
   const titleEl = document.getElementById('activeViewTitle');
   if (titleEl && SAAS_VIEW_TITLES[name]) {
     titleEl.textContent = SAAS_VIEW_TITLES[name];
@@ -2139,13 +2150,14 @@ function renderExportTab() {
         <td style="font-family:var(--mono);">${t.chars ? t.chars.toLocaleString('ru-RU') + ' зн.' : '—'}</td>
         <td><span class="prio-pill prio-pill--warm">Valid v1.1</span></td>
         <td>
-          <span style="color:#059669;font-weight:700;font-size:11px;">
-            ${t.status === 'ready' ? '🛡️ Утверждено к ОТК' : 'Готово к утверждению'}
+          <span style="color:${t.status === 'ready' ? '#059669' : '#B45309'};font-weight:700;font-size:11px;">
+            ${t.status === 'ready' ? 'Утверждено (ready)' : 'Оценка ≥80 (не утверждено)'}
           </span>
         </td>
-        <td>
-          <a class="btn btn--sm" href="/preview/${t.id}" target="_blank" rel="noopener" style="border-color:#CBD5E1;text-decoration:none;">Превью (theme4)</a>
-          <button class="btn btn--sm btn--primary" onclick="exportSingleArticle(${t.id})">Проверить пакет v1.1</button>
+        <td style="white-space:nowrap;">
+          <button class="btn btn--sm" type="button" onclick="openArticleDrawer(${t.id}, 'text')" style="border-color:#CBD5E1;">Редактировать</button>
+          <a class="btn btn--sm" href="/preview/${t.id}" target="_blank" rel="noopener" style="border-color:#CBD5E1;text-decoration:none;">Превью</a>
+          <button class="btn btn--sm btn--primary" onclick="exportSingleArticle(${t.id})">Пакет v1.1</button>
         </td>
       </tr>
     `;
