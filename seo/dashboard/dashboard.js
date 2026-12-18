@@ -6476,12 +6476,13 @@ function buildDrawerExternalPrompt() {
     ].join('\n');
   } else if (voiceId === 'practico3') {
     voiceRules = [
-      'ГОЛОС: PRACTICO 3 («Живая объяснялка» — единый голос автора в режиме 3).',
-      '- ЕДИНЫЙ ГОЛОС: мышление вслух (наблюдение -> объяснение), читатель рядом («Вы» с заглавной), короткий вердикт ПОСЛЕ объяснения, честное незнание («данных нет»), запрет пассива и голого жаргона, 1 фраза порога для новичка в первом блоке.',
-      '- ЗАПРЕТ на сценические теги ([Образ процесса:], [Что видно под микроскопом:]) и любые упоминания видео/роликов/комментариев. Образ под микроскопом подавай текстом: «Если Вы посмотрите через лупу 10x, увидите...».',
-      '- МЕТОДОЛОГИЯ: 1) Живой заход на монтажном участке + Answer First <=40 слов; 2) Интуиция и пространственный образ ДО строгого термина (без пищевых штампов!); 3) Сжатие в 1 простое правило/пару цифр; 4) Сенсорный контраст причины и следствия; 5) Живая инженерная история во введении (ОБЯЗАТЕЛЬНО 1–2 предл.); 6) Масштабирование от капли до ресурса прибора — финальным аккордом последнего H2 перед Безопасностью.',
-      '- ЛИЧНЫЙ ПОЧЕРК: «Так вот» (минимум 2 раза), «Дальше — веселее», «Итого», «Видите ловушку?» (минимум 1 раз), проверочные вопросы, честное «данных нет».',
-      '- Обязательны точные химические формулы и реакции (C19H29COOH, CuO + 2C19H29COOH -> (C19H29COO)2Cu + H2O, пиролиз >260–280 °C).'
+      'ГОЛОС: PRACTICO 3 («Живая объяснялка» — спокойный, честный, практичный голос автора).',
+      '- ПОЗИЦИЯ: объясняешь как коллега у верстака на «Вы» (с заглавной). Короткие ясные фразы, один абзац — 1–3 предложения. Без пафоса, без воды, без «Давайте разберёмся» и без выдуманных историй из личной биографии.',
+      '- ЗАПРЕТЫ: никаких сценических тегов ([Образ процесса:], [Что видно под микроскопом:], [Тест на стенде:]), никаких упоминаний видео/роликов/комментариев, никаких горизонтальных линий `---` и меток `**Порог для новичка:**`.',
+      '- БЕЗ ЛИШНЕГО АКАДЕМИЗМА: если сплав или термин — фон, а не главная тема статьи, НЕ пиши «солидус», «ликвидус», «эвтектика» — пиши просто «плавится при 183–190 °C».',
+      '- ТОЧНЫЕ ФАКТЫ: ПОС-61 — НЕ эвтектика (плавится 183–190 °C, уставка жала 320–350 °C, а не 260–290 °C); SAC305 (217–220 °C, жало 340–370 °C). ГОСТ 21931-76 — припои в изделиях (21930-76 — чушки!). Флюсы — IPC J-STD-004 (классы ROL0/ROL1), сплавы — IPC J-STD-006C.',
+      '- СТРУКТУРА: H1 → Answer First (≤40 слов, сразу ответ и цифры) → 4–6 понятных H2 с выводом «Итого: ...» → 1 сравнительная таблица → спокойный раздел «## Безопасность» (без шуток) → 2–4 проверенных источника → `### FAQ:` (4–6 вопросов).',
+      '- ОБЪЁМ: 5 500–10 000 знаков чистого текста. Не ставь квоты на связки («Так вот», «Видите ловушку?») — используй их только там, где это естественно.'
     ].join('\n');
   } else {
     voiceRules = [
@@ -6586,6 +6587,10 @@ async function generateDrawerArticlePractico() {
   }
   const voice = (document.getElementById('drawerVoiceSelect') || {}).value || 'practico';
   const provider = (document.getElementById('drawerProviderSelect') || {}).value || CURRENT_AI_PROVIDER || 'auto';
+  const prevText = (document.getElementById('drawerArticleText') || {}).value || '';
+  if (prevText.trim() && typeof saveLocalArticleVersion === 'function') {
+    saveLocalArticleVersion(topicId, prevText, 'До генерации ИИ');
+  }
   const btn = document.getElementById('btnDrawerGeneratePractico');
   const statusEl = document.getElementById('drawerGenStatus');
   let sec = 0;
@@ -8037,6 +8042,10 @@ async function reviseDrawerArticleText() {
 
   const voice = (document.getElementById('drawerVoiceSelect') || {}).value || 'practico';
   const provider = (document.getElementById('drawerProviderSelect') || {}).value || CURRENT_AI_PROVIDER || 'auto';
+  const prevText = (document.getElementById('drawerArticleText') || {}).value || '';
+  if (prevText.trim() && typeof saveLocalArticleVersion === 'function') {
+    saveLocalArticleVersion(topicId, prevText, 'До генерации ИИ');
+  }
   const btn = document.getElementById('btnDrawerReviseText');
   const statusEl = document.getElementById('drawerGenStatus');
 
