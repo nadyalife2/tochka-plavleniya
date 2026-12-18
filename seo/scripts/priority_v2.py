@@ -85,36 +85,53 @@ def ensure_columns():
         conn.commit()
 
 
-def demand_points(demand: int | None) -> int:
+def demand_points(demand: int | None, tails: int | None = None) -> int:
     if demand is None:
-        return 10
-    if demand >= 10000:
-        return 40
-    if demand >= 3000:
-        return 34
-    if demand >= 1000:
-        return 28
-    if demand >= 300:
-        return 20
-    if demand >= 100:
-        return 12
-    if demand >= 30:
-        return 6
-    return 2
+        base = 10
+    elif demand >= 10000:
+        base = 35
+    elif demand >= 3000:
+        base = 30
+    elif demand >= 1000:
+        base = 25
+    elif demand >= 300:
+        base = 18
+    elif demand >= 100:
+        base = 12
+    elif demand >= 30:
+        base = 6
+    else:
+        base = 2
+
+    tail_bonus = 0
+    if tails is not None and tails > 0:
+        if tails >= 50000:
+            tail_bonus = 8
+        elif tails >= 10000:
+            tail_bonus = 6
+        elif tails >= 2000:
+            tail_bonus = 4
+        elif tails >= 500:
+            tail_bonus = 2
+    return min(40, base + tail_bonus)
 
 
-def competition_points(strong: int | None) -> int:
+def competition_points(strong: int | None, vital: bool = False) -> int:
     if strong is None:
-        return 15
-    if strong <= 5:
-        return 30
-    if strong <= 10:
-        return 26
-    if strong <= 15:
-        return 18
-    if strong <= 20:
-        return 10
-    return 4
+        pts = 15
+    elif strong <= 5:
+        pts = 30
+    elif strong <= 10:
+        pts = 26
+    elif strong <= 15:
+        pts = 18
+    elif strong <= 20:
+        pts = 10
+    else:
+        pts = 4
+    if vital:
+        pts = max(0, pts - 6)
+    return pts
 
 
 def intent_points(intent_type: str | None) -> int:
@@ -122,13 +139,14 @@ def intent_points(intent_type: str | None) -> int:
     return mapping.get((intent_type or "").lower(), 10)
 
 
-def readiness_points(has_text: bool, quality: int | None) -> int:
-    if has_text and quality is not None and quality >= 80:
+def cluster_importance_points(inbound_links: int) -> int:
+    """Вес темы в перелинковке: сколько других статей ждут эту страницу."""
+    if inbound_links >= 5:
         return 15
-    if has_text and quality is not None:
-        return 9
-    if has_text:
-        return 6
+    if inbound_links >= 3:
+        return 12
+    if inbound_links >= 1:
+        return 8
     return 4
 
 
@@ -174,7 +192,7 @@ def find_metrics(conn, title: str) -> tuple[dict | None, dict | None, str]:
         ws = None
     try:
         mg = conn.execute(
-            "SELECT keyword, strong, wordstat FROM keyword_metrics WHERE keyword = ?", (title,)
+            "SELECT keyword, strong, wordstat, tails, vital FROM keyword_metrics WHERE keyword = ?", (title,)
         ).fetchone()
         if mg and not matched:
             matched = mg["keyword"]
@@ -207,7 +225,7 @@ def find_metrics(conn, title: str) -> tuple[dict | None, dict | None, str]:
         pass
     try:
         for c in conn.execute(
-            "SELECT keyword, strong, wordstat FROM keyword_metrics ORDER BY length(keyword) DESC"
+            "SELECT keyword, strong, wordstat, tails, vital FROM keyword_metrics ORDER BY length(keyword) DESC"
         ).fetchall():
             if in_title(c["keyword"]):
                 mg = c
@@ -240,7 +258,7 @@ def find_metrics(conn, title: str) -> tuple[dict | None, dict | None, str]:
     best_mg, best_mg_score = None, 0.0
     try:
         for cand in conn.execute(
-            "SELECT keyword, strong, wordstat FROM keyword_metrics ORDER BY wordstat DESC LIMIT 200"
+            "SELECT keyword, strong, wordstat, tails, vital FROM keyword_metrics ORDER BY wordstat DESC LIMIT 200"
         ).fetchall():
             score = _overlap(title, cand["keyword"])
             if score > best_mg_score:
@@ -270,6 +288,20 @@ def compute_for_topic(conn, topic: dict) -> dict:
         demand = int(mg["wordstat"])
 
     strong = int(mg["strong"]) if (mg and mg.get("strong") is not None) else None
+    tails = int(mg["tails"]) if (mg and mg.get("tails") is not None) else None
+    vital = bool(mg.get("vital")) if mg else False
+
+    # Входящие связи кластера: сколько других статей ждут эту страницу
+    inbound_links = 0
+    try:
+        tid_val = topic.get("id")
+        if tid_val is not None:
+            row_l = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM links WHERE target_id = ?", (tid_val,)
+            ).fetchone()
+            inbound_links = int(row_l["cnt"]) if row_l else 0
+    except Exception:
+        inbound_links = 0
 
     # интент: из сохранённой оценки квоты, если есть
     intent_type = None
@@ -286,10 +318,10 @@ def compute_for_topic(conn, topic: dict) -> dict:
     has_text = (topic.get("chars") or 0) > 500
     quality = topic.get("score_total")
 
-    d_pts = demand_points(demand)
-    c_pts = competition_points(strong)
+    d_pts = demand_points(demand, tails=tails)
+    c_pts = competition_points(strong, vital=vital)
     i_pts = intent_points(intent_type)
-    r_pts = readiness_points(has_text, quality)
+    r_pts = cluster_importance_points(inbound_links)
     total = d_pts + c_pts + i_pts + r_pts
 
     if total >= 80:
