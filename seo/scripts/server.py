@@ -1667,39 +1667,84 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
                 return s
             blocks_html, buf, in_fig = [], [], False
+            fig_lines = []
+            seen_h1 = False
+            tldr_done = False
+            current_h2 = ""
+            def _flush_buf():
+                nonlocal buf, tldr_done
+                if not buf:
+                    return
+                if all(b.startswith(">") for b in buf):
+                    q_text = " ".join(re.sub(r"^>\s?", "", b) for b in buf).strip()
+                    ql = q_text.lower()
+                    if any(k in ql for k in ("безопасн", "опасн", "внимание", "осторож")):
+                        blocks_html.append(f"<div class='callout-safety'><p>{_inline_md(q_text)}</p></div>")
+                    elif any(k in ql for k in ("совет", "лайфхак", "практик")):
+                        blocks_html.append(f"<div class='callout-pro'><p>{_inline_md(q_text)}</p></div>")
+                    elif any(k in ql for k in ("гост", "ipc", "стандарт")):
+                        blocks_html.append(f"<div class='callout-ipc'><p>{_inline_md(q_text)}</p></div>")
+                    else:
+                        blocks_html.append(f"<div class='callout-aside'><p>ЗАМЕТКА НА ПОЛЯХ</p><p>{_inline_md(q_text)}</p></div>")
+                elif all(b.startswith("|") for b in buf) and len(buf) >= 2:
+                    hdr = [c.strip() for c in buf[0].strip("|").split("|")]
+                    rows = [b for b in buf[2:] if not re.match(r"^\|[\s\-:|]+\|$", b)]
+                    tbl = ["<div style='overflow-x:auto'><table><thead><tr>" + "".join(f"<th>{_inline_md(c)}</th>" for c in hdr) + "</tr></thead><tbody>"]
+                    for r in rows:
+                        cols = [c.strip() for c in r.strip("|").split("|")]
+                        tbl.append("<tr>" + "".join(f"<td>{_inline_md(c)}</td>" for c in cols) + "</tr>")
+                    tbl.append("</tbody></table></div>")
+                    blocks_html.append("".join(tbl))
+                elif all(re.match(r"^[-*]\s+", b) for b in buf):
+                    items_html = "".join(f"<li>{_inline_md(re.sub(r'^[-*]\s+', '', b))}</li>" for b in buf)
+                    if "безопасн" in current_h2:
+                        blocks_html.append(f"<div class='callout-safety'><p><strong>ТЕХНИКА БЕЗОПАСНОСТИ</strong></p><ul>{items_html}</ul></div>")
+                    else:
+                        blocks_html.append(f"<ul>{items_html}</ul>")
+                elif all(re.match(r"^\d+[.)]\s+", b) for b in buf):
+                    blocks_html.append("<ol>" + "".join(f"<li>{_inline_md(re.sub(r'^\d+[.)]\s+', '', b))}</li>" for b in buf) + "</ol>")
+                else:
+                    text = " ".join(buf)
+                    if seen_h1 and not tldr_done:
+                        tldr_done = True
+                        blocks_html.append(f"<div class='callout-tldr'><div class='callout-title'>Коротко по делу · TL;DR</div><p>{_inline_md(text)}</p></div>")
+                    elif "спойлер:" in text.lower() or text.lower().startswith(("заметка:", "совет:")):
+                        blocks_html.append(f"<div class='callout-aside'><p>ЗАМЕТКА НА ПОЛЯХ</p><p>{_inline_md(text)}</p></div>")
+                    else:
+                        blocks_html.append("<p>" + _inline_md(text) + "</p>")
+                buf = []
             for ln in md_text.splitlines():
                 stripped = ln.strip()
                 if stripped.startswith("<figure"):
+                    _flush_buf()
                     in_fig = True
+                    fig_lines = [ln]
+                    continue
                 if in_fig:
-                    blocks_html.append(ln)
+                    fig_lines.append(ln)
                     if "</figure>" in stripped:
                         in_fig = False
+                        fig_html = "\n".join(fig_lines)
+                        if "article-figure--blueprint" in fig_html and "blueprint-stamp" not in fig_html:
+                            fig_html = fig_html.replace("</figure>", "<span class='blueprint-stamp'>СХЕМА · ГОСТ/IPC</span></figure>")
+                        if "hero" in fig_html and "is-style-washi" not in fig_html:
+                            fig_html = fig_html.replace("article-figure--full", "article-figure--full is-style-washi", 1)
+                        blocks_html.append(fig_html)
+                        fig_lines = []
                     continue
                 if not stripped:
-                    if buf:
-                        if all(b.startswith("|") for b in buf) and len(buf) >= 2:
-                            hdr = [c.strip() for c in buf[0].strip("|").split("|")]
-                            rows = [b for b in buf[2:] if not re.match(r"^\|[\s\-:|]+\|$", b)]
-                            tbl = ["<div style='overflow-x:auto'><table><thead><tr>" + "".join(f"<th>{_inline_md(c)}</th>" for c in hdr) + "</tr></thead><tbody>"]
-                            for r in rows:
-                                cols = [c.strip() for c in r.strip("|").split("|")]
-                                tbl.append("<tr>" + "".join(f"<td>{_inline_md(c)}</td>" for c in cols) + "</tr>")
-                            tbl.append("</tbody></table></div>")
-                            blocks_html.append("".join(tbl))
-                        elif all(re.match(r"^[-*]\s+", b) for b in buf):
-                            blocks_html.append("<ul>" + "".join(f"<li>{_inline_md(re.sub(r'^[-*]\s+', '', b))}</li>" for b in buf) + "</ul>")
-                        elif all(re.match(r"^\d+[.)]\s+", b) for b in buf):
-                            blocks_html.append("<ol>" + "".join(f"<li>{_inline_md(re.sub(r'^\d+[.)]\s+', '', b))}</li>" for b in buf) + "</ol>")
-                        else:
-                            blocks_html.append("<p>" + _inline_md(" ".join(buf)) + "</p>")
-                        buf = []
+                    _flush_buf()
                     continue
                 if stripped.startswith("# "):
+                    _flush_buf()
+                    seen_h1 = True
                     blocks_html.append(f"<h1>{_inline_md(stripped[2:])}</h1>")
                 elif stripped.startswith("## "):
+                    _flush_buf()
+                    current_h2 = stripped[3:].strip().lower()
                     blocks_html.append(f"<h2>{_inline_md(stripped[3:])}</h2>")
                 elif stripped.startswith("### "):
+                    _flush_buf()
                     if "faq" in stripped.lower():
                         blocks_html.append("<h2>Частые вопросы (FAQ)</h2>")
                     else:
@@ -1722,7 +1767,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     faq_html.append("</div>")
                     blocks_html.append("".join(faq_html))
                 else:
-                    blocks_html.append("<p>" + _inline_md(joined_buf) + "</p>")
+                    _flush_buf()
             page = (
                 f"<!DOCTYPE html><html lang='ru'><head><meta charset='utf-8'/>"
                 f"<meta name='viewport' content='width=device-width,initial-scale=1.0'/>"
@@ -1738,9 +1783,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f".preview-sticker{{display:inline-flex;align-items:center;background:#FFC700;color:#0C0C0C;border:1px solid #111111;border-radius:4px;padding:2px 9px;font-weight:700;}}"
                 f".preview-shell{{max-width:840px;margin:0 auto;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:32px 36px;}}"
                 f".preview-shell h1{{margin-top:0;font-family:var(--font-display,'Space Grotesk',sans-serif);letter-spacing:-0.025em;line-height:1.18;}}"
-                f".preview-shell .article-figure{{margin:22px 0;padding:8px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;}}"
+                f".preview-shell .article-figure{{position:relative;margin:24px 0;padding:10px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;}}"
+                f".preview-shell .article-figure--blueprint{{background:#FAF9F5;padding:12px;border:1px dashed #B8B2A6;}}"
+                f".preview-shell .article-figure--blueprint .blueprint-stamp{{top:18px;right:18px;}}"
+                f".preview-shell figure.article-figure--comparison:not(:has(.comparison-col)){{grid-template-columns:1fr;}}"
+                f".preview-shell .article-figure.is-style-washi{{display:block;}}"
                 f".preview-shell .article-figure img{{display:block;width:100%;height:auto;border-radius:4px;}}"
                 f".preview-shell .article-figure figcaption{{margin-top:8px;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;line-height:1.45;color:#4A4A4A;}}"
+                f".preview-shell .callout-tldr,.preview-shell .callout-aside,.preview-shell .callout-safety,.preview-shell .callout-pro,.preview-shell .callout-ipc{{max-width:100% !important;}}"
+                f".preview-shell .callout-safety ul{{margin:8px 0 0;padding-left:20px;}}"
+                f".preview-shell .callout-safety li{{margin:5px 0;font-size:15px;line-height:1.55;}}"
                 f".preview-shell table{{width:100%;border-collapse:collapse;margin:18px 0;border:1px solid #DCD8D0;}}"
                 f".preview-shell th,.preview-shell td{{border:1px solid #DCD8D0;padding:9px 12px;text-align:left;font-size:14px;}}"
                 f".preview-shell th{{background:#F6F6F6;font-weight:700;}}"
