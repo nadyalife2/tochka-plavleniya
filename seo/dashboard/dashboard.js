@@ -2135,23 +2135,23 @@ function renderExportTab() {
   if (bPub) bPub.innerText = readyTopics.length;
 
   if (readyTopics.length === 0) {
-    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted);">Пока нет статей, утверждённых к выгрузке. Утвердите статьи с оценкой ≥80 в канбане.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">Пока нет статей, утверждённых к выгрузке. Утвердите статьи с оценкой ≥80 в канбане.</td></tr>';
     return;
   }
 
   readyTopics.forEach(t => {
+    const metaLine = [t.slug, t.chars ? t.chars.toLocaleString('ru-RU') + ' зн.' : '', t.cluster].filter(Boolean).join(' · ');
     tb.innerHTML += `
       <tr>
         <td style="font-family:var(--mono);font-weight:700;">#${t.id}</td>
         <td><span class="score-pill score-pill--high">${t.score_total || 80}/100</span></td>
-        <td><strong>${esc(t.title)}</strong></td>
-        <td><code style="font-size:11px;">${t.slug}</code></td>
-        <td><span class="task-card__cluster">${esc(t.cluster)}</span></td>
-        <td style="font-family:var(--mono);">${t.chars ? t.chars.toLocaleString('ru-RU') + ' зн.' : '—'}</td>
-        <td><span class="prio-pill prio-pill--warm">Valid v1.1</span></td>
+        <td>
+          <div><strong>${esc(t.title)}</strong></div>
+          <div style="font-size:11px;color:#64748B;margin-top:2px;">${esc(metaLine)}</div>
+        </td>
         <td>
           <span style="color:${t.status === 'ready' ? '#059669' : '#B45309'};font-weight:700;font-size:11px;">
-            ${t.status === 'ready' ? 'Утверждено (ready)' : 'Оценка ≥80 (не утверждено)'}
+            ${t.status === 'ready' ? 'Утверждено' : '≥80, не утверждено'}
           </span>
         </td>
         <td style="white-space:nowrap;">
