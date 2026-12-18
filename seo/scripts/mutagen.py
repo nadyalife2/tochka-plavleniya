@@ -108,7 +108,7 @@ def check_key_get(task_id) -> dict:
     return _call("mutagen.check_key.get", {"task_id": task_id})
 
 
-def check_keyword(keyword: str, poll_timeout: int = 90) -> dict:
+def check_keyword(keyword: str, poll_timeout: int = 180) -> dict:
     """Ставит фразу на проверку конкуренции и ждёт готовый результат."""
     task = check_key_new(keyword)
     task_id = task.get("task_id")

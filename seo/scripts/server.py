@@ -6055,7 +6055,8 @@ export const ArticleVideo: React.FC = () => (
                         result["cost"] = round(cost, 4)
                         result["balance"] = round(balance_after, 2)
                 except (Exception, SystemExit) as ex:  # noqa: BLE001
-                    result["notes"].append(f"Мутаген пропущен: {type(ex).__name__}: {str(ex)[:120]}")
+                    print(f"[MUTAGEN ERR] {phrase!r}: {type(ex).__name__}: {ex}", flush=True)
+                    result["notes"].append(f"Мутаген пропущен: {type(ex).__name__}: {str(ex)[:160]}")
 
             self.send_json(result)
             return
