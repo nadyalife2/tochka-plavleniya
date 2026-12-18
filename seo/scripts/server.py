@@ -2189,11 +2189,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if path == "/api/keywords/queue":
             # Локальная очередь проверки ключей (0 ₽): новые из topics + устаревшие (>30 дн.) в keyword_metrics
-            from datetime import datetime, timedelta
             CACHE_DAYS = 30
             COST_PER_PHRASE = 0.30
             TRASH_MARKERS = ("купить", "цена", "авито", "озон", "wildberries", "интернет-магазин", "доставка", "заказать")
-            cutoff = datetime.now() - timedelta(days=CACHE_DAYS)
+            from datetime import timedelta as _timedelta
+            cutoff = datetime.now() - _timedelta(days=CACHE_DAYS)
             new_items, stale_items, filtered_items = [], [], []
             try:
                 with get_connection() as conn:
