@@ -207,6 +207,19 @@
           </div>
         </div>
 
+        <!-- Очередь проверки ключей (0 ₽ локальный отбор) -->
+        <div id="todayKeywordQueueCard" style="margin-bottom:14px;padding:14px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:260px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#64748B;margin-bottom:4px;">Очередь проверки ключей (локальный отбор 0 ₽)</div>
+            <div id="kwQueueSummary" style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">Загрузка очереди...</div>
+            <div id="kwQueuePreview" style="font-size:12px;color:#475569;line-height:1.45;">Проверяю новые темы и устаревшие замеры старше 30 дней.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn--sm" onclick="loadKeywordsQueueWidget(true);" style="border-color:#CBD5E1;">Обновить</button>
+            <button class="btn btn--sm btn--primary" onclick="switchTab('recon'); switchReconSegment('analysis');">Проверить в Разведке →</button>
+          </div>
+        </div>
+
         <!-- Quiet status strip -->
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;font-size:12px;color:#64748B;flex-wrap:wrap;gap:8px;">
           <div>
@@ -532,10 +545,46 @@
     </div>
 
     <div style="margin-bottom:12px;">
-      <h2 style="margin:0;font-size:17px;font-weight:800;">🔬 Анализ поисковых запросов и конкуренции</h2>
+      <h2 style="margin:0;font-size:17px;font-weight:800;">Анализ поисковых запросов и конкуренции</h2>
       <div style="font-size:12px;color:var(--muted);">
         Спрос — бесплатно через Яндекс AI Studio (Wordstat API). Конкуренция и хвосты — Мутаген и локальная эвристика (0 ₽).
-        Результаты кэшируются: повторная проверка денег не тратит.
+        Результаты кэшируются на 30 дней: повторная проверка денег не тратит.
+      </div>
+    </div>
+
+    <!-- Очередь проверки ключей (таблица с чекбоксами и балансом Мутагена) -->
+    <div class="saas-panel-card" id="reconKeywordQueuePanel" style="padding:16px;margin-bottom:14px;border:1px solid #CBD5E1;background:#FFFFFF;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;font-size:14px;font-weight:700;color:#0F172A;">Очередь проверки ключей (новые и старше 30 дней)</h3>
+          <div style="font-size:12px;color:#64748B;margin-top:2px;">
+            Остаток на Мутагене: <strong id="analysisQueueBalance" style="font-family:var(--mono);color:#0F172A;">—</strong>
+            · <span id="kwTableSelectedSummary" style="color:#475569;">Выбрано: 0 фраз (~0,00 ₽)</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn--sm" type="button" id="kwFilterNew" onclick="setKwQueueFilter('new')" style="border-color:#111111;font-weight:700;">Новые (<span id="kwCntNew">0</span>)</button>
+          <button class="btn btn--sm" type="button" id="kwFilterStale" onclick="setKwQueueFilter('stale')" style="border-color:#CBD5E1;">Старше 30 дн. (<span id="kwCntStale">0</span>)</button>
+          <button class="btn btn--sm" type="button" onclick="loadReconKeywordQueue(true)" style="border-color:#CBD5E1;">Обновить</button>
+          <button class="btn btn--sm btn--primary" type="button" id="kwRunSelectedBtn" onclick="runSelectedMutagenChecks()" disabled>Проверить выбранные</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;border:1px solid #E2E8F0;border-radius:8px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <thead>
+            <tr style="background:#F8FAFC;border-bottom:1px solid #E2E8F0;text-align:left;color:#475569;">
+              <th style="width:36px;padding:8px 10px;"><input type="checkbox" id="kwSelectAll" onchange="toggleAllKwQueue(this.checked)" aria-label="Выбрать все фразы" /></th>
+              <th style="padding:8px 10px;">Фраза</th>
+              <th style="padding:8px 10px;width:130px;">Причина</th>
+              <th style="padding:8px 10px;width:130px;">Приоритет / возраст</th>
+              <th style="padding:8px 10px;width:85px;text-align:right;">Цена</th>
+            </tr>
+          </thead>
+          <tbody id="kwQueueTableBody">
+            <tr><td colspan="5" style="padding:14px;text-align:center;color:#64748B;">Загрузка очереди...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -544,7 +593,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <div>
           <h3 style="margin:0;font-size:14px;font-weight:700;color:#0F172A;display:flex;align-items:center;gap:6px;">
-            <span>⚡ Локальный бесплатный Мутаген (0 ₽)</span>
+            <span>Локальный бесплатный Мутаген (0 ₽)</span>
             <span class="badge" style="background:#ECFDF5;color:#047857;font-size:11px;padding:2px 8px;">0 ₽ · Без API-баланса</span>
           </h3>
           <div style="font-size:11.5px;color:#64748B;margin-top:2px;">

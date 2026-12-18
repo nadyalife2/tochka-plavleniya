@@ -336,6 +336,10 @@ def voice_generate(model: str, system_prompt: str, user_prompt: str,
     return oxion_chat(model_id, system_prompt, user_prompt, max_tokens=max_tokens, temperature=temperature)
 
 
+def _omniroute_url() -> str:
+    return (os.getenv("OMNIROUTE_URL") or "http://127.0.0.1:20128").strip().rstrip("/")
+
+
 def _duo_omni_hosts() -> list[str]:
     env_url = (os.getenv("DUO_OMNI_URL") or os.getenv("TRIAD_OMNI_URL") or "").strip().rstrip("/")
     hosts = [h for h in (env_url, "http://192.168.31.48:8000", "http://192.168.31.161:8000") if h]
@@ -439,7 +443,7 @@ def check_cluster_telemetry() -> dict:
 
     omniroute_data = {"status": "offline", "models_count": 0}
     try:
-        req = urllib.request.Request("http://127.0.0.1:20128/v1/models")
+        req = urllib.request.Request(f"{_omniroute_url()}/v1/models")
         with urllib.request.urlopen(req, timeout=1.0) as resp:
             if resp.status == 200:
                 raw = json.loads(resp.read().decode("utf-8"))
@@ -1522,6 +1526,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(fetch_all_data())
             return
 
+        if path == "/api/backups":
+            from backup_manager import list_backups, load_backup_config
+            self.send_json({"status": "ok", "backups": list_backups(), "config": load_backup_config()})
+            return
+
+        if path == "/api/backups/config":
+            from backup_manager import load_backup_config
+            self.send_json({"status": "ok", "config": load_backup_config()})
+            return
+
+        m_dl = re.match(r"^/api/backups/(\d+)/download$", path)
+        if m_dl:
+            from backup_manager import get_backup_record
+            rec = get_backup_record(int(m_dl.group(1)))
+            if not rec or not rec.get("exists_on_disk"):
+                self.send_json({"status": "error", "message": "Файл бэкапа не найден"}, 404)
+                return
+            fp = Path(rec["filepath"])
+            fname = rec.get("filename") or fp.name
+            ctype = "application/zip" if fname.endswith(".zip") else "application/octet-stream"
+            data_bytes = fp.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+            self.send_header("Content-Length", str(len(data_bytes)))
+            self.end_headers()
+            self.wfile.write(data_bytes)
+            return
+
         if path == "/api/remotion/check":
             import shutil
             eng_dir = ROOT / "remotion-engine"
@@ -2038,6 +2071,82 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             text = row["content_markdown"]
                 res = compute_aeo_geo_score(text or "")
                 self.send_json({"status": "ok", "aeo_geo": res})
+            except Exception as e:
+                self.send_json({"status": "error", "message": str(e)}, 500)
+            return
+
+        if path == "/api/keywords/queue":
+            # Локальная очередь проверки ключей (0 ₽): новые из topics + устаревшие (>30 дн.) в keyword_metrics
+            from datetime import datetime, timedelta
+            CACHE_DAYS = 30
+            COST_PER_PHRASE = 0.30
+            TRASH_MARKERS = ("купить", "цена", "авито", "озон", "wildberries", "интернет-магазин", "доставка", "заказать")
+            cutoff = datetime.now() - timedelta(days=CACHE_DAYS)
+            new_items, stale_items, filtered_items = [], [], []
+            try:
+                with get_connection() as conn:
+                    km_rows = conn.execute(
+                        "SELECT keyword, strong, wordstat, checked_at FROM keyword_metrics ORDER BY checked_at ASC"
+                    ).fetchall()
+                    checked = {}
+                    for r in km_rows:
+                        kw = (r["keyword"] or "").strip()
+                        if not kw:
+                            continue
+                        kw_norm = kw.lower()
+                        checked[kw_norm] = r
+                        ts_raw = (r["checked_at"] or "")[:19]
+                        is_stale = False
+                        age_days = None
+                        try:
+                            dt = datetime.fromisoformat(ts_raw)
+                            age_days = (datetime.now() - dt).days
+                            is_stale = dt < cutoff
+                        except Exception:
+                            is_stale = True
+                        if is_stale:
+                            stale_items.append({
+                                "phrase": kw,
+                                "reason": "stale",
+                                "age_days": age_days,
+                                "strong": r["strong"],
+                                "wordstat": r["wordstat"],
+                            })
+
+                    t_rows = conn.execute(
+                        "SELECT id, title, status, priority_score FROM topics ORDER BY COALESCE(priority_score, 0) DESC, id ASC"
+                    ).fetchall()
+                    for t in t_rows:
+                        title = (t["title"] or "").strip()
+                        if not title:
+                            continue
+                        phrase = title.split(":")[0].strip().lower()
+                        if not phrase or phrase in checked:
+                            continue
+                        if any(m in phrase for m in TRASH_MARKERS):
+                            filtered_items.append({"phrase": phrase, "topic_id": t["id"], "reason": "commercial"})
+                            continue
+                        new_items.append({
+                            "phrase": phrase,
+                            "topic_id": t["id"],
+                            "status": t["status"],
+                            "priority_score": t["priority_score"],
+                            "reason": "new",
+                        })
+
+                total_to_check = len(new_items) + len(stale_items)
+                self.send_json({
+                    "status": "ok",
+                    "cache_days": CACHE_DAYS,
+                    "cost_per_phrase_rub": COST_PER_PHRASE,
+                    "new_count": len(new_items),
+                    "stale_count": len(stale_items),
+                    "filtered_count": len(filtered_items),
+                    "estimated_cost_rub": round(total_to_check * COST_PER_PHRASE, 2),
+                    "new_items": new_items[:15],
+                    "stale_items": stale_items[:15],
+                    "filtered_items": filtered_items[:10],
+                })
             except Exception as e:
                 self.send_json({"status": "error", "message": str(e)}, 500)
             return
@@ -2770,11 +2879,61 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except Exception:
             payload = {}
 
-        # 1. Бэкап БД
-        if path == "/api/backup":
+        # 1. Бэкапы и перенос (.zip + облако)
+        if path in ("/api/backup", "/api/backups/create"):
             try:
-                res = backup_database()
+                from backup_manager import create_full_backup
+                includes = payload.get("includes") if isinstance(payload.get("includes"), list) else None
+                include_secrets = bool(payload.get("include_secrets", False))
+                upload_to_cloud = bool(payload.get("upload_to_cloud", False))
+                res = create_full_backup(
+                    includes=includes,
+                    include_secrets=include_secrets,
+                    mode="manual",
+                    upload_to_cloud=upload_to_cloud,
+                )
                 self.send_json({"status": "ok", "backup": res})
+            except Exception as e:
+                self.send_json({"status": "error", "message": str(e)}, 500)
+            return
+
+        if path == "/api/backups/config":
+            try:
+                from backup_manager import save_backup_config
+                cfg = save_backup_config(payload if isinstance(payload, dict) else {})
+                self.send_json({"status": "ok", "config": cfg})
+            except Exception as e:
+                self.send_json({"status": "error", "message": str(e)}, 500)
+            return
+
+        if path == "/api/backups/cloud/test":
+            try:
+                from backup_manager import test_cloud_connection
+                res = test_cloud_connection(
+                    str(payload.get("cloud_provider") or "none"),
+                    str(payload.get("cloud_url") or ""),
+                )
+                self.send_json({"status": "ok" if res.get("ok") else "error", **res})
+            except Exception as e:
+                self.send_json({"status": "error", "ok": False, "message": str(e)}, 500)
+            return
+
+        m_up = re.match(r"^/api/backups/(\d+)/upload$", path)
+        if m_up:
+            try:
+                from backup_manager import upload_backup_to_cloud
+                res = upload_backup_to_cloud(int(m_up.group(1)))
+                self.send_json({"status": "ok" if res.get("ok") else "error", **res})
+            except Exception as e:
+                self.send_json({"status": "error", "ok": False, "message": str(e)}, 500)
+            return
+
+        m_del = re.match(r"^/api/backups/(\d+)/delete$", path)
+        if m_del:
+            try:
+                from backup_manager import delete_backup
+                ok = delete_backup(int(m_del.group(1)))
+                self.send_json({"status": "ok" if ok else "error", "deleted": ok})
             except Exception as e:
                 self.send_json({"status": "error", "message": str(e)}, 500)
             return
@@ -5993,23 +6152,71 @@ export const ArticleVideo: React.FC = () => (
         self.send_error(404, "Unknown API route")
 
 
+def _backup_scheduler_loop(stop_event: threading.Event) -> None:
+    """Фоновый планировщик автобэкапов по расписанию из seo/data/backup_config.json."""
+    last_trigger_key = ""
+    while not stop_event.wait(30.0):
+        try:
+            from backup_manager import create_full_backup, load_backup_config, save_backup_config
+            cfg = load_backup_config()
+            mode = cfg.get("schedule_mode", "off")
+            if mode == "off":
+                continue
+            now = datetime.now()
+            hhmm = now.strftime("%H:%M")
+            if hhmm != cfg.get("schedule_time", "03:00"):
+                continue
+            if mode == "weekly" and now.weekday() != int(cfg.get("schedule_weekday", 0)):
+                continue
+            trigger_key = now.strftime("%Y-%m-%d %H:%M")
+            if trigger_key == last_trigger_key:
+                continue
+            last_trigger_key = trigger_key
+            res = create_full_backup(
+                includes=cfg.get("default_includes"),
+                include_secrets=False,
+                mode="auto",
+                upload_to_cloud=bool(cfg.get("cloud_auto_upload", False)),
+            )
+            save_backup_config({
+                "last_run_at": now.isoformat(timespec="seconds"),
+                "last_status": "ok",
+                "last_error": "",
+            })
+            print(f"[BackupScheduler] Автобэкап создан: {res.get('filename')}", flush=True)
+        except Exception as ex:
+            try:
+                from backup_manager import save_backup_config
+                save_backup_config({
+                    "last_run_at": datetime.now().isoformat(timespec="seconds"),
+                    "last_status": "error",
+                    "last_error": str(ex)[:180],
+                })
+            except Exception:
+                pass
+
+
 def main():
     parser = argparse.ArgumentParser(description="Сервер дашборда Точки Плавления")
-    parser.add_argument("--port", type=int, default=8765, help="Порт сервера (по умолчанию 8765)")
+    parser.add_argument("--host", default=os.getenv("DSH_HOST", "127.0.0.1"), help="Хост сервера (по умолчанию 127.0.0.1, в Docker 0.0.0.0)")
+    parser.add_argument("--port", type=int, default=int(os.getenv("DSH_PORT", "8765")), help="Порт сервера (по умолчанию 8765)")
     args = parser.parse_args()
 
     run_all_migrations()
     sweep_abandoned_jobs_on_startup()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), DashboardHandler)
+    stop_event = threading.Event()
+    threading.Thread(target=_backup_scheduler_loop, args=(stop_event,), daemon=True).start()
+    server = ThreadingHTTPServer((args.host, args.port), DashboardHandler)
     print("=" * 60)
     print(f"СЕРВЕР SEO-КОНВЕЙЕРА ЗАПУЩЕН:")
-    print(f"   URL: http://127.0.0.1:{args.port}")
+    print(f"   URL: http://{args.host}:{args.port}")
     print(f"   База данных: {DB_PATH}")
     print(f"   Для остановки нажмите Ctrl+C")
     print("=" * 60)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
+        stop_event.set()
         print("\nСервер остановлен.")
 
 

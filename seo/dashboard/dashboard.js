@@ -171,6 +171,36 @@ function renderOverviewCenter() {
   renderTodayView();
 }
 
+let _kwQueueLoaded = false;
+async function loadKeywordsQueueWidget(force) {
+  const sumEl = document.getElementById('kwQueueSummary');
+  const prevEl = document.getElementById('kwQueuePreview');
+  if (!sumEl || !prevEl) return;
+  if (_kwQueueLoaded && !force) return;
+  try {
+    const res = await apiGet('/api/keywords/queue');
+    if (!res || res.status !== 'ok') {
+      sumEl.textContent = 'Не удалось загрузить очередь ключей';
+      return;
+    }
+    _kwQueueLoaded = true;
+    sumEl.textContent = `${res.new_count} новых · ${res.stale_count} старше ${res.cache_days} дн. · ~${String(res.estimated_cost_rub).replace('.', ',')} ₽`;
+    const parts = [];
+    if (res.new_items && res.new_items.length) {
+      parts.push('Новые: ' + res.new_items.slice(0, 3).map(x => `«${esc(x.phrase)}»`).join(', '));
+    }
+    if (res.stale_items && res.stale_items.length) {
+      parts.push('Перепроверить: ' + res.stale_items.slice(0, 2).map(x => `«${esc(x.phrase)}» (${x.age_days ?? '?'} дн.)`).join(', '));
+    }
+    if (res.filtered_count > 0) {
+      parts.push(`Отсеяно коммерческих: ${res.filtered_count}`);
+    }
+    prevEl.innerHTML = parts.length ? parts.join(' · ') : 'Все ключевые слова актуальны (кэш 30 дней).';
+  } catch (err) {
+    sumEl.textContent = 'Ошибка связи с /api/keywords/queue';
+  }
+}
+
 function renderTodayView() {
   const topics = (typeof DB_DATA !== 'undefined' && DB_DATA.topics) || [];
   const proposed = (typeof DB_DATA !== 'undefined' && DB_DATA.topics_proposed) || [];
@@ -205,6 +235,7 @@ function renderTodayView() {
   if (elSite) elSite.textContent = onSite.length;
 
   // Обновляем 3 карточки быстрых решений
+  if (typeof loadKeywordsQueueWidget === 'function') loadKeywordsQueueWidget(false);
   const fixTitle = document.getElementById('actionFixTitle');
   const fixDesc = document.getElementById('actionFixDesc');
   if (fixTitle && fixDesc) {
@@ -248,6 +279,9 @@ function switchReconTab(segmentName) {
   document.querySelectorAll('.recon-subnav-btn').forEach(btn => {
     btn.classList.toggle('active', !!btn.getAttribute('onclick')?.includes("'" + segmentName + "'"));
   });
+  if (segmentName === 'analysis' && typeof loadReconKeywordQueue === 'function') {
+    loadReconKeywordQueue(false);
+  }
 }
 
 function switchReconSegment(segmentName) {
@@ -507,19 +541,150 @@ function setAnalysisPhrase(phrase) {
 
 async function refreshMutagenBalance() {
   const el = document.getElementById('analysisMutagenBalance');
+  const qEl = document.getElementById('analysisQueueBalance');
   const badge = document.getElementById('mutagenBalanceBadge');
   try {
     const res = await apiGet('/api/mutagen/balance');
     if (res && res.status === 'ok') {
-      const bal = Number(res.balance || 0).toFixed(2);
-      const checks = Math.floor(res.balance / 0.30);
+      _mutagenBalanceNum = Number(res.balance || 0);
+      const bal = _mutagenBalanceNum.toFixed(2);
+      const checks = Math.floor(_mutagenBalanceNum / 0.30);
       const text = `${bal} ₽ (~${checks} проверок)`;
       if (el) el.textContent = text;
+      if (qEl) qEl.textContent = text;
       if (badge) badge.textContent = `${bal} ₽`;
+      updateKwQueueSelectionSummary();
     }
   } catch (e) {
     console.error('Ошибка загрузки баланса Мутагена:', e);
   }
+}
+
+let _mutagenBalanceNum = null;
+let _kwQueueData = null;
+let _kwQueueFilter = 'new';
+const _kwSelected = new Set();
+
+function setKwQueueFilter(mode) {
+  _kwQueueFilter = mode === 'stale' ? 'stale' : 'new';
+  const btnNew = document.getElementById('kwFilterNew');
+  const btnStale = document.getElementById('kwFilterStale');
+  if (btnNew) btnNew.style.borderColor = _kwQueueFilter === 'new' ? '#111111' : '#CBD5E1';
+  if (btnStale) btnStale.style.borderColor = _kwQueueFilter === 'stale' ? '#111111' : '#CBD5E1';
+  if (btnNew) btnNew.style.fontWeight = _kwQueueFilter === 'new' ? '700' : '400';
+  if (btnStale) btnStale.style.fontWeight = _kwQueueFilter === 'stale' ? '700' : '400';
+  renderKwQueueTable();
+}
+
+async function loadReconKeywordQueue(force) {
+  const tbody = document.getElementById('kwQueueTableBody');
+  if (!tbody) return;
+  if (!_kwQueueData || force) {
+    try {
+      const res = await apiGet('/api/keywords/queue');
+      if (res && res.status === 'ok') {
+        _kwQueueData = res;
+        const cNew = document.getElementById('kwCntNew');
+        const cStale = document.getElementById('kwCntStale');
+        if (cNew) cNew.textContent = res.new_count;
+        if (cStale) cStale.textContent = res.stale_count;
+      }
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#B91C1C;">Ошибка загрузки /api/keywords/queue</td></tr>';
+      return;
+    }
+  }
+  refreshMutagenBalance();
+  renderKwQueueTable();
+}
+
+function renderKwQueueTable() {
+  const tbody = document.getElementById('kwQueueTableBody');
+  const selAll = document.getElementById('kwSelectAll');
+  if (!tbody || !_kwQueueData) return;
+  const items = _kwQueueFilter === 'stale' ? (_kwQueueData.stale_items || []) : (_kwQueueData.new_items || []);
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#64748B;">В этой вкладке сейчас нет фраз на проверку.</td></tr>';
+    if (selAll) selAll.checked = false;
+    updateKwQueueSelectionSummary();
+    return;
+  }
+  const price = Number(_kwQueueData.cost_per_phrase_rub || 0.30).toFixed(2).replace('.', ',');
+  tbody.innerHTML = items.map(item => {
+    const ph = item.phrase || '';
+    const checked = _kwSelected.has(ph) ? 'checked' : '';
+    const reasonLabel = item.reason === 'stale' ? 'Старше 30 дн.' : 'Новая тема';
+    const metaLabel = item.reason === 'stale'
+      ? `${item.age_days ?? '?'} дн. назад`
+      : `Приоритет: ${item.priority_score ?? '—'}`;
+    return `<tr style="border-bottom:1px solid #F1F5F9;">
+      <td style="padding:8px 10px;"><input type="checkbox" ${checked} onchange="toggleKwQueueItem(${JSON.stringify(ph)}, this.checked)" aria-label="${esc(ph)}" /></td>
+      <td style="padding:8px 10px;font-weight:600;color:#0F172A;">${esc(ph)}</td>
+      <td style="padding:8px 10px;color:#475569;">${reasonLabel}</td>
+      <td style="padding:8px 10px;color:#64748B;font-family:var(--mono);font-size:12px;">${metaLabel}</td>
+      <td style="padding:8px 10px;text-align:right;font-family:var(--mono);color:#0F172A;">${price} ₽</td>
+    </tr>`;
+  }).join('');
+  if (selAll) selAll.checked = items.every(it => _kwSelected.has(it.phrase));
+  updateKwQueueSelectionSummary();
+}
+
+function toggleKwQueueItem(phrase, isChecked) {
+  if (isChecked) _kwSelected.add(phrase);
+  else _kwSelected.delete(phrase);
+  updateKwQueueSelectionSummary();
+}
+
+function toggleAllKwQueue(isChecked) {
+  if (!_kwQueueData) return;
+  const items = _kwQueueFilter === 'stale' ? (_kwQueueData.stale_items || []) : (_kwQueueData.new_items || []);
+  items.forEach(it => {
+    if (isChecked) _kwSelected.add(it.phrase);
+    else _kwSelected.delete(it.phrase);
+  });
+  renderKwQueueTable();
+}
+
+function updateKwQueueSelectionSummary() {
+  const sumEl = document.getElementById('kwTableSelectedSummary');
+  const btn = document.getElementById('kwRunSelectedBtn');
+  const unit = Number((_kwQueueData && _kwQueueData.cost_per_phrase_rub) || 0.30);
+  const count = _kwSelected.size;
+  const cost = count * unit;
+  if (sumEl) {
+    let txt = `Выбрано: ${count} фраз (~${cost.toFixed(2).replace('.', ',')} ₽)`;
+    if (_mutagenBalanceNum !== null && count > 0) {
+      const left = _mutagenBalanceNum - cost;
+      txt += left >= 0
+        ? ` · Остаток после проверки: ${left.toFixed(2).replace('.', ',')} ₽`
+        : ` · Недостаточно средств (нужно ещё ${Math.abs(left).toFixed(2).replace('.', ',')} ₽)`;
+    }
+    sumEl.textContent = txt;
+    sumEl.style.color = (_mutagenBalanceNum !== null && cost > _mutagenBalanceNum) ? '#B91C1C' : '#475569';
+  }
+  if (btn) {
+    btn.disabled = count === 0 || (_mutagenBalanceNum !== null && cost > _mutagenBalanceNum);
+  }
+}
+
+async function runSelectedMutagenChecks() {
+  const phrases = Array.from(_kwSelected);
+  if (!phrases.length) return;
+  const unit = Number((_kwQueueData && _kwQueueData.cost_per_phrase_rub) || 0.30);
+  const cost = (phrases.length * unit).toFixed(2);
+  if (!confirm(`Проверить ${phrases.length} фраз(ы) в Мутагене? Примерная стоимость: ~${cost} ₽.`)) return;
+  const btn = document.getElementById('kwRunSelectedBtn');
+  if (btn) btn.disabled = true;
+  for (const ph of phrases) {
+    showToast(`Проверяю: ${ph}...`, 'info');
+    if (typeof checkPhraseValue === 'function') {
+      await checkPhraseValue(ph);
+    }
+    _kwSelected.delete(ph);
+  }
+  _kwQueueLoaded = false;
+  await loadReconKeywordQueue(true);
+  if (typeof loadKeywordsQueueWidget === 'function') loadKeywordsQueueWidget(true);
 }
 
 function checkTopicPhrase(topicId) {
