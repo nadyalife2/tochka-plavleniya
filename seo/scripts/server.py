@@ -1607,6 +1607,118 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(content)
                 return
 
+        if path.startswith("/theme4/assets/"):
+            rel = path.lstrip("/")
+            base_assets = (ROOT / "theme4" / "assets").resolve()
+            target = (ROOT / rel).resolve()
+            if str(target).startswith(str(base_assets)) and target.is_file():
+                ext = target.suffix.lower()
+                ctype = {
+                    ".css": "text/css; charset=utf-8",
+                    ".js": "application/javascript; charset=utf-8",
+                    ".woff2": "font/woff2",
+                    ".svg": "image/svg+xml; charset=utf-8",
+                    ".png": "image/png",
+                    ".jpg": "image/jpeg",
+                    ".webp": "image/webp",
+                }.get(ext, "application/octet-stream")
+                data = target.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+
+        m_prev = re.match(r"^/preview/(\d+)$", path)
+        if m_prev:
+            tid = m_prev.group(1)
+            md_text = ""
+            art_dir = ROOT / "articles"
+            if art_dir.exists():
+                candidates = sorted(
+                    [p for p in art_dir.glob("*.md") if p.name.startswith(f"{tid}-") or p.name.endswith(f"-{tid}.md")],
+                    key=lambda p: p.stat().st_mtime,
+                    reverse=True,
+                )
+                if candidates:
+                    md_text = candidates[0].read_text(encoding="utf-8", errors="replace")
+            if not md_text:
+                with get_connection() as conn:
+                    row = conn.execute("SELECT content_markdown FROM topics WHERE id = ?", (int(tid),)).fetchone()
+                    if row and row["content_markdown"]:
+                        md_text = row["content_markdown"]
+            if not md_text:
+                self.send_json({"status": "error", "message": f"Статья #{tid} не найдена"}, 404)
+                return
+            import html as _html
+            def _inline_md(s: str) -> str:
+                s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+                s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+                s = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", s)
+                s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
+                return s
+            blocks_html, buf, in_fig = [], [], False
+            for ln in md_text.splitlines():
+                stripped = ln.strip()
+                if stripped.startswith("<figure"):
+                    in_fig = True
+                if in_fig:
+                    blocks_html.append(ln)
+                    if "</figure>" in stripped:
+                        in_fig = False
+                    continue
+                if not stripped:
+                    if buf:
+                        if all(b.startswith("|") for b in buf) and len(buf) >= 2:
+                            hdr = [c.strip() for c in buf[0].strip("|").split("|")]
+                            rows = [b for b in buf[2:] if not re.match(r"^\|[\s\-:|]+\|$", b)]
+                            tbl = ["<div style='overflow-x:auto'><table><thead><tr>" + "".join(f"<th>{_inline_md(c)}</th>" for c in hdr) + "</tr></thead><tbody>"]
+                            for r in rows:
+                                cols = [c.strip() for c in r.strip("|").split("|")]
+                                tbl.append("<tr>" + "".join(f"<td>{_inline_md(c)}</td>" for c in cols) + "</tr>")
+                            tbl.append("</tbody></table></div>")
+                            blocks_html.append("".join(tbl))
+                        elif all(re.match(r"^[-*]\s+", b) for b in buf):
+                            blocks_html.append("<ul>" + "".join(f"<li>{_inline_md(re.sub(r'^[-*]\s+', '', b))}</li>" for b in buf) + "</ul>")
+                        elif all(re.match(r"^\d+[.)]\s+", b) for b in buf):
+                            blocks_html.append("<ol>" + "".join(f"<li>{_inline_md(re.sub(r'^\d+[.)]\s+', '', b))}</li>" for b in buf) + "</ol>")
+                        else:
+                            blocks_html.append("<p>" + _inline_md(" ".join(buf)) + "</p>")
+                        buf = []
+                    continue
+                if stripped.startswith("# "):
+                    blocks_html.append(f"<h1>{_inline_md(stripped[2:])}</h1>")
+                elif stripped.startswith("## "):
+                    blocks_html.append(f"<h2>{_inline_md(stripped[3:])}</h2>")
+                elif stripped.startswith("### "):
+                    blocks_html.append(f"<h3>{_inline_md(stripped[4:])}</h3>")
+                else:
+                    buf.append(stripped)
+            if buf:
+                blocks_html.append("<p>" + _inline_md(" ".join(buf)) + "</p>")
+            page = (
+                f"<!DOCTYPE html><html lang='ru'><head><meta charset='utf-8'/>"
+                f"<meta name='viewport' content='width=device-width,initial-scale=1.0'/>"
+                f"<title>Превью статьи #{_html.escape(tid)} — ТОЧКА ПЛАВЛЕНИЯ</title>"
+                f"<link rel='stylesheet' href='/theme4/assets/css/tokens.css'/>"
+                f"<link rel='stylesheet' href='/theme4/assets/css/fonts.css'/>"
+                f"<link rel='stylesheet' href='/theme4/assets/css/base.css'/>"
+                f"<link rel='stylesheet' href='/theme4/assets/css/common.css'/>"
+                f"<link rel='stylesheet' href='/theme4/assets/css/article.css'/>"
+                f"<style>body{{background:var(--bg-paper,#f7f5f0);color:var(--ink,#1c1917);margin:0;padding:24px 16px}}.preview-shell{{max-width:820px;margin:0 auto}}table{{width:100%;border-collapse:collapse;margin:16px 0}}th,td{{border:1px solid #d6d3d1;padding:8px 10px;text-align:left;font-size:14px}}th{{background:#efede8}}</style>"
+                f"</head><body><main class='preview-shell article-content'>" + "\n".join(blocks_html) + "</main></body></html>"
+            )
+            data = page.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path.startswith("/public/images/"):
             rel = path.lstrip("/")
             base_pub = (ROOT / "public" / "images").resolve()

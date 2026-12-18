@@ -2135,7 +2135,8 @@ function renderExportTab() {
           </span>
         </td>
         <td>
-          <button class="btn btn--sm btn--primary" onclick="exportSingleArticle(${t.id})">📦 Проверить пакет v1.1</button>
+          <a class="btn btn--sm" href="/preview/${t.id}" target="_blank" rel="noopener" style="border-color:#CBD5E1;text-decoration:none;">Превью (theme4)</a>
+          <button class="btn btn--sm btn--primary" onclick="exportSingleArticle(${t.id})">Проверить пакет v1.1</button>
         </td>
       </tr>
     `;
