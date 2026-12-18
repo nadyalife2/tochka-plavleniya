@@ -1660,6 +1660,40 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"status": "error", "message": f"Статья #{tid} не найдена"}, 404)
                 return
             import html as _html
+            pkg = {}
+            pkg_path = ROOT / "seo" / "data" / f"package_{tid}.json"
+            if pkg_path.exists():
+                try:
+                    pkg = json.loads(pkg_path.read_text(encoding="utf-8", errors="replace"))
+                except Exception:
+                    pkg = {}
+            cat_labels = {
+                "materialy": "Материалы",
+                "osnovy": "Основы пайки",
+                "instrumenty": "Инструменты",
+                "smd": "SMD-монтаж",
+                "remont": "Ремонт плат",
+                "bezopasnost": "Безопасность",
+                "defekty": "Дефекты и брак",
+            }
+            alloy_labels = {
+                "pos61": "ПОС-61",
+                "pos40": "ПОС-40",
+                "sac305": "SAC305",
+                "sn63pb37": "Sn63Pb37",
+            }
+            cat_slug = str(pkg.get("category_slug") or "").strip()
+            cat_name = cat_labels.get(cat_slug, cat_slug.replace("-", " ").title() if cat_slug else "Статья")
+            reading_time = pkg.get("reading_time")
+            difficulty = str(pkg.get("difficulty") or "").strip()
+            alloy_code = str(pkg.get("solder_alloy") or "").strip().lower()
+            alloy_name = alloy_labels.get(alloy_code, alloy_code.upper() if alloy_code else "")
+            temp_range = str((pkg.get("temp_data") or {}).get("range") or "").strip()
+            tools_list = [t for t in (pkg.get("tools") or []) if isinstance(t, dict) and t.get("name")]
+            tags_list = [str(t).strip() for t in (pkg.get("tags") or []) if str(t).strip()]
+            sources_list = [s for s in (pkg.get("sources") or []) if isinstance(s, dict) and s.get("title")]
+            pkg_faq = [f for f in (pkg.get("faq") or []) if isinstance(f, dict) and f.get("q") and f.get("a")]
+
             def _inline_md(s: str) -> str:
                 s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
                 s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
@@ -1668,11 +1702,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return s
             blocks_html, buf, in_fig = [], [], False
             fig_lines = []
+            toc_items = []
+            h1_title_html = ""
+            tldr_html = ""
             seen_h1 = False
             tldr_done = False
             current_h2 = ""
             def _flush_buf():
-                nonlocal buf, tldr_done
+                nonlocal buf, tldr_done, tldr_html
                 if not buf:
                     return
                 if all(b.startswith(">") for b in buf):
@@ -1689,7 +1726,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 elif all(b.startswith("|") for b in buf) and len(buf) >= 2:
                     hdr = [c.strip() for c in buf[0].strip("|").split("|")]
                     rows = [b for b in buf[2:] if not re.match(r"^\|[\s\-:|]+\|$", b)]
-                    tbl = ["<div style='overflow-x:auto'><table><thead><tr>" + "".join(f"<th>{_inline_md(c)}</th>" for c in hdr) + "</tr></thead><tbody>"]
+                    tbl = ["<div class='table-responsive'><table class='article-table'><thead><tr>" + "".join(f"<th>{_inline_md(c)}</th>" for c in hdr) + "</tr></thead><tbody>"]
                     for r in rows:
                         cols = [c.strip() for c in r.strip("|").split("|")]
                         tbl.append("<tr>" + "".join(f"<td>{_inline_md(c)}</td>" for c in cols) + "</tr>")
@@ -1699,15 +1736,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     items_html = "".join(f"<li>{_inline_md(re.sub(r'^[-*]\s+', '', b))}</li>" for b in buf)
                     if "безопасн" in current_h2:
                         blocks_html.append(f"<div class='callout-safety'><p><strong>ТЕХНИКА БЕЗОПАСНОСТИ</strong></p><ul>{items_html}</ul></div>")
+                    elif "источник" in current_h2 and sources_list:
+                        src_cards = []
+                        for s_obj in sources_list:
+                            std_code = _html.escape(str(s_obj.get("standard") or "СТАНДАРТ"))
+                            std_title = _html.escape(str(s_obj.get("title") or ""))
+                            src_cards.append(f"<div class='preview-source-row'><span class='preview-std-badge'>{std_code}</span><span>{std_title}</span></div>")
+                        blocks_html.append(f"<div class='preview-sources'>{''.join(src_cards)}</div>")
                     else:
                         blocks_html.append(f"<ul>{items_html}</ul>")
                 elif all(re.match(r"^\d+[.)]\s+", b) for b in buf):
-                    blocks_html.append("<ol>" + "".join(f"<li>{_inline_md(re.sub(r'^\d+[.)]\s+', '', b))}</li>" for b in buf) + "</ol>")
+                    steps_html = []
+                    for idx_s, b in enumerate(buf, 1):
+                        step_txt = _inline_md(re.sub(r"^\d+[.)]\s+", "", b))
+                        steps_html.append(
+                            f"<div class='preview-step-card'>"
+                            f"<span class='preview-step-num'>{idx_s}</span>"
+                            f"<div class='preview-step-body'>{step_txt}</div>"
+                            f"</div>"
+                        )
+                    blocks_html.append(f"<div class='preview-steps'>{''.join(steps_html)}</div>")
                 else:
                     text = " ".join(buf)
                     if seen_h1 and not tldr_done:
                         tldr_done = True
-                        blocks_html.append(f"<div class='callout-tldr'><div class='callout-title'>Коротко по делу · TL;DR</div><p>{_inline_md(text)}</p></div>")
+                        tldr_html = f"<div class='callout-tldr'><div class='callout-title'>Коротко по делу · TL;DR</div><p>{_inline_md(text)}</p></div>"
                     elif "спойлер:" in text.lower() or text.lower().startswith(("заметка:", "совет:")):
                         blocks_html.append(f"<div class='callout-aside'><p>ЗАМЕТКА НА ПОЛЯХ</p><p>{_inline_md(text)}</p></div>")
                     else:
@@ -1725,8 +1778,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     if "</figure>" in stripped:
                         in_fig = False
                         fig_html = "\n".join(fig_lines)
-                        if "article-figure--blueprint" in fig_html and "blueprint-stamp" not in fig_html:
-                            fig_html = fig_html.replace("</figure>", "<span class='blueprint-stamp'>СХЕМА · ГОСТ/IPC</span></figure>")
+                        if "article-figure--blueprint" in fig_html and "preview-bp-tag" not in fig_html:
+                            fig_html = fig_html.replace("</figcaption>", " <span class='preview-bp-tag'>СХЕМА · ГОСТ/IPC</span></figcaption>")
                         if "hero" in fig_html and "is-style-washi" not in fig_html:
                             fig_html = fig_html.replace("article-figure--full", "article-figure--full is-style-washi", 1)
                         blocks_html.append(fig_html)
@@ -1738,22 +1791,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if stripped.startswith("# "):
                     _flush_buf()
                     seen_h1 = True
-                    blocks_html.append(f"<h1>{_inline_md(stripped[2:])}</h1>")
+                    h1_title_html = f"<h1>{_inline_md(stripped[2:])}</h1>"
                 elif stripped.startswith("## "):
                     _flush_buf()
-                    current_h2 = stripped[3:].strip().lower()
-                    blocks_html.append(f"<h2>{_inline_md(stripped[3:])}</h2>")
+                    h2_txt = stripped[3:].strip()
+                    current_h2 = h2_txt.lower()
+                    sec_id = f"sec-{len(toc_items) + 1}"
+                    toc_items.append((sec_id, h2_txt))
+                    blocks_html.append(f"<h2 id='{sec_id}'>{_inline_md(h2_txt)}</h2>")
                 elif stripped.startswith("### "):
                     _flush_buf()
                     if "faq" in stripped.lower():
-                        blocks_html.append("<h2>Частые вопросы (FAQ)</h2>")
+                        sec_id = f"sec-{len(toc_items) + 1}"
+                        toc_items.append((sec_id, "Частые вопросы (FAQ)"))
+                        blocks_html.append(f"<h2 id='{sec_id}'>Частые вопросы (FAQ)</h2>")
                     else:
                         blocks_html.append(f"<h3>{_inline_md(stripped[4:])}</h3>")
                 else:
                     buf.append(stripped)
             if buf:
                 joined_buf = " ".join(buf)
-                faq_pairs = re.findall(r'\d+[.)]\s*q:\s*"([^"]+)"\s*a:\s*"([^"]+)"', joined_buf)
+                faq_pairs = [(f["q"], f["a"]) for f in pkg_faq] if pkg_faq else re.findall(r'\d+[.)]\s*q:\s*"([^"]+)"\s*a:\s*"([^"]+)"', joined_buf)
                 if faq_pairs:
                     faq_html = ["<div class='preview-faq'>"]
                     for idx_q, (q_txt, a_txt) in enumerate(faq_pairs, 1):
@@ -1768,6 +1826,49 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     blocks_html.append("".join(faq_html))
                 else:
                     _flush_buf()
+            elif pkg_faq:
+                faq_html = ["<div class='preview-faq'>"]
+                for idx_q, f_obj in enumerate(pkg_faq, 1):
+                    open_attr = " open" if idx_q == 1 else ""
+                    faq_html.append(
+                        f"<details class='preview-faq__item'{open_attr}>"
+                        f"<summary>{_html.escape(f_obj['q'])}</summary>"
+                        f"<p>{_html.escape(f_obj['a'])}</p>"
+                        f"</details>"
+                    )
+                faq_html.append("</div>")
+                blocks_html.append("".join(faq_html))
+
+            # Build Quick-Spec passport pills
+            spec_pills = []
+            if temp_range:
+                spec_pills.append(f"<span class='preview-spec-pill preview-spec-pill--temp'>Жало: {_html.escape(temp_range)}</span>")
+            if alloy_name:
+                spec_pills.append(f"<span class='preview-spec-pill'>Припой: {_html.escape(alloy_name)}</span>")
+            if difficulty:
+                spec_pills.append(f"<span class='preview-spec-pill'>Уровень: {_html.escape(difficulty)}</span>")
+            if reading_time:
+                spec_pills.append(f"<span class='preview-spec-pill'>~{_html.escape(str(reading_time))} мин</span>")
+            tools_html = ""
+            if tools_list:
+                t_chips = "".join(f"<span class='preview-tool-chip'>{_html.escape(str(t['name']))}</span>" for t in tools_list[:6])
+                tools_html = f"<div class='preview-tools-row'><span class='preview-tools-label'>Оснастка:</span>{t_chips}</div>"
+            toc_html = ""
+            if toc_items:
+                t_links = "".join(f"<li><a href='#{sid}'>{_html.escape(stitle)}</a></li>" for sid, stitle in toc_items)
+                toc_html = f"<details class='preview-toc'><summary>Содержание ({len(toc_items)} разделов)</summary><ol>{t_links}</ol></details>"
+            tags_html = ""
+            if tags_list:
+                tg_chips = "".join(f"<span class='preview-tag-chip'>#{_html.escape(tg)}</span>" for tg in tags_list)
+                tags_html = f"<div class='preview-tags-row'>{tg_chips}</div>"
+            header_card = (
+                f"<header class='preview-header-card'>"
+                f"<nav class='preview-breadcrumbs' aria-label='Хлебные крошки'>Главная <span>/</span> {_html.escape(cat_name)} <span>/</span> #{_html.escape(tid)}</nav>"
+                f"{h1_title_html}"
+                f"{('<div class=\"preview-spec-bar\">' + ''.join(spec_pills) + '</div>') if spec_pills else ''}"
+                f"{tools_html}"
+                f"</header>"
+            )
             page = (
                 f"<!DOCTYPE html><html lang='ru'><head><meta charset='utf-8'/>"
                 f"<meta name='viewport' content='width=device-width,initial-scale=1.0'/>"
@@ -1779,21 +1880,45 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f"<link rel='stylesheet' href='/theme4/assets/css/article.css'/>"
                 f"<style>"
                 f"body{{margin:0;padding:24px 16px 56px;background:#f6f6f6;}}"
+                f"#reading-progress{{position:fixed;top:0;left:0;height:3px;width:0%;background:#FFC700;z-index:999;transition:width 80ms linear;}}"
                 f".preview-ribbon{{max-width:840px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#6E7582;}}"
                 f".preview-sticker{{display:inline-flex;align-items:center;background:#FFC700;color:#0C0C0C;border:1px solid #111111;border-radius:4px;padding:2px 9px;font-weight:700;}}"
-                f".preview-shell{{max-width:840px;margin:0 auto;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:32px 36px;}}"
-                f".preview-shell h1{{margin-top:0;font-family:var(--font-display,'Space Grotesk',sans-serif);letter-spacing:-0.025em;line-height:1.18;}}"
+                f".preview-header-card{{max-width:840px;margin:0 auto 16px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:26px 32px;}}"
+                f".preview-breadcrumbs{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#6E7582;margin-bottom:10px;}}"
+                f".preview-breadcrumbs span{{margin:0 4px;opacity:0.55;}}"
+                f".preview-header-card h1{{margin:0 0 14px;font-family:var(--font-display,'Space Grotesk',sans-serif);font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-0.025em;line-height:1.18;color:#0C0C0C;}}"
+                f".preview-spec-bar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}}"
+                f".preview-spec-pill{{display:inline-flex;align-items:center;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:600;padding:4px 10px;border-radius:4px;background:#F6F6F6;border:1px solid #DCD8D0;color:#0C0C0C;}}"
+                f".preview-spec-pill--temp{{background:#FFFBEB;border-color:#FDE047;}}"
+                f".preview-tools-row{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:#4A4A4A;}}"
+                f".preview-tools-label{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#6E7582;margin-right:2px;}}"
+                f".preview-tool-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;padding:2px 8px;border-radius:4px;background:#FFFFFF;border:1px dashed #B8B2A6;color:#0C0C0C;}}"
+                f".preview-shell{{max-width:840px;margin:0 auto;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:28px 36px;}}"
+                f".preview-toc{{margin:0 0 20px;padding:12px 16px;background:#FAF9F5;border:1px solid #DCD8D0;border-radius:8px;font-size:14px;}}"
+                f".preview-toc summary{{cursor:pointer;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#0C0C0C;}}"
+                f".preview-toc ol{{margin:10px 0 0;padding-left:20px;display:grid;gap:4px;}}"
+                f".preview-toc a{{color:#0C0C0C;text-decoration:none;border-bottom:1px dashed #B8B2A6;}}"
+                f".preview-toc a:hover{{border-bottom-color:#FFC700;background:#FFFBEB;}}"
                 f".preview-shell .article-figure{{position:relative;margin:24px 0;padding:10px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;}}"
                 f".preview-shell .article-figure--blueprint{{background:#FAF9F5;padding:12px;border:1px dashed #B8B2A6;}}"
-                f".preview-shell .article-figure--blueprint .blueprint-stamp{{top:18px;right:18px;}}"
-                f".preview-shell figure.article-figure--comparison:not(:has(.comparison-col)){{grid-template-columns:1fr;}}"
                 f".preview-shell .article-figure.is-style-washi{{display:block;}}"
                 f".preview-shell .article-figure img{{display:block;width:100%;height:auto;border-radius:4px;}}"
-                f".preview-shell .article-figure figcaption{{margin-top:8px;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;line-height:1.45;color:#4A4A4A;}}"
+                f".preview-shell .article-figure figcaption{{margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;line-height:1.45;color:#4A4A4A;}}"
+                f".preview-bp-tag{{flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:0.05em;padding:2px 7px;border-radius:4px;background:#FFFFFF;border:1px solid #DCD8D0;color:#0C0C0C;}}"
                 f".preview-shell .callout-tldr,.preview-shell .callout-aside,.preview-shell .callout-safety,.preview-shell .callout-pro,.preview-shell .callout-ipc{{max-width:100% !important;}}"
                 f".preview-shell .callout-safety ul{{margin:8px 0 0;padding-left:20px;}}"
                 f".preview-shell .callout-safety li{{margin:5px 0;font-size:15px;line-height:1.55;}}"
-                f".preview-shell table{{width:100%;border-collapse:collapse;margin:18px 0;border:1px solid #DCD8D0;}}"
+                f".preview-steps{{display:flex;flex-direction:column;gap:10px;margin:18px 0;}}"
+                f".preview-step-card{{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#FAF9F5;border:1px solid #DCD8D0;border-radius:8px;}}"
+                f".preview-step-num{{flex-shrink:0;width:28px;height:28px;border-radius:4px;background:#FFC700;border:1px solid #111111;color:#0C0C0C;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}}"
+                f".preview-step-body{{font-size:15px;line-height:1.55;color:#0C0C0C;padding-top:2px;}}"
+                f".preview-sources{{display:flex;flex-direction:column;gap:8px;margin:14px 0 22px;}}"
+                f".preview-source-row{{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;font-size:14px;}}"
+                f".preview-std-badge{{flex-shrink:0;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:#FFFBEB;border:1px solid #FDE047;color:#0C0C0C;}}"
+                f".preview-tags-row{{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid #DCD8D0;}}"
+                f".preview-tag-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4A4A4A;background:#F6F6F6;border:1px solid #DCD8D0;border-radius:4px;padding:3px 9px;}}"
+                f".table-responsive{{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;}}"
+                f".preview-shell table{{width:100%;border-collapse:collapse;margin:0;border:1px solid #DCD8D0;}}"
                 f".preview-shell th,.preview-shell td{{border:1px solid #DCD8D0;padding:9px 12px;text-align:left;font-size:14px;}}"
                 f".preview-shell th{{background:#F6F6F6;font-weight:700;}}"
                 f".preview-faq{{display:flex;flex-direction:column;gap:8px;margin-top:12px;}}"
@@ -1801,11 +1926,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f".preview-faq__item summary{{cursor:pointer;font-weight:700;color:#0C0C0C;list-style:none;}}"
                 f".preview-faq__item summary::before{{content:'? ';color:#E5B200;font-family:var(--font-mono,monospace);font-weight:800;}}"
                 f".preview-faq__item p{{margin:8px 0 0;color:#4A4A4A;line-height:1.6;}}"
-                f"@media(max-width:640px){{body{{padding:14px 10px 40px;}}.preview-shell{{padding:20px 16px;}}}}"
+                f"@media(max-width:640px){{body{{padding:14px 10px 40px;}}.preview-header-card,.preview-shell{{padding:18px 16px;}}}}"
                 f"</style>"
                 f"</head><body>"
-                f"<div class='preview-ribbon'><span class='preview-sticker'>ПРЕВЬЮ THEME4 · #{_html.escape(tid)}</span><span>Чистая бумага #FFFFFF · рамка 1px · radius 8px</span></div>"
-                f"<main class='preview-shell'><div class='article-content'>" + "\n".join(blocks_html) + "</div></main></body></html>"
+                f"<div id='reading-progress'></div>"
+                f"<div class='preview-ribbon'><span class='preview-sticker'>ПРЕВЬЮ THEME4 · #{_html.escape(tid)}</span><span>Бумага #FFFFFF на #f6f6f6 · паспорт + стикеры theme4</span></div>"
+                f"{header_card}"
+                f"<main class='preview-shell'><div class='article-content'>{tldr_html}{toc_html}" + "\n".join(blocks_html) + f"{tags_html}</div></main>"
+                f"<script>window.addEventListener('scroll',function(){{var d=document.documentElement;var p=document.getElementById('reading-progress');if(!p)return;var h=d.scrollHeight-d.clientHeight;p.style.width=(h>0?Math.min(100,(d.scrollTop/h)*100):0)+'%';}});</script>"
+                f"</body></html>"
             )
             data = page.encode("utf-8")
             self.send_response(200)
