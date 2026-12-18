@@ -1633,7 +1633,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(data)))
-                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(data)
                 return
@@ -1881,17 +1881,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f"<style>"
                 f"body{{margin:0;padding:24px 16px 56px;background:#f6f6f6;}}"
                 f"#reading-progress{{position:fixed;top:0;left:0;height:3px;width:0%;background:#FFC700;z-index:999;transition:width 80ms linear;}}"
-                f".preview-ribbon{{max-width:840px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#6E7582;}}"
+                f".preview-ribbon{{max-width:840px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;}}"
                 f".preview-sticker{{display:inline-flex;align-items:center;background:#FFC700;color:#0C0C0C;border:1px solid #111111;border-radius:4px;padding:2px 9px;font-weight:700;}}"
                 f".preview-header-card{{max-width:840px;margin:0 auto 16px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:26px 32px;}}"
-                f".preview-breadcrumbs{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#6E7582;margin-bottom:10px;}}"
+                f".preview-breadcrumbs{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;margin-bottom:10px;}}"
                 f".preview-breadcrumbs span{{margin:0 4px;opacity:0.55;}}"
                 f".preview-header-card h1{{margin:0 0 14px;font-family:var(--font-display,'Space Grotesk',sans-serif);font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-0.025em;line-height:1.18;color:#0C0C0C;}}"
                 f".preview-spec-bar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}}"
                 f".preview-spec-pill{{display:inline-flex;align-items:center;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:600;padding:4px 10px;border-radius:4px;background:#F6F6F6;border:1px solid #DCD8D0;color:#0C0C0C;}}"
                 f".preview-spec-pill--temp{{background:#FFFBEB;border-color:#FDE047;}}"
                 f".preview-tools-row{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:#4A4A4A;}}"
-                f".preview-tools-label{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#6E7582;margin-right:2px;}}"
+                f".preview-tools-label{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#4b5563;margin-right:2px;}}"
                 f".preview-tool-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;padding:2px 8px;border-radius:4px;background:#FFFFFF;border:1px dashed #B8B2A6;color:#0C0C0C;}}"
                 f".preview-shell{{max-width:840px;margin:0 auto;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:28px 36px;}}"
                 f".preview-toc{{margin:0 0 20px;padding:12px 16px;background:#FAF9F5;border:1px solid #DCD8D0;border-radius:8px;font-size:14px;}}"
@@ -1914,7 +1914,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f".preview-step-body{{font-size:15px;line-height:1.55;color:#0C0C0C;padding-top:2px;}}"
                 f".preview-sources{{display:flex;flex-direction:column;gap:8px;margin:14px 0 22px;}}"
                 f".preview-source-row{{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;font-size:14px;}}"
-                f".preview-std-badge{{flex-shrink:0;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:#FFFBEB;border:1px solid #FDE047;color:#0C0C0C;}}"
+                f".preview-std-badge{{flex-shrink:0;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:rgba(13,148,136,0.08);border:1px solid rgba(13,148,136,0.28);color:#0f766e;}}"
                 f".preview-tags-row{{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid #DCD8D0;}}"
                 f".preview-tag-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4A4A4A;background:#F6F6F6;border:1px solid #DCD8D0;border-radius:4px;padding:3px 9px;}}"
                 f".table-responsive{{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;}}"
@@ -1923,8 +1923,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f".preview-shell th{{background:#F6F6F6;font-weight:700;}}"
                 f".preview-faq{{display:flex;flex-direction:column;gap:8px;margin-top:12px;}}"
                 f".preview-faq__item{{border:1px solid #DCD8D0;border-radius:8px;background:#FFFFFF;padding:12px 16px;}}"
-                f".preview-faq__item summary{{cursor:pointer;font-weight:700;color:#0C0C0C;list-style:none;}}"
-                f".preview-faq__item summary::before{{content:'? ';color:#E5B200;font-family:var(--font-mono,monospace);font-weight:800;}}"
+                f".preview-faq__item summary{{cursor:pointer;font-weight:700;color:#0C0C0C;list-style:none;display:flex;align-items:baseline;gap:8px;}}"
+                f".preview-faq__item summary::before{{content:'?';flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:#FFC700;border:1px solid #111111;border-radius:3px;color:#0C0C0C;font-family:var(--font-mono,monospace);font-size:12px;font-weight:800;}}"
                 f".preview-faq__item p{{margin:8px 0 0;color:#4A4A4A;line-height:1.6;}}"
                 f"@media(max-width:640px){{body{{padding:14px 10px 40px;}}.preview-header-card,.preview-shell{{padding:18px 16px;}}}}"
                 f"</style>"
@@ -1940,7 +1940,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
             return
@@ -1962,7 +1962,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(data)))
-                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Cache-Control", "no-store")
                 self.send_header("Access-Control-Allow-Origin", self._allowed_origin())
                 self.end_headers()
                 self.wfile.write(data)
