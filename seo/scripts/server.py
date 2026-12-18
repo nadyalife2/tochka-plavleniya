@@ -1700,11 +1700,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 elif stripped.startswith("## "):
                     blocks_html.append(f"<h2>{_inline_md(stripped[3:])}</h2>")
                 elif stripped.startswith("### "):
-                    blocks_html.append(f"<h3>{_inline_md(stripped[4:])}</h3>")
+                    if "faq" in stripped.lower():
+                        blocks_html.append("<h2>Частые вопросы (FAQ)</h2>")
+                    else:
+                        blocks_html.append(f"<h3>{_inline_md(stripped[4:])}</h3>")
                 else:
                     buf.append(stripped)
             if buf:
-                blocks_html.append("<p>" + _inline_md(" ".join(buf)) + "</p>")
+                joined_buf = " ".join(buf)
+                faq_pairs = re.findall(r'\d+[.)]\s*q:\s*"([^"]+)"\s*a:\s*"([^"]+)"', joined_buf)
+                if faq_pairs:
+                    faq_html = ["<div class='preview-faq'>"]
+                    for idx_q, (q_txt, a_txt) in enumerate(faq_pairs, 1):
+                        open_attr = " open" if idx_q == 1 else ""
+                        faq_html.append(
+                            f"<details class='preview-faq__item'{open_attr}>"
+                            f"<summary>{_html.escape(q_txt)}</summary>"
+                            f"<p>{_html.escape(a_txt)}</p>"
+                            f"</details>"
+                        )
+                    faq_html.append("</div>")
+                    blocks_html.append("".join(faq_html))
+                else:
+                    blocks_html.append("<p>" + _inline_md(joined_buf) + "</p>")
             page = (
                 f"<!DOCTYPE html><html lang='ru'><head><meta charset='utf-8'/>"
                 f"<meta name='viewport' content='width=device-width,initial-scale=1.0'/>"
@@ -1714,8 +1732,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f"<link rel='stylesheet' href='/theme4/assets/css/base.css'/>"
                 f"<link rel='stylesheet' href='/theme4/assets/css/common.css'/>"
                 f"<link rel='stylesheet' href='/theme4/assets/css/article.css'/>"
-                f"<style>body{{background:var(--bg-paper,#f7f5f0);color:var(--ink,#1c1917);margin:0;padding:24px 16px}}.preview-shell{{max-width:820px;margin:0 auto}}table{{width:100%;border-collapse:collapse;margin:16px 0}}th,td{{border:1px solid #d6d3d1;padding:8px 10px;text-align:left;font-size:14px}}th{{background:#efede8}}</style>"
-                f"</head><body><main class='preview-shell article-content'>" + "\n".join(blocks_html) + "</main></body></html>"
+                f"<style>"
+                f"body{{margin:0;padding:28px 16px 56px;}}"
+                f".preview-ribbon{{max-width:860px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4A4A4A;}}"
+                f".preview-sticker{{display:inline-flex;align-items:center;gap:6px;background:#FFC700;color:#0C0C0C;border:1.5px solid #111111;border-radius:4px;padding:3px 10px;font-weight:700;box-shadow:2px 2px 0 #111111;}}"
+                f".preview-shell{{max-width:860px;margin:0 auto;background:#FFFFFF;border:1.5px solid #111111;border-radius:14px;padding:36px 40px;box-shadow:5px 5px 0 #111111;}}"
+                f".preview-shell h1{{margin-top:0;font-family:var(--font-display,'Space Grotesk',sans-serif);letter-spacing:-0.025em;line-height:1.18;}}"
+                f".preview-shell h2{{margin-top:2rem;padding-left:12px;border-left:4px solid #FFC700;}}"
+                f".preview-shell .article-figure{{margin:24px 0;padding:10px;background:#FFFFFF;border:1.5px solid #111111;border-radius:10px;box-shadow:3px 3px 0 #111111;}}"
+                f".preview-shell .article-figure--blueprint{{background-color:#FAF9F5;background-image:linear-gradient(to right,rgba(17,17,17,0.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(17,17,17,0.045) 1px,transparent 1px);background-size:16px 16px;border-style:dashed;}}"
+                f".preview-shell .article-figure img{{display:block;width:100%;height:auto;border-radius:6px;border:1px solid #DCD8D0;}}"
+                f".preview-shell .article-figure figcaption{{margin-top:10px;padding:4px 0 2px 10px;border-left:3px solid #FFC700;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;line-height:1.45;color:#4A4A4A;}}"
+                f".preview-shell table{{width:100%;border-collapse:collapse;margin:18px 0;border:1.5px solid #111111;border-radius:8px;overflow:hidden;}}"
+                f".preview-shell th,.preview-shell td{{border:1px solid #DCD8D0;padding:9px 12px;text-align:left;font-size:14px;}}"
+                f".preview-shell th{{background:#F6F6F6;font-weight:700;border-bottom:1.5px solid #111111;}}"
+                f".preview-faq{{display:flex;flex-direction:column;gap:10px;margin-top:12px;}}"
+                f".preview-faq__item{{border:1.5px solid #111111;border-radius:10px;background:#FFFFFF;padding:12px 16px;box-shadow:2px 2px 0 #111111;}}"
+                f".preview-faq__item summary{{cursor:pointer;font-weight:700;color:#0C0C0C;list-style:none;}}"
+                f".preview-faq__item summary::before{{content:'? ';color:#E5B200;font-family:var(--font-mono,monospace);font-weight:800;}}"
+                f".preview-faq__item p{{margin:8px 0 0;color:#4A4A4A;line-height:1.6;}}"
+                f"@media(max-width:640px){{body{{padding:16px 10px 40px;}}.preview-shell{{padding:20px 16px;box-shadow:3px 3px 0 #111111;}}}}"
+                f"</style>"
+                f"</head><body>"
+                f"<div class='preview-ribbon'><span class='preview-sticker'>ПРЕВЬЮ THEME4 · #{_html.escape(tid)}</span><span>Локальный рендер · сетка 20×20 · DESIGN.md</span></div>"
+                f"<main class='preview-shell article-content'>" + "\n".join(blocks_html) + "</main></body></html>"
             )
             data = page.encode("utf-8")
             self.send_response(200)
