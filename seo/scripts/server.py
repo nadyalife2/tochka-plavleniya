@@ -1735,7 +1735,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 elif all(re.match(r"^[-*]\s+", b) for b in buf):
                     items_html = "".join(f"<li>{_inline_md(re.sub(r'^[-*]\s+', '', b))}</li>" for b in buf)
                     if "безопасн" in current_h2:
-                        blocks_html.append(f"<div class='callout-safety'><p><strong>ТЕХНИКА БЕЗОПАСНОСТИ</strong></p><ul>{items_html}</ul></div>")
+                        blocks_html.append(f"<div class='callout-safety preview-safety-card'><p class='preview-safety-head'><strong>ТЕХНИКА БЕЗОПАСНОСТИ</strong><span class='preview-risk-tag'>РИСК · ВЫТЯЖКА</span></p><ul>{items_html}</ul></div>")
                     elif "источник" in current_h2 and sources_list:
                         src_cards = []
                         for s_obj in sources_list:
@@ -1751,7 +1751,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         step_txt = _inline_md(re.sub(r"^\d+[.)]\s+", "", b))
                         steps_html.append(
                             f"<div class='preview-step-card'>"
-                            f"<span class='preview-step-num'>{idx_s}</span>"
+                            f"<span class='preview-step-num'>{idx_s:02d}</span>"
                             f"<div class='preview-step-body'>{step_txt}</div>"
                             f"</div>"
                         )
@@ -1839,16 +1839,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 faq_html.append("</div>")
                 blocks_html.append("".join(faq_html))
 
-            # Build Quick-Spec passport pills
+            # Build Quick-Spec passport pills (with soldering-station OLED readout chip)
             spec_pills = []
-            if temp_range:
-                spec_pills.append(f"<span class='preview-spec-pill preview-spec-pill--temp'>Жало: {_html.escape(temp_range)}</span>")
-            if alloy_name:
-                spec_pills.append(f"<span class='preview-spec-pill'>Припой: {_html.escape(alloy_name)}</span>")
+            if temp_range or alloy_name:
+                ro_temp = f"<span class='preview-readout-temp'>{_html.escape(temp_range)}</span>" if temp_range else ""
+                ro_sep = "<span class='preview-readout-sep'>|</span>" if (temp_range and alloy_name) else ""
+                ro_alloy = f"<span class='preview-readout-alloy'>{_html.escape(alloy_name)}</span>" if alloy_name else ""
+                spec_pills.append(f"<span class='preview-readout' aria-label='Режим пайки'>{ro_temp}{ro_sep}{ro_alloy}</span>")
             if difficulty:
                 spec_pills.append(f"<span class='preview-spec-pill'>Уровень: {_html.escape(difficulty)}</span>")
             if reading_time:
                 spec_pills.append(f"<span class='preview-spec-pill'>~{_html.escape(str(reading_time))} мин</span>")
+            rev_ver = _html.escape(str(pkg.get("schema_version") or "1.1"))
+            silk_code = f"TP-{int(tid):03d} · REV {rev_ver}" if tid.isdigit() else f"TP-{_html.escape(tid)}"
             tools_html = ""
             if tools_list:
                 t_chips = "".join(f"<span class='preview-tool-chip'>{_html.escape(str(t['name']))}</span>" for t in tools_list[:6])
@@ -1863,7 +1866,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 tags_html = f"<div class='preview-tags-row'>{tg_chips}</div>"
             header_card = (
                 f"<header class='preview-header-card'>"
+                f"<div class='preview-header-top'>"
                 f"<nav class='preview-breadcrumbs' aria-label='Хлебные крошки'>Главная <span>/</span> {_html.escape(cat_name)} <span>/</span> #{_html.escape(tid)}</nav>"
+                f"<span class='preview-silkscreen'>{silk_code}</span>"
+                f"</div>"
                 f"{h1_title_html}"
                 f"{('<div class=\"preview-spec-bar\">' + ''.join(spec_pills) + '</div>') if spec_pills else ''}"
                 f"{tools_html}"
@@ -1883,13 +1889,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f"#reading-progress{{position:fixed;top:0;left:0;height:3px;width:0%;background:#FFC700;z-index:999;transition:width 80ms linear;}}"
                 f".preview-ribbon{{max-width:840px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;}}"
                 f".preview-sticker{{display:inline-flex;align-items:center;background:#FFC700;color:#0C0C0C;border:1px solid #111111;border-radius:4px;padding:2px 9px;font-weight:700;}}"
-                f".preview-header-card{{max-width:840px;margin:0 auto 16px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:26px 32px;}}"
-                f".preview-breadcrumbs{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;margin-bottom:10px;}}"
+                f".preview-header-card{{max-width:840px;margin:0 auto 16px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:24px 32px;}}"
+                f".preview-header-top{{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}}"
+                f".preview-breadcrumbs{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;}}"
                 f".preview-breadcrumbs span{{margin:0 4px;opacity:0.55;}}"
+                f".preview-silkscreen{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;font-weight:700;letter-spacing:0.08em;color:#4b5563;border:1px solid #DCD8D0;border-radius:3px;padding:2px 8px;background:#FAF9F5;}}"
                 f".preview-header-card h1{{margin:0 0 14px;font-family:var(--font-display,'Space Grotesk',sans-serif);font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-0.025em;line-height:1.18;color:#0C0C0C;}}"
                 f".preview-spec-bar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}}"
+                f".preview-readout{{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;padding:5px 11px;border-radius:5px;background:var(--color-readout-bg,#14161a);border:1px solid var(--color-readout-border,#232730);}}"
+                f".preview-readout-temp{{color:var(--color-readout-amber,#FFC700);letter-spacing:0.02em;}}"
+                f".preview-readout-sep{{color:#4b5563;font-weight:400;}}"
+                f".preview-readout-alloy{{color:var(--color-readout-text,#2dd4bf);letter-spacing:0.04em;}}"
                 f".preview-spec-pill{{display:inline-flex;align-items:center;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:600;padding:4px 10px;border-radius:4px;background:#F6F6F6;border:1px solid #DCD8D0;color:#0C0C0C;}}"
-                f".preview-spec-pill--temp{{background:#FFFBEB;border-color:#FDE047;}}"
                 f".preview-tools-row{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:#4A4A4A;}}"
                 f".preview-tools-label{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#4b5563;margin-right:2px;}}"
                 f".preview-tool-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;padding:2px 8px;border-radius:4px;background:#FFFFFF;border:1px dashed #B8B2A6;color:#0C0C0C;}}"
@@ -1900,17 +1911,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f".preview-toc a{{color:#0C0C0C;text-decoration:none;border-bottom:1px dashed #B8B2A6;}}"
                 f".preview-toc a:hover{{border-bottom-color:#FFC700;background:#FFFBEB;}}"
                 f".preview-shell .article-figure{{position:relative;margin:24px 0;padding:10px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;}}"
-                f".preview-shell .article-figure--blueprint{{background:#FAF9F5;padding:12px;border:1px dashed #B8B2A6;}}"
+                f".preview-shell .article-figure--blueprint{{background-color:#FAF9F5;background-image:linear-gradient(#11111148,#11111148),linear-gradient(#11111148,#11111148),linear-gradient(#11111148,#11111148),linear-gradient(#11111148,#11111148),linear-gradient(#11111148,#11111148),linear-gradient(#11111148,#11111148),linear-gradient(#11111148,#11111148),linear-gradient(#11111148,#11111148);background-size:10px 1.5px,1.5px 10px,10px 1.5px,1.5px 10px,10px 1.5px,1.5px 10px,10px 1.5px,1.5px 10px;background-position:top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right;background-repeat:no-repeat;padding:12px;border:1px dashed #B8B2A6;}}"
                 f".preview-shell .article-figure.is-style-washi{{display:block;}}"
                 f".preview-shell .article-figure img{{display:block;width:100%;height:auto;border-radius:4px;}}"
                 f".preview-shell .article-figure figcaption{{margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;line-height:1.45;color:#4A4A4A;}}"
                 f".preview-bp-tag{{flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:0.05em;padding:2px 7px;border-radius:4px;background:#FFFFFF;border:1px solid #DCD8D0;color:#0C0C0C;}}"
                 f".preview-shell .callout-tldr,.preview-shell .callout-aside,.preview-shell .callout-safety,.preview-shell .callout-pro,.preview-shell .callout-ipc{{max-width:100% !important;}}"
+                f".preview-shell .preview-safety-card{{border-left:3px solid #b3261e !important;}}"
+                f".preview-safety-head{{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 !important;}}"
+                f".preview-risk-tag{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:10px;font-weight:700;letter-spacing:0.06em;padding:2px 7px;border-radius:3px;background:#fdecec;border:1px solid #f8b4b4;color:#b3261e;}}"
                 f".preview-shell .callout-safety ul{{margin:8px 0 0;padding-left:20px;}}"
                 f".preview-shell .callout-safety li{{margin:5px 0;font-size:15px;line-height:1.55;}}"
-                f".preview-steps{{display:flex;flex-direction:column;gap:10px;margin:18px 0;}}"
-                f".preview-step-card{{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#FAF9F5;border:1px solid #DCD8D0;border-radius:8px;}}"
-                f".preview-step-num{{flex-shrink:0;width:28px;height:28px;border-radius:4px;background:#FFC700;border:1px solid #111111;color:#0C0C0C;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}}"
+                f".preview-steps{{position:relative;display:flex;flex-direction:column;gap:10px;margin:18px 0;}}"
+                f".preview-steps::before{{content:'';position:absolute;left:28px;top:24px;bottom:24px;width:2px;background:#DCD8D0;z-index:0;}}"
+                f".preview-step-card{{position:relative;z-index:1;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#FAF9F5;border:1px solid #DCD8D0;border-radius:8px;}}"
+                f".preview-step-num{{flex-shrink:0;width:30px;height:28px;border-radius:3px;background:#FFC700;border:1px solid #111111;color:#0C0C0C;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;}}"
                 f".preview-step-body{{font-size:15px;line-height:1.55;color:#0C0C0C;padding-top:2px;}}"
                 f".preview-sources{{display:flex;flex-direction:column;gap:8px;margin:14px 0 22px;}}"
                 f".preview-source-row{{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;font-size:14px;}}"
