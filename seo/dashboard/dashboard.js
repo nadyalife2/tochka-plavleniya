@@ -670,21 +670,30 @@ function updateKwQueueSelectionSummary() {
 async function runSelectedMutagenChecks() {
   const phrases = Array.from(_kwSelected);
   if (!phrases.length) return;
-  const unit = Number((_kwQueueData && _kwQueueData.cost_per_phrase_rub) || 0.30);
-  const cost = (phrases.length * unit).toFixed(2);
-  if (!confirm(`Проверить ${phrases.length} фраз(ы) в Мутагене? Примерная стоимость: ~${cost} ₽.`)) return;
   const btn = document.getElementById('kwRunSelectedBtn');
-  if (btn) btn.disabled = true;
-  for (const ph of phrases) {
-    showToast(`Проверяю: ${ph}...`, 'info');
-    if (typeof checkPhraseValue === 'function') {
-      await checkPhraseValue(ph, 'mutagen', _kwQueueFilter === 'stale');
-    }
-    _kwSelected.delete(ph);
+  const sumEl = document.getElementById('kwTableSelectedSummary');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = `Проверяю 0/${phrases.length}...`;
   }
-  _kwQueueLoaded = false;
-  await loadReconKeywordQueue(true);
-  if (typeof loadKeywordsQueueWidget === 'function') loadKeywordsQueueWidget(true);
+  try {
+    for (let i = 0; i < phrases.length; i++) {
+      const ph = phrases[i];
+      if (btn) btn.textContent = `Проверяю ${i + 1}/${phrases.length}...`;
+      if (sumEl) sumEl.textContent = `Проверяю в Мутагене (${i + 1}/${phrases.length}): «${ph}»...`;
+      showToast(`Проверяю в Мутагене: ${ph}...`, 'info');
+      if (typeof checkPhraseValue === 'function') {
+        await checkPhraseValue(ph, 'mutagen', _kwQueueFilter === 'stale');
+      }
+      _kwSelected.delete(ph);
+    }
+    showToast(`Готово: проверено ${phrases.length} фраз(ы)`, 'success');
+  } finally {
+    if (btn) btn.textContent = 'Проверить выбранные';
+    _kwQueueLoaded = false;
+    await loadReconKeywordQueue(true);
+    if (typeof loadKeywordsQueueWidget === 'function') loadKeywordsQueueWidget(true);
+  }
 }
 
 function checkTopicPhrase(topicId) {
