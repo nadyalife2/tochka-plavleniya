@@ -196,10 +196,10 @@
             <button class="btn btn--sm btn--primary" id="actionReviewBtn" onclick="switchTab('publish');">Опубликовать →</button>
           </div>
 
-          <!-- Карточка 3: Семантические пробелы без статей -->
+          <!-- Карточка 3: Темы, которых нет без статей -->
           <div class="action-card action-card--success">
             <div>
-              <span class="action-card__tag action-card__tag--success">🟢 Новые темы и разведка</span>
+              <span class="action-card__tag action-card__tag--success">Новые темы и разведка</span>
               <h4 class="action-card__title" id="actionGapsTitle">Загрузка пробелов конкурентов...</h4>
               <p class="action-card__desc" id="actionGapsDesc">Ключевые слова из SERP без покрытия статьями.</p>
             </div>
@@ -220,15 +220,18 @@
           </div>
         </div>
 
-        <!-- Quiet status strip -->
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;font-size:12px;color:#64748B;flex-wrap:wrap;gap:8px;">
-          <div>
-            <strong style="color:#0F172A;">⚡ Duo-Omni:</strong> <span id="todayClusterSummaryText">Mi 10T (генератор) · Nord N10 (QA-аудитор) · Redmi 4 (шлюз)</span>
+        <!-- Свёрнутый технический статус кластера для простоты новичка -->
+        <details style="padding:10px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;font-size:12px;color:#64748B;">
+          <summary style="cursor:pointer;font-weight:600;color:#475569;user-select:none;">Технический статус кластера и базы знаний</summary>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin-top:8px;border-top:1px solid #F1F5F9;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="color:#0F172A;">Кластер:</strong> <span id="todayClusterSummaryText">Mi 10T (генератор) · Nord N10 (QA-аудитор) · Redmi 4 (шлюз)</span>
+            </div>
+            <div>
+              <strong style="color:#0F172A;">Разведка:</strong> <span id="todayMutagenText">Локальная проверка 0 ₽ · FTS5 RAG активен</span>
+            </div>
           </div>
-          <div>
-            <strong style="color:#0F172A;">📊 Разведка:</strong> <span id="todayMutagenText">Локальный Мутаген 0 ₽ · FTS5 RAG активен</span>
-          </div>
-        </div>
+        </details>
       </section>
 
 <!-- TAB 1: KANBAN & TOPICS -->
@@ -350,9 +353,9 @@
   <!-- TAB 3: PROPOSED TOPICS FROM GAPS -->
   <section class="tab-view" id="view-gaps">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Кто в топе поиска</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и ключи</button>
+      <button class="recon-subnav-btn active" onclick="switchReconTab('gaps')">Темы, которых нет</button>
       <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
@@ -385,9 +388,9 @@
   <!-- TAB 4: COMPETITORS & FEATURES -->
   <section class="tab-view" id="view-competitors">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Кто в топе поиска</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и ключи</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Темы, которых нет</button>
       <button class="recon-subnav-btn active" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
@@ -538,9 +541,9 @@
   <!-- TAB 4.5: KEYWORD ANALYSIS (Вордстат + Мутаген) -->
   <section class="tab-view" id="view-analysis">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Кто в топе поиска</button>
+      <button class="recon-subnav-btn active" onclick="switchReconTab('analysis')">Спрос и ключи</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Темы, которых нет</button>
       <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
 
@@ -593,7 +596,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <div>
           <h3 style="margin:0;font-size:14px;font-weight:700;color:#0F172A;display:flex;align-items:center;gap:6px;">
-            <span>Локальный бесплатный Мутаген (0 ₽)</span>
+            <span>Бесплатная проверка сложности (0 ₽)</span>
             <span class="badge" style="background:#ECFDF5;color:#047857;font-size:11px;padding:2px 8px;">0 ₽ · Без API-баланса</span>
           </h3>
           <div style="font-size:11.5px;color:#64748B;margin-top:2px;">
@@ -1466,9 +1469,9 @@
 
   <section class="tab-view" id="view-radar">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn active" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn active" onclick="switchReconTab('radar')">Кто в топе поиска</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и ключи</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Темы, которых нет</button>
       <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
     <div class="saas-panel-card">
