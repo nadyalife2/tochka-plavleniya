@@ -351,13 +351,13 @@
   </section>
 
   <!-- TAB 3: PROPOSED TOPICS FROM GAPS -->
+  <div class="recon-subnav-bar" id="globalReconSubnav" style="display:none;margin-bottom:12px;">
+    <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Кто в топе поиска</button>
+    <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и ключи</button>
+    <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Темы, которых нет</button>
+    <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
+  </div>
   <section class="tab-view" id="view-gaps">
-    <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Кто в топе поиска</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и ключи</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('gaps')">Темы, которых нет</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
-    </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
       <div>
         <h2 style="margin:0;font-size:17px;font-weight:800;">Предложенные темы из контентных пробелов</h2>
@@ -387,12 +387,6 @@
 
   <!-- TAB 4: COMPETITORS & FEATURES -->
   <section class="tab-view" id="view-competitors">
-    <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Кто в топе поиска</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и ключи</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Темы, которых нет</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('competitors')">Конкуренты</button>
-    </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
       <div>
         <h2 style="margin:0;font-size:17px;font-weight:800;">Анализ конкурентов, SEO-слов и фишек</h2>
@@ -540,12 +534,6 @@
 
   <!-- TAB 4.5: KEYWORD ANALYSIS (Вордстат + Мутаген) -->
   <section class="tab-view" id="view-analysis">
-    <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Кто в топе поиска</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('analysis')">Спрос и ключи</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Темы, которых нет</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
-    </div>
 
     <div style="margin-bottom:12px;">
       <h2 style="margin:0;font-size:17px;font-weight:800;">Анализ поисковых запросов и конкуренции</h2>
@@ -1468,12 +1456,6 @@
   </section>
 
   <section class="tab-view" id="view-radar">
-    <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn active" onclick="switchReconTab('radar')">Кто в топе поиска</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и ключи</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Темы, которых нет</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
-    </div>
     <div class="saas-panel-card">
       <div style="border-bottom:1px solid #E2E8F0;padding-bottom:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
         <div>
