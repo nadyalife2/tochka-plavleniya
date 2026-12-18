@@ -678,7 +678,7 @@ async function runSelectedMutagenChecks() {
   for (const ph of phrases) {
     showToast(`Проверяю: ${ph}...`, 'info');
     if (typeof checkPhraseValue === 'function') {
-      await checkPhraseValue(ph);
+      await checkPhraseValue(ph, 'mutagen', _kwQueueFilter === 'stale');
     }
     _kwSelected.delete(ph);
   }
