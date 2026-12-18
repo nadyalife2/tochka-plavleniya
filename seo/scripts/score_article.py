@@ -77,7 +77,16 @@ def sentences(text: str) -> list[str]:
 
 def paragraphs(text: str) -> list[str]:
     parts = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
-    return [p for p in parts if not p.startswith("#")]
+    out = []
+    for p in parts:
+        if p.startswith("#") or p.startswith("|"):
+            continue
+        lines = [ln.strip() for ln in p.splitlines() if ln.strip()]
+        list_lines = sum(1 for ln in lines if re.match(r"^(?:[-*]|\d+[.)])\s+", ln))
+        if lines and list_lines >= len(lines) / 2:
+            continue
+        out.append(p)
+    return out
 
 
 def headings(text: str) -> list[tuple[int, str]]:
@@ -85,11 +94,50 @@ def headings(text: str) -> list[tuple[int, str]]:
 
 
 def strip_markdown(text: str) -> str:
+    text = re.sub(r"<figure\b.*?</figure>", " ", text, flags=re.S | re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
     text = re.sub(r"`[^`]+`", " ", text)
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     return text
+
+
+def check_alloy_facts(plain: str) -> list[str]:
+    """Ловит грубые фактические ошибки по каноническому реестру сплавов."""
+    errors: list[str] = []
+    for s in sentences(plain):
+        s_low = s.lower()
+        if re.search(r"(?:пос[-\s]?61|pos61)", s_low) and "эвтектик" in s_low:
+            if not re.search(r"(?:не\s+эвтектик|не\s+является\s+эвтектик|околоэвтектик|околоэвтектич)", s_low):
+                errors.append("ПОС-61 назван эвтектикой (по ГОСТ 21930-76 это интервал 183–190 °C, не эвтектика)")
+    return errors
+
+
+def check_internal_links_db(links: list[str]) -> list[str]:
+    """Проверяет, есть ли целевые slug в seo.db и готовы ли они к перелинковке."""
+    if not links:
+        return []
+    try:
+        from db import get_connection
+        with get_connection() as conn:
+            rows = conn.execute("SELECT slug, status, wp_status FROM topics WHERE slug IS NOT NULL").fetchall()
+    except Exception:
+        return []
+
+    by_slug = {str(r["slug"]).strip("/").lower(): (r["status"], r["wp_status"]) for r in rows if r["slug"]}
+    if not by_slug:
+        return []
+
+    unready: list[str] = []
+    for raw in links:
+        slug = raw.strip("/").split("/")[-1].lower()
+        info = by_slug.get(slug)
+        if info is None:
+            unready.append(f"{raw} (нет в БД)")
+        elif info[0] in ("backlog", "brief") and info[1] != "publish":
+            unready.append(f"{raw} (статус: {info[0]})")
+    return unready
 
 
 def internal_links(text: str) -> list[str]:
@@ -183,9 +231,9 @@ def blocks(text: str, plan: dict | None, article_id: str) -> dict:
     p += 5 if 3 <= len(h2) <= 8 else (3 if len(h2) <= 12 else 1)
     if not 3 <= len(h2) <= 8:
         issues.append(f"H2: {len(h2)} (цель 4–8; для справочников допустимо до 10)")
-    p += 5 if 5500 <= chars <= 7000 else (3 if 4500 <= chars <= 8000 else 0)
-    if not 5500 <= chars <= 7000:
-        issues.append(f"Объём: {chars:,} знаков (цель 5 500–7 000)")
+    p += 5 if 5500 <= chars <= 10000 else (3 if 4500 <= chars <= 12000 else 0)
+    if not 5500 <= chars <= 10000:
+        issues.append(f"Объём: {chars:,} знаков (цель 5 500–10 000)")
     score["intent"] = {"points": p, "max": 20}
 
     # --- facts 25
@@ -204,6 +252,10 @@ def blocks(text: str, plan: dict | None, article_id: str) -> dict:
         p += 0
     else:
         p += 7
+    alloy_fact_errors = check_alloy_facts(plain)
+    if alloy_fact_errors:
+        blockers.extend(alloy_fact_errors)
+        p = max(0, p - 5)
     score["facts"] = {"points": p, "max": 25}
 
     # --- voice 15
@@ -217,9 +269,10 @@ def blocks(text: str, plan: dict | None, article_id: str) -> dict:
     p += 3 if avg_len <= 20 else (1 if avg_len <= 24 else 0)
     if avg_len > 20:
         issues.append(f"Средняя длина предложения {avg_len} слов (цель ≤ 20)")
-    p += 3 if avg_par <= 3 else 1
-    if avg_par > 3:
-        issues.append(f"Абзацы по {avg_par} предложений (цель 1–3)")
+    avg_par_rounded = round(avg_par, 1)
+    p += 3 if avg_par_rounded <= 3.0 else 1
+    if avg_par_rounded > 3.0:
+        issues.append(f"Абзацы по {avg_par_rounded} предложений (цель 1–3)")
     score["voice"] = {"points": p, "max": 15}
 
     # --- seo 20
@@ -245,7 +298,10 @@ def blocks(text: str, plan: dict | None, article_id: str) -> dict:
     p += 2 if not bad_anchor else 0
     if bad_anchor:
         issues.append("Анкоры «тут/здесь» — заменить")
-    p += 3
+    unready_links = check_internal_links_db(links)
+    if unready_links:
+        issues.append("Ссылки на черновики/отсутствующие страницы (правило 6.3): " + ", ".join(unready_links))
+    p += 3 if not unready_links else 1
     score["links"] = {"points": p, "max": 10}
 
     # --- ai 10

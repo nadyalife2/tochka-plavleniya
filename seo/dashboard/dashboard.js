@@ -363,6 +363,8 @@ function switchTab(name) {
     renderProposedTopics();
   } else if (targetView === 'competitors') {
     renderCompetitors();
+  } else if (targetView === 'backups') {
+    loadBackupsPanel();
     updatePromptPreviewText();
   } else if (targetView === 'backups') {
     renderBackups();
@@ -926,20 +928,122 @@ async function showPhraseTrend(index) {
   box.innerHTML = html;
 }
 
-async function createBackup() {
-  showToast('Создание бэкапа базы данных...');
-  const res = await apiPost('/api/backup', {});
+async function createBackup(useForm = false, uploadToCloud = false) {
+  showToast('Создание полного архива проекта (.zip)...');
+  let body = { includes: ['db', 'standards', 'config', 'articles'], include_secrets: false, upload_to_cloud: Boolean(uploadToCloud) };
+  if (useForm) {
+    const inc = [];
+    if (document.getElementById('bkIncDb')?.checked !== false) inc.push('db');
+    if (document.getElementById('bkIncStandards')?.checked !== false) inc.push('standards');
+    if (document.getElementById('bkIncConfig')?.checked !== false) inc.push('config');
+    if (document.getElementById('bkIncArticles')?.checked !== false) inc.push('articles');
+    body = {
+      includes: inc.length ? inc : ['db'],
+      include_secrets: Boolean(document.getElementById('bkIncSecrets')?.checked),
+      upload_to_cloud: Boolean(uploadToCloud),
+    };
+  }
+  const res = await apiPost('/api/backups/create', body);
   if (res && res.status === 'ok') {
-    showToast(`✓ Бэкап создан: ${res.backup.filename} (${Math.round(res.backup.size_bytes/1024)} КБ)`);
+    const b = res.backup || {};
+    const kb = Math.round((b.size_bytes || 0) / 1024);
+    const cloudMsg = b.cloud_upload ? ` · Облако: ${b.cloud_upload.message || b.cloud_status}` : '';
+    showToast(`✓ Архив создан: ${b.filename} (${kb} КБ)${cloudMsg}`);
     await refreshData();
+    if (document.getElementById('view-backups')?.classList.contains('active')) {
+      await loadBackupsPanel();
+    }
   } else {
-    const blob = new Blob([JSON.stringify(DB_DATA, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `seo_backup_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    showToast('✓ Экспорт данных скачан (офлайн JSON бэкап)');
+    showToast(`Ошибка создания бэкапа: ${(res && res.message) || 'сервер недоступен'}`, true);
+  }
+}
+
+async function loadBackupsPanel() {
+  try {
+    const resp = await fetch(`${API_BASE}/api/backups`);
+    const data = await resp.json();
+    if (data && data.status === 'ok') {
+      if (data.config) applyBackupConfigToUI(data.config);
+      renderBackups(data.backups || []);
+    }
+  } catch (e) {
+    renderBackups(DB_DATA.backups || []);
+  }
+}
+
+function applyBackupConfigToUI(cfg) {
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+  const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+  setVal('bkScheduleMode', cfg.schedule_mode || 'off');
+  setVal('bkScheduleWeekday', String(cfg.schedule_weekday ?? 0));
+  setVal('bkScheduleTime', cfg.schedule_time || '03:00');
+  setVal('bkCloudProvider', cfg.cloud_provider || 'none');
+  setVal('bkCloudUrl', cfg.cloud_url || '');
+  setVal('bkKeepLastN', String(cfg.keep_last_n || 10));
+  setChk('bkCloudAutoUpload', cfg.cloud_auto_upload);
+
+  const st = document.getElementById('bkConfigStatus');
+  if (st) {
+    const parts = [];
+    if (cfg.last_run_at) parts.push(`Последний авто-запуск: ${cfg.last_run_at} (${cfg.last_status || 'ok'})`);
+    if (cfg.cloud_provider === 'yandex_webdav' && !cfg.has_webdav_credentials) {
+      parts.push('Для Яндекс.Диска задайте BACKUP_WEBDAV_USER и BACKUP_WEBDAV_PASS в ~/.dsh/.env');
+    }
+    st.textContent = parts.join(' · ');
+  }
+}
+
+async function saveBackupSettings() {
+  const payload = {
+    schedule_mode: document.getElementById('bkScheduleMode')?.value || 'off',
+    schedule_weekday: Number(document.getElementById('bkScheduleWeekday')?.value || 0),
+    schedule_time: document.getElementById('bkScheduleTime')?.value || '03:00',
+    cloud_provider: document.getElementById('bkCloudProvider')?.value || 'none',
+    cloud_url: document.getElementById('bkCloudUrl')?.value?.trim() || '',
+    keep_last_n: Number(document.getElementById('bkKeepLastN')?.value || 10),
+    cloud_auto_upload: Boolean(document.getElementById('bkCloudAutoUpload')?.checked),
+  };
+  const res = await apiPost('/api/backups/config', payload);
+  if (res && res.status === 'ok') {
+    applyBackupConfigToUI(res.config || payload);
+    showToast('✓ Настройки расписания и облака сохранены');
+  } else {
+    showToast(`Ошибка сохранения: ${(res && res.message) || 'неизвестно'}`, true);
+  }
+}
+
+async function testBackupCloud() {
+  const cloud_provider = document.getElementById('bkCloudProvider')?.value || 'none';
+  const cloud_url = document.getElementById('bkCloudUrl')?.value?.trim() || '';
+  showToast('Проверка связи с облаком...');
+  const res = await apiPost('/api/backups/cloud/test', { cloud_provider, cloud_url });
+  if (res && res.ok) {
+    showToast(`✓ ${res.message || 'Облако доступно'}`);
+  } else {
+    showToast(`✗ ${(res && res.message) || 'Нет связи с облаком'}`, true);
+  }
+}
+
+async function uploadBackupToCloud(id) {
+  showToast(`Выгрузка архива #${id} в облако...`);
+  const res = await apiPost(`/api/backups/${id}/upload`, {});
+  if (res && res.ok) {
+    showToast(`✓ ${res.message || 'Архив загружен в облако'}`);
+  } else {
+    showToast(`✗ ${(res && res.message) || 'Ошибка выгрузки'}`, true);
+  }
+  await loadBackupsPanel();
+}
+
+async function deleteBackupById(id) {
+  if (!confirm(`Удалить архив #${id} с диска и из реестра?`)) return;
+  const res = await apiPost(`/api/backups/${id}/delete`, {});
+  if (res && res.status === 'ok') {
+    showToast(`✓ Архив #${id} удалён`);
+    await refreshData();
+    await loadBackupsPanel();
+  } else {
+    showToast(`Ошибка удаления: ${(res && res.message) || 'не найдено'}`, true);
   }
 }
 
@@ -2353,19 +2457,38 @@ function renderCompetitors() {
 }
 
 // Render Backups (Batch DOM Update)
-function renderBackups() {
+function renderBackups(backupsList) {
   const tb = document.getElementById('backupsBody');
   if (!tb) return;
-  const rows = (DB_DATA.backups || []).map((b, idx) => `
-    <tr>
-      <td style="font-family:var(--mono);">${idx + 1}</td>
-      <td><strong>${esc(b.filename)}</strong></td>
-      <td style="font-family:var(--mono);">${Math.round(b.size_bytes / 1024)} КБ</td>
-      <td>${b.records_count} тем</td>
-      <td style="font-size:12px;color:var(--muted);">${b.created_at}</td>
-      <td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${esc(b.filepath)}</td>
-    </tr>
-  `);
+  const items = Array.isArray(backupsList) ? backupsList : (DB_DATA.backups || []);
+  if (!items.length) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Архивов пока нет. Нажмите «Создать архив сейчас».</td></tr>';
+    return;
+  }
+  const rows = items.map((b, idx) => {
+    const sizeKb = Math.round((b.size_bytes || 0) / 1024);
+    const sizeLabel = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} МБ` : `${sizeKb} КБ`;
+    const modeBadge = `<span style="font-family:var(--mono);font-size:10.5px;padding:2px 6px;border-radius:4px;border:1px solid #CBD5E1;background:#F8FAFC;">${esc((b.mode || 'manual').toUpperCase())}</span>`;
+    const cStatus = b.cloud_status || 'local';
+    const cColor = cStatus === 'synced' ? '#15803D' : (cStatus === 'error' ? '#B91C1C' : '#64748B');
+    const cloudBadge = `<span style="font-family:var(--mono);font-size:10.5px;color:${cColor};font-weight:700;">${esc(cStatus.toUpperCase())}</span>`;
+    const secretTag = b.contains_secrets ? ' <span title="Содержит .env и ключи" style="color:#B45309;font-size:11px;font-weight:700;">[SECRETS]</span>' : '';
+    return `
+      <tr>
+        <td style="font-family:var(--mono);">${idx + 1}</td>
+        <td style="overflow-wrap:anywhere;"><strong>${esc(b.filename)}</strong>${secretTag}</td>
+        <td>${modeBadge}</td>
+        <td style="font-family:var(--mono);font-size:12px;">${sizeLabel} · ${b.records_count || 0} тем</td>
+        <td>${cloudBadge}</td>
+        <td style="font-size:12px;color:var(--muted);">${esc(b.created_at || '')}</td>
+        <td style="white-space:nowrap;">
+          <a href="${API_BASE}/api/backups/${b.id}/download" class="btn btn--sm" style="border:1px solid #CBD5E1;text-decoration:none;margin-right:4px;">Скачать</a>
+          <button class="btn btn--sm" style="border:1px solid #CBD5E1;margin-right:4px;" onclick="uploadBackupToCloud(${b.id})">В облако</button>
+          <button class="btn btn--sm" style="border:1px solid #FCA5A5;color:#B91C1C;" onclick="deleteBackupById(${b.id})">Удалить</button>
+        </td>
+      </tr>
+    `;
+  });
   tb.innerHTML = rows.join('');
 }
 
@@ -4911,7 +5034,7 @@ function renderProviderKeysContent() {
 async function testProviderKeyClick(provider) {
   try {
     showToast(`Проверка связи с ${provider}...`, 'info');
-    const res = await apiPost('/api/config/test_provider', { provider: provider });
+    const res = await apiPost('/api/config/test_connection', { provider: provider });
     if (res && res.connected) {
       showToast(`✓ ${provider}: ${res.details || 'Связь установлена'}`, 'success');
     } else {

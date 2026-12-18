@@ -91,7 +91,8 @@
             Экспорт ▾
           </button>
           <div class="dropdown-menu" id="toolsDropdownMenu">
-            <button class="dropdown-item" onclick="createBackup()">Создать бэкап SQLite</button>
+            <button class="dropdown-item" onclick="createBackup()">Создать полный бэкап (.zip)</button>
+            <button class="dropdown-item" onclick="switchTab('backups')">Бэкапы и Перенос →</button>
             <a href="/api/export.html" target="_blank" class="dropdown-item">Открыть базу HTML ↗</a>
             <a href="/api/export.json" download="tchp-existing-base.json" class="dropdown-item">Скачать манифест JSON</a>
             <a href="/llms.txt" target="_blank" class="dropdown-item">Открыть llms.txt ↗</a>
@@ -336,10 +337,10 @@
   <!-- TAB 3: PROPOSED TOPICS FROM GAPS -->
   <section class="tab-view" id="view-gaps">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">🎯 Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">🔬 Спрос & Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('gaps')">🧩 Семантические пробелы</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">🏆 Конкуренты</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
+      <button class="recon-subnav-btn active" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
       <div>
@@ -371,10 +372,10 @@
   <!-- TAB 4: COMPETITORS & FEATURES -->
   <section class="tab-view" id="view-competitors">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">🎯 Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">🔬 Спрос & Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">🧩 Семантические пробелы</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('competitors')">🏆 Конкуренты</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn active" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
       <div>
@@ -524,10 +525,10 @@
   <!-- TAB 4.5: KEYWORD ANALYSIS (Вордстат + Мутаген) -->
   <section class="tab-view" id="view-analysis">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">🎯 Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn active" onclick="switchReconTab('analysis')">🔬 Спрос & Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">🧩 Семантические пробелы</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">🏆 Конкуренты</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
+      <button class="recon-subnav-btn active" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
 
     <div style="margin-bottom:12px;">
@@ -936,7 +937,7 @@
           <div style="font-family:var(--font-mono, monospace);font-size:11px;color:var(--muted);margin-bottom:8px;">
             Движок: SlopMonster Filter · Deslop AST
           </div>
-          <button class="btn btn--primary" style="width:100%;" onclick="switchTab('humanizer')">▶ Открыть студию стиля</button>
+          <button class="btn btn--primary" style="width:100%;" onclick="switchTab('humanizer')">Открыть студию стиля</button>
         </div>
       </div>
 
@@ -1020,24 +1021,113 @@
 
   <!-- TAB 6: BACKUPS -->
   <section class="tab-view" id="view-backups">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-      <div>
-        <h2 style="margin:0;font-size:17px;font-weight:800;">Резервные копии и архивы БД</h2>
-        <div style="font-size:12px;color:var(--muted);">Каждая операция защищена авто-бэкапом SQLite. Вы можете создать моментальный снимок в любой момент.</div>
-      </div>
-      <button class="btn btn--primary" onclick="createBackup()">💾 Создать резервную копию сейчас</button>
+    <div class="recon-subnav-bar" style="margin-bottom:14px;">
+      <button class="recon-subnav-btn" onclick="switchTab('models')">Модели и кластер</button>
+      <button class="recon-subnav-btn active" onclick="switchTab('backups')">Бэкапы и Перенос</button>
     </div>
 
-    <div class="data-table-container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h2 style="margin:0;font-size:17px;font-weight:800;color:var(--ink);">Бэкапы и Перенос DSH</h2>
+        <div style="font-size:12px;color:var(--muted);">Горячие снимки SQLite, стандарты ГОСТ/IPC, статьи и конфиги в едином .zip с выгрузкой в Яндекс.Диск и Google Drive.</div>
+      </div>
+      <button class="btn--amber-cta" onclick="createBackup(true)">Создать архив сейчас</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:14px;margin-bottom:16px;">
+      <!-- Карточка А: Ручная сборка -->
+      <div style="background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+        <div style="font-size:14px;font-weight:700;color:#111111;margin-bottom:10px;">Ручная выгрузка и состав архива</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;margin-bottom:12px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bkIncDb" checked> База данных <code>seo.db</code></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bkIncStandards" checked> Стандарты ГОСТ/IPC</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bkIncConfig" checked> Конфиги YAML</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bkIncArticles" checked> Статьи (.md)</label>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;padding:9px 10px;background:#FEF3C7;border:1px dashed #D97706;border-radius:6px;font-size:12px;color:#92400E;cursor:pointer;margin-bottom:12px;">
+          <input type="checkbox" id="bkIncSecrets">
+          <span>Включить <code>.env</code> и локальные ключи (только для переноса на другой ПК)</span>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn--primary" onclick="createBackup(true)">Собрать локально (.zip)</button>
+          <button class="btn btn--sm" style="border:1px solid #111111;" onclick="createBackup(true, true)">Собрать и отправить в облако</button>
+        </div>
+      </div>
+
+      <!-- Карточка Б: Расписание и Облако -->
+      <div style="background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+        <div style="font-size:14px;font-weight:700;color:#111111;margin-bottom:10px;">Расписание и Облако (Яндекс.Диск / Google Drive)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 90px;gap:8px;margin-bottom:10px;">
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Расписание</label>
+            <select id="bkScheduleMode" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+              <option value="off">Выключено</option>
+              <option value="daily">Ежедневно</option>
+              <option value="weekly">Еженедельно</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">День (для еженед.)</label>
+            <select id="bkScheduleWeekday" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+              <option value="0">Понедельник</option>
+              <option value="1">Вторник</option>
+              <option value="2">Среда</option>
+              <option value="3">Четверг</option>
+              <option value="4">Пятница</option>
+              <option value="5">Суббота</option>
+              <option value="6">Воскресенье</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Время</label>
+            <input type="time" id="bkScheduleTime" value="03:00" style="width:100%;padding:5px 6px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;font-family:var(--mono);">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:165px 1fr 80px;gap:8px;margin-bottom:10px;">
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Облако</label>
+            <select id="bkCloudProvider" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+              <option value="none">Только локально</option>
+              <option value="yandex_webdav">Яндекс.Диск (WebDAV)</option>
+              <option value="gdrive_webhook">Google Drive (Webhook)</option>
+              <option value="custom_webhook">Свой URL (Webhook)</option>
+            </select>
+          </div>
+          <div style="min-width:0;">
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Ссылка облака / WebDAV URL</label>
+            <input type="url" id="bkCloudUrl" placeholder="https://webdav.yandex.ru/dsh-backups/" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;font-family:var(--mono);">
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Хранить</label>
+            <input type="number" id="bkKeepLastN" min="1" max="100" value="10" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;font-family:var(--mono);">
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="bkCloudAutoUpload"> Авто-выгрузка по расписанию
+          </label>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn--sm" style="border:1px solid #CBD5E1;" onclick="testBackupCloud()">Проверить связь</button>
+            <button class="btn btn--sm btn--primary" onclick="saveBackupSettings()">Сохранить настройки</button>
+          </div>
+        </div>
+        <div id="bkConfigStatus" style="margin-top:8px;font-size:11.5px;color:var(--muted);"></div>
+      </div>
+    </div>
+
+    <div class="data-table-container" style="overflow-x:auto;">
       <table class="data-table">
         <thead>
           <tr>
             <th>#</th>
-            <th>Имя архива</th>
-            <th>Размер</th>
-            <th>Количество тем</th>
+            <th>Архив</th>
+            <th>Режим</th>
+            <th>Размер и состав</th>
+            <th>Облако</th>
             <th>Дата создания</th>
-            <th>Путь на диске</th>
+            <th>Действия</th>
           </tr>
         </thead>
         <tbody id="backupsBody"></tbody>
@@ -1047,6 +1137,10 @@
 
   <!-- TAB 7: Duo-Omni MODELS & EDGE CLUSTER -->
   <section class="tab-view" id="view-models">
+    <div class="recon-subnav-bar" style="margin-bottom:14px;">
+      <button class="recon-subnav-btn active" onclick="switchTab('models')">Модели и кластер</button>
+      <button class="recon-subnav-btn" onclick="switchTab('backups')">Бэкапы и Перенос</button>
+    </div>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
       <div>
         <h2 style="margin:0;font-size:17px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;">
@@ -1323,10 +1417,10 @@
 
   <section class="tab-view" id="view-radar">
     <div class="recon-subnav-bar">
-      <button class="recon-subnav-btn active" onclick="switchReconTab('radar')">🎯 Радар выдачи (SERP)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">🔬 Спрос & Мутаген (0 ₽)</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">🧩 Семантические пробелы</button>
-      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">🏆 Конкуренты</button>
+      <button class="recon-subnav-btn active" onclick="switchReconTab('radar')">Радар выдачи (SERP)</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('analysis')">Спрос и Мутаген (0 ₽)</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('gaps')">Семантические пробелы</button>
+      <button class="recon-subnav-btn" onclick="switchReconTab('competitors')">Конкуренты</button>
     </div>
     <div class="saas-panel-card">
       <div style="border-bottom:1px solid #E2E8F0;padding-bottom:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">

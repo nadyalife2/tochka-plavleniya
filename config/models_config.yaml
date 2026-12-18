@@ -55,8 +55,8 @@ animals:
     alternatives:
       alt1: "deepseek/deepseek-chat"
       alt2: "qwen/qwen-2.5-32b-instruct"
-      alt3: "google/gemini-2.0-flash-exp:free"
-      alt4: "anthropic/claude-3.5-sonnet"
+      alt3: "google/gemini-3-flash-preview"
+      alt4: "anthropic/claude-sonnet-4-6"
     current_selection: "primary"
 
   boris:
@@ -67,7 +67,7 @@ animals:
       alt1: "deepseek/deepseek-reasoner"
       alt2: "qwen/qwen-2.5-72b-instruct"
       alt3: "openai/gpt-4o-mini"
-      alt4: "anthropic/claude-3.5-sonnet"
+      alt4: "anthropic/claude-sonnet-4-6"
     current_selection: "primary"
 
   felix:
@@ -75,10 +75,10 @@ animals:
     role: "Физика пайки, автор научного черновика статьи"
     primary: "triad:node1_brain" # Qwen3.5-9B-MTP UD-Q3_K_XL
     alternatives:
-      alt1: "anthropic/claude-3.5-sonnet"
+      alt1: "anthropic/claude-sonnet-4-6"
       alt2: "deepseek/deepseek-chat"
       alt3: "qwen/qwen-2.5-72b-instruct"
-      alt4: "google/gemini-1.5-pro"
+      alt4: "google/gemini-3.1-pro-preview"
     current_selection: "primary"
 
   reynard:
@@ -88,7 +88,7 @@ animals:
     alternatives:
       alt1: "deepseek/deepseek-chat"
       alt2: "qwen/qwen-2.5-14b-instruct"
-      alt3: "google/gemini-2.0-flash-exp:free"
+      alt3: "google/gemini-3-flash-preview"
       alt4: "meta-llama/llama-3.3-70b-instruct"
     current_selection: "primary"
 
@@ -97,7 +97,7 @@ animals:
     role: "Инженер термопрофиля и векторных SVG схем"
     primary: "triad:node3_gateway" # Нативный SVG генератор
     alternatives:
-      alt1: "anthropic/claude-3.5-sonnet"
+      alt1: "anthropic/claude-sonnet-4-6"
       alt2: "qwen/qwen-2.5-coder-32b-instruct"
       alt3: "deepseek/deepseek-chat"
       alt4: "openai/gpt-4o"
@@ -109,9 +109,9 @@ animals:
     primary: "triad:node1_brain" # AST словарь + Qwen3.5-9B
     alternatives:
       alt1: "deepseek/deepseek-reasoner"
-      alt2: "anthropic/claude-3.5-sonnet"
+      alt2: "anthropic/claude-sonnet-4-6"
       alt3: "qwen/qwen-2.5-72b-instruct"
-      alt4: "google/gemini-2.0-flash-exp:free"
+      alt4: "google/gemini-3-flash-preview"
     current_selection: "primary"
 
   woody:
@@ -122,7 +122,7 @@ animals:
       alt1: "deepseek/deepseek-reasoner"
       alt2: "qwen/qwen-2.5-coder-32b-instruct"
       alt3: "openai/gpt-4o-mini"
-      alt4: "anthropic/claude-3.5-sonnet"
+      alt4: "anthropic/claude-sonnet-4-6"
     current_selection: "primary"
 
   rocky:
@@ -132,7 +132,7 @@ animals:
     alternatives:
       alt1: "deepseek/deepseek-chat"
       alt2: "qwen/qwen-2.5-72b-instruct"
-      alt3: "google/gemini-2.0-flash-exp:free"
+      alt3: "google/gemini-3-flash-preview"
       alt4: "meta-llama/llama-3.3-70b-instruct"
     current_selection: "primary"
 
@@ -143,6 +143,6 @@ animals:
     alternatives:
       alt1: "deepseek/deepseek-chat"
       alt2: "qwen/qwen-2.5-7b-instruct"
-      alt3: "google/gemini-2.0-flash-exp:free"
+      alt3: "google/gemini-3-flash-preview"
       alt4: "anthropic/claude-3.5-haiku"
     current_selection: "primary"

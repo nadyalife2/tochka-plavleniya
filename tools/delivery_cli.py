@@ -21,6 +21,8 @@ import json
 import base64
 import hashlib
 import argparse
+import mimetypes
+import re
 import contextlib
 from pathlib import Path
 from datetime import datetime, timezone
@@ -267,6 +269,69 @@ class WordPressRestClient:
             return res_create.get("id"), None
         return None, f"Tag creation failed with HTTP {code_create}: {res_create}"
 
+    def upload_media(self, local_path: Path, alt_text: str = "") -> Tuple[Optional[int], Optional[str], Optional[str]]:
+        """Uploads a local image file to WordPress Media Library (/wp-json/wp/v2/media)."""
+        if not local_path.exists() or not local_path.is_file():
+            return None, None, f"Local media file not found: {local_path}"
+        mime_type, _ = mimetypes.guess_type(local_path.name)
+        mime_type = mime_type or "application/octet-stream"
+        url = f"{self.base_url}/wp-json/wp/v2/media"
+        file_bytes = local_path.read_bytes()
+        headers = {
+            "Authorization": self._get_auth_header(),
+            "Content-Type": mime_type,
+            "Content-Disposition": f'attachment; filename="{local_path.name}"',
+            "User-Agent": "TochkaPlavleniya-DeliveryCLI/1.0",
+        }
+        req = urllib.request.Request(url, data=file_bytes, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                media_id = data.get("id")
+                source_url = data.get("source_url")
+                if media_id and alt_text:
+                    self.request("POST", f"/wp-json/wp/v2/media/{media_id}", data={"alt_text": alt_text})
+                return media_id, source_url, None
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            return None, None, f"Media upload HTTP {e.code}: {err_body[:300]}"
+        except Exception as e:
+            return None, None, f"Media upload error: {e}"
+
+
+def resolve_and_upload_local_images(content_html: str, client: WordPressRestClient) -> Tuple[str, Optional[int], List[str]]:
+    """Finds /public/images/... <img> tags, uploads local files to WP, rewrites src, returns featured_media_id."""
+    if not content_html or "/public/images/" not in content_html:
+        return content_html, None, []
+    if not hasattr(client, "upload_media"):
+        return content_html, None, ["Client does not support upload_media"]
+
+    img_re = re.compile(r'(<img\b[^>]*?\bsrc=")(/public/images/[^"]+)("[^>]*>)', flags=re.I)
+    alt_re = re.compile(r'\balt="([^"]*)"', flags=re.I)
+    uploaded: Dict[str, Tuple[int, str]] = {}
+    featured_id: Optional[int] = None
+    warnings: List[str] = []
+
+    def _replace(match: re.Match) -> str:
+        nonlocal featured_id
+        prefix, rel_url, suffix = match.group(1), match.group(2), match.group(3)
+        if rel_url in uploaded:
+            return f"{prefix}{uploaded[rel_url][1]}{suffix}"
+        local_file = ROOT_DIR / rel_url.lstrip("/")
+        alt_match = alt_re.search(prefix + suffix)
+        alt_text = alt_match.group(1) if alt_match else ""
+        media_id, source_url, err = client.upload_media(local_file, alt_text=alt_text)
+        if media_id and source_url:
+            uploaded[rel_url] = (media_id, source_url)
+            if featured_id is None:
+                featured_id = media_id
+            return f"{prefix}{source_url}{suffix}"
+        warnings.append(err or f"Failed to upload {rel_url}")
+        return match.group(0)
+
+    updated_html = img_re.sub(_replace, content_html)
+    return updated_html, featured_id, warnings
+
 
 @contextlib.contextmanager
 def file_lock(lock_path: Path):
@@ -382,14 +447,23 @@ def build_wp_payload(article_data: dict, client: WordPressRestClient, status: st
         "tchp_sources": normalize_canonical_sources(article_data.get("sources", [])),
     }
 
+    content_html = article_data["content_html"]
+    featured_media_id = None
+    if "/public/images/" in content_html:
+        content_html, featured_media_id, media_warnings = resolve_and_upload_local_images(content_html, client)
+        for w in media_warnings:
+            print(f"[MEDIA WARN] {w}", file=sys.stderr)
+
     payload = {
         "title": article_data["title"],
-        "content": article_data["content_html"],
+        "content": content_html,
         "excerpt": article_data["excerpt"],
         "slug": article_data["slug"],
         "status": status,
         "meta": meta
     }
+    if featured_media_id:
+        payload["featured_media"] = featured_media_id
 
     # Strict category resolution: must resolve or halt
     cat_slug = article_data.get("category_slug")
