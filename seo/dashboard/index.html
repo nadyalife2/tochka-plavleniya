@@ -2158,7 +2158,7 @@
             <button class="btn btn--primary" id="btnDrawerGeneratePractico" type="button" onclick="generateDrawerArticlePractico()" style="font-weight:700;display:flex;align-items:center;gap:6px;">
               <span>Сгенерировать статью</span>
             </button>
-            <button class="btn btn--ghost" type="button" onclick="if(window.CURRENT_TOPIC_ID) window.open('/preview/' + window.CURRENT_TOPIC_ID, '_blank', 'noopener');" style="border:1px solid #CBD5E1;font-weight:600;">Превью (theme4)</button>
+            <button class="btn btn--ghost" type="button" onclick="const _tid=(typeof CURRENT_DRAWER_TOPIC_ID!=='undefined'&&CURRENT_DRAWER_TOPIC_ID)||(typeof CURRENT_TOPIC_ID!=='undefined'&&CURRENT_TOPIC_ID); if(_tid) window.open('/preview/'+_tid, '_blank', 'noopener');" style="border:1px solid #CBD5E1;font-weight:600;">Превью (theme4)</button>
           </div>
           <div style="font-size:11.5px;color:#475569;display:flex;align-items:center;gap:6px;">
             <span>Ключ:</span>
