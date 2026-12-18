@@ -3138,38 +3138,87 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 cluster = row["cluster"] or ""
                 notes = (row["next_action"] or "").replace("добавлено вручную: ", "")
 
-                # Динамический подбор ключевых корней из заголовка и кластера
-                stop_words = {"как", "для", "при", "или", "что", "чем", "какой", "какая", "какие", "почему", "если", "без", "под", "над", "это"}
-                tokens = [
+                # Динамический подбор ключевых корней из заголовка и кластера (с ранжированием по релевантности)
+                stop_words = {"как", "для", "при", "или", "что", "чем", "какой", "какая", "какие", "почему", "если", "без", "под", "над", "это", "все", "его"}
+                irrelevant_markers = ("скрипк", "гитар", "смычк", "ювелир", "украшен", "автомобил")
+                title_tokens = list(dict.fromkeys([
                     w[:5] if len(w) > 6 else w
-                    for w in re.findall(r"[a-zа-яё0-9]+", f"{title} {cluster}".lower())
+                    for w in re.findall(r"[a-zа-яё0-9]+", title.lower())
                     if len(w) >= 4 and w not in stop_words
-                ][:5]
+                ]))[:6]
+                all_tokens = list(dict.fromkeys(title_tokens + [
+                    w[:5] if len(w) > 6 else w
+                    for w in re.findall(r"[a-zа-яё0-9]+", cluster.lower())
+                    if len(w) >= 4 and w not in stop_words
+                ]))[:7]
+                min_matches = 2 if len(title_tokens) >= 2 else 1
+
+                def _score_phrase(text: str) -> int:
+                    low = (text or "").lower()
+                    if any(bad in low for bad in irrelevant_markers):
+                        return 0
+                    return sum(1 for tok in all_tokens if tok in low)
 
                 ws_list = []
                 kw_list = []
+                mg_list = []
+                gs_list = []
                 rel_list = []
-                if tokens:
-                    like_ws = " OR ".join(["lower(phrase) LIKE ?"] * len(tokens))
-                    params_ws = [f"%{tok}%" for tok in tokens]
-                    ws_rows = conn.execute(
-                        f"SELECT phrase, total_count FROM wordstat_metrics WHERE {like_ws} ORDER BY total_count DESC LIMIT 8",
-                        params_ws,
+                if all_tokens:
+                    ws_candidates = conn.execute(
+                        "SELECT phrase, total_count FROM wordstat_metrics ORDER BY total_count DESC LIMIT 500"
                     ).fetchall()
-                    ws_list = [{"phrase": r["phrase"], "count": r["total_count"]} for r in ws_rows]
+                    scored_ws = []
+                    for r in ws_candidates:
+                        sc = _score_phrase(r["phrase"])
+                        if sc >= min_matches:
+                            scored_ws.append((sc, r["total_count"] or 0, r["phrase"]))
+                    scored_ws.sort(key=lambda x: (x[0], x[1]), reverse=True)
+                    ws_list = [{"phrase": p, "count": c, "matches": sc} for sc, c, p in scored_ws[:8]]
 
-                    like_kw = " OR ".join(["lower(keyword) LIKE ?"] * len(tokens))
-                    kw_rows = conn.execute(
-                        f"SELECT keyword FROM keywords WHERE {like_kw} LIMIT 8",
-                        params_ws,
-                    ).fetchall()
-                    kw_list = [r["keyword"] for r in kw_rows]
+                    kw_candidates = conn.execute("SELECT keyword FROM keywords LIMIT 500").fetchall()
+                    scored_kw = []
+                    for r in kw_candidates:
+                        sc = _score_phrase(r["keyword"])
+                        if sc >= min_matches:
+                            scored_kw.append((sc, r["keyword"]))
+                    scored_kw.sort(key=lambda x: x[0], reverse=True)
+                    kw_list = [k for _, k in scored_kw[:8]]
 
-                if not ws_list:
-                    ws_rows = conn.execute(
-                        "SELECT phrase, total_count FROM wordstat_metrics ORDER BY total_count DESC LIMIT 6"
+                    mg_candidates = conn.execute(
+                        "SELECT keyword, strong, wordstat, tails, checked_at FROM keyword_metrics LIMIT 300"
                     ).fetchall()
-                    ws_list = [{"phrase": r["phrase"], "count": r["total_count"]} for r in ws_rows]
+                    scored_mg = []
+                    for r in mg_candidates:
+                        sc = _score_phrase(r["keyword"])
+                        if sc >= min_matches:
+                            scored_mg.append((sc, r["wordstat"] or 0, r))
+                    scored_mg.sort(key=lambda x: (x[0], x[1]), reverse=True)
+                    mg_list = [
+                        {
+                            "phrase": r["keyword"],
+                            "strong": r["strong"],
+                            "wordstat": r["wordstat"],
+                            "tails": r["tails"],
+                            "checked_at": r["checked_at"],
+                            "matches": sc,
+                        }
+                        for sc, _, r in scored_mg[:6]
+                    ]
+
+                    gs_candidates = conn.execute(
+                        "SELECT suggestion, intent_type FROM google_semantics LIMIT 300"
+                    ).fetchall()
+                    seen_gs = set()
+                    for r in gs_candidates:
+                        sug = (r["suggestion"] or "").strip()
+                        if not sug or sug.lower() in seen_gs:
+                            continue
+                        if _score_phrase(sug) >= min_matches:
+                            seen_gs.add(sug.lower())
+                            gs_list.append({"phrase": sug, "intent": r["intent_type"]})
+                            if len(gs_list) >= 8:
+                                break
 
                 cluster_root = (cluster.split("/")[-1].strip() or cluster).lower()
                 if cluster_root:
@@ -3187,6 +3236,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "notes": notes,
                 "wordstat": ws_list,
                 "lsi_keywords": kw_list,
+                "mutagen_metrics": mg_list,
+                "google_semantics": gs_list,
                 "related_topics": rel_list
             })
             return
