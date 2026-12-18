@@ -629,7 +629,7 @@ function renderKwQueueTable() {
       ? `${item.age_days ?? '?'} дн. назад`
       : `Приоритет: ${item.priority_score ?? '—'}`;
     return `<tr style="border-bottom:1px solid #F1F5F9;">
-      <td style="padding:8px 10px;"><input type="checkbox" ${checked} onchange="toggleKwQueueItem(${JSON.stringify(ph)}, this.checked)" aria-label="${esc(ph)}" /></td>
+      <td style="padding:8px 10px;"><input type="checkbox" ${checked} data-phrase="${esc(ph)}" onchange="toggleKwQueueItem(this.dataset.phrase, this.checked)" aria-label="${esc(ph)}" /></td>
       <td style="padding:8px 10px;font-weight:600;color:#0F172A;">${esc(ph)}</td>
       <td style="padding:8px 10px;color:#475569;">${reasonLabel}</td>
       <td style="padding:8px 10px;color:#64748B;font-family:var(--mono);font-size:12px;">${metaLabel}</td>
