@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Как пользоваться паяльником — ТОЧКА ПЛАВЛЕНИЯ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="brand-wrap">
+        <a class="logo" href="index.html" aria-label="Точка Плавления — на главную">
+          ТОЧКА<span class="logo-squircle" aria-hidden="true"><span class="logo-dot"></span></span>ПЛАВЛЕНИЯ
+        </a>
+        <span class="brand-sub">// БЛОГ ВЕДЁТ СНЮСЯ</span>
+      </div>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="article.html" class="active" aria-current="page">Статьи</a>
+        <a href="index.html#calculators">Калькуляторы</a>
+        <a href="#norma">ГОСТ / IPC</a>
+      </nav>
+    </header>
+
+    <main>
+      <article>
+        <section class="zine-card">
+          <div class="zine-card__bar">
+            <span>СНЮСЯ · ТОЧКА.ПЛАВЛЕНИЯ // ISSUE #04</span>
+            <span><span class="portal-dot" aria-hidden="true"></span>[IPC-A-610]</span>
+          </div>
+          <div class="zine-card__body hero">
+            <span class="otk-stamp" aria-label="Штамп ОТК">ОТК</span>
+            <div>
+              <div class="article-meta-row">
+                <span>Время чтения: 5 мин</span>
+                <span>Практика</span>
+                <span>Для новичков</span>
+              </div>
+              <h1 class="article-title">Как пользоваться паяльником: полное руководство</h1>
+              <p class="hero-lead">
+                Пошаговый гайд от Снюси: от подготовки жала и флюса до приёмки шва по IPC-A-610.
+              </p>
+            </div>
+            <div class="hero-visual">
+              <div class="speech-bubble">Канифоль в руки,<br />и без косяков!</div>
+              <img src="assets/1.webp" alt="Снюся приветствует читателей гайда по пайке" class="snyusya-blend" />
+            </div>
+          </div>
+        </section>
+
+        <div class="pcb-connector" aria-hidden="true">
+          <div class="pcb-bus"><span></span><span></span><span></span></div>
+          <div class="pcb-bus"><span></span><span></span><span></span></div>
+        </div>
+
+        <section id="prep" class="zine-card" aria-labelledby="prep-title">
+          <div class="margin-note margin-note--tilt-left">ПОС-61 ≠ SAC305, не путай!</div>
+          <div class="zine-card__bar">
+            <h2 id="prep-title">01. ПОДГОТОВКА И БЕЗОПАСНОСТЬ</h2>
+            <span>CHECKLIST · 320&nbsp;°C</span>
+          </div>
+          <div class="zine-card__body step-split">
+            <div class="hero-visual">
+              <div class="speech-bubble">Очки и вытяжка — закон!</div>
+              <img src="assets/3.webp" alt="Снюся в защитных очках и респираторе" class="snyusya-blend" />
+            </div>
+            <ul class="checklist">
+              <li>Температура 320&nbsp;°C (ПОС-61)</li>
+              <li>Флюс NC-559 (без кислоты)</li>
+              <li>Замер сопротивления GND</li>
+              <li>Очки и вытяжка включены</li>
+            </ul>
+          </div>
+        </section>
+
+        <div class="pcb-connector" aria-hidden="true">
+          <div class="pcb-bus"><span></span><span></span><span></span></div>
+          <div class="pcb-bus"><span></span><span></span><span></span></div>
+        </div>
+
+        <section id="steps" class="zine-card" aria-labelledby="steps-title">
+          <div class="margin-note">Припой на стык, не на жало!</div>
+          <div class="zine-card__bar">
+            <h2 id="steps-title">02. ОСМОТР И ПОШАГОВАЯ ПАЙКА</h2>
+            <span>5 ШАГОВ</span>
+          </div>
+          <div class="zine-card__body step-split">
+            <ol class="bullet-list">
+              <li><strong>Прогрев (1,5–2 с):</strong> приложите жало одновременно к площадке и выводу.</li>
+              <li><strong>Подача припоя:</strong> подавайте проволоку в стык детали и пада (не на жало).</li>
+              <li><strong>Расплавление:</strong> припой должен обволочь вывод, заполнив отверстие.</li>
+              <li><strong>Снятие:</strong> уберите проволоку, через 1 с уберите паяльник.</li>
+              <li><strong>Остывание (2–3 с):</strong> не дуйте на пайку — припой должен застыть сам.</li>
+            </ol>
+            <div class="hero-visual">
+              <div class="speech-bubble">320&nbsp;°C — норма! Не держи жало 10 с.</div>
+              <img src="assets/4.webp" alt="Снюся осматривает плату через лупу" class="snyusya-blend" />
+            </div>
+          </div>
+        </section>
+
+        <div class="pcb-connector" aria-hidden="true">
+          <div class="pcb-bus"><span></span><span></span></div>
+          <div class="pcb-bus"><span></span><span></span></div>
+        </div>
+
+        <div class="grid-2">
+          <section id="errors" class="section-frame" aria-labelledby="errors-title">
+            <h2 id="errors-title" class="section-tab section-tab--defect">03. Критические ошибки</h2>
+            <div class="section-box section-box--defect">
+              <ul class="bullet-list">
+                <li><strong>Холодная пайка:</strong> серый, матовый шов из-за шевеления или недогрева.</li>
+                <li><strong>Перегрев:</strong> отслаивание медных дорожек от текстолита.</li>
+                <li><strong>«Сопли» и мостики:</strong> избыток припоя, коротящий соседние выводы.</li>
+                <li><strong>Агрессивный флюс:</strong> кислота или аспирин разъедят дорожки.</li>
+              </ul>
+              <div class="hero-visual hero-visual--spaced hero-visual--compact">
+                <div class="speech-bubble">Аспирин — для головы, не для плат!</div>
+                <img src="assets/2.webp" alt="Снюся делает фейспалм из-за ошибок пайки" class="snyusya-blend" />
+              </div>
+            </div>
+          </section>
+
+          <section id="norma" class="section-frame" aria-labelledby="norma-title">
+            <h2 id="norma-title" class="section-tab section-tab--norm">04. Приёмка: «НОРМА»</h2>
+            <div class="section-box section-box--norm">
+              <ul class="bullet-list">
+                <li>Ровная вогнутая галтель (форма конуса, обтекающего вывод).</li>
+                <li>Чистая, гладкая и блестящая поверхность без пор и трещин.</li>
+                <li>Хорошее смачивание меди без избытка припоя.</li>
+                <li>Остатки флюса смыты изопропанолом.</li>
+              </ul>
+              <div class="hero-visual hero-visual--spaced hero-visual--compact">
+                <div class="speech-bubble">Платы живы! ГОСТ одобряет!</div>
+                <img src="assets/1.webp" alt="Снюся одобряет качественную пайку" class="snyusya-blend" />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="pcb-connector" aria-hidden="true">
+          <div class="pcb-bus"><span></span><span></span><span></span></div>
+          <div class="pcb-bus"><span></span><span></span><span></span></div>
+        </div>
+
+        <section id="temps" class="zine-card" aria-labelledby="temps-title">
+          <div class="margin-note margin-note--low">Дунешь — получишь холодную!</div>
+          <div class="zine-card__bar">
+            <h2 id="temps-title">ТАБЛИЦА ТЕМПЕРАТУР</h2>
+            <span>ПОС-61 / SAC305 / QFN</span>
+          </div>
+          <div class="zine-card__body temp-grid">
+            <div class="tech-table-wrap">
+              <table class="tech-table">
+                <caption>Базовые температурные режимы для ручной пайки и реболлинга</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Сплав / корпус</th>
+                    <th scope="col">T плавл.</th>
+                    <th scope="col">Рабочая</th>
+                    <th scope="col">Примечание</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">ПОС-61 (Sn63Pb37)</td>
+                    <td class="mono">183&nbsp;°C</td>
+                    <td class="mono">320–350&nbsp;°C</td>
+                    <td>Классика, удобен для ремонта</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">SAC305</td>
+                    <td class="mono">217–219&nbsp;°C</td>
+                    <td class="mono">340–370&nbsp;°C</td>
+                    <td>Бессвинцовый (RoHS)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">QFN (корпус)</td>
+                    <td class="mono">—</td>
+                    <td class="mono">~235–245&nbsp;°C</td>
+                    <td>Пик термопрофиля по даташиту</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <aside class="postit-note" aria-label="Краткая шпаргалка по термопрофилю">
+              <div class="postit-note__title">Профиль (кратко)</div>
+              <ul class="checklist checklist--compact">
+                <li>Разогрев: ~150–180&nbsp;°C</li>
+                <li>Выдержка: ~180–200&nbsp;°C</li>
+                <li>Пик: ~235–245&nbsp;°C</li>
+                <li>Охлаждение: плавное</li>
+              </ul>
+            </aside>
+          </div>
+        </section>
+
+        <div class="result-strip result-strip--breakout">
+          <div>
+            <div>ИТОГ: Плата жива, КЗ устранено, тест пройден.</div>
+            <div class="result-strip__cta">
+              <a href="index.html" class="btn btn-primary">На главную →</a>
+            </div>
+          </div>
+          <img
+            src="assets/1.webp"
+            data-static="assets/1.webp"
+            data-gif="assets/1-anim.webp"
+            alt="Снюся празднует успешную пайку"
+            class="result-strip__mascot snyusya-hover-gif"
+            tabindex="0"
+          />
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <span>ТОЧКА.ПЛАВЛЕНИЯ · Блог ведёт Снюся · 2026</span>
+      <nav aria-label="Навигация в подвале">
+        <a href="index.html">Главная</a>
+        <a href="article.html">Статьи</a>
+        <a href="index.html#calculators">Калькуляторы</a>
+        <span class="scale-badge">1 клетка = 1 мм</span>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      document.querySelectorAll(".snyusya-hover-gif").forEach((img) => {
+        const staticSrc = img.dataset.static;
+        const gifSrc = img.dataset.gif;
+        if (!staticSrc || !gifSrc) return;
+        img.addEventListener("mouseenter", () => { img.src = gifSrc; });
+        img.addEventListener("mouseleave", () => { img.src = staticSrc; });
+        img.addEventListener("focus", () => { img.src = gifSrc; });
+        img.addEventListener("blur", () => { img.src = staticSrc; });
+      });
+    }
+  </script>
+</body>
+</html>

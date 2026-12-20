@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ТОЧКА ПЛАВЛЕНИЯ — Блог о пайке ведёт Снюся</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="brand-wrap">
+        <a class="logo" href="index.html" aria-label="Точка Плавления — на главную">
+          ТОЧКА<span class="logo-squircle" aria-hidden="true"><span class="logo-dot"></span></span>ПЛАВЛЕНИЯ
+        </a>
+        <span class="brand-sub">// БЛОГ ВЕДЁТ СНЮСЯ</span>
+      </div>
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="article.html">Статьи</a>
+        <a href="#calculators">Калькуляторы</a>
+        <a href="article.html#norma">ГОСТ / IPC</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="zine-card">
+        <div class="margin-note margin-note--low">Жало чистое? Тогда поехали!</div>
+        <div class="zine-card__bar">
+          <span>ТОЧКА.ПЛАВЛЕНИЯ // ISSUE #04</span>
+          <span><span class="portal-dot" aria-hidden="true"></span>[ОТК-2026]</span>
+        </div>
+        <div class="zine-card__body hero">
+          <span class="otk-stamp" aria-label="Штамп ОТК">ОТК</span>
+          <div>
+            <span class="hero-eyebrow">ПРАКТИЧЕСКАЯ ЛАБОРАТОРИЯ · СНЮСЯ</span>
+            <h1 class="hero-title">Блог о пайке: статьи и калькуляторы</h1>
+            <p class="hero-lead">
+              Точные режимы, стандарты ГОСТ/IPC и разбор реального брака без лишней воды. Объясняет чихуахуа Снюся.
+            </p>
+            <div class="hero-actions">
+              <a href="#calculators" class="btn btn-primary">Открыть калькуляторы</a>
+              <a href="article.html" class="btn btn-secondary">Читать гайд Снюси</a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="speech-bubble">Канифоль в руки,<br />и без косяков!</div>
+            <img
+              src="assets/1.webp"
+              data-static="assets/1.webp"
+              data-gif="assets/1-anim.webp"
+              alt="Снюся — главный герой блога Точка Плавления"
+              class="snyusya-blend snyusya-hover-gif"
+              tabindex="0"
+            />
+          </div>
+        </div>
+        </section>
+
+      <div class="pcb-connector" aria-hidden="true">
+        <div class="pcb-bus"><span></span><span></span><span></span></div>
+        <div class="pcb-bus"><span></span><span></span><span></span></div>
+      </div>
+
+      <section id="calculators" class="section-frame" aria-labelledby="calc-heading">
+        <div class="margin-note margin-note--tilt-left">Не гадай на глаз — посчитай!</div>
+        <h2 id="calc-heading" class="section-tab section-tab--calc">Калькуляторы</h2>
+        <div class="section-box section-box--calc">
+          <div class="grid-2">
+            <a href="article.html#temps" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12.5 5.5a3.5 3.5 0 0 1 7 0v12a5.5 5.5 0 1 1-7 0v-12z" fill="#fff"/>
+                  <path d="M16 14v8"/>
+                </svg>
+              </div>
+              <div>
+                <div class="tool-title">Температура жала</div>
+                <div class="tool-desc">ПОС-61 / SAC305 / масса полигона</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="article.html#prep" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="16" cy="9" rx="9" ry="3.5" fill="#fff"/>
+                  <path d="M7 9v13c0 2 4 3.5 9 3.5s9-1.5 9-3.5V9"/>
+                  <path d="M7 15.5c4 1.6 14 1.6 18 0"/>
+                </svg>
+              </div>
+              <div>
+                <div class="tool-title">Припой и флюс</div>
+                <div class="tool-desc">Расчёт расхода и дозировки</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="article.html#steps" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 18v-4a6 6 0 0 1 12 0v4H10z" fill="#fff"/>
+                  <path d="M13 18v8M19 18v6"/>
+                  <path d="M16 3v2M24 6l1-1M8 6L7 5"/>
+                </svg>
+              </div>
+              <div>
+                <div class="tool-title">Резисторы и LED</div>
+                <div class="tool-desc">Расчёт номинала и тока светодиода</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="article.html#errors" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="8" width="16" height="16" rx="3" fill="#fff"/>
+                  <rect x="13" y="13" width="6" height="6" rx="1"/>
+                  <path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4"/>
+                </svg>
+              </div>
+              <div>
+                <div class="tool-title">Дерево дефектов</div>
+                <div class="tool-desc">Диагностика брака и теплоотвода</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          </div>
+        </div>
+        </section>
+
+      <div class="pcb-connector" aria-hidden="true">
+        <div class="pcb-bus"><span></span><span></span><span></span></div>
+        <div class="pcb-bus"><span></span><span></span><span></span></div>
+      </div>
+
+      <section id="articles" class="section-frame" aria-labelledby="articles-heading">
+        <div class="margin-note">Сначала читай про брак, потом паяй!</div>
+        <img
+          src="assets/4.webp"
+          data-static="assets/4.webp"
+          data-gif="assets/4-anim.webp"
+          alt="Снюся осматривает статьи с лупой"
+          class="folder-mascot folder-mascot--top-right snyusya-hover-gif"
+          tabindex="0"
+        />
+        <img
+          src="assets/2.webp"
+          alt=""
+          aria-hidden="true"
+          class="folder-mascot folder-mascot--mid-left"
+        />
+        <img
+          src="assets/3.webp"
+          alt=""
+          aria-hidden="true"
+          class="folder-mascot folder-mascot--bottom-right"
+        />
+        <h2 id="articles-heading" class="section-tab section-tab--articles">Статьи (12)</h2>
+        <div class="section-box section-box--articles">
+          <div class="folder-toolbar">
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input id="article-search" type="search" aria-label="Поиск по статьям, сплавам, ГОСТ" placeholder="Поиск по статьям, сплавам, ГОСТ..." />
+            </div>
+            <div class="tag-row" id="tag-filters" role="group" aria-label="Фильтр по тегам">
+              <button type="button" class="tag-btn active" data-tag="all" aria-pressed="true">Все</button>
+              <button type="button" class="tag-btn" data-tag="новичкам" aria-pressed="false">Новичкам</button>
+              <button type="button" class="tag-btn" data-tag="ipc" aria-pressed="false">IPC-A-610</button>
+              <button type="button" class="tag-btn" data-tag="smd" aria-pressed="false">SMD</button>
+              <button type="button" class="tag-btn" data-tag="флюс" aria-pressed="false">Флюс</button>
+              <button type="button" class="tag-btn" data-tag="брак" aria-pressed="false">Брак</button>
+            </div>
+          </div>
+
+          <div id="articles-grid" class="articles-bento"></div>
+
+          <nav class="pagination" aria-label="Пагинация статей">
+            <div id="pagination-info" class="pagination__info" aria-live="polite"></div>
+            <div id="pagination-btns" class="pagination__btns"></div>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>ТОЧКА.ПЛАВЛЕНИЯ · Блог ведёт Снюся · 2026</span>
+      <nav aria-label="Навигация в подвале">
+        <a href="index.html">Главная</a>
+        <a href="article.html">Статьи</a>
+        <a href="#calculators">Калькуляторы</a>
+        <span class="scale-badge">1 клетка = 1 мм</span>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    const ARTICLES = [
+      { id: 1, title: "ПОС-61 против SAC305: выбор сплава", tag: "новичкам", badge: "[СПЛАВЫ]", time: "6 мин", img: "assets/1.webp", gif: "", excerpt: "Температуры плавления, блеск шва и прочность.", href: "article.html" },
+      { id: 2, title: "Восстановление оторванного пятака", tag: "smd", badge: "[РЕМОНТ]", time: "9 мин", img: "assets/4.webp", gif: "", excerpt: "Технология восстановления контактных площадок.", href: "article.html" },
+      { id: 3, title: "Почему нельзя паять с аспирином", tag: "брак", badge: "[БРАК]", time: "3 мин", img: "assets/2.webp", gif: "assets/2-anim.webp", excerpt: "Разрушение меди и кислотные пары.", href: "article.html#errors" },
+      { id: 4, title: "Как выбрать жало T12 / C245", tag: "новичкам", badge: "[ИНСТРУМЕНТ]", time: "5 мин", img: "assets/1.webp", gif: "", excerpt: "Обзор профилей и теплоёмкости.", href: "article.html" },
+      { id: 5, title: "Поиск КЗ методом инжекции тока", tag: "smd", badge: "[ДИАГНОСТИКА]", time: "7 мин", img: "assets/4.webp", gif: "", excerpt: "ЛБП 1–2 А и поиск греющегося конденсатора.", href: "article.html" },
+      { id: 6, title: "Класс 1, 2 и 3 по IPC-A-610", tag: "ipc", badge: "[IPC-A-610]", time: "6 мин", img: "assets/3.webp", gif: "", excerpt: "Чем отличается бытовая электроника от авионики.", href: "article.html#norma" },
+      { id: 7, title: "Перегрев дорожек и отслоение фольги", tag: "брак", badge: "[БРАК]", time: "5 мин", img: "assets/2.webp", gif: "", excerpt: "Сколько секунд выдерживает FR-4 без повреждений.", href: "article.html#errors" },
+      { id: 8, title: "Как пользоваться паяльником: полный гайд", tag: "новичкам", badge: "[ПРАКТИКА]", time: "5 мин", img: "assets/1.webp", gif: "", excerpt: "Пошаговый разбор от подготовки жала и флюса до приёмки шва по IPC-A-610.", href: "article.html" },
+      { id: 9, title: "Пайка по IPC-A-610: осмотр и приёмка", tag: "ipc", badge: "[IPC-A-610]", time: "6 мин", img: "assets/4.webp", gif: "", excerpt: "Как отличить правильный мениск от холодной пайки за 3 секунды.", href: "article.html#norma" },
+      { id: 10, title: "Холодная пайка: почему всё отваливается", tag: "брак", badge: "[БРАК/НОРМА]", time: "6 мин", img: "assets/2.webp", gif: "", excerpt: "Разбираем матовые швы, вибрацию при остывании и недогрев.", href: "article.html#errors" },
+      { id: 11, title: "Техника безопасности и вентиляция", tag: "новичкам", badge: "[ТБ]", time: "4 мин", img: "assets/3.webp", gif: "", excerpt: "Очки, дымоуловитель и почему нельзя дышать канифолью.", href: "article.html#prep" },
+      { id: 12, title: "Флюс NC-559 vs канифоль: что выбрать", tag: "флюс", badge: "[ХИМИЯ]", time: "7 мин", img: "assets/4.webp", gif: "", excerpt: "Сравнение безотмывочных гелей и спирто-канифоли.", href: "article.html" }
+    ];
+
+    const PAGE_SIZE = 6;
+    let currentPage = 1;
+    let activeTag = "all";
+    let searchQuery = "";
+
+    const gridEl = document.getElementById("articles-grid");
+    const infoEl = document.getElementById("pagination-info");
+    const btnsEl = document.getElementById("pagination-btns");
+    const tabEl = document.getElementById("articles-heading");
+    const searchEl = document.getElementById("article-search");
+
+    function bindHoverGifs() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      document.querySelectorAll(".snyusya-hover-gif").forEach((img) => {
+        if (img.dataset.bound) return;
+        const staticSrc = img.dataset.static;
+        const gifSrc = img.dataset.gif;
+        if (!staticSrc || !gifSrc) return;
+        img.dataset.bound = "1";
+        const trigger = img.closest("a.article-card") || img;
+        trigger.addEventListener("mouseenter", () => { img.src = gifSrc; });
+        trigger.addEventListener("mouseleave", () => { img.src = staticSrc; });
+        trigger.addEventListener("focus", () => { img.src = gifSrc; });
+        trigger.addEventListener("blur", () => { img.src = staticSrc; });
+      });
+    }
+
+    function getFiltered() {
+      const q = searchQuery.trim().toLowerCase();
+      return ARTICLES.filter((a) => {
+        const matchTag = activeTag === "all" || a.tag === activeTag;
+        const matchQ = !q ||
+          a.title.toLowerCase().includes(q) ||
+          a.badge.toLowerCase().includes(q) ||
+          a.tag.toLowerCase().includes(q) ||
+          a.excerpt.toLowerCase().includes(q);
+        return matchTag && matchQ;
+      });
+    }
+
+    function getCardLayoutClass(idx) {
+      if (idx === 0) return "article-card--wide article-card--img-left";
+      if (idx === 1 || idx === 2) return "article-card--img-right";
+      if (idx === 3) return "article-card--wide article-card--img-right";
+      return "article-card--half article-card--img-right";
+    }
+
+    function resetFilters() {
+      activeTag = "all";
+      searchQuery = "";
+      searchEl.value = "";
+      currentPage = 1;
+      document.querySelectorAll("#tag-filters .tag-btn").forEach((b) => {
+        const isAll = b.dataset.tag === "all";
+        b.classList.toggle("active", isAll);
+        b.setAttribute("aria-pressed", String(isAll));
+      });
+      render();
+      searchEl.focus();
+    }
+
+    function render() {
+      const list = getFiltered();
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = list.slice(start, start + PAGE_SIZE);
+
+      tabEl.textContent = list.length === ARTICLES.length
+        ? `Статьи (${ARTICLES.length})`
+        : `Статьи (${list.length} из ${ARTICLES.length})`;
+
+      if (!pageItems.length) {
+        gridEl.innerHTML = `
+          <div class="empty-state" role="status">
+            <div>По запросу ничего не найдено. Снюся проверил всё.</div>
+            <div class="empty-state__actions">
+              <button type="button" class="btn btn-secondary" id="reset-filters-btn">Сбросить фильтры</button>
+            </div>
+          </div>`;
+        document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+        infoEl.textContent = "0 результатов";
+        btnsEl.innerHTML = "";
+        return;
+      }
+
+      gridEl.innerHTML = pageItems.map((a, idx) => {
+        const gifAttrs = a.gif ? `data-static="${a.img}" data-gif="${a.gif}"` : "";
+        const gifClass = a.gif ? "snyusya-hover-gif" : "";
+        return `
+          <a href="${a.href}" class="article-card ${getCardLayoutClass(idx)}">
+            <img src="${a.img}" ${gifAttrs} alt="" class="article-card__img ${gifClass}" />
+            <div class="article-card__body">
+              <div class="article-card__meta">${a.badge} · ${a.time}</div>
+              <h3 class="article-card__title">${a.title}</h3>
+              <p class="article-card__excerpt">${a.excerpt}</p>
+            </div>
+            ${idx === 0 ? `<span class="arrow" aria-hidden="true">→</span>` : ""}
+          </a>
+        `;
+      }).join("");
+
+      infoEl.textContent = `Показано ${pageItems.length} из ${list.length} · Страница ${currentPage} из ${totalPages}`;
+      if (totalPages <= 1) {
+        btnsEl.innerHTML = "";
+        bindHoverGifs();
+        return;
+      }
+      let html = `<button type="button" class="page-btn" aria-label="Предыдущая страница" ${currentPage <= 1 ? "disabled" : ""} data-page="${currentPage - 1}">←</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        const activeAttr = p === currentPage ? 'aria-current="page"' : "";
+        html += `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" ${activeAttr} data-page="${p}">${p}</button>`;
+      }
+      html += `<button type="button" class="page-btn" aria-label="Следующая страница" ${currentPage >= totalPages ? "disabled" : ""} data-page="${currentPage + 1}">→</button>`;
+      btnsEl.innerHTML = html;
+
+      btnsEl.querySelectorAll(".page-btn[data-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = Number(btn.dataset.page);
+          if (p >= 1 && p <= totalPages) {
+            currentPage = p;
+            render();
+          }
+        });
+      });
+
+      bindHoverGifs();
+    }
+
+    searchEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      currentPage = 1;
+      render();
+    });
+
+    document.querySelectorAll("#tag-filters .tag-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tag-filters .tag-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
+        activeTag = btn.dataset.tag;
+        currentPage = 1;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

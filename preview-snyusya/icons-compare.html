@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Сравнение стилей скетч-иконок — ТОЧКА ПЛАВЛЕНИЯ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .style-card { background: #fff; border: 1.5px solid #1a1a1a; border-radius: 10px; padding: 18px; box-shadow: 0 3px 0 #1a1a1a; }
+    .style-card__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; border-bottom: 1.5px dashed rgba(26,26,26,0.2); padding-bottom: 8px; }
+    .style-card__title { font-family: var(--font-display); font-size: 0.98rem; margin: 0; }
+    .style-card__src { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted); }
+    .icon-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .icon-cell { border: 1.5px solid #1a1a1a; border-radius: 6px; padding: 12px 6px; text-align: center; background: #fafaf7; }
+    .icon-cell svg { width: 38px; height: 38px; margin: 0 auto 6px; display: block; }
+    .icon-cell span { font-family: var(--font-mono); font-size: 0.65rem; color: var(--ink-muted); display: block; }
+    @media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="brand-wrap">
+        <a class="logo" href="index.html">
+          ТОЧКА<span class="logo-squircle" aria-hidden="true"><span class="logo-dot"></span></span>ПЛАВЛЕНИЯ
+        </a>
+        <span class="brand-sub">// ВЫБОР СТИЛЯ ИКОНОК</span>
+      </div>
+      <nav class="nav">
+        <a href="index.html">← На главную</a>
+        <a href="article.html">Статья</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="zine-card">
+        <div class="zine-card__bar">
+          <span>СРАВНЕНИЕ 4 СТИЛЕЙ ИКОНОК</span>
+          <span>[MIT · БЕСПЛАТНО]</span>
+        </div>
+        <div class="zine-card__body">
+          <div class="compare-grid">
+            <!-- A: Sketchyicons -->
+            <div class="style-card">
+              <div class="style-card__head">
+                <h2 class="style-card__title">A. Sketchyicons (моно)</h2>
+                <span class="style-card__src">Fantomiald/sketchyicons</span>
+              </div>
+              <div class="icon-row">
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 5.2c0-1.6 6-1.8 6 .2l-.2 12.1c2.5 1.4 3.2 4.8 1.5 7.2-1.8 2.5-6.2 2.7-8.2.4-2.1-2.4-1.5-6.1 1-7.4L13 5.2z"/>
+                    <path d="M16 11.4v10.2"/><circle cx="16" cy="22.1" r="2.2"/>
+                  </svg>
+                  <span>Темп.</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="16.2" cy="9.1" rx="8.6" ry="3.2"/>
+                    <path d="M7.6 9.2l.2 13.4c.1 1.8 3.9 3.3 8.4 3.2 4.6-.1 8.1-1.5 8.2-3.4l.1-13.2"/>
+                    <path d="M8.1 14.3c4 1.6 12.1 1.5 16-.1M8.2 18.8c4.1 1.5 11.9 1.6 15.8.1"/>
+                  </svg>
+                  <span>Припой</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.2 18.4l.1-4.8c.2-3.2 2.8-5.7 5.9-5.6 3.1.1 5.7 2.7 5.6 5.9l.1 4.4-11.7.1z"/>
+                    <path d="M13.1 18.6l-.2 7.5M19.2 18.4l.1 5.9"/>
+                  </svg>
+                  <span>LED</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8.2" y="8.4" width="15.8" height="15.4" rx="2.1"/>
+                    <rect x="12.4" y="12.2" width="7.4" height="7.6" rx="1"/>
+                    <path d="M11.1 4.2l.1 4M16.2 4.1l-.1 4.2M21.1 4.3l-.1 3.9M11.3 23.9l-.2 4M16.1 24l.1 3.8M21 23.8l.2 4.1"/>
+                  </svg>
+                  <span>Чип</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- B: Matita Pencil -->
+            <div class="style-card">
+              <div class="style-card__head">
+                <h2 class="style-card__title">B. Matita (карандаш)</h2>
+                <span class="style-card__src">matita-dev/icons</span>
+              </div>
+              <div class="icon-row">
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round">
+                    <path d="M12.5 5.5c0-2 7-2 7 0v12.8c3 2.5 2 8-3.5 8.5s-6.5-6-3.5-8.5V5.5z" stroke-width="1.5"/>
+                    <path d="M13 4.8v14M19 5.2v13.5" stroke-width="0.9" opacity="0.5"/>
+                    <path d="M16 12v10.5" stroke-width="2"/>
+                  </svg>
+                  <span>Темп.</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round">
+                    <ellipse cx="16" cy="9" rx="9" ry="3.5" stroke-width="1.5"/>
+                    <path d="M6.5 8.5l.5 14.5c2 3.2 16 3.2 18 0l.5-14.5" stroke-width="1.5"/>
+                    <path d="M7 14c4 2 14 2 18 0M7 18.5c4 2 14 2 18 0" stroke-width="1.1" opacity="0.7"/>
+                    <path d="M25 21l4 2" stroke-width="1.3"/>
+                  </svg>
+                  <span>Припой</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round">
+                    <path d="M9.5 18.5h13v-4.5c0-4-2.8-6.5-6.5-6.5S9.5 10 9.5 14v4.5z" stroke-width="1.5"/>
+                    <path d="M13 18.5v8M19 18.5v6.5" stroke-width="1.6"/>
+                    <path d="M16 3v2.5M25 6l-2 2M7 6l2 2" stroke-width="1.2" opacity="0.65"/>
+                  </svg>
+                  <span>LED</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round">
+                    <path d="M7.5 8.5h17M8.5 7.5v17M23.5 7.5v17M7.5 23.5h17" stroke-width="1.5"/>
+                    <rect x="12" y="12" width="8" height="8" stroke-width="1.1" opacity="0.6"/>
+                    <path d="M11 4v4.5M16 4v4.5M21 4v4.5M4 11h4.5M4 16h4.5M4 21h4.5M23.5 11H28M23.5 16H28M23.5 21H28" stroke-width="1.3"/>
+                  </svg>
+                  <span>Чип</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- C: Icenux/hand-written-icons -->
+            <div class="style-card">
+              <div class="style-card__head">
+                <h2 class="style-card__title">C. Hand-Written (двойной контур)</h2>
+                <span class="style-card__src">Icenux/hand-written-icons</span>
+              </div>
+              <div class="icon-row">
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.5 5.5a3.5 3.5 0 0 1 7 0v12a5.5 5.5 0 1 1-7 0v-12z" stroke-width="2"/>
+                    <path d="M13.2 6a3 3 0 0 1 5.8.2v11.6" stroke-width="1" opacity="0.45"/>
+                    <circle cx="16" cy="22" r="2.2" fill="#1a1a1a"/>
+                  </svg>
+                  <span>Темп.</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="16" cy="9" rx="9" ry="3.5" stroke-width="2"/>
+                    <ellipse cx="16.4" cy="9.4" rx="8.6" ry="3.1" stroke-width="0.9" opacity="0.4"/>
+                    <path d="M7 9v13c0 2 4 3.5 9 3.5s9-1.5 9-3.5V9" stroke-width="2"/>
+                    <path d="M7 15c4 1.8 14 1.8 18 0" stroke-width="1.6"/>
+                  </svg>
+                  <span>Припой</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 18v-4a6 6 0 0 1 12 0v4H10z" stroke-width="2"/>
+                    <path d="M10.8 17.5v-3.5a5.4 5.4 0 0 1 10.6.4" stroke-width="0.9" opacity="0.45"/>
+                    <path d="M13 18v8M19 18v6" stroke-width="2"/>
+                  </svg>
+                  <span>LED</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="8" width="16" height="16" rx="2.5" stroke-width="2"/>
+                    <rect x="9" y="9" width="14" height="14" rx="2" stroke-width="0.9" opacity="0.4"/>
+                    <path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4" stroke-width="1.9"/>
+                  </svg>
+                  <span>Чип</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- D: oreo-design/doodle-icons -->
+            <div class="style-card">
+              <div class="style-card__head">
+                <h2 class="style-card__title">D. Doodle UI (жирные штрихи)</h2>
+                <span class="style-card__src">oreo-design/doodle-icons</span>
+              </div>
+              <div class="icon-row">
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.5 5.5a3.5 3.5 0 0 1 7 0v12a5.5 5.5 0 1 1-7 0v-12z" fill="#fff"/>
+                    <path d="M16 14v8"/>
+                  </svg>
+                  <span>Темп.</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="16" cy="9" rx="9" ry="3.5" fill="#fff"/>
+                    <path d="M7 9v13c0 2 4 3.5 9 3.5s9-1.5 9-3.5V9"/>
+                    <path d="M7 15.5c4 1.6 14 1.6 18 0"/>
+                  </svg>
+                  <span>Припой</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 18v-4a6 6 0 0 1 12 0v4H10z" fill="#fff"/>
+                    <path d="M13 18v8M19 18v6"/>
+                    <path d="M16 3v2M24 6l1-1M8 6L7 5"/>
+                  </svg>
+                  <span>LED</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="8" width="16" height="16" rx="3" fill="#fff"/>
+                    <rect x="13" y="13" width="6" height="6" rx="1"/>
+                    <path d="M12 4v4M20 4v4M12 24v4M20 24v4M4 12h4M4 20h4M24 12h4M24 20h4"/>
+                  </svg>
+                  <span>Чип</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- E: Comic Color Pop (Amber + Portal + Cyan + Pink) -->
+            <div class="style-card" style="grid-column: 1 / -1;">
+              <div class="style-card__head">
+                <h2 class="style-card__title">E. Комикс + цвет «Рик и Морти»</h2>
+                <span class="style-card__src">под палитру блога</span>
+              </div>
+              <div class="icon-row">
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.5 5.5a3.5 3.5 0 0 1 7 0v12a5.5 5.5 0 1 1-7 0v-12z" fill="#e6fbfc"/>
+                    <path d="M16 12v10"/>
+                    <circle cx="16" cy="22" r="2.8" fill="#ff66a3"/>
+                  </svg>
+                  <span>Темп.</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="16" cy="9" rx="9" ry="3.5" fill="#ffc700"/>
+                    <path d="M7 9v13c0 2 4 3.5 9 3.5s9-1.5 9-3.5V9" fill="#e6fbfc"/>
+                    <path d="M7 14c4 1.8 14 1.8 18 0M7 18.5c4 1.8 14 1.8 18 0"/>
+                    <ellipse cx="16" cy="9" rx="3" ry="1.2" fill="#1a1a1a"/>
+                  </svg>
+                  <span>Припой</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 18v-4a6 6 0 0 1 12 0v4H10z" fill="#8cff1a"/>
+                    <path d="M13 18v8M19 18v6"/>
+                    <path d="M16 3v2M24 6l1.5-1.5M8 6L6.5 4.5" stroke="#ffc700" stroke-width="2.2"/>
+                  </svg>
+                  <span>LED</span>
+                </div>
+                <div class="icon-cell">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="8" width="16" height="16" rx="2.5" fill="#5ce1e6"/>
+                    <rect x="12.5" y="12.5" width="7" height="7" rx="1" fill="#ffc700"/>
+                    <path d="M11 4v4M16 4v4M21 4v4M11 24v4M16 24v4M21 24v4M4 11h4M4 16h4M4 21h4M24 11h4M24 16h4M24 21h4"/>
+                  </svg>
+                  <span>Чип</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
