@@ -130,3 +130,22 @@ python seo/scripts/standards_lookup.py pos61 --json
 3. **Автономный сбор семантики:**
    * Скрипт [`seo/scripts/google_semantics.py`](../../../seo/scripts/google_semantics.py) собирает поисковые подсказки Google Suggest и вопросительные AEO-модификаторы («как», «чем», «какая температура») без платных API и пишет в таблицу `google_semantics` в `seo.db`.
    * Доступен через эндпоинт `GET /api/semantics/google?q=...`.
+
+---
+
+## 6. Визуальный стандарт превью, маскотов и полный чек-лист статьи
+
+1. **Проверка превью (containment vs breakout):**
+   ```bash
+   python seo/scripts/snyusya_director.py --check-preview <path>
+   ```
+   Выход за контур (`--breakout`) разрешён **только** прозрачным вырезкам маскотов (`/assets/img/mascot/` или `>=3` прозрачных углов), умеренно: не более 2 на 6 карточек Bento (никогда подряд) и не более 1 в теле статьи.
+2. **Расстановка маскотов со вкусом:**
+   ```bash
+   python seo/scripts/snyusya_director.py --file articles/<slug>.md
+   ```
+   Обязательно `>=3` уникальных маскота, минимум `1` анимированный, максимум `1` breakout в теле статьи. На смартфонах обязателен tap-to-animate (`4 с`) с учётом `prefers-reduced-motion`.
+3. **Палитра в стиле «Рик и Морти» (матовые чернила, Light + Dark):**
+   * Portal Green `#6fc81f` / `#78d624`, Rick Cyan `#2fb7be` / `#42cad1`, Portal Pink `#e85492` / `#ed609b`, Morty Amber `#ffc700` / `#f5c11a`. Без светящегося неона и без полупрозрачных `rgba`-плашек.
+4. **Полный pre-flight конвейер (пока `run_pipeline.py` вызывает только `score_article.py`):**
+   `generate_brief.py` → `standards_lookup.py` → `writer_practico.py` → `humanizer_reviewer.py` → `snyusya_director.py` → `tools/content_integrity_check.py` → `score_article.py` → `package_contract.py` → `delivery_cli.py --dry-run` → `tests/run-all-tests.py` + `tests/e2e/run_e2e.py --tier 2`.

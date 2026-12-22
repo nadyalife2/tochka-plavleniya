@@ -1516,58 +1516,58 @@ html.dark .callout-aside,
 html.dark .wp-block-group.callout-aside,
 html.dark .marginalia-box,
 html.dark .wp-block-group.marginalia-box {
-  background: #302818 !important;
-  border-color: #9a7f3c !important;
+  background: #332910 !important;
+  border-color: #cfa319 !important;
 }
 
 html.dark .compare-card.defect,
 html.dark .compare-col.defect,
 html.dark .wp-block-column.compare-col:has(.badge-defect) {
-  background: #332129 !important;
-  border-color: #8c566d !important;
+  background: #381727 !important;
+  border-color: #d44e87 !important;
 }
 
 html.dark .compare-card.norm,
 html.dark .compare-col.norm,
 html.dark .wp-block-column.compare-col:has(.badge-norm) {
-  background: #212d1d !important;
-  border-color: #66854d !important;
+  background: #1c2f10 !important;
+  border-color: #63b021 !important;
 }
 
 html.dark .step-badge-yellow {
-  background: #3b3019 !important;
-  color: #f3d780 !important;
-  border-color: #9a7f3c !important;
+  background: #3b2f10 !important;
+  color: #ffde66 !important;
+  border-color: #cfa319 !important;
 }
 
 html.dark .step-badge-mint {
-  background: #24361f !important;
-  color: #b7d79d !important;
-  border-color: #66854d !important;
+  background: #1c3110 !important;
+  color: #a9eb6d !important;
+  border-color: #63b021 !important;
 }
 
 html.dark .step-badge-blue {
-  background: #1d3236 !important;
-  color: #9ad1d5 !important;
-  border-color: #4f8288 !important;
+  background: #122f35 !important;
+  color: #7ee3e8 !important;
+  border-color: #3aaeb4 !important;
 }
 
 html.dark .step-badge-orange {
-  background: #3a2717 !important;
-  color: #efc088 !important;
-  border-color: #9e6b36 !important;
+  background: #3a2612 !important;
+  color: #f5be78 !important;
+  border-color: #c98632 !important;
 }
 
 html.dark .badge-defect {
-  background: #3d212d !important;
-  color: #ebb0c4 !important;
-  border-color: #8c566d !important;
+  background: #42192d !important;
+  color: #ffc2dc !important;
+  border-color: #d44e87 !important;
 }
 
 html.dark .badge-norm {
-  background: #24361f !important;
-  color: #b7d79d !important;
-  border-color: #66854d !important;
+  background: #1c3110 !important;
+  color: #a9eb6d !important;
+  border-color: #63b021 !important;
 }
 
 /* 13. ДОСТУПНОСТЬ: РЕЖИМ REDUCED MOTION (WCAG 2.1 AAA) */

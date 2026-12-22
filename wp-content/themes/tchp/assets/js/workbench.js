@@ -127,6 +127,17 @@ document.addEventListener('DOMContentLoaded', () => {
       this.tipSlider = document.getElementById('sim-tip-slider');
       this.tipValEl = document.getElementById('sim-tip-val');
       this.loadSelect = document.getElementById('sim-load-select');
+      this.step1El = document.getElementById('sim-step-1');
+      this.step2El = document.getElementById('sim-step-2');
+      this.step3El = document.getElementById('sim-step-3');
+      this.loadType = 'smd_medium';
+      this.animTime = 0;
+      this.tipLift = 1.0; // 1 = поднято над площадкой, 0 = касается площадки
+      this.smokeParticles = [];
+      this.heatCanvas = document.createElement('canvas');
+      this.heatCanvas.width = this.w;
+      this.heatCanvas.height = this.h;
+      this.heatCtx = this.heatCanvas.getContext('2d');
 
       this.palette = this.generateIronbowPalette();
       this.initEvents();
@@ -247,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
       this.contactSec = 0;
       this.peakPadTemp = this.ambientTemp;
       this.firstMeltSec = null;
+      this.smokeParticles = [];
       this.timeAccumulator = 0;
       this.lastFrameTime = performance.now();
       if (this.resultNoteEl) this.resultNoteEl.classList.add('hidden');
@@ -256,23 +268,43 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (this.progressEl) {
         this.progressEl.style.width = '0%';
-        this.progressEl.style.backgroundColor = '#4f969c';
+        this.progressEl.style.backgroundColor = '#42cad1';
       }
+      this.updateStepCues(0);
       this.releaseContact(false);
+    }
+
+    updateStepCues(activeStep) {
+      const steps = [this.step1El, this.step2El, this.step3El];
+      steps.forEach((el, idx) => {
+        if (!el) return;
+        const n = idx + 1;
+        if (n === activeStep) {
+          el.className = 'py-1 px-1 rounded border font-bold text-ink wash-sage';
+        } else if (n === 3 && activeStep === 4) {
+          el.className = 'py-1 px-1 rounded border font-bold text-ink wash-rose';
+        } else {
+          el.className = 'py-1 px-1 rounded border border-paper-border bg-paper text-ink-muted';
+        }
+      });
     }
 
     applyLoad(loadType) {
       // Скорость отвода тепла в текстолит/полигон (устойчиво по фон Нейману k <= 0.25)
-      if (loadType === 'smd_small') {
+      if (loadType === 'smd_small' || loadType === 'wire_thin') {
+        this.loadType = 'smd_small';
         this.conductivity = 0.06;
         this.coolingRate = 0.012;
       } else if (loadType === 'smd_large' || loadType === 'copper_pipe' || loadType === 'wire_heavy') {
+        this.loadType = 'smd_large';
         this.conductivity = 0.21;
         this.coolingRate = 0.055;
       } else if (loadType && loadType.startsWith('wire')) {
+        this.loadType = 'smd_medium';
         this.conductivity = 0.14;
         this.coolingRate = 0.024;
       } else {
+        this.loadType = 'smd_medium';
         this.conductivity = 0.12;
         this.coolingRate = 0.022;
       }
@@ -399,6 +431,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
+      document.querySelectorAll('.sim-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const load = btn.dataset.load || 'smd_medium';
+          const temp = parseInt(btn.dataset.temp, 10) || 290;
+          this.tipTemp = temp;
+          if (this.tipSlider) this.tipSlider.value = String(temp);
+          if (this.tipValEl) this.tipValEl.textContent = `${temp} °C`;
+          if (heatmapTipTemp) heatmapTipTemp.textContent = `${temp} °C`;
+          if (this.loadSelect) this.loadSelect.value = load;
+          this.applyLoad(load);
+          this.reset();
+          this.render();
+          this.start();
+        });
+      });
+
       // Гарантированный сброс контакта при потере фокуса страницы
       window.addEventListener('blur', () => {
         if (!this.isToggleActive) {
@@ -454,6 +502,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const liq = this.liquidusTemp || 190;
       const sol = this.solidusTemp || 183;
+      this.animTime += Math.min(frameTime, 0.05);
+      const targetLift = this.isContactActive ? 0.0 : 1.0;
+      this.tipLift += (targetLift - this.tipLift) * 0.22;
+
+      // Частицы пара канифоли / дыма перегрева
+      if (this.isContactActive && padTemp >= 120 && Math.random() < (this.contactSec > 3.0 ? 0.48 : 0.16)) {
+        const isBurn = this.contactSec > 3.0 || padTemp >= liq + 115;
+        this.smokeParticles.push({
+          x: this.w / 2 + (Math.random() - 0.5) * 20,
+          y: this.h / 2 - 6,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: -(isBurn ? 1.35 : 0.75) - Math.random() * 0.5,
+          r: isBurn ? 5 + Math.random() * 4 : 3 + Math.random() * 3,
+          life: 1.0,
+          burn: isBurn
+        });
+      }
+      for (let i = this.smokeParticles.length - 1; i >= 0; i--) {
+        const pt = this.smokeParticles[i];
+        pt.x += pt.vx + Math.sin(this.animTime * 4 + i) * 0.15;
+        pt.y += pt.vy;
+        pt.r += pt.burn ? 0.14 : 0.08;
+        pt.life -= pt.burn ? 0.018 : 0.024;
+        if (pt.life <= 0) this.smokeParticles.splice(i, 1);
+      }
+
       if (heatmapTipTemp) heatmapTipTemp.textContent = `${Math.round(this.tipTemp)} °C`;
       if (heatmapTalDisplay) {
         heatmapTalDisplay.textContent = `Касание: ${this.contactSec.toFixed(1)} с (норма до 3.0 с)`;
@@ -471,12 +545,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const pct = Math.min(100, (this.contactSec / 4.0) * 100);
         this.progressEl.style.width = `${pct.toFixed(1)}%`;
         if (this.contactSec > 3.0 || padTemp >= liq + 115) {
-          this.progressEl.style.backgroundColor = '#c96f8f';
+          this.progressEl.style.backgroundColor = '#ed609b';
         } else if (padTemp >= liq) {
-          this.progressEl.style.backgroundColor = '#7ca159';
+          this.progressEl.style.backgroundColor = '#78d624';
         } else {
-          this.progressEl.style.backgroundColor = '#4f969c';
+          this.progressEl.style.backgroundColor = '#42cad1';
         }
+      }
+      if (this.isContactActive) {
+        if (this.contactSec > 3.0 || padTemp >= liq + 115) this.updateStepCues(4);
+        else if (padTemp >= liq) this.updateStepCues(3);
+        else this.updateStepCues(2);
+      } else if (this.contactSec < 0.05) {
+        this.updateStepCues(1);
       }
       if (this.verdictEl && this.isContactActive) {
         if (this.contactSec > 3.0 || padTemp >= liq + 115) {
@@ -564,7 +645,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     render() {
-      const imgData = this.ctx.createImageData(this.w, this.h);
+      const ctx = this.ctx;
+      const cx = this.w / 2;
+      const cy = this.h / 2 + 12;
+      const padX = Math.floor(this.cols / 2);
+      const padY = Math.floor(this.rows / 2);
+      const padTemp = this.grid[padY * this.cols + padX];
+      const liq = this.liquidusTemp || 190;
+      const sol = this.solidusTemp || 183;
+      const isOverheat = this.contactSec > 3.0 || padTemp >= liq + 115;
+      const isMolten = padTemp >= liq && !isOverheat;
+      const isSoftening = padTemp >= sol && padTemp < liq;
+
+      // 1. Текстолит FR-4 (матовая зелёная паяльная маска)
+      ctx.fillStyle = '#153424';
+      ctx.fillRect(0, 0, this.w, this.h);
+
+      // Лёгкая инженерная сетка платы
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x < this.w; x += 24) {
+        ctx.moveTo(x, 0); ctx.lineTo(x, this.h);
+      }
+      for (let y = 0; y < this.h; y += 24) {
+        ctx.moveTo(0, y); ctx.lineTo(this.w, y);
+      }
+      ctx.stroke();
+
+      // 2. Медная дорожка / GND-полигон (визуально меняется от выбора типа платы!)
+      if (this.loadType === 'smd_large') {
+        // Широкий GND-полигон, реально уводящий тепло в стороны
+        ctx.fillStyle = '#6f4c23';
+        ctx.fillRect(16, cy - 38, this.w - 32, 76);
+        ctx.strokeStyle = '#9f7036';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(16, cy - 38, this.w - 32, 76);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(16, cy - 38, this.w - 32, 76);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255, 210, 140, 0.14)';
+        ctx.lineWidth = 2;
+        for (let x = -60; x < this.w + 60; x += 14) {
+          ctx.beginPath();
+          ctx.moveTo(x, cy - 42);
+          ctx.lineTo(x + 48, cy + 42);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (this.loadType === 'smd_small') {
+        ctx.fillStyle = '#b47c3c';
+        ctx.fillRect(40, cy - 3, this.w - 80, 6);
+      } else {
+        ctx.fillStyle = '#b47c3c';
+        ctx.fillRect(24, cy - 7, this.w - 48, 14);
+      }
+
+      // 3. Тепловизионный слой поверх меди (показывает, как тепло утекает в GND-полигон)
+      const imgData = this.heatCtx.createImageData(this.w, this.h);
       const buf = new Uint32Array(imgData.data.buffer);
       const cols = this.cols;
       const cellW = this.cellW;
@@ -576,7 +715,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const r = Math.min(this.rows - 1, Math.floor(y / cellH));
         const rowOffset = r * cols;
         const pyOffset = y * this.w;
-
         for (let x = 0; x < this.w; x++) {
           const c = Math.min(this.cols - 1, Math.floor(x / cellW));
           const tVal = this.grid[rowOffset + c];
@@ -585,52 +723,207 @@ document.addEventListener('DOMContentLoaded', () => {
           buf[pyOffset + x] = this.palette[palIdx];
         }
       }
+      this.heatCtx.putImageData(imgData, 0, 0);
+      ctx.save();
+      ctx.globalAlpha = 0.56;
+      ctx.drawImage(this.heatCanvas, 0, 0);
+      ctx.restore();
 
-      this.ctx.putImageData(imgData, 0, 0);
-      this.drawOverlays();
+      this.drawOverlays(cx, cy, padTemp, isSoftening, isMolten, isOverheat);
     }
 
-    drawOverlays() {
+    drawOverlays(cx, cy, padTemp, isSoftening, isMolten, isOverheat) {
       const ctx = this.ctx;
+      const padR = this.loadType === 'smd_small' ? 18 : (this.loadType === 'smd_large' ? 28 : 23);
 
-      // Draw faint CAD grid lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = 0; x < this.w; x += 40) {
-        ctx.moveTo(x, 0); ctx.lineTo(x, this.h);
+      // Подгорание текстолита и предупреждение об отслоении дорожки при перегреве
+      if (isOverheat) {
+        const burnGrad = ctx.createRadialGradient(cx, cy, padR * 0.6, cx, cy, padR + 26);
+        burnGrad.addColorStop(0, 'rgba(32, 16, 10, 0.85)');
+        burnGrad.addColorStop(1, 'rgba(32, 16, 10, 0)');
+        ctx.fillStyle = burnGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, padR + 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Розово-красная дуга риска отслоения меди
+        ctx.strokeStyle = '#ed609b';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, padR + 9, 0.2, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
-      for (let y = 0; y < this.h; y += 35) {
-        ctx.moveTo(0, y); ctx.lineTo(this.w, y);
+
+      // Медная контактная площадка
+      ctx.beginPath();
+      ctx.arc(cx, cy, padR, 0, Math.PI * 2);
+      ctx.fillStyle = isOverheat ? '#693421' : '#d29349';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = isOverheat ? '#ed609b' : (isMolten ? '#78d624' : '#f2c779');
+      ctx.stroke();
+
+      // Анимированный припой (галтель вокруг вывода): тусклый ком → плавится → зеркальное серебро → обуглен
+      const solderR = isMolten
+        ? padR - 2.5
+        : (isSoftening ? padR - 5 : padR - 7);
+
+      if (isMolten) {
+        // Зеркальный расплав (блестит!)
+        const shine = ctx.createRadialGradient(cx - 5, cy - 6, 2, cx, cy, solderR);
+        shine.addColorStop(0, '#ffffff');
+        shine.addColorStop(0.35, '#dce6ef');
+        shine.addColorStop(0.85, '#8d9baa');
+        shine.addColorStop(1, '#586673');
+        ctx.fillStyle = shine;
+        ctx.beginPath();
+        ctx.arc(cx, cy, solderR, 0, Math.PI * 2);
+        ctx.fill();
+        // Бегущий живой блик по мениску
+        const shimmerA = -2.3 + Math.sin(this.animTime * 4.5) * 0.22;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, solderR * 0.62, shimmerA, shimmerA + 0.95);
+        ctx.stroke();
+      } else if (isSoftening) {
+        ctx.fillStyle = '#bcc4cc';
+        ctx.beginPath();
+        ctx.arc(cx, cy, solderR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffc700';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (isOverheat) {
+        // Перегретая тусклая зернистая окись
+        ctx.fillStyle = '#6c6866';
+        ctx.beginPath();
+        ctx.arc(cx, cy, padR - 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ed609b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else {
+        // Холодный матовый ком (шероховатая форма)
+        ctx.fillStyle = '#8b9299';
+        ctx.beginPath();
+        for (let i = 0; i <= 14; i++) {
+          const ang = (i / 14) * Math.PI * 2;
+          const bump = 1 + (i % 2 === 0 ? 0.1 : -0.09);
+          const px = cx + Math.cos(ang) * solderR * bump;
+          const py = cy + Math.sin(ang) * solderR * bump;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#525960';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
-      ctx.stroke();
 
-      // Draw virtual copper pad & track
-      const cx = this.w / 2;
-      const cy = this.h / 2;
-      ctx.strokeStyle = 'rgba(255, 199, 0, 0.4)';
-      ctx.lineWidth = 3;
+      // Вывод детали в центре площадки
       ctx.beginPath();
-      ctx.moveTo(cx - 90, cy);
-      ctx.lineTo(cx + 90, cy);
-      ctx.stroke();
-
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#2d3238';
+      ctx.fill();
       ctx.beginPath();
-      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255, 199, 0, 0.8)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.arc(cx - 1, cy - 1, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#cfd6dc';
+      ctx.fill();
 
-      // Active tip crosshair
-      const tx = this.tipX * this.cellW + this.cellW / 2;
-      const ty = this.tipY * this.cellH + this.cellH / 2;
-      ctx.strokeStyle = '#ffffff';
+      // Частицы пара канифоли / дыма перегрева
+      for (const pt of this.smokeParticles) {
+        ctx.fillStyle = pt.burn
+          ? `rgba(40, 28, 32, ${(pt.life * 0.72).toFixed(2)})`
+          : `rgba(220, 238, 240, ${(pt.life * 0.45).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Анимированное жало паяльника (опускается на площадку при нажатии)
+      const liftOffset = this.tipLift * 36;
+      const tipX = cx + 6 + liftOffset * 0.7;
+      const tipY = cy - 4 - liftOffset * 0.9;
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      ctx.rotate(-0.68);
+      // Свечение кончика пропорционально температуре уставки
+      const hotRatio = Math.max(0, Math.min(1, (this.tipTemp - 150) / 270));
+      const coneColor = this.isContactActive
+        ? `rgb(${Math.round(170 + 85 * hotRatio)}, ${Math.round(140 + 40 * hotRatio)}, ${Math.round(90 - 40 * hotRatio)})`
+        : '#9ea7b0';
+      // Кончик-клин
+      ctx.fillStyle = coneColor;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(18, -7);
+      ctx.lineTo(18, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // Стальной ствол картриджа
+      ctx.fillStyle = '#cfd6de';
+      ctx.fillRect(18, -8.5, 92, 17);
+      ctx.strokeRect(18, -8.5, 92, 17);
+      // Жёлтая термокольцевая риска (Морти-янтарь)
+      ctx.fillStyle = '#ffc700';
+      ctx.fillRect(36, -8.5, 8, 17);
+      ctx.strokeRect(36, -8.5, 8, 17);
+      ctx.restore();
+
+      // Контрастная матовая плашка состояния (верхний левый угол — без полупрозрачности)
+      let statusText = `ТВЁРДЫЙ · ${Math.round(padTemp)} °C`;
+      let statusBg = '#122d32';
+      let statusBorder = '#42cad1';
+      let statusFg = '#dcf7f8';
+      if (isOverheat) {
+        statusText = `ПЕРЕГРЕВ · ОТСЛОЕНИЕ!`;
+        statusBg = '#381727';
+        statusBorder = '#ed609b';
+        statusFg = '#ffc8e0';
+      } else if (isMolten) {
+        statusText = `РАСПЛАВ · БЛЕСТИТ (снимай!)`;
+        statusBg = '#1c2f10';
+        statusBorder = '#78d624';
+        statusFg = '#d9f9b8';
+      } else if (isSoftening) {
+        statusText = `ПЛАВИТСЯ · ${Math.round(padTemp)} °C`;
+        statusBg = '#332910';
+        statusBorder = '#f5c11a';
+        statusFg = '#ffeca1';
+      }
+      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      const padW = ctx.measureText(statusText).width + 20;
+      ctx.fillStyle = statusBg;
+      ctx.fillRect(10, 10, padW, 28);
+      ctx.strokeStyle = statusBorder;
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
-      ctx.moveTo(tx - 10, ty); ctx.lineTo(tx + 10, ty);
-      ctx.moveTo(tx, ty - 10); ctx.lineTo(tx, ty + 10);
-      ctx.stroke();
+      ctx.strokeRect(10, 10, padW, 28);
+      ctx.fillStyle = statusFg;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(statusText, 20, 24);
+
+      // Подпись типа меди справа внизу (solid badge)
+      const copperLabel = this.loadType === 'smd_large'
+        ? 'GND-полигон: уводит тепло!'
+        : (this.loadType === 'smd_small' ? 'Тонкая SMD-дорожка' : 'Обычная дорожка');
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      const cw = ctx.measureText(copperLabel).width + 16;
+      ctx.fillStyle = '#14161a';
+      ctx.fillRect(this.w - cw - 10, this.h - 32, cw, 22);
+      ctx.strokeStyle = '#3f3f46';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(this.w - cw - 10, this.h - 32, cw, 22);
+      ctx.fillStyle = '#f5f5f7';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(copperLabel, this.w - cw - 2, this.h - 21);
     }
 
     initVisibilityObserver() {

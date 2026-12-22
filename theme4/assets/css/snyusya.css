@@ -24,7 +24,7 @@ body {
   color: var(--snyusya-ink, #0c0c0c);
   background-color: var(--snyusya-bg, #ffffff);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.11' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.22' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%237ca159'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%23c96f8f'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%234f969c'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23ffc700'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23c96f8f'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23c96f8f'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.11' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.22' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%236fc81f'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%23e85492'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%232fb7be'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23ffc700'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23e85492'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23e85492'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(to right, var(--snyusya-grid-line, rgba(26, 26, 26, 0.055)) 1px, transparent 1px),
     linear-gradient(to bottom, var(--snyusya-grid-line, rgba(26, 26, 26, 0.055)) 1px, transparent 1px),
     linear-gradient(to right, var(--snyusya-grid-line-strong, rgba(26, 26, 26, 0.1)) 1px, transparent 1px),
@@ -37,7 +37,7 @@ html.dark body {
   color: var(--snyusya-ink, #f5f5f7);
   background-color: var(--snyusya-bg, #121212);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.12' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%237ca159'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%23c96f8f'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%234f969c'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23ffc700'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23c96f8f'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23c96f8f'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.12' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%2378d624'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%23ed609b'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%2342cad1'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23f5c11a'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23ed609b'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23ed609b'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(to right, var(--snyusya-grid-line, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
     linear-gradient(to bottom, var(--snyusya-grid-line, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
     linear-gradient(to right, var(--snyusya-grid-line-strong, rgba(255, 255, 255, 0.085)) 1px, transparent 1px),
@@ -157,7 +157,7 @@ html.dark .margin-note::before {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--snyusya-portal, #7ca159);
+  background: var(--snyusya-portal, #6fc81f);
   border: 1.5px solid var(--snyusya-border, #111111);
   vertical-align: middle;
   margin-right: 6px;
@@ -320,7 +320,7 @@ html.dark #theme-toggle .dark\:inline {
 .site-header .nav .nav-link:hover,
 .site-header .nav .nav-link.active {
   color: var(--snyusya-ink, #0c0c0c) !important;
-  border-bottom: 2.5px solid var(--snyusya-portal, #7ca159) !important;
+  border-bottom: 2.5px solid var(--snyusya-portal, #6fc81f) !important;
   background: transparent !important;
 }
 
@@ -630,7 +630,7 @@ html.dark .pcb-bus span {
   transform: translateX(-50%);
   width: 6px;
   height: 6px;
-  background: var(--snyusya-portal, #7ca159);
+  background: var(--snyusya-portal, #6fc81f);
   border: 1.5px solid var(--snyusya-ink, #0c0c0c);
   border-radius: 1px;
 }
@@ -644,7 +644,7 @@ html.dark .pcb-bus span::after {
 .pcb-bus span::after { bottom: -2px; }
 .pcb-bus span:nth-child(2)::before,
 .pcb-bus span:nth-child(2)::after {
-  background: var(--snyusya-pink, #c96f8f);
+  background: var(--snyusya-pink, #e85492);
 }
 /* Правая шина перед папкой с вкладкой тянется до верхней рамки .section-box */
 .pcb-connector:has(+ .section-frame) {
@@ -717,7 +717,7 @@ html.dark .pcb-bus span::after {
 .snyusya-shell h2.section-tab--calc::before {
   background:
     linear-gradient(var(--snyusya-border, #111111), var(--snyusya-border, #111111)) center / 4px 4px no-repeat,
-    var(--snyusya-cyan, #4f969c);
+    var(--snyusya-cyan, #2fb7be);
 }
 
 .section-tab--articles,
@@ -731,7 +731,7 @@ html.dark .pcb-bus span::after {
 .snyusya-shell h2.section-tab--articles::before {
   background:
     linear-gradient(var(--snyusya-border, #111111), var(--snyusya-border, #111111)) center / 4px 4px no-repeat,
-    var(--snyusya-portal, #7ca159);
+    var(--snyusya-portal, #6fc81f);
 }
 
 .section-tab--defect,
@@ -745,7 +745,7 @@ html.dark .pcb-bus span::after {
 .snyusya-shell h2.section-tab--defect::before {
   background:
     linear-gradient(var(--snyusya-border, #111111), var(--snyusya-border, #111111)) center / 4px 4px no-repeat,
-    var(--snyusya-pink, #c96f8f);
+    var(--snyusya-pink, #e85492);
 }
 
 .section-tab--norm,
@@ -759,7 +759,7 @@ html.dark .pcb-bus span::after {
 .snyusya-shell h2.section-tab--norm::before {
   background:
     linear-gradient(var(--snyusya-border, #111111), var(--snyusya-border, #111111)) center / 4px 4px no-repeat,
-    var(--snyusya-portal, #7ca159);
+    var(--snyusya-portal, #6fc81f);
 }
 
 .section-box {
@@ -965,7 +965,7 @@ svg.tool-svg {
 }
 
 .tag-btn.active {
-  background: var(--snyusya-portal, #7ca159);
+  background: var(--snyusya-portal, #6fc81f);
   color: #0c0c0c;
   border-color: #111111;
   box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
@@ -973,7 +973,7 @@ svg.tool-svg {
 
 .tag-btn[data-tag="брак"].active,
 .tag-btn[data-tag="defect"].active {
-  background: var(--snyusya-pink, #c96f8f);
+  background: var(--snyusya-pink, #e85492);
   color: #0c0c0c;
   border-color: #111111;
 }
@@ -1248,7 +1248,7 @@ html.dark .article-card:hover {
 }
 
 .page-btn.active {
-  background: var(--snyusya-portal, #7ca159);
+  background: var(--snyusya-portal, #6fc81f);
   color: #0c0c0c;
   border-color: #111111;
   box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
@@ -1331,13 +1331,13 @@ html.dark .article-card:hover {
   white-space: nowrap;
 }
 
-/* Портальный розовый (Rick & Morty pink #c96f8f, контраст с #0c0c0c >= 7.1:1 AAA) */
+/* Портальный розовый (Rick & Morty pink — матовые чернила без неона, AAA в тёмной и светлой темах) */
 .article-meta-row span.pill-pink,
 .snyusya-shell .pill-pink,
 .snyusya-shell span.pill-pink {
-  background: var(--snyusya-pink-vivid, #d98aa7) !important;
+  background: var(--snyusya-pink-vivid, #f26ca4) !important;
   border: 1.5px solid #111111 !important;
-  color: #140d10 !important;
+  color: #14090e !important;
   font-weight: 700;
   box-shadow: none;
 }
@@ -1345,52 +1345,52 @@ html.dark .article-card:hover {
 html.dark .article-meta-row span.pill-pink,
 html.dark .snyusya-shell .pill-pink,
 html.dark .snyusya-shell span.pill-pink {
-  background: var(--snyusya-pink-soft, #271b20) !important;
-  color: #efd4de !important;
-  border: 1.5px solid #7d4b5e !important;
+  background: var(--snyusya-pink-soft, #381727) !important;
+  color: #ffc8e0 !important;
+  border: 1.5px solid #ed609b !important;
   font-weight: 700;
   box-shadow: none;
 }
 
 .postit-note--pink {
-  background: var(--snyusya-pink-soft, #f6e5ec);
+  background: var(--snyusya-pink-soft, #fce6f0);
   border-color: var(--snyusya-border, #111111);
 }
 
 .postit-note--pink::before {
-  background: var(--snyusya-pink, #c96f8f);
+  background: var(--snyusya-pink, #e85492);
 }
 
 html.dark .postit-note--pink {
-  background: linear-gradient(180deg, #332129 0%, #422935 100%);
-  border-color: #8c566d;
-  color: #f3e6ec;
+  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%);
+  border-color: #d44e87;
+  color: #ffe3f0;
 }
 
 .zine-card__bar--pink {
-  background: var(--snyusya-pink-soft, #f6e5ec);
+  background: var(--snyusya-pink-soft, #fce6f0);
 }
 
 html.dark .zine-card__bar--pink {
-  background: #3a252f;
-  border-bottom-color: #8c566d;
+  background: #421b2e;
+  border-bottom-color: #d44e87;
 }
 
 .portal-dot--pink {
-  background: var(--snyusya-pink, #c96f8f);
+  background: var(--snyusya-pink, #e85492);
 }
 
 .tag-btn[data-tag="defect"]:not(.active) {
-  background: var(--snyusya-pink-soft, #f6e5ec);
+  background: var(--snyusya-pink-soft, #fce6f0);
   border: 1.5px solid var(--snyusya-border, #111111);
   color: #0c0c0c;
   box-shadow: none;
 }
 
 html.dark .tag-btn[data-tag="defect"]:not(.active) {
-  background: #271b20;
-  border-color: var(--snyusya-pink, #c96f8f);
-  color: #e0a7be;
+  background: #381727;
+  border-color: var(--snyusya-pink, #ed609b);
+  color: #ffc8e0;
 }
 
 .metrology-row {
@@ -1460,7 +1460,7 @@ html.dark .metrology-row {
   border: 1.5px solid var(--snyusya-border, #111111);
   border-radius: 3px;
   background:
-    radial-gradient(circle, var(--snyusya-portal, #7ca159) 45%, transparent 50%),
+    radial-gradient(circle, var(--snyusya-portal, #6fc81f) 45%, transparent 50%),
     var(--snyusya-paper, #ffffff);
   flex-shrink: 0;
 }
@@ -1622,49 +1622,49 @@ html.dark .postit-note .checklist li {
   padding-right: 210px;
   margin-top: 0 !important;
   border-color: #111111;
-  background: linear-gradient(180deg, #f8ebf0 0%, #eacad8 100%);
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%);
 }
 
 html.dark .result-strip--breakout {
-  background: linear-gradient(180deg, #332129 0%, #422935 100%);
-  border-color: #8c566d;
+  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%);
+  border-color: #d44e87;
 }
 
-/* Непрозрачные матовые 2-ступенчатые градиенты итоговых и акцентных блоков (без прозрачности) */
+/* Непрозрачные матовые 2-ступенчатые градиенты в палитре «Рик и Морти» (без прозрачности и неона) */
 .wash-rose {
-  background: linear-gradient(180deg, #f8ebf0 0%, #eacad8 100%) !important;
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%) !important;
   border-color: #111111 !important;
 }
 html.dark .wash-rose {
-  background: linear-gradient(180deg, #332129 0%, #422935 100%) !important;
-  border-color: #8c566d !important;
+  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%) !important;
+  border-color: #d44e87 !important;
 }
 
 .wash-sage {
-  background: linear-gradient(180deg, #edf4e5 0%, #d5e5c7 100%) !important;
+  background: linear-gradient(180deg, #e9f8da 0%, #cef0b0 100%) !important;
   border-color: #111111 !important;
 }
 html.dark .wash-sage {
-  background: linear-gradient(180deg, #212d1d 0%, #2c3d26 100%) !important;
-  border-color: #66854d !important;
+  background: linear-gradient(180deg, #1c2f10 0%, #264215 100%) !important;
+  border-color: #63b021 !important;
 }
 
 .wash-cyan {
-  background: linear-gradient(180deg, #e6f3f4 0%, #cbe4e7 100%) !important;
+  background: linear-gradient(180deg, #e0f6f7 0%, #bcebee 100%) !important;
   border-color: #111111 !important;
 }
 html.dark .wash-cyan {
-  background: linear-gradient(180deg, #1b2d31 0%, #243d43 100%) !important;
-  border-color: #4f8288 !important;
+  background: linear-gradient(180deg, #122d32 0%, #1a3f46 100%) !important;
+  border-color: #3aaeb4 !important;
 }
 
 .wash-amber {
-  background: linear-gradient(180deg, #fcf4dc 0%, #f0dfa8 100%) !important;
+  background: linear-gradient(180deg, #fff4cc 0%, #f8df88 100%) !important;
   border-color: #111111 !important;
 }
 html.dark .wash-amber {
-  background: linear-gradient(180deg, #302818 0%, #42351e 100%) !important;
-  border-color: #9a7f3c !important;
+  background: linear-gradient(180deg, #332910 0%, #473815 100%) !important;
+  border-color: #cfa319 !important;
 }
 
 .result-strip__mascot {
@@ -1977,9 +1977,9 @@ html.dark .interactive .card-tool {
 }
 
 html.dark .interactive .sketch-pill-gray {
-  background: #172326 !important;
-  color: #e5f1f2 !important;
-  border-color: #4f969c !important;
+  background: #122d32 !important;
+  color: #dcf7f8 !important;
+  border-color: #42cad1 !important;
 }
 
 .interactive .card-btn,
@@ -2038,15 +2038,15 @@ html.dark .interactive .workbench-toc-rail {
 }
 
 .interactive .fig-badge {
-  background: var(--snyusya-pink-soft, #271b20) !important;
-  color: #efd4de !important;
-  border: 1.5px solid #7d4b5e !important;
+  background: var(--snyusya-pink-vivid, #f26ca4) !important;
+  color: #14090e !important;
+  border: 1.5px solid #111111 !important;
 }
 
 html.dark .interactive .fig-badge {
-  background: var(--snyusya-pink, #c96f8f) !important;
-  color: #0c0c0c !important;
-  border-color: #111111 !important;
+  background: var(--snyusya-pink-soft, #381727) !important;
+  color: #ffc8e0 !important;
+  border: 1.5px solid #ed609b !important;
 }
 
 /* Убираем некрасивые полосы/левые бордеры у callout-ов */

@@ -433,6 +433,16 @@ include __DIR__ . '/includes/header.php';
                     </button>
 
                     <div id="temp-heatmap-body" class="space-y-3 p-3 rounded border border-paper-border wash-cyan hidden">
+                      <!-- Быстрые сценарии в 1 клик (сразу видно разницу на плате) -->
+                      <div class="space-y-1">
+                        <div class="text-stamp font-mono font-bold text-ink uppercase">Выберите готовый опыт или крутите сами:</div>
+                        <div class="font-mono" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
+                          <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_small" data-temp="270">SMD · 270°</button>
+                          <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_medium" data-temp="290">Плата · 290°</button>
+                          <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_large" data-temp="260">GND · 260°</button>
+                        </div>
+                      </div>
+
                       <!-- Понятные ручные регуляторы для эксперимента -->
                       <div class="grid grid-cols-1 gap-3 text-xs font-mono">
                         <div>
@@ -464,7 +474,7 @@ include __DIR__ . '/includes/header.php';
                           <span id="heatmap-joint-temp" class="text-ink font-bold">Площадка: 24 °C (плавление от 190 °C)</span>
                         </div>
                         <div class="w-full rounded bg-paper border border-paper-border overflow-hidden" style="height: 10px;">
-                          <div id="sim-progress-fill" class="transition-all" style="height: 100%; width: 0%; background-color: #4f969c;"></div>
+                          <div id="sim-progress-fill" class="transition-all" style="height: 100%; width: 0%; background-color: #42cad1;"></div>
                         </div>
                         <div class="flex justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
                           <span class="whitespace-nowrap">Твёрдый</span>
@@ -474,11 +484,23 @@ include __DIR__ . '/includes/header.php';
                       </div>
 
                       <div class="relative rounded overflow-hidden border border-paper-border bg-[#14161a]">
-                        <canvas id="thermal-canvas" width="480" height="130" class="w-full block cursor-crosshair touch-none" style="height: 116px;" aria-label="Интерактивный тренажёр прогрева паяльной площадки"></canvas>
-                        <div class="absolute bottom-1.5 left-2 flex items-center gap-3 text-stamp font-mono text-white select-none pointer-events-none">
+                        <canvas id="thermal-canvas" width="480" height="190" class="w-full block cursor-crosshair touch-none" style="width: 100%; height: auto; aspect-ratio: 480 / 190;" aria-label="Интерактивный тренажёр прогрева паяльной площадки"></canvas>
+                        <div class="sr-only">
                           <span>Жало: <strong id="heatmap-tip-temp">290 °C</strong></span>
                           <span id="heatmap-pad-badge">Точка: холодная</span>
                         </div>
+                      </div>
+
+                      <!-- Подсказка 3 шагов (активный шаг подсвечивается) + легенда цветов -->
+                      <div class="font-mono text-center" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
+                        <div id="sim-step-1" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink font-bold whitespace-nowrap" style="flex: 1 1 82px;">1. Приложи</div>
+                        <div id="sim-step-2" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">2. Жди блеска</div>
+                        <div id="sim-step-3" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">3. Убери ≤3 с</div>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
+                        <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#8b9299;border:1px solid #111;"></span>Холодный</span>
+                        <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#78d624;border:1px solid #111;"></span>Блестит (норма)</span>
+                        <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#ed609b;border:1px solid #111;"></span>Перегрев</span>
                       </div>
 
                       <!-- Кнопки управления (ровные на 375px и десктопе) -->
@@ -498,7 +520,7 @@ include __DIR__ . '/includes/header.php';
                       <div id="sim-result-note" class="hidden p-2.5 rounded border border-paper-border bg-paper font-mono text-xs text-ink leading-relaxed" aria-live="polite"></div>
 
                       <p class="text-stamp font-mono text-ink-muted leading-tight">
-                        Подвигайте ползунок температуры и тип платы, чтобы увидеть, почему на толстом GND-полигоне нужен подогрев или широкое жало, а не 400 °C.
+                        Сравните дорожку SMD и широкий GND-полигон: медь прямо на экране уводит тепло в стороны — поэтому вместо 400 °C нужно широкое жало или подогрев.
                       </p>
                     </div>
                   </div>

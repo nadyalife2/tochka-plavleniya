@@ -926,14 +926,14 @@ html.dark .sketch-corner-crease {
 /* Инженерная врезка предупреждения (ровная рамка 1.5px без толстой левой полосы) */
 .sketch-pencil-orange,
 .box-caution-orange {
-  background: linear-gradient(180deg, #f8ebf0 0%, #eacad8 100%);
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%);
   border: 1.5px solid #111111;
 }
 
 html.dark .sketch-pencil-orange,
 html.dark .box-caution-orange {
-  background: linear-gradient(180deg, #332129 0%, #422935 100%);
-  border: 1.5px solid #8c566d;
+  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%);
+  border: 1.5px solid #d44e87;
 }
 
 /* Круглый скетч-бейдж для иконок (лабораторный поверочный штамп) */
@@ -1374,7 +1374,7 @@ html.dark .te-display {
   color: #ffc700;
 }
 .te-display.danger .te-active {
-  color: #d98aa7;
+  color: #ed609b;
 }
 
 /* 11.4. Playdate 1-битные тактильные карточки с мягкой чертёжной пластикой */

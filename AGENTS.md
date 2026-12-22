@@ -12,9 +12,22 @@ The visual authority is `/DESIGN.md`, not generic MCP preferences.
 
 Never:
 - Replace the project’s sketch/paper visual identity with generic SaaS UI.
-- Add gradients, glassmorphism, neon, emojis as UI icons, or purple AI palettes.
+- Add glowing neon halos, fluorescent text-shadow/box-shadow, translucent rgba/AI box backgrounds, glassmorphism, emojis as UI icons, or purple AI palettes. (Subtle solid 2-stop paper-wash gradients `.wash-rose`, `.wash-sage`, `.wash-cyan`, `.wash-amber` on summary/callout blocks are explicitly approved.)
+- Apply negative-margin breakout to opaque previews (SVG schematics, photos, covers) — only transparent mascot cutouts may break out, moderately (max 2 per 6 Bento cards, never adjacent, max 1 in article body).
+- Use inverted `--color-ink` as background for hardware LCD displays (`.te-display` must stay dark `#14161a` / `#0c0c0e` with amber digits in both themes).
+- Replace approved mascot assets (`theme4/assets/img/mascot/1..10.webp`, `1-anim..4-anim.webp`) with unapproved crops without visual contact-sheet confirmation.
+- Hardcode alloy temperatures outside the SSOT (`theme4/data/materials-registry.php`) or use delta arithmetic (`liquidus + N °C`).
 - Modify source code, commit, push, create branches or PRs until the user explicitly approves the implementation plan.
 - Treat an automated accessibility pass as a substitute for visual and keyboard-navigation checks.
+
+## Local Environment, Palette & Verification
+- Always bypass `HTTP_PROXY` for LAN smartphone calls (`192.168.31.*`) in Python via `urllib.request.build_opener(urllib.request.ProxyHandler({}))`.
+- Keep the **Rick & Morty matte print palette** in BOTH Light Mode and Dark Mode (`html.dark`) — solid hex inks with zero neon glow and zero translucent AI boxes:
+  - Portal green: Light `#6fc81f` / Dark `#78d624` (wash dark `#1c2f10 → #264215`, border `#63b021`)
+  - Rick lab cyan: Light `#2fb7be` / Dark `#42cad1` (wash dark `#122d32 → #1a3f46`, border `#3aaeb4`)
+  - Portal pink: Light `#e85492` / Dark `#ed609b` (wash dark `#381727 → #4c1f35`, border `#d44e87`)
+  - Morty amber: Light `#ffc700` / Dark `#f5c11a` (wash dark `#332910 → #473815`, border `#cfa319`)
+- Always inspect live pages in BOTH Light Mode and Dark Mode (`html.dark`) plus mobile `375 px`, checking `.otk-stamp` vs `.speech-bubble`, `.te-display` contrast, and interactive calculators.
 
 ## Git workflow
 
