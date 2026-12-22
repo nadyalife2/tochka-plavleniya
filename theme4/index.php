@@ -215,7 +215,7 @@ include __DIR__ . '/includes/header.php';
 
     <!-- 1. HERO ZINE CARD -->
     <section id="top" class="zine-card scroll-mt-24">
-      <div class="margin-note margin-note--low">Жало чистое? Тогда поехали!</div>
+      <div class="margin-note margin-note--low">Флюс активен с 150 °C — не грейте всухую</div>
       <div class="zine-card__bar">
         <span>ТОЧКА.ПЛАВЛЕНИЯ // ISSUE #04</span>
         <span><span class="portal-dot" aria-hidden="true"></span>[ОТК-2026]</span>
@@ -229,10 +229,10 @@ include __DIR__ . '/includes/header.php';
             Режимы жала, стандарты ГОСТ/IPC, физика 9 сплавов и разбор реального брака без воды. Объясняет чихуахуа Снюся.
           </p>
           <div class="article-meta-row" aria-label="Ключевые показатели портала">
-            <span>0.1 мм допуски SMD</span>
+            <span>0.1 мм SMD</span>
             <span>9 сплавов ГОСТ/IPC</span>
             <span>8 онлайн-тулзов</span>
-            <span>0 ₽ open-source</span>
+            <span class="pill-pink">0 ₽ open-source</span>
           </div>
           <div class="hero-actions">
             <a href="#calculators" class="btn btn-primary">Открыть калькуляторы</a>
@@ -260,7 +260,7 @@ include __DIR__ . '/includes/header.php';
 
     <!-- 2. CALCULATORS FOLDER & EXPRESS WORKBENCH -->
     <section id="calculators" class="section-frame scroll-mt-24" aria-labelledby="calc-heading">
-      <div class="margin-note margin-note--tilt-left">Не гадай на глаз — посчитай!</div>
+      <div class="margin-note margin-note--tilt-left">GND-полигон забирает до +40 °C тепла</div>
       <h2 id="calc-heading" class="section-tab section-tab--calc">Калькуляторы и верстак</h2>
       <div class="section-box section-box--calc space-y-5">
         <div class="grid-2">
@@ -437,7 +437,7 @@ include __DIR__ . '/includes/header.php';
 
     <!-- 3. ARTICLES BENTO FOLDER -->
     <section id="articles" class="section-frame scroll-mt-24" aria-labelledby="articles-heading">
-      <div class="margin-note">Сначала читай про брак, потом паяй!</div>
+      <div class="margin-note">Время контакта жала: до 2–3 сек на площадку</div>
       <img
         src="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp"
         data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp"
@@ -451,12 +451,6 @@ include __DIR__ . '/includes/header.php';
         alt=""
         aria-hidden="true"
         class="folder-mascot folder-mascot--mid-left"
-      />
-      <img
-        src="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
-        alt=""
-        aria-hidden="true"
-        class="folder-mascot folder-mascot--bottom-right"
       />
       <h2 id="articles-heading" class="section-tab section-tab--articles">Статьи и уроки (<?= count($bento_articles) ?>)</h2>
       <div class="section-box section-box--articles">
@@ -603,9 +597,9 @@ include __DIR__ . '/includes/header.php';
 
         <!-- FAQ (Visible answers matching JSON-LD FAQPage) -->
         <section id="faq" class="zine-card scroll-mt-24" aria-labelledby="faq-heading">
-          <div class="zine-card__bar">
-            <h2 id="faq-heading">ЧАСТЫЕ ВОПРОСЫ // ИНЖЕНЕРНЫЙ FAQ</h2>
-            <span>ПРАКТИКА</span>
+          <div class="zine-card__bar zine-card__bar--pink">
+            <h2 id="faq-heading"><span class="portal-dot portal-dot--pink" aria-hidden="true"></span>ЧАСТЫЕ ВОПРОСЫ // ИНЖЕНЕРНЫЙ FAQ</h2>
+            <span class="pill-pink px-2 py-0.5 rounded font-bold">ПРАКТИКА</span>
           </div>
           <div class="zine-card__body">
             <div class="grid-2">
@@ -625,10 +619,10 @@ include __DIR__ . '/includes/header.php';
       <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-6 min-w-0">
 
         <!-- 1. POST-IT NOTE -->
-        <div class="postit-note">
-          <div class="postit-note__title">[ЗАМЕТКА ВЕРСТАКА // БАЗА-01]</div>
+        <div class="postit-note postit-note--pink">
+          <div class="postit-note__title">[ПРАВИЛО ВЕРСТАКА // БАЗА-01]</div>
           <p class="font-sans text-sm leading-relaxed">
-            «Греем не припой, а спаиваемые выводы детали и контактную площадку. Припой сам потечёт в зону наивысшей температуры!»
+            Грейте одновременно площадку и вывод, а не жало в воздухе. Припой сам затянется на горячий металл за 1–2 секунды.
           </p>
         </div>
 
@@ -743,22 +737,52 @@ include __DIR__ . '/includes/header.php';
 
         <!-- 4. TRUST / METROLOGY -->
         <div id="trust" class="zine-card">
-          <div class="zine-card__bar">
-            <span>МЕТРОЛОГИЯ</span>
+          <div class="zine-card__bar zine-card__bar--pink">
+            <span><span class="portal-dot portal-dot--pink" aria-hidden="true"></span>МЕТРОЛОГИЯ И СТАНДАРТЫ</span>
             <span>ОТК-2026</span>
           </div>
-          <div class="zine-card__body font-mono text-xs space-y-1.5 text-ink-muted">
-            <div>• ГОСТ 21930 / 21931: ПОС-61 (183–190 °C)</div>
-            <div>• IPC-J-STD-006: Sn63Pb37 (183 °C эвтектика)</div>
-            <div>• ISO 9453: Бессвинец SAC305 (217 °C)</div>
-            <div>• IPC-A-610G: Стандарты приёмки РЭА (Класс 2/3)</div>
-            <div>• IEC 61340-5-1: Электростатическая защита ESD</div>
+          <div class="zine-card__body font-mono text-xs space-y-2 text-ink-muted">
+            <div class="metrology-row"><span class="metrology-row__code">ГОСТ 21931</span><span>ПОС-61 · 183–190 °C</span></div>
+            <div class="metrology-row"><span class="metrology-row__code">J-STD-006</span><span>Sn63Pb37 · 183 °C</span></div>
+            <div class="metrology-row"><span class="metrology-row__code">ISO 9453</span><span>SAC305 · 217 °C</span></div>
+            <div class="metrology-row"><span class="metrology-row__code">IPC-A-610G</span><span>Приёмка РЭА, кл. 2/3</span></div>
+            <div class="metrology-row"><span class="metrology-row__code">IEC 61340</span><span>Защита от статики ESD</span></div>
           </div>
         </div>
 
       </aside>
 
     </div>
+
+    <div class="pcb-connector" aria-hidden="true">
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- 5. FINAL BREAKOUT STRIP WITH ASYMMETRIC ANIMATED SNYUSYA -->
+    <section class="result-strip result-strip--breakout" aria-label="Итоговая памятка перед стартом">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="pill-pink font-mono text-[11px] font-bold px-2 py-0.5 rounded uppercase">Контроль перед пайкой</span>
+          <span class="font-mono text-xs text-ink-muted">ГОСТ / IPC-A-610G</span>
+        </div>
+        <div class="text-base sm:text-lg font-sans font-bold text-ink leading-snug" style="max-width: 58ch;">
+          Проверьте угол смачивания и время контакта на старой донорской плате перед работой с рабочей электроникой.
+        </div>
+        <div class="result-strip__cta flex flex-wrap gap-3">
+          <a href="<?= esc_url($site_root) ?>interactive.php#checklist" class="btn btn-primary">Открыть чек-лист</a>
+          <a href="<?= esc_url($site_root) ?>interactive.php#temp" class="btn btn-secondary">Калькулятор температуры</a>
+        </div>
+      </div>
+      <img
+        src="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
+        data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
+        data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/3-anim.webp"
+        alt="Снюся в защитных очках и респираторе проверяет готовность к пайке"
+        class="result-strip__mascot snyusya-hover-gif"
+        tabindex="0"
+      />
+    </section>
 
   </main>
 

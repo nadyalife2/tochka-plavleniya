@@ -595,7 +595,7 @@ include __DIR__ . '/includes/header.php';
             <h2>3. ТЕМПЕРАТУРНЫЕ ОКНА ОСНОВНЫХ СПЛАВОВ</h2>
             <span>ПОС-61 / SAC305 / Sn42Bi58</span>
           </div>
-          <div class="zine-card__body temp-grid">
+          <div class="zine-card__body space-y-4">
             <div class="tech-table-wrap">
               <table class="tech-table">
                 <caption>Базовые температурные режимы пайки и реболлинга</caption>
@@ -643,14 +643,14 @@ include __DIR__ . '/includes/header.php';
                 </tbody>
               </table>
             </div>
-            <aside class="postit-note" aria-label="Краткая шпаргалка по термопрофилю">
+            <aside class="postit-note postit-note--pink" aria-label="Краткая шпаргалка по термопрофилю">
               <div class="postit-note__title">Профиль (кратко)</div>
-              <ul class="checklist checklist--compact">
-                <li>Разогрев: ~150–180 °C</li>
-                <li>Выдержка: ~180–200 °C</li>
-                <li>Пик: ~235–245 °C</li>
-                <li>Охлаждение: плавное</li>
-              </ul>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                <div>• Разогрев: <strong>150–180 °C</strong></div>
+                <div>• Выдержка: <strong>180–200 °C</strong></div>
+                <div>• Пик: <strong>235–245 °C</strong></div>
+                <div>• Охлаждение: <strong>до 2.5 °C/с</strong></div>
+              </div>
             </aside>
           </div>
         </section>

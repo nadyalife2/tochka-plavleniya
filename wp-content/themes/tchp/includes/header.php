@@ -80,7 +80,7 @@ $tchp_head_escape = static function ($value) {
     Перейти к основному содержимому
   </a>
   <div class="snyusya-shell flex-grow flex flex-col">
-    <header class="site-header flex-wrap">
+    <header class="site-header">
       <div class="brand-wrap">
         <a class="logo" href="<?= $tchp_head_escape($site_root) ?>" aria-label="Точка Плавления — на главную">
           ТОЧКА<span class="logo-squircle" aria-hidden="true"><span class="logo-dot"></span></span>ПЛАВЛЕНИЯ

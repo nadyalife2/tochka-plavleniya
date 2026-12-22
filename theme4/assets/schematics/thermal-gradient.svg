@@ -49,9 +49,9 @@
     <text x="30" y="78" font-size="9" font-weight="700" fill="#b91c1c">Центр: 220°C (Liquidus)</text>
 
     <!-- Edge Solder joint temperature -->
-    <polyline points="245,98 245,115 285,115" stroke="#0f172a" stroke-width="1" fill="none"/>
+    <polyline points="245,98 245,115 270,115" stroke="#0f172a" stroke-width="1" fill="none"/>
     <circle cx="245" cy="98" r="2" fill="#0f172a"/>
-    <text x="250" y="130" font-size="9" font-weight="700" fill="#2563eb">Край: 175°C (Недогрев)</text>
+    <text x="332" y="130" text-anchor="end" font-size="9" font-weight="700" fill="#2563eb">Край: 175°C (Недогрев)</text>
 
     <!-- Warpage indicator arrows -->
     <path d="M 170 144 L 170 162 M 166 156 L 170 162 L 174 156" stroke="#0f172a" stroke-width="1.4" fill="none"/>

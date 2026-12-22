@@ -986,7 +986,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const title = document.createElement('h3');
       title.className = 'text-base sm:text-lg font-bold text-ink font-sans flex items-center gap-2';
-      title.innerHTML = `<span class="sketch-pill-yellow text-ink font-mono text-xs">ШАГ</span> ${node.label}`;
+      const cleanLabel = String(node.label || '').replace(/^ШАГ\s+/i, '');
+      title.innerHTML = `<span class="sketch-pill-yellow text-ink font-mono text-xs">ШАГ</span> ${cleanLabel}`;
       wrapper.appendChild(title);
 
       const optionsGrid = document.createElement('div');

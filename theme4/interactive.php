@@ -757,7 +757,7 @@ include __DIR__ . '/includes/header.php';
                 <div>
                   <span class="block text-xs font-mono font-bold uppercase text-ink mb-2 tracking-[0.05em]">Объём партии плат:</span>
                   <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                    <button type="button" class="batch-btn" data-qty="1" style="padding:6px 12px; border-radius:var(--radius-md); font-size:var(--text-xs); font-family:monospace; font-weight:700; border:1px solid var(--color-accent); background:var(--color-paper); color:var(--color-accent); cursor:pointer;">1 плата</button>
+                    <button type="button" class="batch-btn" data-qty="1" style="padding:6px 12px; border-radius:var(--radius-md); font-size:var(--text-xs); font-family:monospace; font-weight:700; border:1.5px solid var(--snyusya-border,#111111); background:var(--snyusya-amber,#ffc700); color:#0c0c0c; cursor:pointer;">1 плата</button>
                     <button type="button" class="batch-btn" data-qty="5" style="padding:6px 12px; border-radius:var(--radius-md); font-size:var(--text-xs); font-family:monospace; border:1px solid var(--color-paper-border); background:var(--color-paper); color:var(--color-ink); cursor:pointer;">5 плат</button>
                     <button type="button" class="batch-btn" data-qty="10" style="padding:6px 12px; border-radius:var(--radius-md); font-size:var(--text-xs); font-family:monospace; border:1px solid var(--color-paper-border); background:var(--color-paper); color:var(--color-ink); cursor:pointer;">10 плат</button>
                     <button type="button" class="batch-btn" data-qty="50" style="padding:6px 12px; border-radius:var(--radius-md); font-size:var(--text-xs); font-family:monospace; border:1px solid var(--color-paper-border); background:var(--color-paper); color:var(--color-ink); cursor:pointer;">50 плат (серия)</button>
@@ -981,7 +981,7 @@ include __DIR__ . '/includes/header.php';
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-paper-border">
           <div>
             <div class="flex items-center gap-3">
-              <span class="text-xs font-mono font-bold text-accent uppercase tracking-wider">04.2 // РАСХОД МАТЕРИАЛОВ</span>
+              <span class="text-xs font-mono font-bold text-ink uppercase tracking-wider pill-pink px-2 py-0.5 rounded">07 // РАСХОД МАТЕРИАЛОВ</span>
               <span class="sketch-pill-gray">Сборщику</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-ink mt-1 font-serif">Сколько припоя уйдет на работу?</h2>

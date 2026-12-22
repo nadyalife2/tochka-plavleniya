@@ -255,9 +255,15 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       currentBatch = parseInt(btn.getAttribute('data-qty'), 10) || 1;
       batchButtons.forEach(b => {
-        b.className = 'batch-btn px-3.5 py-1 text-xs font-mono rounded border border-paper-border bg-paper text-ink hover:border-ink cursor-pointer';
+        b.style.background = 'var(--snyusya-paper, #ffffff)';
+        b.style.color = 'var(--snyusya-ink, #0c0c0c)';
+        b.style.borderColor = 'var(--snyusya-border, #111111)';
+        b.style.fontWeight = '500';
       });
-      btn.className = 'batch-btn px-3.5 py-1 text-xs font-mono rounded border border-ink bg-ink text-paper font-semibold cursor-pointer';
+      btn.style.background = 'var(--snyusya-amber, #ffc700)';
+      btn.style.color = '#0c0c0c';
+      btn.style.borderColor = 'var(--snyusya-border, #111111)';
+      btn.style.fontWeight = '700';
       updateCalculator();
     });
   });
@@ -315,9 +321,15 @@ document.addEventListener('DOMContentLoaded', () => {
       currentBatch = parseInt(savedBatch, 10) || 1;
       batchButtons.forEach(b => {
         if (b.getAttribute('data-qty') === savedBatch) {
-          b.className = 'batch-btn px-3.5 py-1 text-xs font-mono rounded border border-ink bg-ink text-paper font-semibold cursor-pointer';
+          b.style.background = 'var(--snyusya-amber, #ffc700)';
+          b.style.color = '#0c0c0c';
+          b.style.borderColor = 'var(--snyusya-border, #111111)';
+          b.style.fontWeight = '700';
         } else {
-          b.className = 'batch-btn px-3.5 py-1 text-xs font-mono rounded border border-paper-border bg-paper text-ink hover:border-ink cursor-pointer';
+          b.style.background = 'var(--snyusya-paper, #ffffff)';
+          b.style.color = 'var(--snyusya-ink, #0c0c0c)';
+          b.style.borderColor = 'var(--snyusya-border, #111111)';
+          b.style.fontWeight = '500';
         }
       });
     }

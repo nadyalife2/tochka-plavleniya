@@ -690,11 +690,11 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
 
 @media (min-width: 640px) {
   .cookie-banner-container {
-    bottom: 16px;
-    right: 20px;
-    left: auto;
-    width: 350px;
-    max-width: calc(100vw - 40px);
+    bottom: 14px;
+    left: 16px;
+    right: auto;
+    width: 316px;
+    max-width: calc(100vw - 32px);
   }
   .cookie-banner-mobile {
     display: none !important;
