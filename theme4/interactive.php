@@ -448,15 +448,15 @@ include __DIR__ . '/includes/header.php';
                         </div>
                       </div>
 
-                      <!-- Кнопки управления (100% клавиатурная и сенсорная доступность) -->
-                      <div class="flex items-center gap-2 pt-1">
-                        <button type="button" id="sim-heat-btn" class="flex-1 py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none" aria-pressed="false" title="Нажмите для включения или выключения нагрева">
+                      <!-- Кнопки управления (адаптивные на 375px + клавиатурная/тач доступность) -->
+                      <div class="flex flex-wrap items-stretch gap-2 pt-1">
+                        <button type="button" id="sim-heat-btn" class="w-full sm:w-auto sm:flex-1 min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none whitespace-nowrap" aria-pressed="false" title="Нажмите для включения или выключения нагрева">
                           <span id="sim-heat-label">● Начать нагрев</span>
                         </button>
-                        <button type="button" id="sim-release-btn" class="py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none" title="Остановить нагрев и отвести жало">
+                        <button type="button" id="sim-release-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none whitespace-nowrap" title="Остановить нагрев и отвести жало">
                           Отпустить жало
                         </button>
-                        <button type="button" id="sim-reset-btn" class="py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none" title="Сбросить температуру и отсчет TAL">
+                        <button type="button" id="sim-reset-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none whitespace-nowrap" title="Сбросить температуру и отсчет TAL">
                           Сбросить
                         </button>
                       </div>
@@ -556,7 +556,7 @@ include __DIR__ . '/includes/header.php';
           </div>
 
           <!-- Recommendation Spec Card -->
-          <div class="p-5 rounded-lg border border-paper-border bg-paper-subtle space-y-4 shadow-xs" aria-live="polite" role="status">
+          <div class="p-5 rounded-lg border border-paper-border wash-cyan space-y-4 shadow-xs" aria-live="polite" role="status">
             <div>
               <span class="text-xs font-mono uppercase tracking-wider text-accent font-bold">Рекомендуемый класс станции:</span>
               <div id="iron-class-display" class="text-lg font-bold font-sans text-ink mt-0.5">
@@ -1025,12 +1025,31 @@ include __DIR__ . '/includes/header.php';
               </select>
             </div>
             <div>
+              <label for="cons-alloy" class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">Марка сплава (плотность)</label>
+              <select id="cons-alloy" class="input-base font-mono">
+                <option value="pos61" selected>ПОС-61 (8.52 г/см³)</option>
+                <option value="sn63pb37">Sn63Pb37 (8.40 г/см³)</option>
+                <option value="pos40">ПОС-40 (9.30 г/см³)</option>
+                <option value="sac305">SAC305 (7.38 г/см³)</option>
+                <option value="sn42bi58">Sn42Bi58 (8.56 г/см³)</option>
+              </select>
+            </div>
+            <div>
+              <label for="cons-core" class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">Флюс-сердечник (ГОСТ 21931: 1–3% по массе)</label>
+              <select id="cons-core" class="input-base font-mono">
+                <option value="0">Без флюса (сплошная проволока, 0%)</option>
+                <option value="1.5">Трубчатый с канифолью (1.5%)</option>
+                <option value="2.0" selected>Трубчатый стандартный (2.0%)</option>
+                <option value="2.5">Трубчатый обильный (2.5%)</option>
+              </select>
+            </div>
+            <div>
               <label for="cons-count" class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">Сколько всего точек (или стыков) нужно запаять?</label>
               <input type="number" id="cons-count" value="100" min="1" max="10000" class="input-base font-mono">
             </div>
           </div>
           
-          <div class="p-5 rounded-lg border border-paper-border bg-paper-subtle shadow-xs space-y-4 flex flex-col justify-center relative" aria-live="polite" role="status">
+          <div class="p-5 rounded-lg border border-paper-border wash-amber shadow-xs space-y-4 flex flex-col justify-center relative" aria-live="polite" role="status">
             <div class="text-center">
               <span class="text-xs font-mono uppercase tracking-wider text-ink-muted font-bold block mb-2">Ориентировочный расход:</span>
               <div id="cons-length" class="text-3xl font-bold font-mono text-ink">
@@ -1038,6 +1057,9 @@ include __DIR__ . '/includes/header.php';
               </div>
               <div id="cons-weight" class="text-sm font-mono text-ink-muted mt-1">
                 Вес: ~ 4.5 г
+              </div>
+              <div id="cons-density-note" class="text-xs font-mono text-ink-faint mt-1">
+                Эффективная плотность: ~7.49 г/см³
               </div>
             </div>
             <div class="pt-3 border-t border-paper-border text-center">
@@ -1130,6 +1152,34 @@ include __DIR__ . '/includes/header.php';
             </tbody>
           </table>
         </div>
+
+          <!-- Интерактивное сравнение 2 сплавов бок о бок -->
+          <div class="p-4 rounded-lg border border-paper-border wash-sage space-y-3" id="alloy-compare-box">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-mono font-bold uppercase text-ink m-0">Сравнение двух сплавов и совместимость</h3>
+              <span class="text-xs font-mono text-ink-muted">SSOT: materials-registry.php</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="alloy-compare-a" class="block text-xs font-mono text-ink-muted mb-1">Сплав А</label>
+                <select id="alloy-compare-a" class="input-base font-mono text-xs">
+                  <?php foreach ($SOLDER_DATA as $s): ?>
+                    <option value="<?= e($s['id']) ?>"<?= $s['id'] === 'pos61' ? ' selected' : '' ?>><?= e($s['name']) ?> (<?= $s['t_melt_min'] === $s['t_melt_max'] ? $s['t_melt_min'] : $s['t_melt_min'] . '–' . $s['t_melt_max'] ?> °C)</option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div>
+                <label for="alloy-compare-b" class="block text-xs font-mono text-ink-muted mb-1">Сплав Б</label>
+                <select id="alloy-compare-b" class="input-base font-mono text-xs">
+                  <?php foreach ($SOLDER_DATA as $s): ?>
+                    <option value="<?= e($s['id']) ?>"<?= $s['id'] === 'sac305' ? ' selected' : '' ?>><?= e($s['name']) ?> (<?= $s['t_melt_min'] === $s['t_melt_max'] ? $s['t_melt_min'] : $s['t_melt_min'] . '–' . $s['t_melt_max'] ?> °C)</option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
+            <div id="alloy-compare-result" class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs" aria-live="polite"></div>
+            <div id="alloy-compare-warn" class="p-2.5 rounded border text-xs font-mono hidden"></div>
+          </div>
         </div>
       </section>
 
@@ -1203,7 +1253,8 @@ include __DIR__ . '/includes/header.php';
       temp: <?= json_encode($TEMP_RULES, JSON_UNESCAPED_UNICODE) ?>,
       iron: <?= json_encode($IRON_RULES, JSON_UNESCAPED_UNICODE) ?>,
       defect: <?= json_encode($DEFECT_TREE, JSON_UNESCAPED_UNICODE) ?>,
-      flux: <?= json_encode($FLUX_RULES, JSON_UNESCAPED_UNICODE) ?>
+      flux: <?= json_encode($FLUX_RULES, JSON_UNESCAPED_UNICODE) ?>,
+      solders: <?= json_encode($SOLDER_DATA, JSON_UNESCAPED_UNICODE) ?>
     };
   </script>
 

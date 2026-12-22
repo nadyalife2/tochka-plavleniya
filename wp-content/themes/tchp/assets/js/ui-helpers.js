@@ -252,6 +252,25 @@
         trigger.addEventListener('mouseleave', showStatic);
         trigger.addEventListener('focus', showAnimated);
         trigger.addEventListener('blur', showStatic);
+
+        // На тач-экранах нет hover: одиночный тап по самостоятельному маскоту (не внутри ссылки)
+        // запускает анимацию на 4 сек и возвращает статику при повторном тапе.
+        if (!img.closest('a, button')) {
+          img.style.cursor = 'pointer';
+          let touchTimer = null;
+          img.addEventListener('click', () => {
+            if (isReduced()) return;
+            const isPlaying = img.getAttribute('src') === gifSrc;
+            if (isPlaying) {
+              if (touchTimer) { clearTimeout(touchTimer); touchTimer = null; }
+              showStatic();
+            } else {
+              showAnimated();
+              if (touchTimer) clearTimeout(touchTimer);
+              touchTimer = setTimeout(() => { showStatic(); touchTimer = null; }, 4000);
+            }
+          });
+        }
       });
     }
   };

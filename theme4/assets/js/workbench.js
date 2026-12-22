@@ -403,15 +403,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const tx = Math.max(1, Math.min(cols - 2, Math.floor(this.tipX)));
       const ty = Math.max(1, Math.min(rows - 2, Math.floor(this.tipY)));
 
-      // Теплопередача через контактное термосопротивление и теплоёмкость жала станции (без мгновенного скачка)
+      // Теплопередача от картриджного жала (T12/C245): выход на плавление ~1.2–1.6 с
       if (this.isContactActive) {
-        const contactCoeff = 0.28 * dtScale;
-        const contactCoeffEdge = 0.14 * dtScale;
+        const contactCoeff = 0.55 * dtScale;
+        const contactCoeffEdge = 0.30 * dtScale;
         prev[ty * cols + tx] += (this.tipTemp - prev[ty * cols + tx]) * contactCoeff;
-        if (tx > 0) prev[ty * cols + (tx - 1)] += (this.tipTemp * 0.93 - prev[ty * cols + (tx - 1)]) * contactCoeffEdge;
-        if (tx < cols - 1) prev[ty * cols + (tx + 1)] += (this.tipTemp * 0.93 - prev[ty * cols + (tx + 1)]) * contactCoeffEdge;
-        if (ty > 0) prev[(ty - 1) * cols + tx] += (this.tipTemp * 0.93 - prev[(ty - 1) * cols + tx]) * contactCoeffEdge;
-        if (ty < rows - 1) prev[(ty + 1) * cols + tx] += (this.tipTemp * 0.93 - prev[(ty + 1) * cols + tx]) * contactCoeffEdge;
+        if (tx > 0) prev[ty * cols + (tx - 1)] += (this.tipTemp * 0.95 - prev[ty * cols + (tx - 1)]) * contactCoeffEdge;
+        if (tx < cols - 1) prev[ty * cols + (tx + 1)] += (this.tipTemp * 0.95 - prev[ty * cols + (tx + 1)]) * contactCoeffEdge;
+        if (ty > 0) prev[(ty - 1) * cols + tx] += (this.tipTemp * 0.95 - prev[(ty - 1) * cols + tx]) * contactCoeffEdge;
+        if (ty < rows - 1) prev[(ty + 1) * cols + tx] += (this.tipTemp * 0.95 - prev[(ty + 1) * cols + tx]) * contactCoeffEdge;
       }
 
       // 2D-уравнение теплопроводности (разностная схема Лапласа, строго откалиброванная под dt)
@@ -1199,26 +1199,42 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 5. РАСХОД ПРИПОЯ (#solder-consumption)
+  // 5. РАСХОД ПРИПОЯ (#solder-consumption) С УЧЁТОМ СПЛАВА И СЕРДЕЧНИКА ФЛЮСА
   // ───────────────────────────────────────────────────────────────────────────
   const consType = document.getElementById('cons-type');
   const consDiam = document.getElementById('cons-diam');
+  const consAlloy = document.getElementById('cons-alloy');
+  const consCore = document.getElementById('cons-core');
   const consCount = document.getElementById('cons-count');
   const consLength = document.getElementById('cons-length');
   const consWeight = document.getElementById('cons-weight');
+  const consDensityNote = document.getElementById('cons-density-note');
+
+  const ALLOY_SOLID_DENSITY = {
+    pos61: 8.52,
+    sn63pb37: 8.40,
+    pos40: 9.30,
+    sac305: 7.38,
+    sn42bi58: 8.56
+  };
+  const FLUX_CORE_DENSITY = 1.08; // сосновая канифоль, г/см³
 
   function updateConsumption() {
     if (!consType || !consDiam || !consCount || !consLength || !consWeight) return;
 
-    const type = consType.value || 'point';
+    const type = consType.value || 'tht';
     const rawDiam = parseFloat(consDiam.value);
     const diam = (isNaN(rawDiam) || rawDiam <= 0) ? 0.8 : Math.max(0.2, Math.min(5.0, rawDiam));
+    const alloyKey = consAlloy ? (consAlloy.value || 'pos61') : 'pos61';
+    const corePct = consCore ? Math.max(0, Math.min(5, parseFloat(consCore.value) || 0)) : 2.0;
     const rawCount = parseInt(consCount.value, 10);
     const count = (isNaN(rawCount) || rawCount <= 0) ? 1 : Math.max(1, Math.min(100000, rawCount));
 
     try {
       localStorage.setItem('tp_cons_type', type);
       localStorage.setItem('tp_cons_diam', diam.toString());
+      localStorage.setItem('tp_cons_alloy', alloyKey);
+      localStorage.setItem('tp_cons_core', corePct.toString());
       localStorage.setItem('tp_cons_count', count.toString());
     } catch(e) {}
 
@@ -1229,17 +1245,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Adjust for diameter (volume preservation: r^2 * h = const)
     const lengthMm = mmPerPoint * count * Math.pow(0.8 / diam, 2);
-    
-    // Add 15% margin
-    const totalLengthMm = lengthMm * 1.15;
-    
-    // Convert to cm
+    const totalLengthMm = lengthMm * 1.15; // +15% тех. запас
     const totalLengthCm = totalLengthMm / 10;
-    
-    // Weight: density of POS-61 is ~8.5 g/cm3
+
+    const rhoMetal = ALLOY_SOLID_DENSITY[alloyKey] || 8.52;
+    const rhoEff = corePct > 0
+      ? 100 / (((100 - corePct) / rhoMetal) + (corePct / FLUX_CORE_DENSITY))
+      : rhoMetal;
     const rCm = diam / 20;
     const volCm3 = Math.PI * rCm * rCm * totalLengthCm;
-    const weightG = volCm3 * 8.5;
+    const weightG = volCm3 * rhoEff;
 
     if (!isFinite(totalLengthCm) || totalLengthCm <= 0) {
       consLength.textContent = '~ 0 см';
@@ -1249,23 +1264,98 @@ document.addEventListener('DOMContentLoaded', () => {
 
     consLength.textContent = `~ ${Math.ceil(totalLengthCm)} см`;
     consWeight.textContent = `Вес: ~ ${weightG.toFixed(1)} г`;
+    if (consDensityNote) {
+      consDensityNote.textContent = `Эффективная плотность: ~${rhoEff.toFixed(2)} г/см³ (флюс ${corePct.toFixed(1)}%)`;
+    }
   }
 
   if (consType && consDiam && consCount) {
     consType.addEventListener('change', updateConsumption);
     consDiam.addEventListener('change', updateConsumption);
+    if (consAlloy) consAlloy.addEventListener('change', updateConsumption);
+    if (consCore) consCore.addEventListener('change', updateConsumption);
     consCount.addEventListener('input', updateConsumption);
 
     try {
       const savedConsType = localStorage.getItem('tp_cons_type');
       const savedConsDiam = localStorage.getItem('tp_cons_diam');
+      const savedConsAlloy = localStorage.getItem('tp_cons_alloy');
+      const savedConsCore = localStorage.getItem('tp_cons_core');
       const savedConsCount = localStorage.getItem('tp_cons_count');
       if (savedConsType) consType.value = savedConsType;
       if (savedConsDiam) consDiam.value = savedConsDiam;
+      if (savedConsAlloy && consAlloy) consAlloy.value = savedConsAlloy;
+      if (savedConsCore !== null && consCore) consCore.value = savedConsCore;
       if (savedConsCount) consCount.value = savedConsCount;
     } catch(e) {}
 
     updateConsumption();
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 5.5. СРАВНЕНИЕ ДВУХ СПЛАВОВ БОК О БОК (#alloy-compare-box)
+  // ───────────────────────────────────────────────────────────────────────────
+  const cmpA = document.getElementById('alloy-compare-a');
+  const cmpB = document.getElementById('alloy-compare-b');
+  const cmpRes = document.getElementById('alloy-compare-result');
+  const cmpWarn = document.getElementById('alloy-compare-warn');
+  const solderMap = rules.solders || {};
+
+  function updateAlloyCompare() {
+    if (!cmpA || !cmpB || !cmpRes) return;
+    const a = solderMap[cmpA.value];
+    const b = solderMap[cmpB.value];
+    if (!a || !b) return;
+    const meltStr = (s) => s.t_melt_min === s.t_melt_max ? `${s.t_melt_min} °C` : `${s.t_melt_min}–${s.t_melt_max} °C`;
+    const diff = (b.t_melt_max || 0) - (a.t_melt_max || 0);
+    const diffTxt = diff === 0 ? 'одинаковый ликвидус' : `${diff > 0 ? '+' : ''}${diff} °C к ${b.name}`;
+    cmpRes.innerHTML = `
+      <div class="p-2.5 rounded bg-paper border border-paper-border">
+        <div class="text-ink-muted">${a.name}</div>
+        <div class="font-bold text-ink">Плавление: ${meltStr(a)}</div>
+        <div>Жало (SSOT): ${a.t_work_min}–${a.t_work_max} °C</div>
+      </div>
+      <div class="p-2.5 rounded bg-paper border border-paper-border">
+        <div class="text-ink-muted">${b.name}</div>
+        <div class="font-bold text-ink">Плавление: ${meltStr(b)}</div>
+        <div>Жало (SSOT): ${b.t_work_min}–${b.t_work_max} °C</div>
+      </div>
+      <div class="p-2.5 rounded bg-paper border border-paper-border flex flex-col justify-center">
+        <div class="text-ink-muted">Разница ликвидуса</div>
+        <div class="font-bold text-ink">${diffTxt}</div>
+        <div>${a.pb_pct > 0 || b.pb_pct > 0 ? 'Есть свинец (не RoHS)' : 'Без свинца (RoHS)'}</div>
+      </div>
+    `;
+
+    if (cmpWarn) {
+      const aHasBi = (a.bi_pct || 0) > 0;
+      const bHasBi = (b.bi_pct || 0) > 0;
+      const aHasPb = (a.pb_pct || 0) > 0;
+      const bHasPb = (b.pb_pct || 0) > 0;
+      const aHasCd = /cd|кадмий/i.test(String(a.other || ''));
+      const bHasCd = /cd|кадмий/i.test(String(b.other || ''));
+
+      if ((aHasBi && bHasPb) || (bHasBi && aHasPb)) {
+        cmpWarn.textContent = 'ОПАСНОСТЬ СМЕШИВАНИЯ: висмут + свинец образуют хрупкую тройную эвтектику (~95 °C). Не смешивайте в одном паяном шве — полностью удалите остатки оплёткой.';
+        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono bg-danger-bg border-danger-border text-ink';
+      } else if (aHasCd || bHasCd) {
+        cmpWarn.textContent = 'ТОКСИЧНОСТЬ (Cd): сплав Вуда содержит 12.5% кадмия (канцероген 1-й категории). Только с вытяжкой и полным удалением.';
+        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono bg-danger-bg border-danger-border text-ink';
+      } else if (a.id === b.id) {
+        cmpWarn.textContent = 'Выбран один и тот же сплав — выберите разные марки для сравнения.';
+        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono bg-paper border-paper-border text-ink-muted';
+      } else {
+        cmpWarn.textContent = 'Совместимость: при смешивании свинцового и бессвинцового припоев свойства шва становятся непредсказуемыми — не смешивайте без полной очистки площадки.';
+        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono bg-paper border-paper-border text-ink-muted';
+      }
+      cmpWarn.classList.remove('hidden');
+    }
+  }
+
+  if (cmpA && cmpB && cmpRes) {
+    cmpA.addEventListener('change', updateAlloyCompare);
+    cmpB.addEventListener('change', updateAlloyCompare);
+    updateAlloyCompare();
   }
 
   // ───────────────────────────────────────────────────────────────────────────

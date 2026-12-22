@@ -1405,7 +1405,7 @@ html.dark .tag-btn[data-tag="defect"]:not(.active) {
 }
 
 html.dark .metrology-row {
-  background: rgba(255, 255, 255, 0.04);
+  background: #232327;
 }
 
 .metrology-row__code {
@@ -1977,7 +1977,7 @@ html.dark .interactive .card-tool {
 }
 
 html.dark .interactive .sketch-pill-gray {
-  background: rgba(92, 225, 230, 0.16) !important;
+  background: #172326 !important;
   color: #e5f1f2 !important;
   border-color: #4f969c !important;
 }
