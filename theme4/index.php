@@ -245,7 +245,7 @@ include __DIR__ . '/includes/header.php';
           <img
             src="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
             data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
-            data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/1-anim.webp"
+            data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/1-proud.webp"
             alt="Снюся — главный герой блога Точка Плавления"
             class="snyusya-blend snyusya-hover-gif"
             width="225"
@@ -254,6 +254,18 @@ include __DIR__ . '/includes/header.php';
             decoding="async"
             tabindex="0"
           />
+        </div>
+        <div class="hero-sticker hero-sticker--top-right" aria-hidden="true">
+          <span class="hero-sticker__tag">ПО ГОСТУ!</span>
+          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/7-nerd.webp" alt="" width="92" height="92" loading="lazy" decoding="async" />
+        </div>
+        <div class="hero-sticker hero-sticker--bottom-mid" aria-hidden="true">
+          <span class="hero-sticker__tag hero-sticker__tag--pink">БРАК!</span>
+          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/9-angry.webp" alt="" width="78" height="78" loading="lazy" decoding="async" />
+        </div>
+        <div class="hero-sticker hero-sticker--bottom-right" aria-hidden="true">
+          <span class="hero-sticker__tag">ЗАЧЕМ?!</span>
+          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/10-eyeroll.webp" alt="" width="82" height="82" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
@@ -545,6 +557,7 @@ include __DIR__ . '/includes/header.php';
 
         <!-- RUBRICS -->
         <section id="rubrics" class="section-frame scroll-mt-24" aria-labelledby="rubrics-heading">
+          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/8-celebrate.webp" alt="" aria-hidden="true" class="section-sticker-corner section-sticker-corner--rubrics" width="86" height="86" loading="lazy" decoding="async" />
           <h2 id="rubrics-heading" class="section-tab">Тематические разделы (4)</h2>
           <div class="section-box">
             <div class="grid-2">
@@ -600,6 +613,7 @@ include __DIR__ . '/includes/header.php';
 
         <!-- FAQ (Visible answers matching JSON-LD FAQPage) -->
         <section id="faq" class="zine-card scroll-mt-24" aria-labelledby="faq-heading">
+          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/5-sleepy.webp" alt="" aria-hidden="true" class="section-sticker-corner section-sticker-corner--faq" width="92" height="92" loading="lazy" decoding="async" />
           <div class="zine-card__bar zine-card__bar--pink">
             <h2 id="faq-heading"><span class="portal-dot portal-dot--pink" aria-hidden="true"></span>ЧАСТЫЕ ВОПРОСЫ // ИНЖЕНЕРНЫЙ FAQ</h2>
             <span class="pill-pink px-2 py-0.5 rounded font-bold">ПРАКТИКА</span>
@@ -780,7 +794,7 @@ include __DIR__ . '/includes/header.php';
       <img
         src="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
         data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
-        data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/3-anim.webp"
+        data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/3-goggles.webp"
         alt="Снюся в защитных очках и респираторе проверяет готовность к пайке"
         class="result-strip__mascot snyusya-hover-gif"
         tabindex="0"

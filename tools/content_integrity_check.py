@@ -157,6 +157,36 @@ def check_text_file(path: Path, strip_unicode: bool = False) -> dict[str, Any]:
     }
 
 
+def _spectral_hf_ratio(path: Path) -> dict[str, Any]:
+    """Простая FFT-оценка высокочастотной энергии/периодических пиков (эвристика в духе reverse-SynthID, НЕ официальный детектор)."""
+    try:
+        import numpy as np
+        from PIL import Image
+        im = Image.open(path).convert("L")
+        if max(im.size) > 512:
+            im.thumbnail((512, 512))
+        arr = np.asarray(im, dtype=np.float32)
+        arr = arr - arr.mean()
+        fft = np.abs(np.fft.fftshift(np.fft.fft2(arr)))
+        h, w = fft.shape
+        cy, cx = h // 2, w // 2
+        yy, xx = np.ogrid[:h, :w]
+        dist = np.sqrt((yy - cy) ** 2 + (xx - cx) ** 2)
+        max_r = min(cy, cx)
+        hf_mask = (dist >= max_r * 0.45) & (dist <= max_r * 0.95)
+        total_energy = float(fft.sum()) or 1.0
+        hf_vals = fft[hf_mask]
+        hf_ratio = round(float(hf_vals.sum()) / total_energy, 4)
+        hf_peak_z = round(float((hf_vals.max() - hf_vals.mean()) / (hf_vals.std() + 1e-6)), 2)
+        return {
+            "hf_energy_ratio": hf_ratio,
+            "hf_peak_zscore": hf_peak_z,
+            "note": "probabilistic_fft_heuristic_not_official_synthid",
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
+
 def check_image_file(path: Path) -> dict[str, Any]:
     data = path.read_bytes()
     size_kb = round(len(data) / 1024, 1)
@@ -196,6 +226,7 @@ def check_image_file(path: Path) -> dict[str, Any]:
         "dims": dims,
         "has_c2pa_signature": has_c2pa,
         "ai_provenance_markers": found_markers,
+        "spectral_fft": _spectral_hf_ratio(path),
         "cwv_size_warning": warn_size,
         "external_tools": ext_tools,
         "status": "WARN" if (has_c2pa or warn_size) else "OK",
@@ -237,10 +268,26 @@ def detect_optional_tools() -> dict[str, bool]:
     return {
         "c2patool": bool(shutil.which("c2patool")),
         "exiftool": bool(shutil.which("exiftool")),
+        "reverse_synthid_cli": bool(shutil.which("reverse-synthid")),
+        "opace_ai_checker": bool(shutil.which("opace-ai-checker")),
         "node": bool(shutil.which("node")),
         "php": bool(shutil.which("php") or Path(r"C:\Users\nadya\php_portable\php.exe").exists()),
         "pillow": True,
     }
+
+
+REFERENCE_PROJECTS = {
+    "images": [
+        "reverse-SynthID (спектральный анализ изображений Gemini/Imagen, неофициальный)",
+        "c2pa-rs / c2patool (проверка манифестов Content Credentials / C2PA)",
+        "ExifTool (просмотр EXIF/XMP/IPTC, не GitHub-проект)",
+    ],
+    "text": [
+        "OpaceDigitalAgency/opace-ai-content-checker-detector (скрытый Unicode, SynthID-Text lab, C2PA)",
+        "THU-BPM/WaterSeeker (локализация watermark в длинных текстах)",
+        "ksanyok/TextHumanize (Kirchenbauer z-score, C2PA/IPTC)",
+    ],
+}
 
 
 def expand_paths(items: list[str], exts: tuple[str, ...]) -> list[Path]:
@@ -297,7 +344,9 @@ def main() -> None:
     if report["images"]:
         print("\n[IMAGES]")
         for r in report["images"]:
-            print(f"  [{r['status']}] {r['file']} | {r['dims']} | {r['size_kb']} KB | c2pa={r['has_c2pa_signature']} | markers={r['ai_provenance_markers']}")
+            sp = r.get("spectral_fft") or {}
+            sp_txt = f"hf={sp.get('hf_energy_ratio')} z={sp.get('hf_peak_zscore')}" if "hf_energy_ratio" in sp else "hf=err"
+            print(f"  [{r['status']}] {r['file']} | {r['dims']} | {r['size_kb']} KB | c2pa={r['has_c2pa_signature']} | {sp_txt} | markers={r['ai_provenance_markers']}")
     if report["code"]:
         print("\n[CODE]")
         for r in report["code"]:

@@ -26,6 +26,8 @@ from pathlib import Path
 from typing import Any
 
 SMARTPHONE_ENDPOINT = "http://192.168.31.161:8080"
+# Прямой LAN-opener в обход системного HTTP_PROXY (иначе на LAN приходит HTTP 400)
+_LAN_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 # Каталог всех 10 доступных маскотов (theme4/assets/img/mascot/)
 MASCOT_CATALOG: list[dict[str, Any]] = [
@@ -56,7 +58,7 @@ def extract_sections(md_text: str) -> list[dict[str, str]]:
 
 def _try_local_ai(title: str, sections: list[dict[str, str]]) -> list[dict[str, Any]] | None:
     try:
-        with urllib.request.urlopen(f"{SMARTPHONE_ENDPOINT}/health", timeout=1.0) as r:
+        with _LAN_OPENER.open(f"{SMARTPHONE_ENDPOINT}/health", timeout=2.5) as r:
             if r.status != 200:
                 return None
     except Exception:
@@ -86,7 +88,7 @@ def _try_local_ai(title: str, sections: list[dict[str, str]]) -> list[dict[str, 
         headers={"Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=20.0) as r:
+        with _LAN_OPENER.open(req, timeout=90.0) as r:
             raw = json.loads(r.read().decode("utf-8"))["content"]
             parsed = json.loads("[" + raw.strip().rstrip(",") + "]")
             if isinstance(parsed, list) and len(parsed) >= 3:

@@ -981,7 +981,7 @@ svg.tool-svg {
   min-width: 0;
 }
 
-/* Асимметричный вылет Снюси за пределы рамок карточек-превью */
+/* Асимметричный смелый вылет Снюси за пределы рамок карточек (как на референсе) */
 .article-card {
   position: relative;
   overflow: visible;
@@ -1005,24 +1005,138 @@ svg.tool-svg {
 
 .articles-bento {
   overflow: visible;
-  padding-top: 8px;
-  row-gap: 22px;
+  padding-top: 18px;
+  row-gap: 30px;
 }
 
 @media (min-width: 861px) {
   .article-card--img-right .article-card__img {
-    margin-right: -26px;
-    margin-top: -20px;
-    margin-bottom: -12px;
+    margin-right: -38px;
+    margin-top: -32px;
+    margin-bottom: -18px;
+    width: 108px;
+    height: 108px;
     position: relative;
-    z-index: 4;
+    z-index: 6;
   }
   .article-card--img-left .article-card__img {
-    margin-left: -20px;
-    margin-top: -18px;
-    margin-bottom: -10px;
+    margin-left: -34px;
+    margin-top: -28px;
+    margin-bottom: -14px;
+    width: 112px;
+    height: 112px;
     position: relative;
-    z-index: 4;
+    z-index: 6;
+  }
+  .article-card--wide .article-card__img {
+    width: 128px;
+    height: 128px;
+  }
+}
+
+/* Кластер стикеров Снюси, выходящих за границы hero-карточки и нижних блоков */
+.hero-sticker {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-sticker img {
+  object-fit: contain;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.hero-sticker__tag {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1.5px solid var(--snyusya-border, #111111);
+  border-radius: 4px;
+  background: var(--snyusya-paper, #ffffff);
+  color: var(--snyusya-ink, #0c0c0c);
+  line-height: 1.1;
+  margin-bottom: -6px;
+  position: relative;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.hero-sticker__tag--pink {
+  background: var(--snyusya-pink-soft, #fff0f6);
+}
+
+.hero-sticker--top-right {
+  top: 6px;
+  right: -46px;
+  width: 92px;
+}
+
+@media (min-width: 1141px) {
+  #top .otk-stamp {
+    top: 12px;
+    right: 68px;
+  }
+  #top .margin-note--low {
+    top: 158px;
+  }
+}
+
+.hero-sticker--bottom-right {
+  bottom: -24px;
+  right: -18px;
+  width: 88px;
+}
+
+.hero-sticker--bottom-mid {
+  bottom: -26px;
+  right: 255px;
+  width: 82px;
+}
+
+.section-sticker-corner {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  object-fit: contain;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.section-sticker-corner--rubrics {
+  right: -20px;
+  top: -34px;
+  width: 86px;
+  height: 86px;
+}
+
+.section-sticker-corner--faq {
+  right: -20px;
+  bottom: -22px;
+  width: 92px;
+  height: 92px;
+}
+
+@media (max-width: 1140px) {
+  .hero-sticker--top-right,
+  .hero-sticker--bottom-right,
+  .hero-sticker--bottom-mid,
+  .section-sticker-corner--rubrics,
+  .section-sticker-corner--faq {
+    display: none;
+  }
+  .article-card--img-right .article-card__img {
+    margin-right: -10px;
+    margin-top: -16px;
+  }
+  .article-card--img-left .article-card__img {
+    margin-left: -8px;
+    margin-top: -16px;
   }
 }
 
