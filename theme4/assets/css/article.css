@@ -750,7 +750,7 @@ figure.article-figure--blueprint {
   font-size: 0.7rem;
   font-weight: 700;
   color: var(--color-ink, #0c0c0c);
-  background: rgba(255, 255, 255, 0.9);
+  background: #ffffff;
   border: 1px solid var(--border-strong, #111111);
   border-radius: 4px;
   padding: 2px 8px;
@@ -770,9 +770,9 @@ figure.article-figure--blueprint {
 .article-figure figcaption .schema-tag {
   display: inline-block;
   font-weight: 800;
-  color: var(--color-accent, #D97706);
-  background: rgba(217, 119, 6, 0.1);
-  border: 1px solid rgba(217, 119, 6, 0.3);
+  color: #9a5306;
+  background: #faecd4;
+  border: 1px solid #d49d56;
   border-radius: 4px;
   padding: 1px 6px;
   margin-right: 6px;
@@ -930,8 +930,8 @@ figure.article-figure--blueprint {
 .marginalia-box,
 .wp-block-group.marginalia-box {
   position: relative !important;
-  background: rgba(254, 249, 195, 0.35) !important;
-  border: 1px dashed var(--border-soft, #dcd8d0) !important;
+  background: #faf1d4 !important;
+  border: 1px dashed #b59a4a !important;
   border-radius: var(--radius-md, 8px) !important;
   padding: 1.15rem 1.35rem !important;
   margin: 1.5rem 0 !important;
@@ -1210,19 +1210,19 @@ figure.article-figure--blueprint {
   border: 1px solid var(--color-accent);
 }
 .step-badge-yellow {
-  background: rgba(234, 179, 8, 0.08);
-  color: #a16207;
-  border: 1px solid rgba(234, 179, 8, 0.25);
+  background: #f8eed0;
+  color: #7c5607;
+  border: 1px solid #cbb160;
 }
 .step-badge-mint {
-  background: rgba(16, 185, 129, 0.08);
-  color: #047857;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: #e3f1df;
+  color: #2f5e24;
+  border: 1px solid #7ea36d;
 }
 .step-badge-blue {
-  background: rgba(14, 165, 233, 0.08);
-  color: #0369a1;
-  border: 1px solid rgba(14, 165, 233, 0.25);
+  background: #deedf0;
+  color: #1f5c63;
+  border: 1px solid #659ca1;
 }
 
 /* 11.8 Сравнение «БРАК vs НОРМА (ДО / ПОСЛЕ)» (Compare Grid) */
@@ -1297,9 +1297,9 @@ figure.article-figure--blueprint {
   display: inline-block;
   padding: 0.2rem 0.55rem;
   border-radius: 4px;
-  background: rgba(239, 68, 68, 0.08);
-  color: #b91c1c;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: #f6e0e7;
+  color: #8f2345;
+  border: 1px solid #c27c92;
   font-family: var(--font-mono, monospace);
   font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
@@ -1310,9 +1310,9 @@ figure.article-figure--blueprint {
   display: inline-block;
   padding: 0.2rem 0.55rem;
   border-radius: 4px;
-  background: rgba(16, 185, 129, 0.08);
-  color: #047857;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  background: #e1efdb;
+  color: #2c5b22;
+  border: 1px solid #729c5c;
   font-family: var(--font-mono, monospace);
   font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
@@ -1516,58 +1516,58 @@ html.dark .callout-aside,
 html.dark .wp-block-group.callout-aside,
 html.dark .marginalia-box,
 html.dark .wp-block-group.marginalia-box {
-  background: rgba(202, 138, 4, 0.15) !important;
-  border-color: #d97706 !important;
+  background: #302818 !important;
+  border-color: #9a7f3c !important;
 }
 
 html.dark .compare-card.defect,
 html.dark .compare-col.defect,
 html.dark .wp-block-column.compare-col:has(.badge-defect) {
-  background: #2a1215 !important;
-  border-color: #7f1d1d !important;
+  background: #332129 !important;
+  border-color: #8c566d !important;
 }
 
 html.dark .compare-card.norm,
 html.dark .compare-col.norm,
 html.dark .wp-block-column.compare-col:has(.badge-norm) {
-  background: #0d2818 !important;
-  border-color: #065f46 !important;
+  background: #212d1d !important;
+  border-color: #66854d !important;
 }
 
 html.dark .step-badge-yellow {
-  background: rgba(250, 204, 21, 0.12) !important;
-  color: #fde047 !important;
-  border-color: rgba(250, 204, 21, 0.35) !important;
+  background: #3b3019 !important;
+  color: #f3d780 !important;
+  border-color: #9a7f3c !important;
 }
 
 html.dark .step-badge-mint {
-  background: rgba(52, 211, 153, 0.12) !important;
-  color: #6ee7b7 !important;
-  border-color: rgba(52, 211, 153, 0.35) !important;
+  background: #24361f !important;
+  color: #b7d79d !important;
+  border-color: #66854d !important;
 }
 
 html.dark .step-badge-blue {
-  background: rgba(56, 189, 248, 0.12) !important;
-  color: #7dd3fc !important;
-  border-color: rgba(56, 189, 248, 0.35) !important;
+  background: #1d3236 !important;
+  color: #9ad1d5 !important;
+  border-color: #4f8288 !important;
 }
 
 html.dark .step-badge-orange {
-  background: rgba(249, 115, 22, 0.15) !important;
-  color: #fdba74 !important;
-  border-color: rgba(249, 115, 22, 0.4) !important;
+  background: #3a2717 !important;
+  color: #efc088 !important;
+  border-color: #9e6b36 !important;
 }
 
 html.dark .badge-defect {
-  background: rgba(239, 68, 68, 0.2) !important;
-  color: #fca5a5 !important;
-  border-color: rgba(239, 68, 68, 0.4) !important;
+  background: #3d212d !important;
+  color: #ebb0c4 !important;
+  border-color: #8c566d !important;
 }
 
 html.dark .badge-norm {
-  background: rgba(16, 185, 129, 0.2) !important;
-  color: #6ee7b7 !important;
-  border-color: rgba(16, 185, 129, 0.4) !important;
+  background: #24361f !important;
+  color: #b7d79d !important;
+  border-color: #66854d !important;
 }
 
 /* 13. ДОСТУПНОСТЬ: РЕЖИМ REDUCED MOTION (WCAG 2.1 AAA) */

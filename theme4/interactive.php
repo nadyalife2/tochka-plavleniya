@@ -422,47 +422,83 @@ include __DIR__ . '/includes/header.php';
                     </div>
                   </div>
 
-                  <!-- Интерактивный симулятор теплопроводности (учебная 2D-модель) -->
-                  <div id="temp-heatmap-container" class="mt-3 pt-3 border-t border-paper-border space-y-2" style="display:none;">
-                    <button type="button" id="toggle-sim-btn" class="w-full text-xs font-mono font-bold flex items-center justify-between p-2 rounded border border-paper-border bg-paper hover:bg-paper-subtle transition-all cursor-pointer" aria-expanded="false" aria-controls="temp-heatmap-body">
-                      <span class="flex items-center gap-1.5 uppercase text-ink">
-                        <span class="w-1.5 h-1.5 rounded-full bg-accent inline-block"></span>
-                        Учебная 2D-модель прогрева площадки
+                  <!-- Интерактивный тренажёр прогрева и риска отслоения дорожки -->
+                  <div id="temp-heatmap-container" class="mt-3 pt-3 border-t border-paper-border space-y-2.5" style="display:none;">
+                    <button type="button" id="toggle-sim-btn" class="w-full text-xs font-mono font-bold flex items-center justify-between p-2.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle transition-all cursor-pointer" aria-expanded="false" aria-controls="temp-heatmap-body">
+                      <span class="flex items-center gap-2 uppercase text-ink">
+                        <span class="w-2 h-2 rounded-full bg-accent inline-block shrink-0"></span>
+                        Тренажёр: успеете ли расплавить припой за 3 сек?
                       </span>
-                      <span id="toggle-sim-status" class="text-accent font-mono text-[11px]">Показать симуляцию ↓</span>
+                      <span id="toggle-sim-status" class="text-accent font-mono text-[11px] shrink-0">Открыть ↓</span>
                     </button>
 
-                    <div id="temp-heatmap-body" class="space-y-2 hidden">
-                      <div class="flex items-center justify-between text-stamp font-mono">
-                        <span class="text-ink-muted uppercase">Замер TAL на центральной площадке</span>
-                        <span id="heatmap-tal-display" class="text-accent font-bold">TAL: 0.0 с</span>
-                      </div>
-                      <div class="relative rounded overflow-hidden border border-paper-border bg-[#14161a]">
-                        <canvas id="thermal-canvas" width="480" height="130" class="w-full h-[120px] block cursor-crosshair touch-none" aria-label="Интерактивная учебная модель теплопроводности паяльного соединения"></canvas>
-                        <div class="absolute bottom-1.5 left-2 flex items-center gap-2 text-stamp font-mono text-white/80 select-none pointer-events-none">
-                          <span>● УСТАВКА ЖАЛА: <span id="heatmap-tip-temp" class="text-accent-on-dark font-bold">--</span></span>
-                          <span>● ПЛОЩАДКА: <span id="heatmap-joint-temp" class="text-emerald-400 font-bold">--</span></span>
+                    <div id="temp-heatmap-body" class="space-y-3 p-3 rounded border border-paper-border wash-cyan hidden">
+                      <!-- Понятные ручные регуляторы для эксперимента -->
+                      <div class="grid grid-cols-1 gap-3 text-xs font-mono">
+                        <div>
+                          <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="sim-tip-slider" class="font-bold text-ink">Температура паяльника</label>
+                            <span id="sim-tip-val" class="font-bold text-ink px-1.5 py-0.5 rounded bg-paper border border-paper-border whitespace-nowrap shrink-0">290 °C</span>
+                          </div>
+                          <input type="range" id="sim-tip-slider" min="150" max="420" step="5" value="290" class="w-full cursor-pointer" />
                         </div>
-                        <div class="absolute top-1.5 right-2 text-stamp font-mono text-white/50 uppercase select-none pointer-events-none">
-                          УЧЕБНАЯ МОДЕЛЬ // 2D
+                        <div>
+                          <label for="sim-load-select" class="block font-bold text-ink mb-1">Тип платы (теплоотвод)</label>
+                          <select id="sim-load-select" class="input-base font-mono text-xs py-1.5 w-full">
+                            <option value="smd_small">Тонкая SMD-площадка (быстро)</option>
+                            <option value="smd_medium" selected>Обычная плата / вывод (средне)</option>
+                            <option value="smd_large">Толстый GND-полигон (медленно)</option>
+                          </select>
                         </div>
                       </div>
 
-                      <!-- Кнопки управления (адаптивные на 375px + клавиатурная/тач доступность) -->
-                      <div class="flex flex-wrap items-stretch gap-2 pt-1">
-                        <button type="button" id="sim-heat-btn" class="w-full sm:w-auto sm:flex-1 min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none whitespace-nowrap" aria-pressed="false" title="Нажмите для включения или выключения нагрева">
-                          <span id="sim-heat-label">● Начать нагрев</span>
+                      <!-- Понятный живой вердикт -->
+                      <div id="sim-verdict" class="p-2 rounded border border-paper-border bg-paper font-mono text-xs font-bold text-ink" aria-live="polite">
+                        Нажмите «Приложить жало» — посмотрим, успеет ли припой расплавиться до перегрева платы (3.0 с).
+                      </div>
+
+                      <!-- Показатели простым языком + шкала прогресса -->
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1 text-stamp font-mono">
+                          <span id="heatmap-tal-display" class="text-ink font-bold">Касание: 0.0 с (норма до 3.0 с)</span>
+                          <span id="heatmap-joint-temp" class="text-ink font-bold">Площадка: 24 °C (плавление от 190 °C)</span>
+                        </div>
+                        <div class="w-full rounded bg-paper border border-paper-border overflow-hidden" style="height: 10px;">
+                          <div id="sim-progress-fill" class="transition-all" style="height: 100%; width: 0%; background-color: #4f969c;"></div>
+                        </div>
+                        <div class="flex justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
+                          <span class="whitespace-nowrap">Твёрдый</span>
+                          <span class="whitespace-nowrap text-center">Норма<span class="hidden sm:inline"> — снимай!</span></span>
+                          <span class="whitespace-nowrap text-right">&gt;3 с<span class="hidden sm:inline"> перегрев</span></span>
+                        </div>
+                      </div>
+
+                      <div class="relative rounded overflow-hidden border border-paper-border bg-[#14161a]">
+                        <canvas id="thermal-canvas" width="480" height="130" class="w-full block cursor-crosshair touch-none" style="height: 116px;" aria-label="Интерактивный тренажёр прогрева паяльной площадки"></canvas>
+                        <div class="absolute bottom-1.5 left-2 flex items-center gap-3 text-stamp font-mono text-white select-none pointer-events-none">
+                          <span>Жало: <strong id="heatmap-tip-temp">290 °C</strong></span>
+                          <span id="heatmap-pad-badge">Точка: холодная</span>
+                        </div>
+                      </div>
+
+                      <!-- Кнопки управления (ровные на 375px и десктопе) -->
+                      <div class="flex flex-wrap items-stretch gap-2 pt-0.5">
+                        <button type="button" id="sim-heat-btn" class="w-full sm:w-auto sm:flex-1 min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none whitespace-nowrap" aria-pressed="false" title="Приложить жало к площадке или убрать его">
+                          <span id="sim-heat-label">● Приложить жало</span>
                         </button>
-                        <button type="button" id="sim-release-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none whitespace-nowrap" title="Остановить нагрев и отвести жало">
-                          Отпустить жало
+                        <button type="button" id="sim-release-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none whitespace-nowrap" title="Убрать жало и получить разбор результата">
+                          Убрать жало
                         </button>
-                        <button type="button" id="sim-reset-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none whitespace-nowrap" title="Сбросить температуру и отсчет TAL">
-                          Сбросить
+                        <button type="button" id="sim-reset-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none whitespace-nowrap" title="Остудить плату и начать заново">
+                          Остудить
                         </button>
                       </div>
+
+                      <!-- Итоговый разбор после снятия жала: что исправить -->
+                      <div id="sim-result-note" class="hidden p-2.5 rounded border border-paper-border bg-paper font-mono text-xs text-ink leading-relaxed" aria-live="polite"></div>
 
                       <p class="text-stamp font-mono text-ink-muted leading-tight">
-                        Учебная 2D-модель физики распределения тепла при контакте жала с медным полигоном. Не является измерительным прибором.
+                        Подвигайте ползунок температуры и тип платы, чтобы увидеть, почему на толстом GND-полигоне нужен подогрев или широкое жало, а не 400 °C.
                       </p>
                     </div>
                   </div>
@@ -1259,9 +1295,14 @@ include __DIR__ . '/includes/header.php';
   </script>
 
   <!-- Scripts (ui-helpers.js loaded synchronously in header.php) -->
-  <script src="<?= esc_url($assets_base) ?>/assets/js/workbench.js"></script>
-  <script src="<?= esc_url($assets_base) ?>/assets/js/flux-calc.js"></script>
-  <script src="<?= esc_url($assets_base) ?>/assets/js/solder-table.js"></script>
+  <?php
+    $tchp_wb_js_ver = file_exists(__DIR__ . '/assets/js/workbench.js') ? filemtime(__DIR__ . '/assets/js/workbench.js') : '1.0.0';
+    $tchp_fc_js_ver = file_exists(__DIR__ . '/assets/js/flux-calc.js') ? filemtime(__DIR__ . '/assets/js/flux-calc.js') : '1.0.0';
+    $tchp_st_js_ver = file_exists(__DIR__ . '/assets/js/solder-table.js') ? filemtime(__DIR__ . '/assets/js/solder-table.js') : '1.0.0';
+  ?>
+  <script src="<?= esc_url($assets_base) ?>/assets/js/workbench.js?v=<?= $tchp_wb_js_ver ?>"></script>
+  <script src="<?= esc_url($assets_base) ?>/assets/js/flux-calc.js?v=<?= $tchp_fc_js_ver ?>"></script>
+  <script src="<?= esc_url($assets_base) ?>/assets/js/solder-table.js?v=<?= $tchp_st_js_ver ?>"></script>
   <script>
     (function() {
       // Sync Card 1 mini-selectors with Temperature Calculator (#temp) and compute live result

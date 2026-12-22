@@ -362,7 +362,8 @@ html.dark .quiz-opt-btn.wrong {
   transition: background 0.15s ease;
 }
 
-.solder-table th:hover { background: rgba(255, 199, 0, 0.22); color: var(--text-main); }
+.solder-table th:hover { background: #f3e4b2; color: var(--text-main); }
+html.dark .solder-table th:hover { background: #3b3019; color: var(--text-main); }
 
 
 .solder-table td {

@@ -110,12 +110,23 @@ document.addEventListener('DOMContentLoaded', () => {
       this.isContactActive = false;
       this.isToggleActive = false;
       this.touchTimeSec = 0.0;
+      this.contactSec = 0.0;
+      this.peakPadTemp = this.ambientTemp;
+      this.firstMeltSec = null;
       this.timeAccumulator = 0.0;
       this.lastFrameTime = performance.now();
       this.animId = null;
       this.isRunning = false;
       this.isVisible = true;
       this.shouldRun = false;
+
+      this.verdictEl = document.getElementById('sim-verdict');
+      this.progressEl = document.getElementById('sim-progress-fill');
+      this.resultNoteEl = document.getElementById('sim-result-note');
+      this.padBadgeEl = document.getElementById('heatmap-pad-badge');
+      this.tipSlider = document.getElementById('sim-tip-slider');
+      this.tipValEl = document.getElementById('sim-tip-val');
+      this.loadSelect = document.getElementById('sim-load-select');
 
       this.palette = this.generateIronbowPalette();
       this.initEvents();
@@ -154,7 +165,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return p;
     }
 
-    releaseContact() {
+    releaseContact(showReport = false) {
+      const wasActive = this.isContactActive;
       this.isContactActive = false;
       this.isToggleActive = false;
       const heatBtn = document.getElementById('sim-heat-btn');
@@ -164,12 +176,43 @@ document.addEventListener('DOMContentLoaded', () => {
         heatBtn.classList.remove('ring-2', 'ring-ink');
       }
       if (heatLabel) {
-        heatLabel.textContent = '● Начать нагрев';
+        heatLabel.textContent = '● Приложить жало';
       }
+      if ((showReport || wasActive) && this.contactSec > 0.15) {
+        this.showTakeaway();
+      }
+    }
+
+    showTakeaway() {
+      if (!this.resultNoteEl) return;
+      const liq = this.liquidusTemp || 190;
+      const peak = Math.round(this.peakPadTemp || this.ambientTemp);
+      const t = this.contactSec;
+      let msg = '';
+      if (peak < liq) {
+        if (t > 3.0) {
+          msg = `Не хватило мощности / ширины жала! За ${t.toFixed(1)} с площадка нагрелась лишь до ${peak} °C (плавление с ${liq} °C), но держать дальше нельзя — отслоится дорожка. Возьмите широкое жало (клин), включите подогрев платы или поднимите уставку на 30–50 °C.`;
+        } else if (this.tipTemp < liq + 40) {
+          msg = `Холодная пайка: уставка ${Math.round(this.tipTemp)} °C слишком низкая (плавление с ${liq} °C). Поднимите ползунок на 30–50 °C и повторите.`;
+        } else {
+          msg = `Убрали слишком рано (${t.toFixed(1)} с, площадка успела до ${peak} °C из ${liq} °C) → холодная пайка. Подержите до появления зелёной зоны «РАСПЛАВ» или возьмите жало пошире.`;
+        }
+        this.resultNoteEl.className = 'p-2.5 rounded border font-mono text-xs text-ink leading-relaxed wash-rose';
+      } else if (t > 3.0 || peak >= liq + 115) {
+        msg = `Передержали (${t.toFixed(1)} с, пик ${peak} °C)! Риск отслоения дорожки и выгорания флюса. Увеличьте ширину жала (клин вместо иглы), снизьте уставку или добавьте подогрев платы, чтобы уложиться в 1.5–2.5 с.`;
+        this.resultNoteEl.className = 'p-2.5 rounded border font-mono text-xs text-ink leading-relaxed wash-rose';
+      } else {
+        const meltInfo = this.firstMeltSec !== null ? `расплавился за ${this.firstMeltSec.toFixed(1)} с` : `пик ${peak} °C`;
+        msg = `Отлично! Время касания ${t.toFixed(1)} с (${meltInfo}) — ровная галтель без риска для текстолита и компонентов.`;
+        this.resultNoteEl.className = 'p-2.5 rounded border font-mono text-xs text-ink leading-relaxed wash-sage';
+      }
+      this.resultNoteEl.textContent = msg;
+      this.resultNoteEl.classList.remove('hidden');
     }
 
     setContactActive(active, isToggle = false) {
       if (active) {
+        if (this.resultNoteEl) this.resultNoteEl.classList.add('hidden');
         this.isContactActive = true;
         this.isToggleActive = isToggle;
         const heatBtn = document.getElementById('sim-heat-btn');
@@ -179,17 +222,17 @@ document.addEventListener('DOMContentLoaded', () => {
           heatBtn.classList.add('ring-2', 'ring-ink');
         }
         if (heatLabel) {
-          heatLabel.textContent = '■ Остановить нагрев';
+          heatLabel.textContent = '■ Убрать жало';
         }
         this.start();
       } else {
-        this.releaseContact();
+        this.releaseContact(true);
       }
     }
 
     toggleHeating() {
       if (this.isContactActive) {
-        this.releaseContact();
+        this.releaseContact(true);
       } else {
         this.setContactActive(true, true);
       }
@@ -201,14 +244,42 @@ document.addEventListener('DOMContentLoaded', () => {
         this.prevGrid[i] = this.ambientTemp;
       }
       this.touchTimeSec = 0;
+      this.contactSec = 0;
+      this.peakPadTemp = this.ambientTemp;
+      this.firstMeltSec = null;
       this.timeAccumulator = 0;
       this.lastFrameTime = performance.now();
-      this.releaseContact();
+      if (this.resultNoteEl) this.resultNoteEl.classList.add('hidden');
+      if (this.verdictEl) {
+        this.verdictEl.textContent = 'Нажмите «Приложить жало» — проверим, расплавится ли припой за 3.0 с.';
+        this.verdictEl.className = 'p-2 rounded border border-paper-border bg-paper font-mono text-xs font-bold text-ink';
+      }
+      if (this.progressEl) {
+        this.progressEl.style.width = '0%';
+        this.progressEl.style.backgroundColor = '#4f969c';
+      }
+      this.releaseContact(false);
+    }
+
+    applyLoad(loadType) {
+      // Скорость отвода тепла в текстолит/полигон (устойчиво по фон Нейману k <= 0.25)
+      if (loadType === 'smd_small') {
+        this.conductivity = 0.06;
+        this.coolingRate = 0.012;
+      } else if (loadType === 'smd_large' || loadType === 'copper_pipe' || loadType === 'wire_heavy') {
+        this.conductivity = 0.21;
+        this.coolingRate = 0.055;
+      } else if (loadType && loadType.startsWith('wire')) {
+        this.conductivity = 0.14;
+        this.coolingRate = 0.024;
+      } else {
+        this.conductivity = 0.12;
+        this.coolingRate = 0.022;
+      }
     }
 
     configure(tipTemp, solidusTemp, liquidusTemp, workType) {
-      this.reset();
-      this.tipTemp = tipTemp || 280;
+      this.tipTemp = Math.round(tipTemp || 280);
       if (typeof liquidusTemp === 'string') {
         workType = liquidusTemp;
         liquidusTemp = solidusTemp;
@@ -216,22 +287,19 @@ document.addEventListener('DOMContentLoaded', () => {
       this.solidusTemp = solidusTemp || 183;
       this.liquidusTemp = liquidusTemp || 190;
       this.meltTemp = this.liquidusTemp;
-
-      // Критерий устойчивости фон Неймана для 2D явной схемы Эйлера (k <= 0.25)
-      if (workType === 'smd_small') {
-        this.conductivity = 0.08;
-        this.coolingRate = 0.022;
-      } else if (workType === 'smd_large' || workType === 'copper_pipe') {
-        this.conductivity = 0.19;
-        this.coolingRate = 0.030;
-      } else if (workType && workType.startsWith('wire')) {
-        this.conductivity = 0.15;
-        this.coolingRate = 0.016;
-      } else {
-        this.conductivity = 0.13;
-        this.coolingRate = 0.018;
+      this.applyLoad(workType);
+      if (this.tipSlider) {
+        this.tipSlider.value = String(Math.max(150, Math.min(420, this.tipTemp)));
       }
-
+      if (this.tipValEl) {
+        this.tipValEl.textContent = `${this.tipTemp} °C`;
+      }
+      if (this.loadSelect) {
+        if (workType === 'smd_small' || workType === 'wire_thin') this.loadSelect.value = 'smd_small';
+        else if (workType === 'smd_large' || workType === 'wire_heavy') this.loadSelect.value = 'smd_large';
+        else this.loadSelect.value = 'smd_medium';
+      }
+      this.reset();
       this.start();
     }
 
@@ -300,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (releaseBtn) {
         releaseBtn.addEventListener('click', () => {
-          this.releaseContact();
+          this.releaseContact(true);
         });
       }
 
@@ -308,8 +376,26 @@ document.addEventListener('DOMContentLoaded', () => {
         resetBtn.addEventListener('click', () => {
           this.reset();
           this.render();
-          if (heatmapTalDisplay) heatmapTalDisplay.textContent = `TAL (> ${this.liquidusTemp || 183} °C): 0.0 с`;
-          if (heatmapJointTemp) heatmapJointTemp.textContent = `${Math.round(this.ambientTemp)} °C ○ ТВЁРДОЕ`;
+          const liq = this.liquidusTemp || 190;
+          if (heatmapTalDisplay) heatmapTalDisplay.textContent = 'Касание: 0.0 с (норма до 3.0 с)';
+          if (heatmapJointTemp) heatmapJointTemp.textContent = `Площадка: ${Math.round(this.ambientTemp)} °C (плавление от ${liq} °C)`;
+        });
+      }
+
+      if (this.tipSlider) {
+        this.tipSlider.addEventListener('input', () => {
+          const val = parseInt(this.tipSlider.value, 10) || 280;
+          this.tipTemp = val;
+          if (this.tipValEl) this.tipValEl.textContent = `${val} °C`;
+          if (heatmapTipTemp) heatmapTipTemp.textContent = `${val} °C`;
+        });
+      }
+
+      if (this.loadSelect) {
+        this.loadSelect.addEventListener('change', () => {
+          this.applyLoad(this.loadSelect.value);
+          this.reset();
+          this.render();
         });
       }
 
@@ -330,13 +416,13 @@ document.addEventListener('DOMContentLoaded', () => {
           if (isHidden) {
             simBody.classList.remove('hidden');
             toggleBtn.setAttribute('aria-expanded', 'true');
-            if (toggleStatus) toggleStatus.textContent = 'Скрыть симуляцию ↑';
+            if (toggleStatus) toggleStatus.textContent = 'Скрыть ↑';
             this.start();
           } else {
             simBody.classList.add('hidden');
             toggleBtn.setAttribute('aria-expanded', 'false');
-            if (toggleStatus) toggleStatus.textContent = 'Показать симуляцию ↓';
-            this.releaseContact();
+            if (toggleStatus) toggleStatus.textContent = 'Открыть ↓';
+            this.releaseContact(false);
             this.stop();
           }
         });
@@ -366,25 +452,43 @@ document.addEventListener('DOMContentLoaded', () => {
       const padY = Math.floor(rows / 2);
       const padTemp = this.grid[padY * cols + padX];
 
+      const liq = this.liquidusTemp || 190;
+      const sol = this.solidusTemp || 183;
       if (heatmapTipTemp) heatmapTipTemp.textContent = `${Math.round(this.tipTemp)} °C`;
-      if (heatmapJointTemp) {
-        let stateStr = '';
-        let stateClass = '';
-        if (padTemp < this.solidusTemp) {
-          stateStr = `${Math.round(padTemp)} °C ○ ТВЁРДОЕ`;
-          stateClass = 'text-cyan font-bold';
-        } else if (padTemp < this.liquidusTemp) {
-          stateStr = `${Math.round(padTemp)} °C ◐ ПЛАВЛЕНИЕ`;
-          stateClass = 'text-amber-400 font-bold';
-        } else {
-          stateStr = `${Math.round(padTemp)} °C ● РАСПЛАВ`;
-          stateClass = 'text-accent font-bold';
-        }
-        heatmapJointTemp.textContent = stateStr;
-        heatmapJointTemp.className = stateClass;
-      }
       if (heatmapTalDisplay) {
-        heatmapTalDisplay.textContent = `TAL (> ${this.liquidusTemp || 183} °C): ${this.touchTimeSec.toFixed(1)} с`;
+        heatmapTalDisplay.textContent = `Касание: ${this.contactSec.toFixed(1)} с (норма до 3.0 с)`;
+      }
+      if (heatmapJointTemp) {
+        heatmapJointTemp.textContent = `Площадка: ${Math.round(padTemp)} °C (плавление от ${liq} °C)`;
+      }
+      if (this.padBadgeEl) {
+        if (padTemp < sol) this.padBadgeEl.textContent = 'Точка: холодная';
+        else if (padTemp < liq) this.padBadgeEl.textContent = 'Точка: начинает плавиться';
+        else if (this.contactSec > 3.0 || padTemp >= liq + 115) this.padBadgeEl.textContent = 'Точка: ПЕРЕГРЕВ!';
+        else this.padBadgeEl.textContent = 'Точка: РАСПЛАВ (снимай!)';
+      }
+      if (this.progressEl) {
+        const pct = Math.min(100, (this.contactSec / 4.0) * 100);
+        this.progressEl.style.width = `${pct.toFixed(1)}%`;
+        if (this.contactSec > 3.0 || padTemp >= liq + 115) {
+          this.progressEl.style.backgroundColor = '#c96f8f';
+        } else if (padTemp >= liq) {
+          this.progressEl.style.backgroundColor = '#7ca159';
+        } else {
+          this.progressEl.style.backgroundColor = '#4f969c';
+        }
+      }
+      if (this.verdictEl && this.isContactActive) {
+        if (this.contactSec > 3.0 || padTemp >= liq + 115) {
+          this.verdictEl.textContent = `ПЕРЕГРЕВ (${this.contactSec.toFixed(1)} с, ${Math.round(padTemp)} °C) — УБИРАЙТЕ ЖАЛО! Риск отслоить дорожку.`;
+          this.verdictEl.className = 'p-2 rounded border font-mono text-xs font-bold text-ink wash-rose';
+        } else if (padTemp >= liq) {
+          this.verdictEl.textContent = `РАСПЛАВИЛСЯ (${Math.round(padTemp)} °C за ${this.contactSec.toFixed(1)} с) — отлично, можно убирать жало!`;
+          this.verdictEl.className = 'p-2 rounded border font-mono text-xs font-bold text-ink wash-sage';
+        } else {
+          this.verdictEl.textContent = `ГРЕЕМ… пока твёрдый (${Math.round(padTemp)} °C из ${liq} °C)`;
+          this.verdictEl.className = 'p-2 rounded border border-paper-border bg-paper font-mono text-xs font-bold text-ink';
+        }
       }
     }
 
@@ -396,14 +500,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const k = this.conductivity;
       const loss = this.coolingRate;
       const ambient = this.ambientTemp;
-      const dtScale = dt * 60; // 1.0 при эталонном шаге 1/60 секунды
+      // Масштаб тепловой инерции (0.04) сохраняет реалистичные равновесные T и даёт живой прогрев ~0.9–2.5 с
+      const dtScale = dt * 60 * 0.04;
 
       prev.set(curr);
 
       const tx = Math.max(1, Math.min(cols - 2, Math.floor(this.tipX)));
       const ty = Math.max(1, Math.min(rows - 2, Math.floor(this.tipY)));
 
-      // Теплопередача от картриджного жала (T12/C245): выход на плавление ~1.2–1.6 с
+      // Теплопередача от картриджного жала (T12/C245): smd_small ~0.9 с, smd_medium ~1.1 с, GND ~2.5 с при 290 °C
       if (this.isContactActive) {
         const contactCoeff = 0.55 * dtScale;
         const contactCoeffEdge = 0.30 * dtScale;
@@ -442,10 +547,17 @@ document.addEventListener('DOMContentLoaded', () => {
         curr[r * cols + (cols - 1)] += (ambient - curr[r * cols + (cols - 1)]) * edgeLoss;
       }
 
-      // TAL (Time Above Liquidus) — накопленное интегральное время выше точки ликвидуса контрольной площадки
+      // Время контакта и пиковая температура контрольной площадки
       const padX = Math.floor(cols / 2);
       const padY = Math.floor(rows / 2);
       const padTemp = curr[padY * cols + padX];
+      if (this.isContactActive) {
+        this.contactSec += dt;
+        if (padTemp > this.peakPadTemp) this.peakPadTemp = padTemp;
+        if (this.firstMeltSec === null && padTemp >= (this.liquidusTemp || 190)) {
+          this.firstMeltSec = this.contactSec;
+        }
+      }
       if (padTemp >= (this.liquidusTemp || 183)) {
         this.touchTimeSec += dt;
       }

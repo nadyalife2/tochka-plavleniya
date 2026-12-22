@@ -926,14 +926,14 @@ html.dark .sketch-corner-crease {
 /* Инженерная врезка предупреждения (ровная рамка 1.5px без толстой левой полосы) */
 .sketch-pencil-orange,
 .box-caution-orange {
-  background: linear-gradient(180deg, #ffffff 0%, #f6e5ec 100%);
-  border: 1.5px solid var(--snyusya-border, #111111);
+  background: linear-gradient(180deg, #f8ebf0 0%, #eacad8 100%);
+  border: 1.5px solid #111111;
 }
 
 html.dark .sketch-pencil-orange,
 html.dark .box-caution-orange {
-  background: linear-gradient(180deg, #1c1c1e 0%, #271b20 100%);
-  border: 1.5px solid #7d4b5e;
+  background: linear-gradient(180deg, #332129 0%, #422935 100%);
+  border: 1.5px solid #8c566d;
 }
 
 /* Круглый скетч-бейдж для иконок (лабораторный поверочный штамп) */
@@ -1538,8 +1538,10 @@ html.dark .group[open] .group-open\:text-accent {
 .focus-visible\:ring-accent:focus-visible {
   --tw-ring-color: #0f4c81;
 }
-.bg-accent\/15 { background-color: rgba(255, 199, 0, 0.15) !important; }
-.border-accent\/40 { border-color: rgba(255, 199, 0, 0.4) !important; }
+.bg-accent\/15 { background-color: #fcf4dc !important; }
+html.dark .bg-accent\/15 { background-color: #3b3019 !important; }
+.border-accent\/40 { border-color: #cbb160 !important; }
+html.dark .border-accent\/40 { border-color: #8a7433 !important; }
 .focus\:bg-accent:focus { background-color: var(--color-accent) !important; }
 .decoration-accent { text-decoration-color: #0f4c81 !important; }
 .accent-\[\#FF6B2B\] { accent-color: #FF6B2B; }
