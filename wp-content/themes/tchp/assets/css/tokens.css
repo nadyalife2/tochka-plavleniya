@@ -6,45 +6,94 @@
  */
 
 :root {
-  /* --- 60% ЦВЕТОВЫЕ ПОВЕРХНОСТИ (Мягкая молочная бумага #FAF8F5) --- */
-  --color-bg: #FAF8F5;
+  /* --- ДВУХУРОВНЕВАЯ СИСТЕМА РАМОК И РАДИУСОВ (EDITORIAL LAB) --- */
+  --border-strong: #111111;
+  --border-soft: #dcd8d0;
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-button: 4px;
+  --radius-pill: 4px;
+
+  /* --- АЛИАСЫ НА СТРОГУЮ СИСТЕМУ --color-* (ЕДИНЫЙ ИСТОЧНИК ИСТИНЫ) --- */
+  --bg: var(--color-bg);
+  --ink: var(--color-ink);
+  --muted: var(--color-ink-muted);
+  --line: var(--border-soft);
+  --card: var(--color-card);
+  --pill: var(--color-paper-subtle);
+  --accent: var(--color-accent);
+
+  --yellow: #FFC700;
+  --yellow-hover: #E5B200;
+  --on-yellow: #000000;
+
+  --tool-accent: #ffc700;
+  --tool-accent-hover: #e5b200;
+  --tool-accent-text: #000000;
+
+  --container-max: 1180px;
+  --container-pad: 20px;
+  --grid-gap: 16px;
+
+  /* --- 60% ЦВЕТОВЫЕ ПОВЕРХНОСТИ (Светло-серый холст #f6f6f6 без точек) --- */
+  --color-bg: #f6f6f6;
   --color-paper: #ffffff;
-  --color-paper-subtle: #f5f2eb;
-  --color-paper-border: #e2ded5;
-  --color-paper-border-dark: #1A1A1A;
+  --color-paper-subtle: #f2f2f4;
+  --color-paper-border: #111111;
+  --color-paper-border-dark: #111111;
   --color-card: #ffffff;
   --color-card-solid: #ffffff;
-  --color-callout: #f5f2eb;
-  --dot-color: #dcd6cb;
+  --color-callout: #f2f2f4;
+  --dot-color: transparent;
 
-  /* --- 30% ТЕКСТ И СТРУКТУРА (Графит #1A1A1A) --- */
-  --color-ink: #1A1A1A;
-  --color-ink-muted: #575249;
-  --color-ink-faint: #787268;
+  /* --- 30% ТЕКСТ И СТРУКТУРА --- */
+  --color-ink: #0c0c0c;
+  --color-ink-muted: #4a4a4a;
+  --color-ink-faint: #4b5563;
 
-  /* --- 10% АКЦЕНТ И ДЕЙСТВИЕ (Медно-янтарный #FF6B2B) --- */
-  --color-accent: #FF6B2B;
-  --color-accent-hover: #e05819;
-  --color-accent-subtle: rgba(255, 107, 43, 0.12);
-  --color-accent-border: rgba(255, 107, 43, 0.4);
+  /* --- 10% АКЦЕНТ И ДЕЙСТВИЕ (Фирменный жёлтый #FFC700) --- */
+  --color-accent: #FFC700;
+  --color-accent-text: #0c0c0c;
+  --color-accent-hover: #E5B200;
+  --color-accent-subtle: rgba(255, 199, 0, 0.14);
+  --color-accent-border: #111111;
+  --color-primary: #FFC700;
+  --color-primary-hover: #E5B200;
+
+  /* --- ВСПОМОГАТЕЛЬНЫЙ ПРИБОРНЫЙ ЦИАН --- */
+  --color-cyan: #0d9488;
+  --color-cyan-text: #0f766e;
+  --color-cyan-subtle: rgba(13, 148, 136, 0.08);
+  --color-cyan-border: rgba(13, 148, 136, 0.28);
+
+  /* --- ЦИФРОВОЙ СЕГМЕНТНЫЙ ИНДИКАТОР --- */
+  --color-readout-bg: #14161a;
+  --color-readout-text: #2dd4bf;
+  --color-readout-amber: #FFC700;
+  --color-readout-border: #232730;
 
   /* Алиасы семантики */
-  --color-primary: var(--color-accent);
-  --color-primary-hover: var(--color-accent-hover);
   --color-surface: var(--color-paper);
   --color-surface-subtle: var(--color-paper-subtle);
   --color-text: var(--color-ink);
   --color-text-muted: var(--color-ink-muted);
   --color-text-faint: var(--color-ink-faint);
 
+  /* Поверхности браузера */
+  --color-scrollbar-thumb: var(--color-paper-border);
+  --color-scrollbar-thumb-hover: var(--color-ink-faint);
+  --color-scrollbar-track: transparent;
+
   /* Статусные цвета */
   --color-danger: #b3261e;
   --color-danger-bg: #fdecec;
   --color-danger-border: #f8b4b4;
-  --color-success: #1a7f4c;
+  --color-success: #14663c;
   --color-success-bg: #e6f4ea;
   --color-success-border: #a8dab5;
   --color-warning: #d97706;
+  --color-warning-text: #92400e;
   --color-warning-bg: #fef3c7;
   --color-warning-border: #fcd34d;
 
@@ -53,14 +102,74 @@
   --color-sketch-yellow-bg: #fffdf5;
   --color-sketch-tape: rgba(235, 222, 179, 0.85);
 
-  /* --- ТИПОГРАФИКА: Space Grotesk доминанта --- */
-  --font-sans: "Space Grotesk", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  /* --- ТИПОГРАФИКА: Unbounded, IBM Plex Sans, Newsreader, JetBrains Mono & Caveat --- */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-serif: Newsreader, Georgia, serif;
   --font-mono: "JetBrains Mono", monospace;
   --font-hand: Caveat, cursive;
 
+  /* --- SNYUSYA NOTEBOOK TOKENS (Light Mode, namespaced --snyusya-*) --- */
+  --snyusya-bg: #ffffff;
+  --snyusya-paper: #ffffff;
+  --snyusya-paper-header: #f0efe9;
+  --snyusya-ink: #0c0c0c;
+  --snyusya-ink-muted: #4a4a4a;
+  --snyusya-border: #111111;
+  --snyusya-shadow-color: #111111;
+  --snyusya-margin-red: #9e2a2b;
+  --snyusya-margin-line: rgba(184, 63, 63, 0.38);
+  --snyusya-grid-line: rgba(26, 26, 26, 0.055);
+  --snyusya-grid-line-strong: rgba(26, 26, 26, 0.1);
+  --snyusya-amber: #ffc700;
+  --snyusya-amber-hover: #e5b200;
+  --snyusya-portal: #8cff1a;
+  --snyusya-portal-soft: #efffd6;
+  --snyusya-cyan: #5ce1e6;
+  --snyusya-cyan-soft: #e6fbfc;
+  --snyusya-pink: #ff66a3;
+  --snyusya-pink-soft: #fff0f6;
+  --snyusya-folder-calc-bg: #f4f3ec;
+  --snyusya-folder-calc-tab: #eae8de;
+  --snyusya-folder-articles-bg: #f5f5f1;
+  --snyusya-folder-articles-tab: #eae9e2;
+  --snyusya-folder-defect-bg: #fff9fb;
+  --snyusya-folder-norm-bg: #f8ffef;
+  --snyusya-card-hover-bg: #fffef7;
+  --snyusya-tool-hover-bg: #fffdf4;
+  --snyusya-postit-bg: #fffdf0;
+  --snyusya-radius-sm: 6px;
+  --snyusya-radius-md: 10px;
+  --snyusya-tear-line: rgba(26, 26, 26, 0.14);
+  --snyusya-footer-rule: rgba(26, 26, 26, 0.25);
+
+  /* Шкала размеров текста (Typographic Scale) */
+  --text-display: clamp(2rem, 4vw, 2.75rem); /* 32px–44px */
+  --text-h1: clamp(1.75rem, 3.2vw, 2.25rem); /* 28px–36px */
+  --text-h2: clamp(1.375rem, 2.2vw, 1.625rem); /* 22px–26px */
+  --text-h3: 1.25rem;                          /* 20px */
+  --text-h4: 1.0625rem;                        /* 17px */
+  --text-lead: 1.125rem;                       /* 18px */
+  --text-body: 1rem;                           /* 16px */
+  --text-sm: 0.875rem;                         /* 14px */
+  --text-xs: 0.75rem;                          /* 12px */
+  --text-stamp: 0.6875rem;                     /* 11px (технические штампы и индексы) */
+
   --font-size-body: 17px;
   --line-height-body: 1.7;
+
+  /* Оптический интерлиньяж (Line Heights) */
+  --leading-tight: 1.18;
+  --leading-snug: 1.32;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.7;
+
+  /* Оптический трекинг (Letter Spacing) */
+  --tracking-tight: -0.025em;
+  --tracking-snug: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.07em;
 
   /* --- ФОРМА, СКРУГЛЕНИЯ, СЕТКА 8px И ЛЁГКАЯ БУМАЖНАЯ ПЛАСТИКА --- */
   --radius-sm: 4px;
@@ -68,10 +177,17 @@
   --radius-lg: 8px;
   --radius-full: 9999px;
 
-  --border-sketch: 1px solid var(--color-paper-border);
-  --shadow-sketch: 0 1px 3px rgba(20, 20, 20, 0.04);
-  --shadow-card: 0 1px 3px rgba(20, 20, 20, 0.04);
-  --shadow-card-hover: 0 3px 8px rgba(20, 20, 20, 0.07);
+  --border-sketch: 1px solid var(--border-soft);
+  --shadow-sketch: 0 1px 3px rgba(20, 20, 20, 0.03);
+  --shadow-card: 0 1px 3px rgba(20, 20, 20, 0.03);
+  --shadow-card-hover: 0 2px 6px rgba(20, 20, 20, 0.05);
+
+  /* Анимация и микровзаимодействия (Motion Tokens) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-deliberate: 300ms;
 
   /* Шаг сетки: 8, 16, 32, 64 */
   --space-xs: 8px;
@@ -83,26 +199,36 @@
   --touch-target-min: 48px;
 }
 
-/* ТЁМНАЯ ТЕМА: #242424 карточка, #E8E0D4 текст */
+/* ТЁМНАЯ ТЕМА: #1c1c1e карточка, #f5f5f7 текст */
 html.dark {
-  --color-bg: #141414;
-  --color-paper: #242424;
-  --color-paper-subtle: #1c1c1c;
-  --color-paper-border: #383838;
-  --color-paper-border-dark: #4a4a4a;
-  --color-card: #242424;
-  --color-card-solid: #242424;
-  --color-callout: #1c1c1c;
-  --dot-color: #2b2b2b;
+  --border-strong: #FFC700;
+  --border-soft: #38383a;
 
-  --color-ink: #E8E0D4;
-  --color-ink-muted: #A39B8E;
-  --color-ink-faint: #7A7367;
+  --color-bg: #121212;
+  --bg: #121212;
+  --color-paper: #1c1c1e;
+  --card: #1c1c1e;
+  --line: var(--border-soft);
+  --pill: #242426;
+  --color-paper-subtle: #242426;
+  --color-paper-border: var(--border-soft);
+  --color-paper-border-dark: var(--border-strong);
+  --color-card: #1c1c1e;
+  --color-card-solid: #1c1c1e;
+  --color-callout: #242426;
+  --dot-color: transparent;
 
-  --color-accent: #FF6B2B;
-  --color-accent-hover: #ffa066;
-  --color-accent-subtle: rgba(255, 107, 43, 0.18);
-  --color-accent-border: rgba(255, 107, 43, 0.45);
+  --color-ink: #f5f5f7;
+  --ink: #f5f5f7;
+  --color-ink-muted: #b8b8be;
+  --muted: #b8b8be;
+  --color-ink-faint: #b0b5bf;
+
+  --color-accent: #FFC700;
+  --color-accent-text: #000000;
+  --color-accent-hover: #ffd633;
+  --color-accent-subtle: rgba(255, 199, 0, 0.18);
+  --color-accent-border: #FFC700;
 
   --color-danger: #ef4444;
   --color-danger-bg: rgba(179, 38, 30, 0.25);
@@ -117,8 +243,67 @@ html.dark {
   --color-sketch-yellow-bg: rgba(202, 138, 4, 0.18);
   --color-sketch-tape: rgba(120, 106, 72, 0.7);
 
-  --border-sketch: 1px solid var(--color-paper-border);
-  --shadow-sketch: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover: 0 3px 8px rgba(0, 0, 0, 0.45);
+  --border-sketch: 1px solid var(--border-soft);
+  --shadow-sketch: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  /* Оптическая микрокомпенсация плотности текста в тёмной теме */
+  --tracking-normal: 0.01em;
+
+  /* --- SNYUSYA NOTEBOOK TOKENS (Dark Mode — WCAG AAA >= 7:1) --- */
+  --snyusya-bg: #121212;
+  --snyusya-paper: #1c1c1e;
+  --snyusya-paper-header: #252529;
+  --snyusya-ink: #f5f5f7;
+  --snyusya-ink-muted: #b8b8be;
+  --snyusya-border: #4a4a52;
+  --snyusya-shadow-color: #000000;
+  --snyusya-margin-red: #fca5a5;
+  --snyusya-margin-line: rgba(248, 113, 113, 0.32);
+  --snyusya-grid-line: rgba(255, 255, 255, 0.045);
+  --snyusya-grid-line-strong: rgba(255, 255, 255, 0.085);
+  --snyusya-amber: #ffc700;
+  --snyusya-amber-hover: #ffd633;
+  --snyusya-portal: #8cff1a;
+  --snyusya-portal-soft: #1e2d14;
+  --snyusya-cyan: #5ce1e6;
+  --snyusya-cyan-soft: #132a2d;
+  --snyusya-pink: #ff66a3;
+  --snyusya-pink-soft: #311723;
+  --snyusya-folder-calc-bg: #162123;
+  --snyusya-folder-calc-tab: #1c2c2f;
+  --snyusya-folder-articles-bg: #191d16;
+  --snyusya-folder-articles-tab: #22281e;
+  --snyusya-folder-defect-bg: #26161d;
+  --snyusya-folder-norm-bg: #162414;
+  --snyusya-card-hover-bg: #242428;
+  --snyusya-tool-hover-bg: #242428;
+  --snyusya-postit-bg: #292414;
+  --snyusya-tear-line: rgba(255, 255, 255, 0.14);
+  --snyusya-footer-rule: rgba(255, 255, 255, 0.22);
+}
+
+/* ==========================================================================
+   ДВУХУРОВНЕВАЯ СИСТЕМА РАМОК (SOFT vs STRONG)
+   ========================================================================== */
+.card,
+.field,
+.alert,
+.table-wrapper,
+.sketch-card,
+.lesson-card,
+.rubric-card,
+.trust-card,
+.faq-card,
+.task-item {
+  border-color: var(--border-soft);
+}
+
+.card-tool,
+.readout-display,
+.search-modal-box,
+.lab-drawer,
+.terminal-search {
+  border-color: var(--border-strong);
 }

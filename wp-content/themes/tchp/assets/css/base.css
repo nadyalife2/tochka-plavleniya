@@ -10,6 +10,7 @@
  */
 
 @import url('tokens.css');
+@import url('snyusya.css');
 
 /* ==========================================================================
    1. СБРОС И БАЗОВАЯ СТРУКТУРА
@@ -24,14 +25,16 @@ html, body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent) !important;
+  outline: 2.5px solid var(--color-ink) !important;
   outline-offset: 2px !important;
 }
 
+html.dark :focus-visible {
+  outline-color: var(--color-accent) !important;
+}
+
 body {
-  background-color: var(--color-bg);
-  background-image: radial-gradient(var(--dot-color) 0.9px, transparent 0.9px);
-  background-size: 20px 20px;
+  background-color: var(--snyusya-bg, var(--color-bg));
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
@@ -39,31 +42,107 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+}
+
+/* Отзывчивые медиа и защита от переполнения */
+img, svg, video, canvas, iframe {
+  max-width: 100%;
+  height: auto;
 }
 
 ::selection {
-  background-color: #fef08a;
-  color: #141414;
+  background-color: var(--color-accent-subtle);
+  color: var(--color-ink);
+}
+
+/* Браузерные поверхности: тонкий инженерный скроллбар */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-scrollbar-thumb-hover);
+}
+
+/* Каретка полей ввода в акцентном цвете */
+input, textarea, select {
+  caret-color: var(--color-accent);
+}
+
+/* Базовые инженерные типографические правила */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Стабильные табличные цифры для моноширинных показателей и приборных табло */
+.font-mono, table, .tabular-nums, .te-display, .readout-display, .meter-bar, .passport-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Эргономика чтения редакционных материалов */
+.prose p,
+article p {
+  max-width: 68ch;
+  overflow-wrap: break-word;
+}
+
+/* Оптический отступ подчеркивания ссылок */
+a {
+  text-underline-offset: 2.5px;
+}
+
+/* Эргономичные тач-таргеты шапки (минимум 40px) */
+#search-modal-trigger,
+#header-drawer-trigger,
+#theme-toggle {
+  min-height: 40px;
+}
+
+/* Сервисные кнопки закрытия модальных окон и оверлеев (строго 44×44px WCAG 2.5.5) */
+#cookie-close-btn,
+#search-modal-close,
+#lab-drawer-close {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 /* ==========================================================================
    2. УНИВЕРСАЛЬНЫЙ UI-KIT (ПРИМИТИВЫ)
    ========================================================================== */
 
-/* Кнопки */
+/* Кнопки (согласованы с Snyusya 1.5px border + 0 2px 0 shadow и 44px+ touch target) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: var(--touch-target-min);
-  padding: 0.5rem 1.25rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  font-family: var(--font-mono);
+  min-height: 44px;
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--snyusya-radius-sm, 6px);
+  font-weight: 700;
+  font-family: var(--font-sans);
   font-size: 0.875rem;
-  transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
-  border: 1px solid transparent;
+  transition: opacity 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+  border: 1.5px solid var(--snyusya-border, var(--color-paper-border-dark));
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
   cursor: pointer;
   text-decoration: none;
 }
@@ -79,36 +158,36 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: var(--touch-target-min, 48px);
-  background-color: var(--color-accent);
-  color: #ffffff !important;
-  border-radius: var(--radius-md);
-  padding: 0.7rem 1.6rem;
+  min-height: 44px;
+  background-color: var(--snyusya-amber, var(--color-accent));
+  color: var(--color-accent-text, #0c0c0c) !important;
+  border-radius: var(--snyusya-radius-sm, 6px);
+  padding: 0.65rem 1.4rem;
   font-weight: 700;
   font-family: var(--font-sans);
-  font-size: 0.95rem;
-  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-  border: 1px solid var(--color-accent-hover);
-  box-shadow: 0 1px 3px rgba(185, 67, 13, 0.25);
+  font-size: 0.9rem;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  border: 1.5px solid var(--snyusya-border, #111111);
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
   cursor: pointer;
   text-decoration: none;
 }
 .btn-primary:hover {
-  background-color: var(--color-accent-hover);
+  background-color: var(--snyusya-amber-hover, var(--color-accent-hover));
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(185, 67, 13, 0.35);
+  box-shadow: 0 3px 0 var(--snyusya-shadow-color, #111111);
 }
 .btn-primary:active {
   transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(185, 67, 13, 0.2);
+  box-shadow: 0 1px 0 var(--snyusya-shadow-color, #111111);
 }
 
 html.dark .btn-primary {
-  border-color: rgba(255, 107, 43, 0.6);
-  box-shadow: 0 1px 4px rgba(255, 107, 43, 0.2);
+  border-color: var(--snyusya-border, #4a4a52);
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #000000);
 }
 html.dark .btn-primary:hover {
-  box-shadow: 0 4px 12px rgba(255, 107, 43, 0.35);
+  box-shadow: 0 3px 0 var(--snyusya-shadow-color, #000000);
 }
 
 .btn-secondary {
@@ -116,22 +195,23 @@ html.dark .btn-primary:hover {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: var(--touch-target-min);
-  background-color: var(--color-paper-subtle);
+  min-height: 44px;
+  background-color: var(--snyusya-paper, var(--color-paper));
   color: var(--color-ink) !important;
-  border-radius: var(--radius-md);
-  padding: 0.5rem 1.25rem;
-  font-weight: 600;
-  font-family: var(--font-mono);
+  border-radius: var(--snyusya-radius-sm, 6px);
+  padding: 0.55rem 1.25rem;
+  font-weight: 700;
+  font-family: var(--font-sans);
   font-size: 0.875rem;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-  border: 1px solid var(--color-paper-border-dark);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  border: 1.5px solid var(--snyusya-border, var(--color-paper-border-dark));
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
   cursor: pointer;
   text-decoration: none;
 }
 .btn-secondary:hover {
-  background-color: var(--color-paper-border);
-  border-color: var(--color-ink-muted);
+  background-color: var(--snyusya-cyan-soft, var(--color-paper-subtle));
+  border-color: var(--snyusya-border, var(--color-ink-muted));
 }
 
 /* Карточки */
@@ -159,13 +239,14 @@ html.dark .btn-primary:hover {
 .input-base {
   width: 100%;
   min-height: var(--touch-target-min);
-  padding: 0.625rem 0.75rem;
+  padding: 0.625rem 2rem 0.625rem 0.75rem;
   background-color: var(--color-paper);
   border: 1px solid var(--color-paper-border-dark);
   border-radius: var(--radius-md);
   color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 0.875rem;
+  text-overflow: ellipsis;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .field:focus-visible,
@@ -179,15 +260,22 @@ html.dark .btn-primary:hover {
   border-color: var(--color-danger);
 }
 
+/* Horizontal scroll fade hint */
+.scroll-fade-right {
+  mask-image: linear-gradient(to right, black 0%, black calc(100% - 32px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - 32px), transparent 100%);
+}
+
 /* Бейджи */
 .badge {
   display: inline-flex;
   align-items: center;
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
-  letter-spacing: 0.025em;
+  letter-spacing: var(--tracking-wide, 0.04em);
+  line-height: var(--leading-tight, 1.2);
   text-transform: uppercase;
   font-family: var(--font-mono);
 }
@@ -220,9 +308,11 @@ html.dark .btn-primary:hover {
   align-items: center;
   background-color: var(--color-accent-subtle);
   border: 1px solid var(--color-accent-border);
-  color: var(--color-accent);
-  font-size: 0.75rem;
+  color: var(--color-accent-text, #111111);
+  font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
+  letter-spacing: var(--tracking-wide, 0.04em);
+  line-height: var(--leading-tight, 1.2);
   border-radius: var(--radius-sm);
   padding: 0.18rem 0.5rem;
   font-family: var(--font-mono);
@@ -230,14 +320,21 @@ html.dark .btn-primary:hover {
 .pill-blue {
   display: inline-flex;
   align-items: center;
-  background-color: var(--color-paper-subtle);
-  border: 1px solid var(--color-paper-border-dark);
-  color: var(--color-ink-muted);
-  font-size: 0.75rem;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
+  letter-spacing: var(--tracking-wide, 0.04em);
+  line-height: var(--leading-tight, 1.2);
   border-radius: var(--radius-sm);
   padding: 0.18rem 0.5rem;
   font-family: var(--font-mono);
+}
+html.dark .pill-blue {
+  background-color: rgba(30, 58, 138, 0.3);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
 }
 .pill-yellow {
   display: inline-flex;
@@ -245,10 +342,29 @@ html.dark .btn-primary:hover {
   background-color: var(--color-warning-bg);
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning);
-  font-size: 0.75rem;
+  font-size: var(--text-xs, 0.75rem);
   font-weight: 700;
+  letter-spacing: var(--tracking-wide, 0.04em);
+  line-height: var(--leading-tight, 1.2);
   border-radius: var(--radius-sm);
   padding: 0.18rem 0.5rem;
+  font-family: var(--font-mono);
+}
+
+/* Стандартизированный микро-штамп для бейджей ГОСТ и индексов */
+.text-stamp {
+  font-size: var(--text-stamp, 0.6875rem);
+  letter-spacing: var(--tracking-wide, 0.04em);
+  line-height: var(--leading-tight, 1.2);
+}
+.badge-stamp {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-stamp, 0.6875rem);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider, 0.07em);
+  line-height: 1;
+  text-transform: uppercase;
   font-family: var(--font-mono);
 }
 
@@ -260,25 +376,25 @@ html.dark .btn-primary:hover {
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  border-left: 4px solid;
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--leading-normal, 1.55);
+  border: 1px solid var(--color-paper-border);
 }
 .alert-warning {
   background-color: var(--color-warning-bg);
-  border-left-color: var(--color-warning);
+  border-color: var(--color-warning-border);
   color: var(--color-ink);
 }
 .alert-safety,
 .alert-error,
 .alert-danger {
   background-color: var(--color-danger-bg);
-  border-left-color: var(--color-danger);
+  border-color: var(--color-danger-border);
   color: var(--color-ink);
 }
 .alert-success {
   background-color: var(--color-success-bg);
-  border-left-color: var(--color-success);
+  border-color: var(--color-success-border);
   color: var(--color-ink);
 }
 
@@ -287,7 +403,7 @@ html.dark .btn-primary:hover {
    ========================================================================== */
 
 .logo {
-  font-family: var(--font-sans);
+  font-family: var(--font-display, var(--font-sans));
   font-size: 1.25rem;
   font-weight: 800;
   text-decoration: none;
@@ -300,28 +416,64 @@ html.dark .btn-primary:hover {
   transition: opacity 0.15s ease;
 }
 .logo:hover {
-  opacity: 0.85;
+  opacity: 0.9;
 }
-.logo span {
-  color: #141414;
+.logo .logo-squircle {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 0.16em 0;
+  width: 1.05em;
+  height: 1.05em;
+  font-size: 1em;
+  line-height: 1;
   background: var(--color-accent);
-  padding: 0.05rem 0.35rem;
-  border-radius: 3px;
-  transform: skew(-6deg);
-  display: inline-block;
-  margin: 0 0.18rem;
-  font-size: 1.05em;
-  line-height: 0.9;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 32%;
+  transform: skew(-8deg);
+  margin: 0 0.22em;
+  vertical-align: middle;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: none;
+  flex-shrink: 0;
+}
+.logo:hover .logo-squircle {
+  transform: skew(-8deg) rotate(3deg);
+}
+.logo-squircle .logo-dot,
+.logo .logo-dot {
+  display: block;
+  width: 0.22em;
+  height: 0.22em;
+  font-size: 1em;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  transform: none;
+  background: var(--color-accent-text, #0c0c0c);
+  border-radius: 50%;
 }
 
 .nav-link {
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 .nav-link.active {
-  color: var(--color-accent) !important;
+  color: var(--color-ink) !important;
   border-bottom: 2px solid var(--color-accent) !important;
   background: var(--color-accent-subtle) !important;
   font-weight: 700 !important;
+}
+
+/* 3.1. Локальные иконки Lucide */
+.tp-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.5;
+  stroke: currentColor;
+  fill: none;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 /* ==========================================================================
@@ -342,11 +494,11 @@ html.dark .btn-primary:hover {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 28' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4 C 20 1.5, 68 3, 98 2 C 100 11.5, 98 19.5, 99 25.5 C 72 26.5, 26 24.5, 1 25.5 C 0 16.5, 1.5 8, 1.5 4 Z' fill='%23fef08a' fill-opacity='0.95' stroke='%23ca8a04' stroke-width='0.9' stroke-dasharray='40 1 20 1' stroke-linecap='round'/%3E%3Cpath d='M4 7 C 28 5, 72 5.5, 95.5 5 C 96.5 12, 94.5 18.5, 96 21.5 C 68 22.5, 26 21.5, 3 21.5 Z' fill='%23fde047' fill-opacity='0.65'/%3E%3C/svg%3E");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  transform: rotate(-0.9deg);
+  transform: rotate(-0.5deg);
   transition: transform 0.15s ease;
 }
 .sketch-pill-yellow:hover {
-  transform: rotate(0deg) scale(1.03);
+  transform: rotate(0deg) scale(1.01);
 }
 html.dark .sketch-pill-yellow {
   color: #fef08a;
@@ -363,42 +515,61 @@ html.dark .sketch-pill-yellow {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 28' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3 C 22 1.5, 62 4, 98 2 C 99.5 11.5, 98 19.5, 99 25.5 C 70 26.5, 25 24.5, 1 25.5 C 0.5 17, 0 8.5, 1.5 3 Z' fill='%23e9e5dc' fill-opacity='0.95' stroke='%23b8b1a2' stroke-width='0.9' stroke-dasharray='35 1 25 1' stroke-linecap='round'/%3E%3Cpath d='M4 6.5 C 30 5, 75 5.5, 95 4.5 C 96 12, 95 18, 96 22 C 68 23, 30 21.5, 3 22 Z' fill='%23ded8cd' fill-opacity='0.6'/%3E%3C/svg%3E");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  transform: rotate(0.6deg);
+  transform: rotate(0.4deg);
   transition: transform 0.15s ease;
 }
 .sketch-pill-gray:hover {
-  transform: rotate(0deg) scale(1.03);
+  transform: rotate(0deg) scale(1.01);
 }
 html.dark .sketch-pill-gray {
   color: #f3f4f6;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 28' preserveAspectRatio='none'%3E%3Cpath d='M1.5 3 C 22 1.5, 62 4, 98 2 C 99.5 11.5, 98 19.5, 99 25.5 C 70 26.5, 25 24.5, 1 25.5 C 0.5 17, 0 8.5, 1.5 3 Z' fill='%23222735' fill-opacity='0.95' stroke='%233e465c' stroke-width='0.9' stroke-dasharray='35 1 25 1' stroke-linecap='round'/%3E%3Cpath d='M4 6.5 C 30 5, 75 5.5, 95 4.5 C 96 12, 95 18, 96 22 C 68 23, 30 21.5, 3 22 Z' fill='%232c3346' fill-opacity='0.6'/%3E%3C/svg%3E");
 }
 
-/* Скрытие переключателя темы в шапке на смартфонах (доступен в нижнем баре навигации) */
-@media (max-width: 768px) {
-  #theme-toggle {
+/* Управление отображением кнопок поиска и ящика в шапке (на смартфонах скрыты, т.к. есть в нижнем баре) */
+@media (max-width: 639px) {
+  #search-modal-trigger,
+  #header-drawer-trigger {
     display: none !important;
   }
 }
+@media (min-width: 640px) {
+  #search-modal-trigger,
+  #header-drawer-trigger {
+    display: inline-flex !important;
+  }
+}
 
-/* Скетч-маркеры текста */
+/* Скетч-маркеры текста: деликатное, спокойное выделение без кричащей насыщенности */
 mark, .marker-yellow {
   position: relative;
   display: inline;
-  background: transparent;
-  color: #141414;
-  padding: 0.18em 0.55em 0.22em 0.5em;
-  margin: 0 -0.15em;
+  background-color: rgba(254, 240, 138, 0.45);
+  color: var(--color-ink);
+  padding: 0.12em 0.38em;
+  margin: 0 0.05em;
+  border-radius: 3px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath d='M0.5 4.5 C 18 2, 48 5.5, 98.5 2.5 C 100 11, 98 18.5, 99.5 22 C 75 23.5, 30 20.5, 1.5 22 C 0 16, 1.5 8.5, 0.5 4.5 Z' fill='%23fef08a' fill-opacity='0.9'/%3E%3Cpath d='M3 7.5 C 25 5.5, 68 6, 96.5 5 C 97.5 12.5, 95 18, 97 20 C 70 21.5, 28 19.5, 4 19.5 Z' fill='%23fde047' fill-opacity='0.55'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
   font-weight: 600;
 }
 html.dark mark, html.dark .marker-yellow {
+  background-color: rgba(161, 98, 7, 0.3);
   color: #fef08a;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath d='M0.5 4.5 C 18 2, 48 5.5, 98.5 2.5 C 100 11, 98 18.5, 99.5 22 C 75 23.5, 30 20.5, 1.5 22 C 0 16, 1.5 8.5, 0.5 4.5 Z' fill='%23854d0e' fill-opacity='0.6'/%3E%3Cpath d='M3 7.5 C 25 5.5, 68 6, 96.5 5 C 97.5 12.5, 95 18, 97 20 C 70 21.5, 28 19.5, 4 19.5 Z' fill='%23a16207' fill-opacity='0.5'/%3E%3C/svg%3E");
+}
+mark.hl-orange {
+  background-color: rgba(254, 215, 170, 0.45);
+}
+html.dark mark.hl-orange {
+  background-color: rgba(194, 65, 12, 0.28);
+  color: #fed7aa;
+}
+mark.hl-blue {
+  background-color: rgba(224, 242, 254, 0.55);
+}
+html.dark mark.hl-blue {
+  background-color: rgba(3, 105, 161, 0.28);
+  color: #bae6fd;
 }
 
 /* Рукописный шрифт */
@@ -458,7 +629,7 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
 .mobile-quick-bar {
   display: none !important;
 }
-@media (max-width: 768px) {
+@media (max-width: 639px) {
   .mobile-quick-bar {
     display: flex !important;
     position: fixed;
@@ -469,38 +640,89 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
     background-color: var(--color-paper);
     border-top: 1px solid var(--color-paper-border);
     box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
-    padding: 0.25rem 0.5rem;
+    padding: 0.25rem 0.5rem max(0.35rem, env(safe-area-inset-bottom));
     align-items: center;
     justify-content: space-around;
   }
-}
-@media (max-width: 768px) {
-  header nav.nav {
+  .mobile-quick-bar button,
+  .mobile-quick-bar a {
+    min-width: 64px;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  body.tp-headphones {
+    padding-bottom: max(4.5rem, calc(4rem + env(safe-area-inset-bottom)));
+  }
+  header:not(.site-header) nav.nav {
     display: none !important;
   }
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+   COOKIE BANNER RESPONSIVE STYLING (152-ФЗ)
+   ─────────────────────────────────────────────────────────────────────────── */
+.cookie-banner-container {
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+}
+
+@media (max-width: 639px) {
+  .cookie-banner-container {
+    bottom: 58px;
+    left: 12px;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    width: auto;
+  }
+  .cookie-banner-mobile {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cookie-banner-desktop {
+    display: none !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .cookie-banner-container {
+    bottom: 16px;
+    right: 20px;
+    left: auto;
+    width: 350px;
+    max-width: calc(100vw - 40px);
+  }
+  .cookie-banner-mobile {
+    display: none !important;
+  }
+  .cookie-banner-desktop {
+    display: block !important;
+  }
+}
+
 /* ==========================================================================
-   Header & Footer Canonical Surfaces
+   Header & Footer Canonical Surfaces (не перекрывают .site-header / .site-footer)
    ========================================================================== */
-header,
-.header {
-  background-color: rgba(255, 255, 255, 0.96) !important;
-  border-bottom: 1px solid var(--color-paper-border) !important;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+header:not(.site-header),
+.header:not(.site-header) {
+  background-color: var(--color-paper, #ffffff);
+  border-bottom: 1px solid var(--color-paper-border);
 }
 
-html.dark header,
-html.dark .header {
-  background-color: rgba(17, 24, 39, 0.96) !important;
-  border-bottom: 1px solid var(--color-paper-border) !important;
+html.dark header:not(.site-header),
+html.dark .header:not(.site-header) {
+  background-color: var(--color-paper, #1c1c1e);
+  border-bottom: 1px solid var(--color-paper-border);
 }
 
-footer,
-.footer {
-  background-color: var(--color-paper) !important;
-  border-top: 1px solid var(--color-paper-border) !important;
+footer:not(.site-footer),
+.footer:not(.site-footer) {
+  background-color: var(--color-paper);
+  border-top: 1px solid var(--color-paper-border);
 }
 
 #search-modal {
@@ -516,9 +738,7 @@ footer,
   align-items: flex-start;
   justify-content: center;
   padding: 5rem 1rem 2rem;
-  background-color: rgba(20, 20, 20, 0.65);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background-color: rgba(20, 20, 20, 0.75);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -548,11 +768,14 @@ footer,
    6. СТИЛИ ПЕЧАТИ
    ========================================================================== */
 @media print {
-  header, footer, aside, .mobile-quick-bar, #search-modal, #theme-toggle, .no-print {
+  header, footer, aside:not(.postit-note), .mobile-quick-bar, #search-modal, #theme-toggle, .no-print,
+  .snyusya-shell::before, .snyusya-shell::after, body::after,
+  .margin-note, .pcb-connector, .pcb-bus, .folder-mascot, .result-strip__mascot {
     display: none !important;
   }
   body, html {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
     font-size: 12pt !important;
     line-height: 1.5 !important;
@@ -568,14 +791,17 @@ footer,
    ========================================================================== */
 .bg-accent {
   background-color: var(--color-accent) !important;
-  color: #ffffff !important;
+  color: var(--color-accent-text, #0c0c0c) !important;
 }
 .bg-accent:hover,
 .hover\:bg-accent-hover:hover {
   background-color: var(--color-accent-hover) !important;
 }
 .text-accent {
-  color: var(--color-accent) !important;
+  color: #0f4c81 !important; /* Deep Blueprint Navy */
+}
+html.dark .text-accent {
+  color: #60a5fa !important; /* Blueprint Light Blue */
 }
 .border-accent {
   border-color: var(--color-accent) !important;
@@ -634,9 +860,9 @@ html.dark .sketch-sticky-note {
   position: absolute;
   width: 84px;
   height: 18px;
-  background-color: var(--color-sketch-tape);
-  border-left: 2px dashed rgba(200, 185, 145, 0.8);
-  border-right: 2px dashed rgba(200, 185, 145, 0.8);
+  background-color: rgba(219, 234, 254, 0.85); /* Blueprint soft blue tape */
+  border-left: 2px dashed rgba(147, 197, 253, 0.9);
+  border-right: 2px dashed rgba(147, 197, 253, 0.9);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   pointer-events: none;
   z-index: 20;
@@ -645,10 +871,18 @@ html.dark .sketch-sticky-note {
 
 html.dark .sketch-washi-tape,
 html.dark .washi-tape {
-  background-color: var(--color-sketch-tape);
-  border-left-color: rgba(140, 125, 85, 0.6);
-  border-right-color: rgba(140, 125, 85, 0.6);
+  background-color: rgba(30, 58, 138, 0.65);
+  border-left-color: rgba(96, 165, 250, 0.5);
+  border-right-color: rgba(96, 165, 250, 0.5);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.washi-tape-postit {
+  top: -9px !important;
+  left: 50% !important;
+  transform: translateX(-50%) rotate(-1deg) !important;
+  width: 52px !important;
+  height: 16px !important;
 }
 
 /* Загнутый уголок стикера (фиксированное позиционирование в правом нижнем углу) */
@@ -689,50 +923,18 @@ html.dark .sketch-corner-crease {
   stroke: rgba(202, 138, 4, 0.8) !important;
 }
 
-/* Карандашная штриховка в лабораторном блокноте (белая бумага + текстура оранжевого карандаша) */
-.sketch-pencil-orange {
-  background-color: var(--color-paper);
-  background-image: 
-    repeating-linear-gradient(
-      -48deg,
-      rgba(235, 82, 17, 0.12) 0px,
-      rgba(235, 82, 17, 0.12) 1.5px,
-      transparent 1.5px,
-      transparent 5.5px
-    ),
-    repeating-linear-gradient(
-      -44deg,
-      rgba(255, 120, 40, 0.06) 0px,
-      rgba(255, 120, 40, 0.06) 2px,
-      transparent 2px,
-      transparent 9px
-    ),
-    radial-gradient(
-      ellipse at 35% 50%,
-      rgba(255, 107, 43, 0.08) 0%,
-      rgba(255, 107, 43, 0.02) 65%,
-      transparent 100%
-    );
-  border: 1px solid var(--color-paper-border);
-  border-left: 3px solid var(--color-accent);
+/* Инженерная врезка предупреждения (чистый editorial без оранжевого шума) */
+.sketch-pencil-orange,
+.box-caution-orange {
+  background-color: var(--color-paper-subtle);
+  border: 1px solid var(--border-soft);
+  border-left: 4px solid var(--color-error-border, #dc2626);
 }
 
-html.dark .sketch-pencil-orange {
-  background-color: var(--color-paper);
-  background-image: 
-    repeating-linear-gradient(
-      -48deg,
-      rgba(249, 115, 22, 0.14) 0px,
-      rgba(249, 115, 22, 0.14) 1.5px,
-      transparent 1.5px,
-      transparent 5.5px
-    ),
-    radial-gradient(
-      ellipse at 35% 50%,
-      rgba(249, 115, 22, 0.10) 0%,
-      transparent 100%
-    );
-  border-color: var(--color-paper-border);
+html.dark .sketch-pencil-orange,
+html.dark .box-caution-orange {
+  background-color: var(--color-paper-subtle);
+  border-color: var(--border-soft);
   border-left-color: var(--color-accent);
 }
 
@@ -747,7 +949,7 @@ html.dark .sketch-pencil-orange {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-accent);
+  color: var(--color-ink);
   flex-shrink: 0;
   transform: rotate(-1.5deg);
   transition: transform 0.2s ease;
@@ -902,8 +1104,441 @@ html.dark .tape-yellow {
   z-index: 9999 !important;
 }
 
+/* WCAG 2.1 AAA Reduced Motion Guard */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
+/* ==========================================================================
+   10. INDUSTRIAL INSTRUMENT UI (Teenage Engineering / Framework / Emil Kowalski)
+   ========================================================================== */
 
+/* 10.1. Цифровой сегментный индикатор температуры (Digital Readout) */
+.readout-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background-color: var(--color-readout-bg);
+  border: 1px solid var(--color-readout-border);
+  color: var(--color-readout-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.readout-display.readout-amber {
+  color: var(--color-readout-amber);
+}
+.readout-display .readout-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  display: inline-block;
+  margin-right: 0.2rem;
+}
 
+/* Стабильные табличные цифры для табло и калькуляторов */
+.calc-result-value,
+.result-value,
+.readout-val {
+  font-variant-numeric: tabular-nums;
+}
 
+@keyframes resultFlash {
+  0% {
+    background-color: var(--color-accent);
+    color: #0c0c0c;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
 
+.result-value.is-updated,
+.calc-result-value.is-updated,
+.readout-display.is-updated {
+  animation: resultFlash 0.35s ease-out;
+}
+
+.result-value.is-error,
+.calc-result-value.is-error {
+  border-color: var(--color-error-border, #dc2626) !important;
+  color: var(--color-error-text, #991b1b) !important;
+  background-color: var(--color-error-bg, #fef2f2) !important;
+}
+
+/* 10.2. Тактильный отклик физической клавиши (Tactile Keycap Press) */
+.tactile-press {
+  transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.08s ease, border-color 0.15s ease;
+}
+.tactile-press:active {
+  transform: translateY(1.5px) !important;
+}
+
+/* 10.3. Модульная рамка Framework с чертежными крестиками */
+.framework-card {
+  position: relative;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.framework-card:hover {
+  border-color: var(--color-paper-border-dark);
+  box-shadow: var(--shadow-card-hover);
+}
+.framework-card .module-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+}
+
+/* 10.4. Блок технического паспорта операции (BOM / Quick Spec в стиле Adafruit/SparkFun) */
+.quick-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.5rem;
+  background-color: var(--color-paper-subtle);
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+}
+.quick-spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.quick-spec-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.quick-spec-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* 10.5. Выдвижная панель верстака (Quick Drawer по образцу Emil Kowalski) */
+.lab-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 17, 23, 0.65);
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease;
+}
+.lab-drawer-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.lab-drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--color-bg);
+  border-left: 1px solid var(--border-strong, var(--color-paper-border));
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+  transform: translateX(100%);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lab-drawer-backdrop.active .lab-drawer-panel {
+  transform: translateX(0);
+}
+.lab-drawer-handle {
+  width: 36px;
+  height: 4px;
+  background-color: var(--color-paper-border-dark);
+  border-radius: 2px;
+  margin: 0.5rem auto 0;
+}
+
+@media (max-width: 640px) {
+  .lab-drawer-panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 85vh;
+    border-radius: 18px 18px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--border-strong, var(--color-paper-border));
+    transform: translateY(100%);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.16);
+  }
+  .lab-drawer-backdrop.active .lab-drawer-panel {
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   11. TOP-TIER HARDWARE & EDITORIAL DETAILS (TE, PLAYDATE, KOWALSKI, ADAFRUIT)
+   ========================================================================== */
+
+/* 11.1. Индикатор прогресса чтения статьи (Solder Ribbon) */
+#reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  background: var(--color-accent);
+  z-index: 9999;
+  transition: width 0.08s linear;
+  box-shadow: 0 1px 3px rgba(255, 199, 0, 0.3);
+}
+
+/* 11.2. Двойная миллиметровая сетка CAD (Холст верстака) */
+.cad-blueprint-canvas {
+  background-color: var(--color-bg);
+  background-image: 
+    radial-gradient(var(--dot-color, rgba(20, 21, 24, 0.08)) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20, 21, 24, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 21, 24, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px, 120px 120px, 120px 120px;
+}
+html.dark .cad-blueprint-canvas {
+  background-image: 
+    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* 11.3. Teenage Engineering двухслойный дисплей */
+.te-display {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+  line-height: 1.2;
+}
+.te-display .te-ghost {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.08);
+  user-select: none;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.te-display .te-active {
+  position: relative;
+  color: var(--color-accent);
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+}
+.te-display.amber .te-active {
+  color: var(--color-accent);
+}
+.te-display.danger .te-active {
+  color: var(--color-danger);
+}
+
+/* 11.4. Playdate 1-битные тактильные карточки с мягкой чертёжной пластикой */
+.playdate-card {
+  border: 1px solid var(--color-paper-border);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
+  position: relative;
+}
+.playdate-card:hover {
+  border-color: var(--color-paper-border-dark);
+  box-shadow: var(--shadow-card-hover);
+}
+.playdate-card:active {
+  transform: translateY(1px);
+}
+
+/* 11.5. CAD угловые крестики юстировки */
+.cad-corner-marks {
+  position: relative;
+}
+.cad-corner-marks::before {
+  content: "+";
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-stamp);
+  color: var(--color-ink-faint);
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.4;
+}
+.cad-corner-marks::after {
+  content: "+";
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-stamp);
+  color: var(--color-ink-faint);
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* 11.6. Adafruit Quick-Spec Passport Bar */
+.quick-spec-passport {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--color-paper-subtle);
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-md);
+  margin-top: 1rem;
+}
+@media (min-width: 640px) {
+  .quick-spec-passport {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.quick-spec-passport .passport-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.quick-spec-passport .passport-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-stamp);
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.quick-spec-passport .passport-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* 11.7. Боковые измерительные шкалы CAD (Ruler ticks) на десктопах */
+.cad-ruler-track {
+  display: none;
+}
+@media (min-width: 1320px) {
+  .cad-ruler-track {
+    position: fixed;
+    top: 64px;
+    bottom: 24px;
+    width: 28px;
+    pointer-events: none;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: var(--text-stamp);
+    color: var(--color-ink-faint);
+    opacity: 0.45;
+    user-select: none;
+  }
+  .cad-ruler-track.left {
+    left: 12px;
+    border-right: 1px dashed var(--color-paper-border);
+    padding-right: 4px;
+  }
+  .cad-ruler-track.right {
+    right: 12px;
+    border-left: 1px dashed var(--color-paper-border);
+    padding-left: 4px;
+    text-align: right;
+  }
+}
+
+/* Токенизированные категории инженерного поиска */
+.search-category-pill {
+  border: 1px solid var(--color-paper-border);
+  background-color: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.search-category-pill:hover {
+  color: var(--color-ink);
+  border-color: var(--color-paper-border-dark);
+}
+
+.search-category-pill.active {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  border-color: var(--color-accent-border);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   15. ACCENT UTILITIES RESTORE (theme4-fixed)
+   build.css собран без accent-утилит: варианты hover:/group-hover:/group-open:/
+   ring: были «мёртвыми» (0 правил). Возвращаем их без изменения палитры:
+   текст — blueprint navy #0f4c81 (8.9:1 на белом, 7.9:1 на #f6f6f6),
+   заливки и рамки — фирменный жёлтый var(--color-accent).
+   ========================================================================== */
+.hover\:text-accent:hover,
+.group:hover .group-hover\:text-accent,
+.group[open] .group-open\:text-accent {
+  color: #0f4c81 !important;
+}
+html.dark .hover\:text-accent:hover,
+html.dark .group:hover .group-hover\:text-accent,
+html.dark .group[open] .group-open\:text-accent {
+  color: #60a5fa !important;
+}
+.hover\:border-accent:hover,
+.group:hover .group-hover\:border-accent,
+.group[open] .group-open\:border-accent {
+  border-color: var(--color-accent) !important;
+}
+.focus-visible\:ring-accent:focus-visible {
+  --tw-ring-color: #0f4c81;
+}
+.bg-accent\/15 { background-color: rgba(255, 199, 0, 0.15) !important; }
+.border-accent\/40 { border-color: rgba(255, 199, 0, 0.4) !important; }
+.focus\:bg-accent:focus { background-color: var(--color-accent) !important; }
+.decoration-accent { text-decoration-color: #0f4c81 !important; }
+.accent-\[\#FF6B2B\] { accent-color: #FF6B2B; }
+.text-accent-on-dark { color: var(--color-accent) !important; }

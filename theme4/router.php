@@ -54,6 +54,25 @@ if ($uri === '/cookies.php' || $uri === '/privacy.php' || $uri === '/terms.php' 
     exit;
 }
 
+// 2.1. Чистые маршруты служебных страниц и верстака (синхронно с functions.php)
+$clean_uri = rtrim($uri, '/');
+if ($clean_uri === '/interactive') {
+    require __DIR__ . '/interactive.php';
+    exit;
+}
+if ($clean_uri === '/privacy') {
+    require __DIR__ . '/privacy.php';
+    exit;
+}
+if ($clean_uri === '/terms') {
+    require __DIR__ . '/terms.php';
+    exit;
+}
+if ($clean_uri === '/cookies') {
+    require __DIR__ . '/cookies.php';
+    exit;
+}
+
 // 3. Красивые URL рубрик: /category/{slug}/
 if (preg_match('#^/category/([a-zA-Z0-9_\-%]+)/?$#', $uri, $matches)) {
     $_GET['slug'] = urldecode($matches[1]);

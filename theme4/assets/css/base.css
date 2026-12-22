@@ -10,6 +10,7 @@
  */
 
 @import url('tokens.css');
+@import url('snyusya.css');
 
 /* ==========================================================================
    1. СБРОС И БАЗОВАЯ СТРУКТУРА
@@ -24,14 +25,16 @@ html, body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent) !important;
+  outline: 2.5px solid var(--color-ink) !important;
   outline-offset: 2px !important;
 }
 
+html.dark :focus-visible {
+  outline-color: var(--color-accent) !important;
+}
+
 body {
-  background-color: var(--color-bg);
-  background-image: radial-gradient(var(--dot-color) 0.9px, transparent 0.9px);
-  background-size: 20px 20px;
+  background-color: var(--snyusya-bg, var(--color-bg));
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
@@ -39,7 +42,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.2s ease, color 0.2s ease;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-wrap: break-word;
 }
 
@@ -125,20 +128,21 @@ a {
    2. УНИВЕРСАЛЬНЫЙ UI-KIT (ПРИМИТИВЫ)
    ========================================================================== */
 
-/* Кнопки */
+/* Кнопки (согласованы с Snyusya 1.5px border + 0 2px 0 shadow и 44px+ touch target) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: var(--touch-target-min);
-  padding: 0.5rem 1.25rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  font-family: var(--font-mono);
+  min-height: 44px;
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--snyusya-radius-sm, 6px);
+  font-weight: 700;
+  font-family: var(--font-sans);
   font-size: 0.875rem;
-  transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
-  border: 1px solid transparent;
+  transition: opacity 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+  border: 1.5px solid var(--snyusya-border, var(--color-paper-border-dark));
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
   cursor: pointer;
   text-decoration: none;
 }
@@ -154,36 +158,36 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: var(--touch-target-min, 48px);
-  background-color: var(--color-accent);
+  min-height: 44px;
+  background-color: var(--snyusya-amber, var(--color-accent));
   color: var(--color-accent-text, #0c0c0c) !important;
-  border-radius: var(--radius-sm, 4px);
-  padding: 0.7rem 1.6rem;
+  border-radius: var(--snyusya-radius-sm, 6px);
+  padding: 0.65rem 1.4rem;
   font-weight: 700;
   font-family: var(--font-sans);
-  font-size: 0.95rem;
-  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-  border: 1px solid var(--color-accent-hover);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 0.9rem;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  border: 1.5px solid var(--snyusya-border, #111111);
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
   cursor: pointer;
   text-decoration: none;
 }
 .btn-primary:hover {
-  background-color: var(--color-accent-hover);
+  background-color: var(--snyusya-amber-hover, var(--color-accent-hover));
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 3px 0 var(--snyusya-shadow-color, #111111);
 }
 .btn-primary:active {
   transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 0 var(--snyusya-shadow-color, #111111);
 }
 
 html.dark .btn-primary {
-  border-color: rgba(255, 199, 0, 0.55);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  border-color: var(--snyusya-border, #4a4a52);
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #000000);
 }
 html.dark .btn-primary:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 0 var(--snyusya-shadow-color, #000000);
 }
 
 .btn-secondary {
@@ -191,22 +195,23 @@ html.dark .btn-primary:hover {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: var(--touch-target-min);
-  background-color: var(--color-paper-subtle);
+  min-height: 44px;
+  background-color: var(--snyusya-paper, var(--color-paper));
   color: var(--color-ink) !important;
-  border-radius: var(--radius-md);
-  padding: 0.5rem 1.25rem;
-  font-weight: 600;
-  font-family: var(--font-mono);
+  border-radius: var(--snyusya-radius-sm, 6px);
+  padding: 0.55rem 1.25rem;
+  font-weight: 700;
+  font-family: var(--font-sans);
   font-size: 0.875rem;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-  border: 1px solid var(--color-paper-border-dark);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  border: 1.5px solid var(--snyusya-border, var(--color-paper-border-dark));
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
   cursor: pointer;
   text-decoration: none;
 }
 .btn-secondary:hover {
-  background-color: var(--color-paper-border);
-  border-color: var(--color-ink-muted);
+  background-color: var(--snyusya-cyan-soft, var(--color-paper-subtle));
+  border-color: var(--snyusya-border, var(--color-ink-muted));
 }
 
 /* Карточки */
@@ -398,7 +403,7 @@ html.dark .pill-blue {
    ========================================================================== */
 
 .logo {
-  font-family: var(--font-heading, var(--font-sans));
+  font-family: var(--font-display, var(--font-sans));
   font-size: 1.25rem;
   font-weight: 800;
   text-decoration: none;
@@ -413,20 +418,23 @@ html.dark .pill-blue {
 .logo:hover {
   opacity: 0.9;
 }
-.logo-squircle {
+.logo .logo-squircle {
   display: inline-flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 0.16em;
+  padding: 0 0 0.16em 0;
   width: 1.05em;
   height: 1.05em;
+  font-size: 1em;
+  line-height: 1;
   background: var(--color-accent);
+  border: 1.5px solid var(--color-ink);
   border-radius: 32%;
   transform: skew(-8deg);
   margin: 0 0.22em;
   vertical-align: middle;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
   flex-shrink: 0;
 }
 .logo:hover .logo-squircle {
@@ -437,6 +445,11 @@ html.dark .pill-blue {
   display: block;
   width: 0.22em;
   height: 0.22em;
+  font-size: 1em;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  transform: none;
   background: var(--color-accent-text, #0c0c0c);
   border-radius: 50%;
 }
@@ -643,7 +656,7 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
   body.tp-headphones {
     padding-bottom: max(4.5rem, calc(4rem + env(safe-area-inset-bottom)));
   }
-  header nav.nav {
+  header:not(.site-header) nav.nav {
     display: none !important;
   }
 }
@@ -692,24 +705,24 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
 }
 
 /* ==========================================================================
-   Header & Footer Canonical Surfaces
+   Header & Footer Canonical Surfaces (не перекрывают .site-header / .site-footer)
    ========================================================================== */
-header,
-.header {
-  background-color: var(--color-paper, #ffffff) !important;
-  border-bottom: 1px solid var(--color-paper-border) !important;
+header:not(.site-header),
+.header:not(.site-header) {
+  background-color: var(--color-paper, #ffffff);
+  border-bottom: 1px solid var(--color-paper-border);
 }
 
-html.dark header,
-html.dark .header {
-  background-color: var(--color-paper, #242424) !important;
-  border-bottom: 1px solid var(--color-paper-border) !important;
+html.dark header:not(.site-header),
+html.dark .header:not(.site-header) {
+  background-color: var(--color-paper, #1c1c1e);
+  border-bottom: 1px solid var(--color-paper-border);
 }
 
-footer,
-.footer {
-  background-color: var(--color-paper) !important;
-  border-top: 1px solid var(--color-paper-border) !important;
+footer:not(.site-footer),
+.footer:not(.site-footer) {
+  background-color: var(--color-paper);
+  border-top: 1px solid var(--color-paper-border);
 }
 
 #search-modal {
@@ -755,11 +768,14 @@ footer,
    6. СТИЛИ ПЕЧАТИ
    ========================================================================== */
 @media print {
-  header, footer, aside, .mobile-quick-bar, #search-modal, #theme-toggle, .no-print {
+  header, footer, aside:not(.postit-note), .mobile-quick-bar, #search-modal, #theme-toggle, .no-print,
+  .snyusya-shell::before, .snyusya-shell::after, body::after,
+  .margin-note, .pcb-connector, .pcb-bus, .folder-mascot, .result-strip__mascot {
     display: none !important;
   }
   body, html {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
     font-size: 12pt !important;
     line-height: 1.5 !important;

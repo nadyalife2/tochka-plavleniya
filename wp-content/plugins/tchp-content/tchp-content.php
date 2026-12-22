@@ -1553,3 +1553,1428 @@ add_action('manage_post_posts_custom_column', function ($column, $post_id) {
         (int) $score
     );
 }, 10, 2);
+
+/**
+ * 12. Модульная сборка статей: шорткоды Снюси, конструктор в админке и динамические блоки
+ */
+
+if (!function_exists('tchp_sc_esc_html')) {
+    function tchp_sc_esc_html($text) {
+        if (function_exists('esc_html')) {
+            return esc_html((string) $text);
+        }
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('tchp_sc_esc_attr')) {
+    function tchp_sc_esc_attr($text) {
+        if (function_exists('esc_attr')) {
+            return esc_attr((string) $text);
+        }
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('tchp_sc_atts')) {
+    function tchp_sc_atts(array $pairs, $atts, string $shortcode = ''): array {
+        $atts = is_array($atts) ? $atts : [];
+        if (function_exists('shortcode_atts')) {
+            return shortcode_atts($pairs, $atts, $shortcode);
+        }
+        $out = [];
+        foreach ($pairs as $name => $default) {
+            $out[$name] = array_key_exists($name, $atts) ? $atts[$name] : $default;
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('tchp_sc_bool')) {
+    function tchp_sc_bool($val, bool $default = false): bool {
+        if (is_bool($val)) {
+            return $val;
+        }
+        $norm = strtolower(trim((string) $val));
+        if ($norm === '') {
+            return $default;
+        }
+        if (in_array($norm, ['1', 'true', 'yes', 'on', 'да', 'verified'], true)) {
+            return true;
+        }
+        if (in_array($norm, ['0', 'false', 'no', 'off', 'нет'], true)) {
+            return false;
+        }
+        return $default;
+    }
+}
+
+if (!function_exists('tchp_sc_strip_wpautop_shortcodes')) {
+    function tchp_sc_strip_wpautop_shortcodes($html = ''): string {
+        $html = trim((string) $html);
+        if ($html === '') {
+            return '';
+        }
+        if (function_exists('shortcode_unautop')) {
+            $html = (string) shortcode_unautop($html);
+        }
+
+        $any_sc   = '(?<!\[)\[\/?tchp_[a-z0-9_]+(?:[^\]"\']|"[^"]*"|\'[^\']*\')*\]';
+        $block_sc = '(?<!\[)\[\/?(?:tchp_zine_card|tchp_section_frame|tchp_step_split|tchp_checklist|tchp_tech_table|tchp_postit|tchp_result_strip|tchp_margin_note|tchp_pcb_connector|tchp_compare|tchp_safety_warning|tchp_passport)(?=[\s\]])(?:[^\]"\']|"[^"]*"|\'[^\']*\')*\]';
+
+        // 1. Сначала убираем <br /> непосредственно до и после [tchp_*] / [/tchp_*]
+        $html = (string) preg_replace('#(?:<br\s*/?>\s*)+(' . $any_sc . ')#i', '$1', $html);
+        $html = (string) preg_replace('#(' . $any_sc . ')(?:\s*<br\s*/?>)+#i', '$1', $html);
+
+        // 2. Снимаем <p>...</p>, оборачивающие одиночный тег [tchp_*] или [/tchp_*]
+        $html = (string) preg_replace('#<p(?:\s+[^>]*)?>\s*(' . $any_sc . ')\s*</p>#i', '$1', $html);
+
+        // 3. Снимаем <p> перед открывающим/закрывающим блочным шорткодом и </p> после него
+        $html = (string) preg_replace('#<p(?:\s+[^>]*)?>\s*(' . $block_sc . ')#i', '$1', $html);
+        $html = (string) preg_replace('#(' . $block_sc . ')\s*</p>#i', '$1', $html);
+
+        // 4. Чистим осиротевшие и пустые <p>
+        $html = (string) preg_replace('#^\s*</p>#i', '', $html);
+        $html = (string) preg_replace('#<p(?:\s+[^>]*)?>\s*$#i', '', $html);
+        $html = (string) preg_replace('#<p(?:\s+[^>]*)?>\s*</p>#i', '', $html);
+
+        return trim($html);
+    }
+}
+
+if (!function_exists('tchp_sc_clean_rendered_blocks')) {
+    function tchp_sc_clean_rendered_blocks($html = ''): string {
+        $html = (string) $html;
+        if ($html === '') {
+            return '';
+        }
+        $block_open = '<(?:section\b[^>]*\bclass\s*=\s*["\'][^"\']*\b(?:zine-card|section-frame)\b|aside\b[^>]*\bclass\s*=\s*["\'][^"\']*\bpostit-note\b|ul\b[^>]*\bclass\s*=\s*["\'][^"\']*\bchecklist\b|table\b[^>]*\bclass\s*=\s*["\'][^"\']*\btech-table\b|div\b[^>]*\bclass\s*=\s*["\'][^"\']*\b(?:section-frame|step-split|tech-table-wrap|result-strip|grid-2|pcb-connector|margin-note|callout-safety|tchp-checklist-block)\b)';
+
+        $html = (string) preg_replace('#<p(?:\s+[^>]*)?>\s*(?=' . $block_open . ')#i', '', $html);
+        $html = (string) preg_replace('#(?:<br\s*/?>\s*)+(?=' . $block_open . ')#i', '', $html);
+        $html = (string) preg_replace('#(?<=</section>|</aside>|</ul>|</table>|</div>)\s*</p>#i', '', $html);
+        $html = (string) preg_replace('#<p(?:\s+[^>]*)?>\s*</p>#i', '', $html);
+        $html = (string) preg_replace('#^\s*</p>#i', '', $html);
+        $html = (string) preg_replace('#<p(?:\s+[^>]*)?>\s*$#i', '', $html);
+
+        return trim($html);
+    }
+}
+
+if (!function_exists('tchp_sc_decode_entities')) {
+    function tchp_sc_decode_entities(string $text): string {
+        $normalized = (string) preg_replace_callback('/&#x([0-9a-f]+);?/i', static function ($m) {
+            $cp = intval($m[1], 16);
+            if ($cp <= 0 || $cp > 0x10FFFF) {
+                return '';
+            }
+            return html_entity_decode('&#' . $cp . ';', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }, $text);
+        $normalized = (string) preg_replace_callback('/&#([0-9]+);?/', static function ($m) {
+            $cp = (int) $m[1];
+            if ($cp <= 0 || $cp > 0x10FFFF) {
+                return '';
+            }
+            return html_entity_decode('&#' . $cp . ';', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }, $normalized);
+        return html_entity_decode($normalized, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+}
+
+if (!function_exists('tchp_sc_has_unsafe_url_scheme')) {
+    function tchp_sc_has_unsafe_url_scheme(string $url): bool {
+        $decoded = tchp_sc_decode_entities($url);
+        $compact = strtolower((string) preg_replace('/[\x00-\x20\x7F]+/', '', $decoded));
+        if ($compact === '') {
+            return false;
+        }
+        if (strpos($compact, '//') === 0) {
+            return true;
+        }
+        if (preg_match('/^(?:javascript|vbscript|data|file|livescript|mocha):/i', $compact)) {
+            return true;
+        }
+        return false;
+    }
+}
+
+if (!function_exists('tchp_sc_esc_url')) {
+    function tchp_sc_esc_url(string $url): string {
+        $url = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', $url));
+        if ($url === '' || tchp_sc_has_unsafe_url_scheme($url)) {
+            return '';
+        }
+        if (function_exists('esc_url')) {
+            $escaped = (string) esc_url($url);
+            if ($escaped === '' || tchp_sc_has_unsafe_url_scheme($escaped)) {
+                return '';
+            }
+            return $escaped;
+        }
+        return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('tchp_sc_sanitize_link_url')) {
+    function tchp_sc_sanitize_link_url($raw): string {
+        $url = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', (string) $raw));
+        if ($url === '' || tchp_sc_has_unsafe_url_scheme($url)) {
+            return '';
+        }
+        if ($url[0] === '#') {
+            $frag = preg_replace('/[^a-zA-Z0-9_\-:]/', '', substr($url, 1));
+            if ($frag === '' || strtolower($frag) === 'article-faq') {
+                return '';
+            }
+            return tchp_sc_esc_url('#' . $frag);
+        }
+        if ($url[0] === '/') {
+            if (strpos($url, '//') === 0 || strpos($url, '..') !== false) {
+                return '';
+            }
+            return tchp_sc_esc_url($url);
+        }
+        if (preg_match('#^https?://#i', $url)) {
+            return tchp_sc_esc_url($url);
+        }
+        return '';
+    }
+}
+
+if (!function_exists('tchp_sc_resolve_mascot_url')) {
+    function tchp_sc_resolve_mascot_url($raw): string {
+        $src = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', (string) $raw));
+        if ($src === '' || tchp_sc_has_unsafe_url_scheme($src)) {
+            return '';
+        }
+
+        $base = function_exists('get_template_directory_uri')
+            ? rtrim((string) get_template_directory_uri(), '/')
+            : (function_exists('get_stylesheet_directory_uri') ? rtrim((string) get_stylesheet_directory_uri(), '/') : '');
+        $mascot_prefix = ($base !== '' ? $base : '') . '/assets/img/mascot/';
+
+        $allowed_mascots = [
+            '1' => '1.webp', '1.webp' => '1.webp',
+            '2' => '2.webp', '2.webp' => '2.webp',
+            '3' => '3.webp', '3.webp' => '3.webp',
+            '4' => '4.webp', '4.webp' => '4.webp',
+            '5' => '5.webp', '5.webp' => '5.webp',
+            '6' => '6.webp', '6.webp' => '6.webp',
+            '7' => '7.webp', '7.webp' => '7.webp',
+            '8' => '8.webp', '8.webp' => '8.webp',
+            '9' => '9.webp', '9.webp' => '9.webp',
+            '10' => '10.webp', '10.webp' => '10.webp',
+            '1-anim' => '1-anim.webp', '1-anim.webp' => '1-anim.webp',
+            '2-anim' => '2-anim.webp', '2-anim.webp' => '2-anim.webp',
+            '3-anim' => '3-anim.webp', '3-anim.webp' => '3-anim.webp',
+            '4-anim' => '4-anim.webp', '4-anim.webp' => '4-anim.webp',
+        ];
+
+        $lower = strtolower(ltrim($src, '/'));
+        if (isset($allowed_mascots[$lower])) {
+            return tchp_sc_esc_url($mascot_prefix . $allowed_mascots[$lower]);
+        }
+
+        if ($src[0] === '/') {
+            if (strpos($src, '//') === 0 || strpos($src, '..') !== false) {
+                return '';
+            }
+            if (strpos($src, '/assets/') === 0) {
+                return tchp_sc_esc_url(($base !== '' ? $base : '') . $src);
+            }
+            if (strpos($src, '/wp-content/') === 0) {
+                return tchp_sc_esc_url($src);
+            }
+            return '';
+        }
+
+        if (preg_match('#^https?://#i', $src)) {
+            return tchp_sc_esc_url($src);
+        }
+
+        return '';
+    }
+}
+
+if (!function_exists('tchp_sc_sanitize_tag_attributes')) {
+    function tchp_sc_sanitize_tag_attributes(string $attr_str): string {
+        $len        = strlen($attr_str);
+        $pos        = 0;
+        $attrs_out  = [];
+        $self_close = false;
+        $uri_attrs  = [
+            'href'       => true,
+            'src'        => true,
+            'action'     => true,
+            'formaction' => true,
+            'poster'     => true,
+            'data'       => true,
+            'xlink:href' => true,
+            'background' => true,
+            'dynsrc'     => true,
+            'lowsrc'     => true,
+        ];
+
+        while ($pos < $len) {
+            while ($pos < $len && (ctype_space($attr_str[$pos]) || $attr_str[$pos] === '/')) {
+                if ($attr_str[$pos] === '/' && trim(substr($attr_str, $pos + 1)) === '') {
+                    $self_close = true;
+                }
+                $pos++;
+            }
+            if ($pos >= $len) {
+                break;
+            }
+
+            $name_start = $pos;
+            while ($pos < $len && preg_match('/[a-zA-Z0-9_:\-]/', $attr_str[$pos])) {
+                $pos++;
+            }
+            if ($pos === $name_start) {
+                $pos++;
+                continue;
+            }
+            $name = strtolower(substr($attr_str, $name_start, $pos - $name_start));
+
+            $ws_pos = $pos;
+            while ($ws_pos < $len && ctype_space($attr_str[$ws_pos])) {
+                $ws_pos++;
+            }
+
+            $has_value = false;
+            $val       = '';
+            if ($ws_pos < $len && $attr_str[$ws_pos] === '=') {
+                $has_value = true;
+                $pos       = $ws_pos + 1;
+                while ($pos < $len && ctype_space($attr_str[$pos])) {
+                    $pos++;
+                }
+                if ($pos < $len && ($attr_str[$pos] === '"' || $attr_str[$pos] === "'")) {
+                    $quote     = $attr_str[$pos];
+                    $pos++;
+                    $val_start = $pos;
+                    while ($pos < $len && $attr_str[$pos] !== $quote) {
+                        $pos++;
+                    }
+                    $val = substr($attr_str, $val_start, $pos - $val_start);
+                    if ($pos < $len && $attr_str[$pos] === $quote) {
+                        $pos++;
+                    }
+                } else {
+                    $val_start = $pos;
+                    while ($pos < $len && !ctype_space($attr_str[$pos])) {
+                        if ($attr_str[$pos] === '/') {
+                            $rest = substr($attr_str, $pos + 1);
+                            if ($rest === '' || preg_match('/^(?:on[a-z0-9_-]+|srcdoc)\s*(?:=|$)/i', $rest)) {
+                                break;
+                            }
+                        }
+                        $pos++;
+                    }
+                    $val = substr($attr_str, $val_start, $pos - $val_start);
+                }
+            } else {
+                $pos = $ws_pos;
+            }
+
+            // Удаляем любые обработчики событий (on*=) и srcdoc независимо от разделителя
+            if (strpos($name, 'on') === 0 && preg_match('/^on[a-z0-9_-]+$/', $name)) {
+                continue;
+            }
+            if ($name === 'srcdoc') {
+                continue;
+            }
+
+            if ($name === 'style' && $has_value) {
+                $decoded_style = tchp_sc_decode_entities($val);
+                $decoded_css   = (string) preg_replace_callback(
+                    '/\\\\(?:([0-9a-fA-F]{1,6})\s?|([^\r\n\f]))/',
+                    static function (array $m): string {
+                        if ($m[1] !== '') {
+                            $cp = intval($m[1], 16);
+                            if ($cp <= 0 || $cp > 0x10FFFF) {
+                                return '';
+                            }
+                            return html_entity_decode('&#' . $cp . ';', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        }
+                        return $m[2] ?? '';
+                    },
+                    $decoded_style
+                );
+                $compact_style = strtolower((string) preg_replace('/[\x00-\x20\x7F]+|\/\*.*?\*\//s', '', $decoded_css));
+                if (preg_match('/expression\s*\(|javascript:|vbscript:|data:|-moz-binding|behavior:|@import/', $compact_style)) {
+                    continue;
+                }
+            }
+
+            if ($has_value && isset($uri_attrs[$name])) {
+                if (tchp_sc_has_unsafe_url_scheme($val)) {
+                    $safe_val    = ($name === 'href' || $name === 'xlink:href') ? '#' : '';
+                    $attrs_out[] = $name . '="' . $safe_val . '"';
+                    continue;
+                }
+            }
+
+            if ($has_value) {
+                $clean_val   = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $val);
+                $clean_val   = str_replace('"', '&quot;', $clean_val);
+                $attrs_out[] = $name . '="' . $clean_val . '"';
+            } else {
+                $attrs_out[] = $name;
+            }
+        }
+
+        $out = empty($attrs_out) ? '' : (' ' . implode(' ', $attrs_out));
+        if ($self_close) {
+            $out .= ' /';
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('tchp_sc_kses_post')) {
+    function tchp_sc_kses_post(string $html): string {
+        if ($html === '') {
+            return '';
+        }
+        $clean = function_exists('wp_kses_post') ? (string) wp_kses_post($html) : $html;
+
+        // Безусловная очистка опасных тегов (с содержимым для исполняемых/встраиваемых элементов)
+        // и применение единого белого списка тегов как в WP, так и в Mock-WP
+        $paired_danger = '#<(script|style|iframe|object|embed|applet|svg|math|noscript|template|xmp|noembed)(?=[\s/>])(?:[^>"\']|"[^"]*"|\'[^\']*\')*>.*?</\1\s*>#is';
+        for ($i = 0; $i < 5; $i++) {
+            $next = preg_replace($paired_danger, '', $clean);
+            if ($next === null || $next === $clean) {
+                break;
+            }
+            $clean = $next;
+        }
+        $single_danger = '#</?(?:script|style|iframe|object|embed|applet|svg|math|noscript|template|xmp|noembed|form|input|textarea|button|select|option|optgroup|fieldset|label|meta|link|base|frame|frameset)(?=[\s/>])(?:[^>"\']|"[^"]*"|\'[^\']*\')*>#is';
+        $clean = (string) preg_replace($single_danger, '', $clean);
+
+        $allowed_tags = '<p><br><strong><b><em><i><u><s><code><pre><ul><ol><li><h2><h3><h4><h5><h6><blockquote><a><img><figure><figcaption><table><thead><tbody><tfoot><tr><th><td><caption><div><span><aside><section><hr><sup><sub><small><mark><del><ins>';
+        $clean = strip_tags($clean, $allowed_tags);
+
+        // Убираем атрибуты у закрывающих тегов
+        $clean = (string) preg_replace('#</([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>#', '</$1>', $clean);
+
+        // Тегово-атрибутная очистка on*=, srcdoc и декодированных URI-схем
+        $sanitized = preg_replace_callback(
+            '#<([a-zA-Z][a-zA-Z0-9]*)(?=[\s/>])((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>#',
+            static function ($m) {
+                $tag = strtolower($m[1]);
+                $attrs = tchp_sc_sanitize_tag_attributes($m[2]);
+                return '<' . $tag . $attrs . '>';
+            },
+            $clean
+        );
+
+        return $sanitized !== null ? $sanitized : $clean;
+    }
+}
+
+if (!function_exists('tchp_sc_do_shortcode')) {
+    function tchp_sc_do_shortcode(string $content): string {
+        if ($content === '') {
+            return '';
+        }
+        if (function_exists('do_shortcode')) {
+            return (string) do_shortcode($content);
+        }
+        return $content;
+    }
+}
+
+if (!function_exists('tchp_sc_inner_html')) {
+    function tchp_sc_inner_html($content): string {
+        $raw = tchp_sc_strip_wpautop_shortcodes((string) $content);
+        if ($raw === '') {
+            return '';
+        }
+        // Сначала санитизируем ненадёжный HTML автора, затем раскрываем вложенные шорткоды
+        $safe     = tchp_sc_kses_post($raw);
+        $rendered = tchp_sc_do_shortcode($safe);
+        $rendered = tchp_sc_strip_wpautop_shortcodes($rendered);
+        return tchp_sc_clean_rendered_blocks($rendered);
+    }
+}
+
+if (!function_exists('tchp_sc_sanitize_id')) {
+    function tchp_sc_sanitize_id($raw_id): string {
+        $raw = trim((string) $raw_id);
+        if ($raw === '') {
+            return '';
+        }
+        $slug = function_exists('sanitize_title') ? (string) sanitize_title($raw) : strtolower($raw);
+        $slug = strtolower((string) preg_replace('/[^a-z0-9_-]/', '', $slug));
+        $slug = trim($slug, '-_');
+        if ($slug === '') {
+            return '';
+        }
+        if (!preg_match('/^[a-z]/', $slug)) {
+            $slug = 'tchp-mod-' . $slug;
+        }
+        $reserved = [
+            'top'                    => true,
+            'main-content'           => true,
+            'article-faq'            => true,
+            'reading-progress'       => true,
+            'reading-progress-bar'   => true,
+            'copy-article-link-btn'  => true,
+            'mobile-menu'            => true,
+            'theme-toggle'           => true,
+            'table-of-contents'      => true,
+            'sec-tools'              => true,
+            'sec-faq'                => true,
+            'sec-sources'            => true,
+            'sec-calc'               => true,
+            'btnworkbenchmode'       => true,
+            'express-workbench-card' => true,
+            'articles'               => true,
+            'calculators'            => true,
+            'search-modal-trigger'   => true,
+            'header-drawer-trigger'  => true,
+            'search-modal'           => true,
+            'lab-drawer-backdrop'    => true,
+            'cookie-consent-banner'  => true,
+            'scroll-to-menu-btn'     => true,
+            'temp'                   => true,
+            'iron'                   => true,
+            'checklist'              => true,
+            'defect'                 => true,
+            'calculator'             => true,
+            'flux-selector'          => true,
+            'solder-consumption'     => true,
+            'table'                  => true,
+            'solder-table'           => true,
+        ];
+        if (isset($reserved[$slug]) || strpos($slug, 'exp-') === 0) {
+            return '';
+        }
+        return $slug;
+    }
+}
+
+if (!function_exists('tchp_sc_filter_classes')) {
+    function tchp_sc_filter_classes($raw_class, array $allowed_map): string {
+        $tokens = preg_split('/\s+/', trim((string) $raw_class), -1, PREG_SPLIT_NO_EMPTY);
+        if (!is_array($tokens)) {
+            return '';
+        }
+        $out = [];
+        foreach ($tokens as $tok) {
+            $key = strtolower($tok);
+            if (isset($allowed_map[$key]) && $allowed_map[$key] !== '') {
+                $out[$allowed_map[$key]] = true;
+            }
+        }
+        return implode(' ', array_keys($out));
+    }
+}
+
+if (!function_exists('tchp_sc_resolve_post_id')) {
+    function tchp_sc_resolve_post_id(array $atts): int {
+        $pid = isset($atts['post_id']) ? (int) $atts['post_id'] : 0;
+        if ($pid > 0) {
+            return $pid;
+        }
+        if (function_exists('get_the_ID')) {
+            $the_id = (int) get_the_ID();
+            if ($the_id > 0) {
+                return $the_id;
+            }
+        }
+        if (function_exists('get_queried_object_id')) {
+            $q_id = (int) get_queried_object_id();
+            if ($q_id > 0) {
+                return $q_id;
+            }
+        }
+        global $post;
+        if (is_object($post) && isset($post->ID) && (int) $post->ID > 0) {
+            return (int) $post->ID;
+        }
+        return 0;
+    }
+}
+
+if (!function_exists('tchp_sc_alloy_label')) {
+    function tchp_sc_alloy_label(string $alloy): string {
+        $map = [
+            'pos61'     => 'ПОС-61',
+            'sn63pb37'  => 'Sn63Pb37',
+            'pos40'     => 'ПОС-40',
+            'sac305'    => 'SAC305',
+            'sac405'    => 'SAC405',
+            'sn42bi58'  => 'Sn42Bi58',
+            'snbiago'   => 'SnBiAg',
+            'roze'      => 'Сплав Розе',
+            'vuda'      => 'Сплав Вуда',
+            'universal' => 'Универсальный регламент',
+        ];
+        $norm = function_exists('tchp_normalize_solder_alloy') ? tchp_normalize_solder_alloy($alloy) : strtolower(trim($alloy));
+        if ($norm !== '' && isset($map[$norm])) {
+            return $map[$norm];
+        }
+        return trim($alloy);
+    }
+}
+
+/**
+ * 12.1. [tchp_zine_card]
+ */
+function tchp_shortcode_zine_card($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'title'     => '',
+        'code'      => '',
+        'otk'       => '',
+        'otk_label' => 'ОТК',
+        'variant'   => '',
+        'class'     => '',
+        'id'        => '',
+        'heading'   => 'h2',
+    ], $atts, 'tchp_zine_card');
+
+    $id        = tchp_sc_sanitize_id($a['id']);
+    $title     = trim((string) $a['title']);
+    $code      = trim((string) $a['code']);
+    $otk       = tchp_sc_bool($a['otk']);
+    $otk_label = trim((string) $a['otk_label']) !== '' ? trim((string) $a['otk_label']) : 'ОТК';
+
+    $variant_map = [
+        ''           => '',
+        'default'    => '',
+        'hero'       => 'hero',
+        'step'       => 'step-split',
+        'step-split' => 'step-split',
+        'temp'       => 'temp-grid',
+        'temp-grid'  => 'temp-grid',
+    ];
+    $vkey     = strtolower(trim((string) $a['variant']));
+    $body_mod = $variant_map[$vkey] ?? '';
+
+    $extra_cls = tchp_sc_filter_classes($a['class'], [
+        'compact'            => 'zine-card--compact',
+        'zine-card--compact' => 'zine-card--compact',
+        'no-print'           => 'no-print',
+    ]);
+
+    $heading_tag = strtolower(trim((string) $a['heading'])) === 'span' ? 'span' : 'h2';
+    $id_attr     = $id !== '' ? ' id="' . tchp_sc_esc_attr($id) . '"' : '';
+    $title_id    = $id !== '' ? $id . '-title' : '';
+    $aria_attr   = ($title !== '' && $heading_tag === 'h2' && $title_id !== '')
+        ? ' aria-labelledby="' . tchp_sc_esc_attr($title_id) . '"'
+        : '';
+
+    $html = '<section class="zine-card' . ($extra_cls !== '' ? ' ' . tchp_sc_esc_attr($extra_cls) : '') . '"' . $id_attr . $aria_attr . '>';
+
+    if ($title !== '' || $code !== '') {
+        $html .= '<div class="zine-card__bar">';
+        if ($title !== '') {
+            if ($heading_tag === 'span') {
+                $html .= '<span><span class="portal-dot" aria-hidden="true"></span>' . tchp_sc_esc_html($title) . '</span>';
+            } else {
+                $h_id = $title_id !== '' ? ' id="' . tchp_sc_esc_attr($title_id) . '"' : '';
+                $html .= '<h2' . $h_id . '><span class="portal-dot" aria-hidden="true"></span>' . tchp_sc_esc_html($title) . '</h2>';
+            }
+            if ($code !== '') {
+                $html .= '<span>' . tchp_sc_esc_html($code) . '</span>';
+            }
+        } else {
+            $html .= '<span><span class="portal-dot" aria-hidden="true"></span>' . tchp_sc_esc_html($code) . '</span>';
+        }
+        $html .= '</div>';
+    }
+
+    $html .= '<div class="zine-card__body' . ($body_mod !== '' ? ' ' . tchp_sc_esc_attr($body_mod) : '') . '">';
+    if ($otk) {
+        $html .= '<span class="otk-stamp" aria-label="Штамп ОТК">' . tchp_sc_esc_html($otk_label) . '</span>';
+    }
+    $html .= tchp_sc_inner_html($content);
+    $html .= '</div></section>';
+
+    return $html;
+}
+
+/**
+ * 12.2. [tchp_section_frame]
+ */
+function tchp_shortcode_section_frame($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'title'   => '',
+        'tab'     => '',
+        'variant' => '',
+        'id'      => '',
+        'heading' => 'h2',
+    ], $atts, 'tchp_section_frame');
+
+    $id      = tchp_sc_sanitize_id($a['id']);
+    $tab     = trim((string) $a['tab']) !== '' ? trim((string) $a['tab']) : trim((string) $a['title']);
+    $vkey    = strtolower(trim((string) $a['variant']));
+    $allowed = ['calc', 'articles', 'defect', 'norm'];
+    $variant = in_array($vkey, $allowed, true) ? $vkey : '';
+
+    $heading_tag = strtolower(trim((string) $a['heading'])) === 'div' ? 'div' : 'h2';
+    $id_attr     = $id !== '' ? ' id="' . tchp_sc_esc_attr($id) . '"' : '';
+    $title_id    = $id !== '' ? $id . '-title' : '';
+    $aria_attr   = ($tab !== '' && $heading_tag === 'h2' && $title_id !== '')
+        ? ' aria-labelledby="' . tchp_sc_esc_attr($title_id) . '"'
+        : '';
+
+    $tab_cls = 'section-tab' . ($variant !== '' ? ' section-tab--' . $variant : '');
+    $box_cls = 'section-box' . ($variant !== '' ? ' section-box--' . $variant : '');
+
+    $html = '<section class="section-frame"' . $id_attr . $aria_attr . '>';
+    if ($tab !== '') {
+        if ($heading_tag === 'div') {
+            $html .= '<div class="' . tchp_sc_esc_attr($tab_cls) . '">' . tchp_sc_esc_html($tab) . '</div>';
+        } else {
+            $h_id = $title_id !== '' ? ' id="' . tchp_sc_esc_attr($title_id) . '"' : '';
+            $html .= '<h2' . $h_id . ' class="' . tchp_sc_esc_attr($tab_cls) . '">' . tchp_sc_esc_html($tab) . '</h2>';
+        }
+    }
+    $html .= '<div class="' . tchp_sc_esc_attr($box_cls) . '">' . tchp_sc_inner_html($content) . '</div>';
+    $html .= '</section>';
+
+    return $html;
+}
+
+/**
+ * 12.3. [tchp_step_split]
+ */
+function tchp_shortcode_step_split($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'step'           => '',
+        'title'          => '',
+        'code'           => '',
+        'image'          => '',
+        'image_alt'      => '',
+        'anim_image'     => '',
+        'bubble'         => '',
+        'media_position' => 'left',
+        'compact'        => '',
+        'id'             => '',
+    ], $atts, 'tchp_step_split');
+
+    $id       = tchp_sc_sanitize_id($a['id']);
+    $step     = trim((string) $a['step']);
+    $title    = trim((string) $a['title']);
+    $code     = trim((string) $a['code']);
+    $bubble   = trim((string) $a['bubble']);
+    $img_url  = tchp_sc_resolve_mascot_url($a['image']);
+    $anim_url = tchp_sc_resolve_mascot_url($a['anim_image']);
+    $compact  = tchp_sc_bool($a['compact']);
+    $pos      = strtolower(trim((string) $a['media_position'])) === 'right' ? 'right' : 'left';
+    $alt      = trim((string) $a['image_alt']) !== ''
+        ? trim((string) $a['image_alt'])
+        : ($title !== '' ? $title : 'Снюся — иллюстрация шага');
+
+    $visual_html = '';
+    if ($img_url !== '' || $bubble !== '') {
+        $visual_html .= '<div class="hero-visual' . ($compact ? ' hero-visual--compact' : '') . '">';
+        if ($bubble !== '') {
+            $visual_html .= '<div class="speech-bubble">' . tchp_sc_esc_html($bubble) . '</div>';
+        }
+        if ($img_url !== '') {
+            if ($anim_url !== '') {
+                $visual_html .= '<img src="' . $img_url . '" data-static="' . $img_url . '" data-gif="' . $anim_url . '" tabindex="0" alt="' . tchp_sc_esc_attr($alt) . '" class="snyusya-blend snyusya-hover-gif" />';
+            } else {
+                $visual_html .= '<img src="' . $img_url . '" alt="' . tchp_sc_esc_attr($alt) . '" class="snyusya-blend" />';
+            }
+        }
+        $visual_html .= '</div>';
+    }
+
+    $body_html = '<div>' . tchp_sc_inner_html($content) . '</div>';
+    $cols_html = $pos === 'right' ? ($body_html . $visual_html) : ($visual_html . $body_html);
+
+    $bar_title = trim(($step !== '' ? $step . '. ' : '') . $title);
+    if ($bar_title !== '') {
+        $id_attr   = $id !== '' ? ' id="' . tchp_sc_esc_attr($id) . '"' : '';
+        $title_id  = $id !== '' ? $id . '-title' : '';
+        $h_id      = $title_id !== '' ? ' id="' . tchp_sc_esc_attr($title_id) . '"' : '';
+        $aria_attr = $title_id !== '' ? ' aria-labelledby="' . tchp_sc_esc_attr($title_id) . '"' : '';
+
+        $html  = '<section class="zine-card"' . $id_attr . $aria_attr . '>';
+        $html .= '<div class="zine-card__bar">';
+        $html .= '<h2' . $h_id . '><span class="portal-dot" aria-hidden="true"></span>' . tchp_sc_esc_html($bar_title) . '</h2>';
+        if ($code !== '') {
+            $html .= '<span>' . tchp_sc_esc_html($code) . '</span>';
+        }
+        $html .= '</div>';
+        $html .= '<div class="zine-card__body step-split">' . $cols_html . '</div>';
+        $html .= '</section>';
+        return $html;
+    }
+
+    $id_attr = $id !== '' ? ' id="' . tchp_sc_esc_attr($id) . '"' : '';
+    return '<div class="step-split"' . $id_attr . '>' . $cols_html . '</div>';
+}
+
+/**
+ * 12.4. [tchp_checklist]
+ */
+function tchp_shortcode_checklist($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'title'   => '',
+        'items'   => '',
+        'compact' => '',
+    ], $atts, 'tchp_checklist');
+
+    $title   = trim((string) $a['title']);
+    $compact = tchp_sc_bool($a['compact']);
+    $ul_cls  = 'checklist' . ($compact ? ' checklist--compact' : '');
+    $lis     = '';
+
+    if (trim((string) $a['items']) !== '') {
+        $parts = preg_split('/\r?\n|\|/', (string) $a['items']);
+        if (is_array($parts)) {
+            foreach ($parts as $part) {
+                $item = trim($part);
+                if ($item !== '') {
+                    $lis .= '<li>' . tchp_sc_esc_html($item) . '</li>';
+                }
+            }
+        }
+    } elseif (trim((string) $content) !== '') {
+        $inner = tchp_sc_inner_html($content);
+        if (preg_match_all('/<li\b[^>]*>(.*?)<\/li>/is', $inner, $matches) && !empty($matches[1])) {
+            foreach ($matches[1] as $li_html) {
+                $li_clean = trim((string) $li_html);
+                if ($li_clean !== '') {
+                    $lis .= '<li>' . $li_clean . '</li>';
+                }
+            }
+        } else {
+            $plain = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($inner) : strip_tags($inner);
+            $parts = preg_split('/\r?\n|\|/', (string) $plain);
+            if (is_array($parts)) {
+                foreach ($parts as $part) {
+                    $item = trim($part);
+                    if ($item !== '') {
+                        $lis .= '<li>' . tchp_sc_esc_html($item) . '</li>';
+                    }
+                }
+            }
+        }
+    }
+
+    $html = '';
+    if ($title !== '') {
+        $html .= '<div class="tchp-checklist-block">';
+        $html .= '<div class="postit-note__title">' . tchp_sc_esc_html($title) . '</div>';
+    }
+    $html .= '<ul class="' . tchp_sc_esc_attr($ul_cls) . '">' . $lis . '</ul>';
+    if ($title !== '') {
+        $html .= '</div>';
+    }
+    return $html;
+}
+
+/**
+ * 12.5. [tchp_tech_table]
+ */
+function tchp_shortcode_tech_table($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'caption' => '',
+        'headers' => '',
+        'rows'    => '',
+        'id'      => '',
+    ], $atts, 'tchp_tech_table');
+
+    $id      = tchp_sc_sanitize_id($a['id']);
+    $caption = trim((string) $a['caption']);
+    $id_attr = $id !== '' ? ' id="' . tchp_sc_esc_attr($id) . '"' : '';
+
+    $raw_content = tchp_sc_strip_wpautop_shortcodes((string) $content);
+    if ($raw_content !== '' && stripos($raw_content, '<table') !== false) {
+        $safe_table = tchp_sc_clean_rendered_blocks(tchp_sc_kses_post($raw_content));
+        if (preg_match('/<table\b([^>]*)>/i', $safe_table, $m)) {
+            $attrs = $m[1];
+            if (preg_match('/\bclass\s*=\s*(["\'])([^"\']*)\1/i', $attrs, $cm)) {
+                if (stripos($cm[2], 'tech-table') === false) {
+                    $new_attrs  = str_replace($cm[0], 'class="' . tchp_sc_esc_attr(trim($cm[2] . ' tech-table')) . '"', $attrs);
+                    $safe_table = (string) preg_replace_callback(
+                        '/<table\b[^>]*>/i',
+                        static function () use ($new_attrs): string {
+                            return '<table' . $new_attrs . '>';
+                        },
+                        $safe_table,
+                        1
+                    );
+                }
+            } else {
+                $safe_table = (string) preg_replace_callback(
+                    '/<table\b([^>]*)>/i',
+                    static function (array $tm): string {
+                        return '<table' . $tm[1] . ' class="tech-table">';
+                    },
+                    $safe_table,
+                    1
+                );
+            }
+        }
+        if ($caption !== '' && stripos((string) $safe_table, '<caption') === false) {
+            $caption_html = '<caption>' . tchp_sc_esc_html($caption) . '</caption>';
+            $safe_table   = (string) preg_replace_callback(
+                '/<table\b[^>]*>/i',
+                static function (array $tm) use ($caption_html): string {
+                    return $tm[0] . $caption_html;
+                },
+                (string) $safe_table,
+                1
+            );
+        }
+        if (preg_match('/<div\b[^>]*\bclass\s*=\s*["\'][^"\']*\btech-table-wrap\b/i', (string) $safe_table)) {
+            return (string) $safe_table;
+        }
+        return '<div class="tech-table-wrap"' . $id_attr . '>' . $safe_table . '</div>';
+    }
+
+    $headers = [];
+    if (trim((string) $a['headers']) !== '') {
+        $sep = strpos((string) $a['headers'], '|') !== false ? '|' : ',';
+        foreach (explode($sep, (string) $a['headers']) as $h) {
+            $h = trim($h);
+            if ($h !== '') {
+                $headers[] = $h;
+            }
+        }
+    }
+
+    $rows_source = trim((string) $a['rows']) !== '' ? (string) $a['rows'] : $raw_content;
+    $rows        = [];
+    if ($rows_source !== '') {
+        $plain = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($rows_source) : strip_tags($rows_source);
+        $lines = preg_split('/\r?\n|;;|;/', (string) $plain);
+        if (is_array($lines)) {
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $cells = array_map('trim', explode('|', $line));
+                if (!empty($cells)) {
+                    $rows[] = $cells;
+                }
+            }
+        }
+    }
+
+    $html  = '<div class="tech-table-wrap"' . $id_attr . '><table class="tech-table">';
+    if ($caption !== '') {
+        $html .= '<caption>' . tchp_sc_esc_html($caption) . '</caption>';
+    }
+    if (!empty($headers)) {
+        $html .= '<thead><tr>';
+        foreach ($headers as $h) {
+            $html .= '<th scope="col">' . tchp_sc_esc_html($h) . '</th>';
+        }
+        $html .= '</tr></thead>';
+    }
+    $html .= '<tbody>';
+    foreach ($rows as $row) {
+        $html .= '<tr>';
+        foreach ($row as $cell) {
+            $is_mono = stripos($cell, 'mono:') === 0;
+            $val     = $is_mono ? trim(substr($cell, 5)) : $cell;
+            $cls     = $is_mono ? ' class="mono"' : '';
+            $html   .= '<td' . $cls . '>' . tchp_sc_esc_html($val) . '</td>';
+        }
+        $html .= '</tr>';
+    }
+    $html .= '</tbody></table></div>';
+
+    return $html;
+}
+
+/**
+ * 12.6. [tchp_postit]
+ */
+function tchp_shortcode_postit($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'title' => '',
+        'tone'  => 'default',
+        'label' => '',
+    ], $atts, 'tchp_postit');
+
+    $title = trim((string) $a['title']);
+    $tone_map = [
+        ''        => '',
+        'default' => '',
+        'yellow'  => 'postit-yellow',
+        'amber'   => 'postit-yellow',
+        'mint'    => 'postit-mint',
+        'norm'    => 'postit-mint',
+        'peach'   => 'postit-peach',
+        'pink'    => 'postit-peach',
+    ];
+    $tkey     = strtolower(trim((string) $a['tone']));
+    $tone_cls = $tone_map[$tkey] ?? '';
+    $aria     = trim((string) $a['label']) !== '' ? trim((string) $a['label']) : ($title !== '' ? $title : 'Заметка на стикере');
+
+    $html = '<aside class="postit-note' . ($tone_cls !== '' ? ' ' . tchp_sc_esc_attr($tone_cls) : '') . '" aria-label="' . tchp_sc_esc_attr($aria) . '">';
+    if ($title !== '') {
+        $html .= '<div class="postit-note__title">' . tchp_sc_esc_html($title) . '</div>';
+    }
+    $html .= tchp_sc_inner_html($content);
+    $html .= '</aside>';
+
+    return $html;
+}
+
+/**
+ * 12.7. [tchp_result_strip]
+ */
+function tchp_shortcode_result_strip($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'title'       => '',
+        'mascot'      => '',
+        'mascot_alt'  => '',
+        'anim_mascot' => '',
+        'cta_text'    => '',
+        'cta_url'     => '',
+        'breakout'    => '',
+    ], $atts, 'tchp_result_strip');
+
+    $title      = trim((string) $a['title']);
+    $mascot_url = tchp_sc_resolve_mascot_url($a['mascot']);
+    $anim_url   = tchp_sc_resolve_mascot_url($a['anim_mascot']);
+    $breakout   = trim((string) $a['breakout']) !== '' ? tchp_sc_bool($a['breakout']) : ($mascot_url !== '');
+    $cta_text   = trim((string) $a['cta_text']);
+    $cta_url    = tchp_sc_sanitize_link_url($a['cta_url']);
+    $alt        = trim((string) $a['mascot_alt']) !== '' ? trim((string) $a['mascot_alt']) : 'Снюся';
+
+    $cls = 'result-strip' . ($breakout ? ' result-strip--breakout' : '');
+    $html = '<div class="' . tchp_sc_esc_attr($cls) . '"><div>';
+    if ($title !== '') {
+        $html .= '<div>' . tchp_sc_esc_html($title) . '</div>';
+    }
+    $inner = tchp_sc_inner_html($content);
+    if ($inner !== '') {
+        $html .= '<div>' . $inner . '</div>';
+    }
+    if ($cta_text !== '' && $cta_url !== '') {
+        $html .= '<div class="result-strip__cta"><a href="' . $cta_url . '" class="btn btn-primary snyusya-btn">' . tchp_sc_esc_html($cta_text) . '</a></div>';
+    }
+    $html .= '</div>';
+
+    if ($mascot_url !== '') {
+        if ($anim_url !== '') {
+            $html .= '<img src="' . $mascot_url . '" data-static="' . $mascot_url . '" data-gif="' . $anim_url . '" tabindex="0" alt="' . tchp_sc_esc_attr($alt) . '" class="result-strip__mascot snyusya-hover-gif" />';
+        } else {
+            $html .= '<img src="' . $mascot_url . '" alt="' . tchp_sc_esc_attr($alt) . '" class="result-strip__mascot snyusya-blend" />';
+        }
+    }
+    $html .= '</div>';
+
+    return $html;
+}
+
+/**
+ * 12.8. [tchp_margin_note]
+ */
+function tchp_shortcode_margin_note($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'tilt' => 'right',
+        'low'  => '',
+    ], $atts, 'tchp_margin_note');
+
+    $tilt_key = strtolower(trim((string) $a['tilt']));
+    $tilt_cls = ($tilt_key === 'left' || $tilt_key === 'tilt-left') ? ' margin-note--tilt-left' : '';
+    $low_cls  = tchp_sc_bool($a['low']) ? ' margin-note--low' : '';
+
+    return '<div class="margin-note' . $tilt_cls . $low_cls . '">' . tchp_sc_inner_html($content) . '</div>';
+}
+
+/**
+ * 12.9. [tchp_pcb_connector]
+ */
+function tchp_shortcode_pcb_connector($atts = []): string {
+    $a = tchp_sc_atts([
+        'lines' => '3',
+        'buses' => '2',
+    ], $atts, 'tchp_pcb_connector');
+
+    $lines = max(1, min(6, (int) $a['lines']));
+    $buses = max(1, min(4, (int) $a['buses']));
+
+    $spans = str_repeat('<span></span>', $lines);
+    $bus   = '<div class="pcb-bus">' . $spans . '</div>';
+    return '<div class="pcb-connector" aria-hidden="true">' . str_repeat($bus, $buses) . '</div>';
+}
+
+/**
+ * 12.10. [tchp_compare]
+ */
+function tchp_shortcode_compare($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'defect_title'  => 'Ошибки (Брак)',
+        'norm_title'    => 'Приёмка (Норма)',
+        'defect'        => '',
+        'norm'          => '',
+        'defect_image'  => '',
+        'defect_bubble' => '',
+        'norm_image'    => '',
+        'norm_bubble'   => '',
+        'id'            => '',
+    ], $atts, 'tchp_compare');
+
+    $id           = tchp_sc_sanitize_id($a['id']);
+    $defect_title = trim((string) $a['defect_title']) !== '' ? trim((string) $a['defect_title']) : 'Ошибки (Брак)';
+    $norm_title   = trim((string) $a['norm_title']) !== '' ? trim((string) $a['norm_title']) : 'Приёмка (Норма)';
+
+    $defect_raw = (string) $a['defect'];
+    $norm_raw   = (string) $a['norm'];
+    if ($defect_raw === '' && $norm_raw === '' && trim((string) $content) !== '') {
+        $parts      = explode('||', (string) $content, 2);
+        $defect_raw = $parts[0] ?? '';
+        $norm_raw   = $parts[1] ?? '';
+    }
+
+    $render_side = static function (string $body_raw, string $img_arg, string $bubble_arg, string $fallback_alt): string {
+        $out = tchp_sc_inner_html($body_raw);
+        $img = tchp_sc_resolve_mascot_url($img_arg);
+        $bub = trim($bubble_arg);
+        if ($img !== '' || $bub !== '') {
+            $out .= '<div class="hero-visual hero-visual--spaced hero-visual--compact">';
+            if ($bub !== '') {
+                $out .= '<div class="speech-bubble">' . tchp_sc_esc_html($bub) . '</div>';
+            }
+            if ($img !== '') {
+                $out .= '<img src="' . $img . '" alt="' . tchp_sc_esc_attr($fallback_alt) . '" class="snyusya-blend" />';
+            }
+            $out .= '</div>';
+        }
+        return $out;
+    };
+
+    $id_attr = $id !== '' ? ' id="' . tchp_sc_esc_attr($id) . '"' : '';
+    $html  = '<div class="grid-2"' . $id_attr . '>';
+    $html .= '<section class="section-frame"><h2 class="section-tab section-tab--defect">' . tchp_sc_esc_html($defect_title) . '</h2><div class="section-box section-box--defect">' . $render_side($defect_raw, (string) $a['defect_image'], (string) $a['defect_bubble'], $defect_title) . '</div></section>';
+    $html .= '<section class="section-frame"><h2 class="section-tab section-tab--norm">' . tchp_sc_esc_html($norm_title) . '</h2><div class="section-box section-box--norm">' . $render_side($norm_raw, (string) $a['norm_image'], (string) $a['norm_bubble'], $norm_title) . '</div></section>';
+    $html .= '</div>';
+
+    return $html;
+}
+
+/**
+ * 12.11. [tchp_safety_warning]
+ */
+function tchp_shortcode_safety_warning($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'title' => 'Техника безопасности',
+        'level' => 'warning',
+    ], $atts, 'tchp_safety_warning');
+
+    $title   = trim((string) $a['title']) !== '' ? trim((string) $a['title']) : 'Техника безопасности';
+    $lkey    = strtolower(trim((string) $a['level']));
+    $allowed = ['warning', 'danger', 'high-voltage', 'caution'];
+    $level   = in_array($lkey, $allowed, true) ? $lkey : 'warning';
+    $role    = in_array($level, ['danger', 'high-voltage'], true) ? 'alert' : 'note';
+
+    $html  = '<div class="callout-safety callout-safety--' . tchp_sc_esc_attr($level) . '" role="' . tchp_sc_esc_attr($role) . '">';
+    $html .= '<p><strong>' . tchp_sc_esc_html($title) . ':</strong></p>';
+    $html .= tchp_sc_inner_html($content);
+    $html .= '</div>';
+
+    return $html;
+}
+
+/**
+ * 12.12. [tchp_passport]
+ */
+function tchp_shortcode_passport($atts = [], $content = null): string {
+    $a = tchp_sc_atts([
+        'post_id'        => 0,
+        'title'          => 'ПАСПОРТ ТЕХПРОЦЕССА',
+        'show_tools'     => '1',
+        'show_editorial' => '1',
+    ], $atts, 'tchp_passport');
+
+    $pid            = tchp_sc_resolve_post_id($a);
+    $title          = trim((string) $a['title']) !== '' ? trim((string) $a['title']) : 'ПАСПОРТ ТЕХПРОЦЕССА';
+    $show_tools     = tchp_sc_bool($a['show_tools'], true);
+    $show_editorial = tchp_sc_bool($a['show_editorial'], true);
+
+    if ($pid <= 0 || !get_post($pid)) {
+        return '<section class="zine-card"><div class="zine-card__bar"><span><span class="portal-dot" aria-hidden="true"></span>' . tchp_sc_esc_html($title) . '</span></div><div class="zine-card__body"><p>Паспорт техпроцесса будет отображён после привязки к статье.</p></div></section>';
+    }
+
+    $alloy_raw = (string) get_post_meta($pid, 'tchp_solder_alloy', true);
+    $alloy_lbl = $alloy_raw !== '' ? tchp_sc_alloy_label($alloy_raw) : 'Универсальный';
+    $t_kind    = (string) get_post_meta($pid, 'tchp_temp_kind', true);
+    $t_range   = trim((string) get_post_meta($pid, 'tchp_temp_range', true));
+    $t_peak    = trim((string) get_post_meta($pid, 'tchp_temp_peak', true));
+    $diff      = trim((string) get_post_meta($pid, 'tchp_difficulty', true)) ?: 'Инженер';
+    $read_time = (int) get_post_meta($pid, 'tchp_reading_time', true);
+    $standard  = trim((string) get_post_meta($pid, 'tchp_standard', true));
+    $std_class = trim((string) get_post_meta($pid, 'tchp_standard_class', true));
+
+    $kind_labels = [
+        'joint_temperature' => 'Соединение',
+        'station_setpoint'  => 'Станция',
+        'reflow_profile'    => 'Профиль',
+    ];
+    $temp_text = $t_range !== '' ? $t_range : 'По регламенту';
+    if ($t_peak !== '') {
+        $temp_text .= ' (пик ' . $t_peak . ')';
+    }
+    if ($t_kind !== '' && isset($kind_labels[$t_kind]) && $t_range !== '') {
+        $temp_text = $kind_labels[$t_kind] . ': ' . $temp_text;
+    }
+
+    $diff_text = $diff . ($read_time > 0 ? ' · ' . $read_time . ' мин' : '');
+    $std_text  = $standard !== '' ? trim($standard . ($std_class !== '' ? ' · ' . $std_class : '')) : 'Внутренний регламент';
+
+    $editorial = function_exists('tchp_get_editorial_data') ? tchp_get_editorial_data($pid) : ['is_verified' => false, 'is_outdated' => false];
+    $tools     = ($show_tools && function_exists('tchp_get_article_tools')) ? tchp_get_article_tools($pid) : [];
+
+    $html  = '<section class="zine-card">';
+    $html .= '<div class="zine-card__bar"><h2><span class="portal-dot" aria-hidden="true"></span>' . tchp_sc_esc_html($title) . '</h2><span>' . tchp_sc_esc_html($std_text) . '</span></div>';
+    $html .= '<div class="zine-card__body">';
+    if ($show_editorial && !empty($editorial['is_verified'])) {
+        $html .= '<span class="otk-stamp" aria-label="Утверждено ОТК">ОТК</span>';
+    }
+    $html .= '<div class="quick-spec-passport">';
+    $html .= '<div class="passport-col"><span class="passport-label">Сплав / Режим</span><span class="passport-value">' . tchp_sc_esc_html($alloy_lbl) . '</span></div>';
+    $html .= '<div class="passport-col"><span class="passport-label">Температура</span><span class="passport-value">' . tchp_sc_esc_html($temp_text) . '</span></div>';
+    $html .= '<div class="passport-col"><span class="passport-label">Уровень / Время</span><span class="passport-value">' . tchp_sc_esc_html($diff_text) . '</span></div>';
+    $html .= '<div class="passport-col"><span class="passport-label">Стандарт / ОТК</span><span class="passport-value">' . tchp_sc_esc_html($std_text) . (!empty($editorial['is_verified']) ? ' · ОТК пройден' : (!empty($editorial['is_outdated']) ? ' · На ревизии' : '')) . '</span></div>';
+    $html .= '</div>';
+
+    if (!empty($tools)) {
+        $html .= '<ul class="bullet-list">';
+        foreach ($tools as $tool) {
+            $t_name = trim((string) ($tool['name'] ?? ''));
+            if ($t_name === '') {
+                continue;
+            }
+            $t_model   = trim((string) ($tool['model'] ?? ''));
+            $t_purpose = trim((string) ($tool['purpose'] ?? ''));
+            $line      = $t_name . ($t_model !== '' ? ' (' . $t_model . ')' : '') . ($t_purpose !== '' ? ' — ' . $t_purpose : '');
+            $html     .= '<li>' . tchp_sc_esc_html($line) . '</li>';
+        }
+        $html .= '</ul>';
+    }
+
+    $extra = tchp_sc_inner_html($content);
+    if ($extra !== '') {
+        $html .= $extra;
+    }
+
+    $html .= '</div></section>';
+
+    return $html;
+}
+
+/**
+ * 12.13. [tchp_otk_stamp]
+ */
+function tchp_shortcode_otk_stamp($atts = []): string {
+    $a = tchp_sc_atts([
+        'post_id'   => 0,
+        'label'     => 'ОТК',
+        'show_meta' => '0',
+        'strict'    => '0',
+        'inline'    => '0',
+    ], $atts, 'tchp_otk_stamp');
+
+    $pid       = tchp_sc_resolve_post_id($a);
+    $label     = trim((string) $a['label']) !== '' ? trim((string) $a['label']) : 'ОТК';
+    $show_meta = tchp_sc_bool($a['show_meta']);
+    $strict    = tchp_sc_bool($a['strict']);
+    $inline    = tchp_sc_bool($a['inline']);
+
+    $editorial = ($pid > 0 && function_exists('tchp_get_editorial_data'))
+        ? tchp_get_editorial_data($pid)
+        : ['is_verified' => false, 'is_outdated' => false, 'reviewer_name' => '', 'reviewed_at' => ''];
+
+    if (!empty($editorial['is_verified'])) {
+        $cls   = 'otk-stamp otk-stamp--verified' . ($inline ? ' otk-stamp--inline' : '');
+        $style = $inline ? ' style="position:static;display:inline-flex;vertical-align:middle;"' : '';
+        $html  = '<span class="' . tchp_sc_esc_attr($cls) . '"' . $style . ' aria-label="Утверждено ОТК">' . tchp_sc_esc_html($label) . '</span>';
+
+        if ($show_meta) {
+            $meta_parts = [];
+            if (!empty($editorial['reviewer_name'])) {
+                $meta_parts[] = (string) $editorial['reviewer_name'];
+            }
+            if (!empty($editorial['reviewed_at'])) {
+                $ts = strtotime((string) $editorial['reviewed_at']);
+                if ($ts) {
+                    $meta_parts[] = function_exists('date_i18n') ? (string) date_i18n('d.m.Y', $ts) : date('d.m.Y', $ts);
+                }
+            }
+            if (!empty($meta_parts)) {
+                $html .= ' <span class="scale-badge">' . tchp_sc_esc_html(implode(' · ', $meta_parts)) . '</span>';
+            }
+        }
+        return $html;
+    }
+
+    if ($strict) {
+        return '';
+    }
+
+    if (!empty($editorial['is_outdated'])) {
+        return '<span class="scale-badge otk-stamp--outdated">На ревизии</span>';
+    }
+
+    return '<span class="scale-badge otk-stamp--pending">Ожидает ОТК</span>';
+}
+
+/**
+ * Адаптеры динамических блоков Gutenberg (tchp/passport и tchp/otk-stamp)
+ */
+function tchp_block_render_passport($attributes = []): string {
+    return tchp_shortcode_passport(is_array($attributes) ? $attributes : []);
+}
+
+function tchp_block_render_otk_stamp($attributes = []): string {
+    return tchp_shortcode_otk_stamp(is_array($attributes) ? $attributes : []);
+}
+
+/**
+ * Регистрация шорткодов и опциональных блоков на хуке init (с защитой function_exists)
+ */
+add_action('init', function () {
+    if (function_exists('add_shortcode')) {
+        add_shortcode('tchp_zine_card', 'tchp_shortcode_zine_card');
+        add_shortcode('tchp_section_frame', 'tchp_shortcode_section_frame');
+        add_shortcode('tchp_step_split', 'tchp_shortcode_step_split');
+        add_shortcode('tchp_checklist', 'tchp_shortcode_checklist');
+        add_shortcode('tchp_tech_table', 'tchp_shortcode_tech_table');
+        add_shortcode('tchp_postit', 'tchp_shortcode_postit');
+        add_shortcode('tchp_result_strip', 'tchp_shortcode_result_strip');
+        add_shortcode('tchp_margin_note', 'tchp_shortcode_margin_note');
+        add_shortcode('tchp_pcb_connector', 'tchp_shortcode_pcb_connector');
+        add_shortcode('tchp_compare', 'tchp_shortcode_compare');
+        add_shortcode('tchp_safety_warning', 'tchp_shortcode_safety_warning');
+        add_shortcode('tchp_passport', 'tchp_shortcode_passport');
+        add_shortcode('tchp_otk_stamp', 'tchp_shortcode_otk_stamp');
+    }
+
+    if (function_exists('register_block_type')) {
+        register_block_type('tchp/passport', [
+            'api_version'     => 2,
+            'attributes'      => [
+                'post_id'        => ['type' => 'integer', 'default' => 0],
+                'title'          => ['type' => 'string', 'default' => 'ПАСПОРТ ТЕХПРОЦЕССА'],
+                'show_tools'     => ['type' => 'boolean', 'default' => true],
+                'show_editorial' => ['type' => 'boolean', 'default' => true],
+            ],
+            'render_callback' => 'tchp_block_render_passport',
+        ]);
+
+        register_block_type('tchp/otk-stamp', [
+            'api_version'     => 2,
+            'attributes'      => [
+                'post_id'   => ['type' => 'integer', 'default' => 0],
+                'label'     => ['type' => 'string', 'default' => 'ОТК'],
+                'show_meta' => ['type' => 'boolean', 'default' => false],
+                'strict'    => ['type' => 'boolean', 'default' => false],
+                'inline'    => ['type' => 'boolean', 'default' => true],
+            ],
+            'render_callback' => 'tchp_block_render_otk_stamp',
+        ]);
+    }
+});
+
+if (function_exists('add_filter')) {
+    add_filter('the_content', 'tchp_sc_strip_wpautop_shortcodes', 10);
+    add_filter('the_content', 'tchp_sc_clean_rendered_blocks', 12);
+}
+
+/**
+ * 12.14. Метабокс-помощник автора «Конструктор модулей статьи (Шорткоды Снюси)»
+ */
+add_action('add_meta_boxes', function () {
+    if (!function_exists('add_meta_box')) {
+        return;
+    }
+    add_meta_box(
+        'tchp_modular_assembly_box',
+        'Конструктор модулей статьи (Шорткоды Снюси)',
+        'tchp_render_modular_assembly_box',
+        'post',
+        'side',
+        'default'
+    );
+});
+
+function tchp_render_modular_assembly_box($post) {
+    $snippets = [
+        'tchp_zine_card'      => "[tchp_zine_card title=\"Заголовок блока\" code=\"MOD-01\"]\nТекст модуля\n[/tchp_zine_card]",
+        'tchp_section_frame'  => "[tchp_section_frame title=\"Раздел регламента\" variant=\"calc\"]\nСодержимое папки\n[/tchp_section_frame]",
+        'tchp_step_split'     => "[tchp_step_split step=\"01\" title=\"Подготовка платы\" image=\"3\" anim_image=\"3-anim\" bubble=\"Очки и вытяжка!\"]\n[tchp_checklist items=\"Очистить площадки|Проверить температуру\"]\n[/tchp_step_split]",
+        'tchp_checklist'      => "[tchp_checklist title=\"Контроль перед стартом\" items=\"Проверить жало|Нанести флюс|Зафиксировать плату\"]",
+        'tchp_tech_table'     => "[tchp_tech_table caption=\"Режимы пайки\" headers=\"Сплав|Температура|Пик\"]\nmono:ПОС-61|270–295 °C|320 °C\nmono:SAC305|310–345 °C|360 °C\n[/tchp_tech_table]",
+        'tchp_postit'         => "[tchp_postit title=\"Памятка мастера\" tone=\"yellow\"]\nКороткое правило для рабочего места.\n[/tchp_postit]",
+        'tchp_result_strip'   => "[tchp_result_strip title=\"Итог операции\" mascot=\"1\" anim_mascot=\"1-anim\" cta_text=\"Калькулятор\" cta_url=\"/interactive.php\"]\nСоединение блестящее, без перемычек.\n[/tchp_result_strip]",
+        'tchp_margin_note'    => "[tchp_margin_note tilt=\"left\"]Не путай ПОС-61 и SAC305![/tchp_margin_note]",
+        'tchp_pcb_connector'  => "[tchp_pcb_connector lines=\"3\"]",
+        'tchp_compare'        => "[tchp_compare defect_title=\"Брак\" norm_title=\"Норма\" defect=\"Холодная пайка, матовая бугристая капля.\" norm=\"Вогнутая блестящая галтель по кругу.\"]",
+        'tchp_safety_warning' => "[tchp_safety_warning title=\"Техника безопасности\" level=\"warning\"]\nРаботайте в защитных очках и с вытяжкой.\n[/tchp_safety_warning]",
+        'tchp_passport'       => "[tchp_passport title=\"ПАСПОРТ ТЕХПРОЦЕССА\"]",
+        'tchp_otk_stamp'      => "[tchp_otk_stamp label=\"ОТК\" show_meta=\"1\" inline=\"1\"]",
+    ];
+    ?>
+    <div id="tchp-modular-assembly" style="font-size:12px;line-height:1.4;">
+      <p class="description" style="margin:0 0 8px;">Нажмите на модуль, чтобы вставить блок шорткода в редактор и скопировать шаблон в буфер обмена.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <?php foreach ($snippets as $tag => $snippet): ?>
+          <button type="button" class="button button-small tchp-sc-insert-btn" data-tag="<?= tchp_sc_esc_attr($tag) ?>" data-snippet="<?= tchp_sc_esc_attr($snippet) ?>">
+            [<?= tchp_sc_esc_html($tag) ?>]
+          </button>
+        <?php endforeach; ?>
+      </div>
+      <p id="tchp-sc-copy-status" role="status" aria-live="polite" style="margin:8px 0 0;font-weight:600;color:#137333;"></p>
+    </div>
+    <script>
+    (function () {
+      var box = document.getElementById('tchp-modular-assembly');
+      if (!box) { return; }
+      var statusEl = document.getElementById('tchp-sc-copy-status');
+      box.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.tchp-sc-insert-btn') : null;
+        if (!btn) { return; }
+        var snippet = btn.getAttribute('data-snippet') || '';
+        var tag = btn.getAttribute('data-tag') || '';
+        var inserted = false;
+
+        if (window.wp && window.wp.data && window.wp.blocks && typeof window.wp.blocks.createBlock === 'function') {
+          try {
+            var block = window.wp.blocks.createBlock('core/shortcode', { text: snippet });
+            window.wp.data.dispatch('core/block-editor').insertBlocks(block);
+            inserted = true;
+          } catch (err) {
+            inserted = false;
+          }
+        }
+
+        if (!inserted) {
+          var ta = document.getElementById('content');
+          if (ta) {
+            var start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+            var end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+            ta.value = ta.value.slice(0, start) + '\n' + snippet + '\n' + ta.value.slice(end);
+            inserted = true;
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(snippet).catch(function () {});
+        }
+
+        if (statusEl) {
+          statusEl.textContent = inserted
+            ? 'Модуль [' + tag + '] вставлен в статью и скопирован.'
+            : 'Шаблон [' + tag + '] скопирован в буфер обмена.';
+        }
+      });
+    })();
+    </script>
+    <?php
+}
+

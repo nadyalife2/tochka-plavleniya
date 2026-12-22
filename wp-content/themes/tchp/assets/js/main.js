@@ -1,8 +1,7 @@
-// ===== 1. THEME SWITCHER LOGIC (Unified with tp_theme & Tailwind .dark class) =====
+// ===== 1. THEME SWITCHER LOGIC (Default Light Mode like headphones_site) =====
 (function() {
     const saved = localStorage.getItem('tp_theme');
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (saved === 'dark' || (!saved && prefersDark)) {
+    if (saved === 'dark') {
         document.documentElement.classList.add('dark');
     } else {
         document.documentElement.classList.remove('dark');
@@ -146,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         } else {
             headerSearchResults.innerHTML = matches.map(art => `
-                <a href="/article.php?slug=${encodeURIComponent(art.slug)}" class="search-dropdown-item">
+                <a href="${window.TCHP_BASE || '/'}${encodeURIComponent(art.slug)}/" class="search-dropdown-item">
                     <span class="tag" style="margin-bottom:0.2rem; font-size:0.65rem; width:fit-content;">${art.tag}</span>
                     <strong style="font-size:0.9rem;">${art.title}</strong>
                     <span style="font-size:0.8rem; color:var(--text-muted);">${art.excerpt}</span>
@@ -192,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (visibleCount === 0 && query !== '') {
-            noResultsMsg.innerHTML = `<span class="material-symbols-outlined text-[15px] align-middle mr-1 text-ink-muted">search</span> Ничего не найдено по запросу «<strong>${query}</strong>»`;
+            noResultsMsg.innerHTML = `<span class="inline-block font-mono text-xs text-ink-muted mr-1" aria-hidden="true">[?]</span> Ничего не найдено по запросу «<strong>${query}</strong>»`;
             noResultsMsg.style.display = 'block';
         } else {
             noResultsMsg.style.display = 'none';

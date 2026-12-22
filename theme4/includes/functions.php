@@ -258,27 +258,58 @@ if (!function_exists('tchp_filter_affiliate_links')) {
     function tchp_filter_affiliate_links(string $content): string {
         if (empty($content)) return $content;
 
-        $patterns = ['aliexpress.com', 'ya.cc', 'market.yandex.ru', 'ozon.ru', 'megamarket.ru'];
-        foreach ($patterns as $domain) {
-            $content = preg_replace_callback(
-                '/<a\s+([^>]*href=["\'][^"\']*' . preg_quote($domain, '/') . '[^"\']*["\'][^>]*)>/i',
-                function ($matches) {
-                    $tag = $matches[0];
-                    if (strpos($tag, 'rel=') === false) {
-                        return str_replace('<a ', '<a rel="sponsored nofollow noopener" ', $tag);
-                    } else {
-                        // If rel already exists, ensure sponsored is present
-                        if (strpos($tag, 'sponsored') === false) {
-                            return preg_replace('/rel=["\']([^"\']*)["\']/i', 'rel="$1 sponsored"', $tag);
-                        }
-                        return $tag;
+        $affiliate_domains = ['aliexpress.com', 'ya.cc', 'market.yandex.ru', 'ozon.ru', 'megamarket.ru'];
+        $required_rel = ['sponsored', 'nofollow', 'noopener'];
+
+        return (string) preg_replace_callback(
+            '/<a\b[^>]*>/i',
+            function ($matches) use ($affiliate_domains, $required_rel) {
+                $tag = $matches[0];
+                if (!preg_match('/\bhref\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))/i', $tag, $href_match)) {
+                    return $tag;
+                }
+                $raw_href = $href_match[1] !== '' ? $href_match[1] : ($href_match[2] ?? ($href_match[3] ?? ''));
+                $href = html_entity_decode($raw_href, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $host = parse_url($href, PHP_URL_HOST);
+                if (!is_string($host) || $host === '') {
+                    return $tag;
+                }
+                $host = rtrim(strtolower($host), '.');
+
+                $is_affiliate = false;
+                foreach ($affiliate_domains as $domain) {
+                    if ($host === $domain || (strlen($host) > strlen($domain) && substr($host, -(strlen($domain) + 1)) === '.' . $domain)) {
+                        $is_affiliate = true;
+                        break;
                     }
-                },
-                $content
-            );
-        }
-        return $content;
+                }
+                if (!$is_affiliate) {
+                    return $tag;
+                }
+
+                if (preg_match('/\brel\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))/i', $tag, $rel_match)) {
+                    $existing_raw = $rel_match[1] !== '' ? $rel_match[1] : ($rel_match[2] ?? ($rel_match[3] ?? ''));
+                    $tokens = preg_split('/\s+/', trim($existing_raw), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                    $seen = array_map('strtolower', $tokens);
+                    foreach ($required_rel as $req) {
+                        if (!in_array($req, $seen, true)) {
+                            $tokens[] = $req;
+                            $seen[] = $req;
+                        }
+                    }
+                    $new_rel = 'rel="' . implode(' ', $tokens) . '"';
+                    return preg_replace('/\brel\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+)/i', $new_rel, $tag, 1);
+                }
+
+                return preg_replace('/^<a\b/i', '<a rel="sponsored nofollow noopener"', $tag, 1);
+            },
+            $content
+        );
     }
+}
+
+if (function_exists('add_filter') && function_exists('tchp_filter_affiliate_links')) {
+    add_filter('the_content', 'tchp_filter_affiliate_links', 20);
 }
 
 /**
@@ -334,6 +365,7 @@ if (!function_exists('render_rubric_schema')) {
             ];
         }
 
+        $itemlist_id = $canonical_url . "#itemlist";
         $schema = [
             "@context" => "https://schema.org",
             "@graph" => [
@@ -351,9 +383,14 @@ if (!function_exists('render_rubric_schema')) {
                         "name" => "ТОЧКА ПЛАВЛЕНИЯ // ТЧП"
                     ],
                     "mainEntity" => [
-                        "@type" => "ItemList",
-                        "itemListElement" => $itemList
+                        "@id" => $itemlist_id
                     ]
+                ],
+                [
+                    "@type" => "ItemList",
+                    "@id" => $itemlist_id,
+                    "numberOfItems" => count($itemList),
+                    "itemListElement" => $itemList
                 ],
                 [
                     "@type" => "BreadcrumbList",
@@ -396,6 +433,9 @@ if (!function_exists('tchp_get_article_url')) {
         }
         if (function_exists('home_url') && function_exists('get_posts')) {
             return home_url('/' . urlencode($slug) . '/');
+        }
+        if (PHP_SAPI === 'cli-server') {
+            return $site_root . urlencode($slug) . '/';
         }
         return $site_root . 'article.php?slug=' . urlencode($slug);
     }
@@ -553,6 +593,8 @@ if (!function_exists('tchp_process_article_anchors')) {
             'main-content'          => true,
             'article-faq'           => true,
             'reading-progress'      => true,
+            'reading-progress-bar'  => true,
+            'btnWorkbenchMode'      => true,
             'copy-article-link-btn' => true,
             'mobile-menu'           => true,
             'theme-toggle'          => true,
@@ -561,6 +603,10 @@ if (!function_exists('tchp_process_article_anchors')) {
             'sec-faq'               => true,
             'sec-sources'           => true,
             'sec-calc'              => true,
+            'search-modal'          => true,
+            'lab-drawer-backdrop'   => true,
+            'cookie-consent-banner' => true,
+            'scroll-to-menu-btn'    => true,
         ];
         
         $used_ids = $reserved_ids;

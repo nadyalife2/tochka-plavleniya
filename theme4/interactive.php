@@ -9,7 +9,19 @@ require_once __DIR__ . '/data/interactive-rules.php';
 
 ob_start();
 $assets_base = function_exists('get_template_directory_uri') ? get_template_directory_uri() : '';
-$extra_head = '<link rel="stylesheet" href="' . $assets_base . '/assets/css/workbench.css"><link rel="stylesheet" href="' . $assets_base . '/assets/css/interactive.css">';
+$site_root = function_exists('home_url') ? home_url('/') : '/';
+$tchp_wb_ver = file_exists(__DIR__ . '/assets/css/workbench.css') ? filemtime(__DIR__ . '/assets/css/workbench.css') : '1.0.0';
+$tchp_int_ver = file_exists(__DIR__ . '/assets/css/interactive.css') ? filemtime(__DIR__ . '/assets/css/interactive.css') : '1.0.0';
+$extra_head = '<link rel="stylesheet" href="' . esc_url($assets_base) . '/assets/css/workbench.css?v=' . $tchp_wb_ver . '"><link rel="stylesheet" href="' . esc_url($assets_base) . '/assets/css/interactive.css?v=' . $tchp_int_ver . '">';
+$extra_head .= '<style>
+  .interactive .preset-btn,
+  .interactive .batch-btn,
+  .interactive .quick-task-btn,
+  .interactive .flux-quick-chip,
+  .interactive .defect-option-btn,
+  .interactive #defect-restart-btn,
+  .interactive #solder-reset-btn { min-height: 40px; }
+</style>';
 $extra_head .= '
 <script type="application/ld+json">
 {
@@ -68,209 +80,178 @@ include __DIR__ . '/includes/header.php';
       </a>
     </aside>
 
-    <div class="max-w-[1140px] mx-auto px-5 sm:px-8 space-y-10">
-      
-      <!-- Breadcrumbs -->
-      <nav class="text-xs font-mono text-ink-faint mb-3 flex items-center gap-1.5 flex-wrap" aria-label="Хлебные крошки">
-        <a class="hover:text-ink transition-colors" href="/">Главная</a>
-        <span>→</span>
-        <span class="text-ink font-semibold">Интерактивный верстак инженера</span>
-      </nav>
+    <div class="space-y-8">
 
-      <!-- HERO / HUB ZONE -->
-      <section class="border-b border-paper-border pb-10 space-y-5">
-        <div class="max-w-3xl space-y-4">
-          
-          <!-- Workshop Stamp -->
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-paper-subtle border border-paper-border text-ink font-mono text-stamp rounded uppercase font-bold tracking-wider">
-            <span class="w-1.5 h-1.5 rounded-full bg-accent inline-block"></span>
-            <span>ВЕРСТАК // ИНЖЕНЕРНЫЙ СПРАВОЧНИК 2026</span>
-            <span class="text-ink-faint">·</span>
-            <span class="text-ink-muted">ГОСТ 21930/21931 &amp; IPC-A-610</span>
-          </div>
-
-          <!-- Headline -->
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-ink tracking-tight leading-[1.15] font-serif">
-            Интерактивный верстак инженера
-          </h1>
-
-          <!-- Lead text -->
-          <p class="text-base sm:text-lg text-ink/90 font-serif leading-relaxed">
-            Решение конкретных монтажных задач за 1 клик: расчет безопасного терморежима станции, подбор паяльного оборудования под бюджет, интерактивная диагностика причин брака и нормы расхода химии.
-          </p>
-
-          <!-- Editorial Manifesto Note (Sketch Style) -->
-          <div class="font-hand text-lg sm:text-xl text-ink-muted/80 italic rotate-[-1deg] inline-flex items-center gap-2 pt-0.5 pb-1">
-            <span>«Точный расчёт режима спасает медь от расслоения»</span>
-          </div>
+      <!-- HERO / HUB ZINE CARD -->
+      <section class="zine-card">
+        <div class="zine-card__bar">
+          <span>ВЕРСТАК // ИНЖЕНЕРНЫЙ СПРАВОЧНИК 2026</span>
+          <span><span class="portal-dot" aria-hidden="true"></span>ГОСТ 21930/21931 &amp; IPC-A-610</span>
         </div>
+        <div class="zine-card__body space-y-5">
+          <span class="otk-stamp" aria-label="Штамп ОТК">ОТК</span>
+          <nav class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap pr-16" aria-label="Хлебные крошки">
+            <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>">Главная</a>
+            <span aria-hidden="true">→</span>
+            <span class="text-ink font-bold">Интерактивный верстак инженера</span>
+          </nav>
 
-        <!-- Инженерный блок верстака в чертёжном стиле (FIG. 1.1 - 3.1) — на мобильном скрыт для быстрого доступа к полям калькулятора -->
-        <div class="workbench-section mt-4 hidden md:block">
-          <div class="workbench-container">
-            <div class="cards-grid">
+          <div class="max-w-3xl space-y-3">
+            <span class="hero-eyebrow">8 ИНСТРУМЕНТОВ РАДИОМОНТАЖА</span>
+            <h1 class="hero-title">Интерактивный верстак инженера</h1>
+            <p class="hero-lead">
+              Решение конкретных монтажных задач за 1 клик: расчёт безопасного терморежима станции, подбор паяльного оборудования, диагностика причин брака и нормы расхода химии.
+            </p>
+          </div>
 
-              <!-- Карточка 1: Терморежим -->
-              <div class="tech-card">
-                <div class="card-header">
-                  <div class="card-title-group">
-                    <span class="icon-thermo">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 12.5V3.5a1.8 1.8 0 0 1 3.6 0v9a3.6 3.6 0 1 1-3.6 0z"/>
-                        <path d="M10.8 8.5v3.5" stroke-width="2"/>
-                        <circle cx="10.8" cy="15.5" r="1.8" fill="currentColor" stroke="none"/>
-                        <line x1="12.6" y1="5" x2="15.5" y2="5" stroke-width="1.2"/>
-                        <line x1="12.6" y1="7.5" x2="14.5" y2="7.5" stroke-width="1"/>
-                        <line x1="12.6" y1="10" x2="15.5" y2="10" stroke-width="1.2"/>
-                      </svg>
-                    </span>
-                    <span class="card-title">Терморежим</span>
+          <!-- Инженерный блок верстака (FIG. 1.1 - 3.1) -->
+          <div class="workbench-section mt-4 hidden md:block">
+            <div class="workbench-container">
+              <div class="cards-grid">
+
+                <!-- Карточка 1: Терморежим -->
+                <div class="tech-card">
+                  <div class="card-header">
+                    <div class="card-title-group">
+                      <span class="icon-thermo">
+                        <?= tp_icon('thermometer', 'w-4 h-4') ?>
+                      </span>
+                      <span class="card-title">Терморежим</span>
+                    </div>
+                    <span class="fig-badge">[ЧЕРТЁЖ // FIG. 1.1]</span>
                   </div>
-                  <span class="fig-badge">[ЧЕРТЁЖ // FIG. 1.1]</span>
-                </div>
 
-                <div class="card-diagram">
-                  <!-- Векторная схема в разрезе -->
-                  <img src="assets/schematics/tip-cutaway.svg" alt="Схема жала в разрезе" width="320" height="170" loading="lazy" />
-                </div>
-
-                <!-- Мини-селекторы прямо в карточке -->
-                <div class="card-quick-inputs">
-                  <div class="input-row">
-                    <label for="quick-temp-work">Тип монтажа</label>
-                    <select id="quick-temp-work" aria-label="Быстрый выбор типа монтажа">
-                      <option value="smd_medium" selected>SMD 0603–1206</option>
-                      <option value="smd_small">Прецизионный SMD</option>
-                      <option value="pth">Выводной THT</option>
-                      <option value="wire_medium">Провода / Разъемы</option>
-                      <option value="smd_large">Полигоны / Медь</option>
-                    </select>
+                  <div class="card-diagram">
+                    <img src="<?= esc_url($assets_base) ?>/assets/schematics/tip-cutaway.svg" alt="Схема жала в разрезе" width="320" height="170" loading="lazy" />
                   </div>
-                  <div class="input-row">
-                    <label for="quick-temp-solder">Припой</label>
-                    <select id="quick-temp-solder" aria-label="Быстрый выбор марки припоя">
-                      <option value="sac305" selected>SAC305 (217–220 °C)</option>
-                      <option value="pos61">ПОС-61 (183–190 °C)</option>
-                      <option value="sn63pb37">Sn63Pb37 (183 °C)</option>
-                      <option value="sn42bi58">Sn42Bi58 (138 °C)</option>
-                    </select>
+
+                  <div class="card-quick-inputs">
+                    <div class="input-row">
+                      <label for="quick-temp-work">Тип монтажа</label>
+                      <select id="quick-temp-work" aria-label="Быстрый выбор типа монтажа">
+                        <option value="smd_medium" selected>SMD 0603–1206</option>
+                        <option value="smd_small">Прецизионный SMD</option>
+                        <option value="pth">Выводной THT</option>
+                        <option value="wire_medium">Провода / Разъемы</option>
+                        <option value="smd_large">Полигоны / Медь</option>
+                      </select>
+                    </div>
+                    <div class="input-row">
+                      <label for="quick-temp-solder">Припой</label>
+                      <select id="quick-temp-solder" aria-label="Быстрый выбор марки припоя">
+                        <option value="sac305" selected>SAC305 (217–220 °C)</option>
+                        <option value="pos61">ПОС-61 (183–190 °C)</option>
+                        <option value="sn63pb37">Sn63Pb37 (183 °C)</option>
+                        <option value="sn42bi58">Sn42Bi58 (138 °C)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="card-info">
+                    <h3>ПОДБОР ТЕМПЕРАТУРЫ ПАЙКИ</h3>
+                    <p>Узнайте оптимальный диапазон °C для станции по марке припоя и типу монтажа.</p>
+                  </div>
+
+                  <div class="card-footer">
+                    <span class="spec-tag font-bold font-mono" id="quick-temp-result">290–320 °C</span>
+                    <a href="#temp" class="card-btn">Детальный расчёт →</a>
                   </div>
                 </div>
 
-                <div class="card-info">
-                  <h3>ПОДБОР ТЕМПЕРАТУРЫ ПАЙКИ</h3>
-                  <p>Узнайте оптимальный диапазон °C для станции по марке припоя и типу монтажа.</p>
+                <!-- Карточка 2: Выбор железа -->
+                <div class="tech-card">
+                  <div class="card-header">
+                    <div class="card-title-group">
+                      <span class="icon-tools">
+                        <?= tp_icon('wrench', 'w-4 h-4') ?>
+                      </span>
+                      <span class="card-title">Выбор железа</span>
+                    </div>
+                    <span class="fig-badge">[СПЕЦИФИКАЦИЯ // FIG. 2.1]</span>
+                  </div>
+
+                  <div class="card-diagram">
+                    <img src="<?= esc_url($assets_base) ?>/assets/schematics/cartridges-compare.svg" alt="Сравнение картриджей T12 и C245" width="320" height="170" loading="lazy" />
+                  </div>
+
+                  <div class="card-quick-inputs">
+                    <div class="input-row">
+                      <span class="row-label">Картриджи:</span>
+                      <span class="font-mono text-xs font-bold text-ink">T12 / C245 / C210</span>
+                    </div>
+                    <div class="input-row">
+                      <span class="row-label">Нагрев:</span>
+                      <span class="font-mono text-xs font-bold text-ink">2–8 сек (PID-контроль)</span>
+                    </div>
+                  </div>
+
+                  <div class="card-info">
+                    <h3>ВЫБОР ЖЕЛЕЗА И КАРТРИДЖЕЙ</h3>
+                    <p>Подбор класса станции, картриджей и комплекта под профиль работ и бюджет.</p>
+                  </div>
+
+                  <div class="card-footer">
+                    <span class="spec-tag">КОНФИГУРАТОР</span>
+                    <a href="#iron" class="card-btn">Сконфигурировать →</a>
+                  </div>
                 </div>
 
-                <div class="card-footer">
-                  <span class="spec-tag font-bold font-mono" id="quick-temp-result">290–320 °C</span>
-                  <a href="#temp" class="card-btn">Детальный расчёт →</a>
+                <!-- Карточка 3: Диагностика -->
+                <div class="tech-card">
+                  <div class="card-header">
+                    <div class="card-title-group">
+                      <span class="icon-search">
+                        <?= tp_icon('search', 'w-4 h-4') ?>
+                      </span>
+                      <span class="card-title">Диагностика</span>
+                    </div>
+                    <span class="fig-badge">[ДЕФЕКТОСКОП // FIG. 3.1]</span>
+                  </div>
+
+                  <div class="card-diagram">
+                    <img src="<?= esc_url($assets_base) ?>/assets/schematics/bga-defect-crosssection.svg" alt="Срез BGA-пайки и дефекты" width="320" height="170" loading="lazy" />
+                  </div>
+
+                  <div class="card-quick-inputs">
+                    <div class="input-row">
+                      <span class="row-label">Дефекты:</span>
+                      <span class="font-mono text-xs font-bold text-ink">Пустоты, мостики, трещины</span>
+                    </div>
+                    <div class="input-row">
+                      <span class="row-label">Стандарт:</span>
+                      <span class="font-mono text-xs font-bold text-ink">Class 2 &amp; 3 (IPC-A-610)</span>
+                    </div>
+                  </div>
+
+                  <div class="card-info">
+                    <h3>ДИАГНОСТИКА БРАКА</h3>
+                    <p>Припой скатывается шариком? Дорожка отслоилась? Найдём первопричину.</p>
+                  </div>
+
+                  <div class="card-footer">
+                    <span class="spec-tag">IPC-A-610</span>
+                    <a href="#defect" class="card-btn">Найти ошибку →</a>
+                  </div>
                 </div>
+
               </div>
-
-              <!-- Карточка 2: Выбор железа -->
-              <div class="tech-card">
-                <div class="card-header">
-                  <div class="card-title-group">
-                    <span class="icon-tools">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                    </span>
-                    <span class="card-title">Выбор железа</span>
-                  </div>
-                  <span class="fig-badge">[СПЕЦИФИКАЦИЯ // FIG. 2.1]</span>
-                </div>
-
-                <div class="card-diagram">
-                  <img src="assets/schematics/cartridges-compare.svg" alt="Сравнение картриджей T12 и C245" width="320" height="170" loading="lazy" />
-                </div>
-
-                <!-- Быстрые параметры картриджей -->
-                <div class="card-quick-inputs">
-                  <div class="input-row">
-                    <span class="row-label">Картриджи:</span>
-                    <span class="font-mono text-xs font-bold text-ink">T12 / C245 / C210</span>
-                  </div>
-                  <div class="input-row">
-                    <span class="row-label">Нагрев:</span>
-                    <span class="font-mono text-xs font-bold text-ink">2–8 сек (PID-контроль)</span>
-                  </div>
-                </div>
-
-                <div class="card-info">
-                  <h3>ВЫБОР ЖЕЛЕЗА И КАРТРИДЖЕЙ</h3>
-                  <p>Подбор класса станции, картриджей и комплекта под профиль работ и бюджет.</p>
-                </div>
-
-                <div class="card-footer">
-                  <span class="spec-tag">КОНФИГУРАТОР</span>
-                  <a href="#iron" class="card-btn">Сконфигурировать →</a>
-                </div>
-              </div>
-
-              <!-- Карточка 3: Диагностика -->
-              <div class="tech-card">
-                <div class="card-header">
-                  <div class="card-title-group">
-                    <span class="icon-search">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                    </span>
-                    <span class="card-title">Диагностика</span>
-                  </div>
-                  <span class="fig-badge">[ДЕФЕКТОСКОП // FIG. 3.1]</span>
-                </div>
-
-                <div class="card-diagram">
-                  <img src="assets/schematics/bga-defect-crosssection.svg" alt="Срез BGA-пайки и дефекты" width="320" height="170" loading="lazy" />
-                </div>
-
-                <!-- Быстрые параметры диагностики -->
-                <div class="card-quick-inputs">
-                  <div class="input-row">
-                    <span class="row-label">Дефекты:</span>
-                    <span class="font-mono text-xs font-bold text-ink">Пустоты, мостики, трещины</span>
-                  </div>
-                  <div class="input-row">
-                    <span class="row-label">Стандарт:</span>
-                    <span class="font-mono text-xs font-bold text-ink">Class 2 &amp; 3 (IPC-A-610)</span>
-                  </div>
-                </div>
-
-                <div class="card-info">
-                  <h3>ДИАГНОСТИКА БРАКА</h3>
-                  <p>Припой скатывается шариком? Дорожка отслоилась? Найдем первопричину.</p>
-                </div>
-
-                <div class="card-footer">
-                  <span class="spec-tag">IPC-A-610</span>
-                  <a href="#defect" class="card-btn">Найти ошибку →</a>
-                </div>
-              </div>
-
             </div>
           </div>
-        </div>
 
-        <!-- Secondary P1 shortcut pills -->
-        <div class="pt-2 hidden lg:flex flex-wrap items-center gap-2.5">
-          <span class="text-xs font-mono text-ink-faint">Также на верстаке:</span>
-          <a href="#flux-selector" class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs">
-            <svg class="w-3.5 h-3.5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-            <span>Селектор флюса</span>
-          </a>
-          <a href="#solder-consumption" class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs">
-            <svg class="w-3.5 h-3.5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-            <span>Расход припоя</span>
-          </a>
-          <a href="#calculator" class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs">
-            <svg class="w-3.5 h-3.5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
-            <span>Дозировка пасты</span>
-          </a>
-          <a href="#table" class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs">
-            <svg class="w-3.5 h-3.5 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M12 3v18"/></svg>
-            <span>Сплавы (ГОСТ)</span>
-          </a>
+          <div class="pt-1 hidden lg:flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono text-ink-muted">Быстрый переход:</span>
+            <a href="#flux-selector" class="tag-btn">Селектор флюса</a>
+            <a href="#solder-consumption" class="tag-btn">Расход припоя</a>
+            <a href="#calculator" class="tag-btn">Дозировка пасты</a>
+            <a href="#table" class="tag-btn">Сплавы (ГОСТ)</a>
+          </div>
         </div>
       </section>
+
+      <div class="pcb-connector" aria-hidden="true">
+        <div class="pcb-bus"><span></span><span></span><span></span></div>
+        <div class="pcb-bus"><span></span><span></span><span></span></div>
+      </div>
 
       <!-- Mobile / Tablet Quick-Nav Chips (Below Hero) -->
       <nav class="workbench-subnav-mobile scroll-fade-right" aria-label="Быстрый переход по верстаку">
@@ -491,7 +472,7 @@ include __DIR__ . '/includes/header.php';
                 <!-- Строка 3: Ссылка на одну статью -->
                 <div id="temp-article-box" class="p-3.5 rounded border border-paper-border bg-paper space-y-1">
                   <span class="text-xs font-mono text-ink-muted uppercase block font-bold">3. РУКОВОДСТВО:</span>
-                  <a id="temp-article-link" href="<?= function_exists('home_url') ? esc_url(home_url('/temperaturnye-profili/')) : 'article.php?slug=temperaturnye-profili' ?>" class="text-xs font-mono font-bold text-ink hover:text-accent underline flex items-center justify-between group">
+                  <a id="temp-article-link" href="<?= esc_url(function_exists('home_url') ? home_url('/temperaturnye-profili/') : ($site_root . 'temperaturnye-profili/')) ?>" class="text-xs font-mono font-bold text-ink hover:text-accent underline flex items-center justify-between group">
                     <span id="temp-article-title">Температурные профили: как не перегреть плату</span>
                     <span class="group-hover:translate-x-1 transition-transform">→</span>
                   </a>
@@ -1060,28 +1041,23 @@ include __DIR__ . '/includes/header.php';
       <!-- ═══════════════════════════════════════════════════════════════════════ -->
       <!-- P1 ИНСТРУМЕНТ 5: РЕЕСТР СПЛАВОВ И ПРИПОЕВ (#table, #solder-table)        -->
       <!-- ═══════════════════════════════════════════════════════════════════════ -->
-      <section id="table" class="scroll-mt-20 card-tool space-y-6 relative">
+      <section id="table" class="scroll-mt-20 card-tool section-frame space-y-6 relative">
         <a id="solder-table" class="block absolute -top-24 pointer-events-none" aria-hidden="true"></a>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-paper-border">
-          <div>
-            <div class="flex items-center gap-3">
-              <span class="text-xs font-mono font-bold text-accent uppercase tracking-wider">07 // СПРАВОЧНИК МЕТАЛЛОВ</span>
-              <span class="sketch-pill-yellow">ГОСТ 21930-76</span>
+        <div class="section-tab">08 // СПРАВОЧНИК МЕТАЛЛОВ (ГОСТ 21930-76)</div>
+        <div class="section-box space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-paper-border">
+            <div>
+              <h2 class="text-xl font-bold text-ink font-sans m-0">Реестр сплавов и температур плавления</h2>
+              <span class="font-mono text-xs text-ink-muted">IPC J-STD-006C &amp; ГОСТ</span>
             </div>
-            <div class="flex items-baseline gap-3 flex-wrap mt-0.5">
-              <h2 class="text-xl font-bold text-ink font-serif">Реестр сплавов и температур плавления</h2>
-              <span class="font-hand text-base text-ink-muted font-semibold tracking-wide">«IPC J-STD-006C & ГОСТ»</span>
+            <div class="w-full sm:w-80 flex items-center gap-2">
+              <input type="text" id="solder-search" aria-label="Поиск по реестру сплавов и припоев" placeholder="Поиск (ПОС-61, SAC305, 183°C)..." class="input-base font-mono text-xs flex-1"/>
+              <button type="button" id="solder-reset-btn" class="btn btn-secondary text-xs px-2.5 py-1.5 whitespace-nowrap hidden" title="Сбросить поиск и фильтры">✕ Сброс</button>
             </div>
           </div>
-          <div class="w-full sm:w-80 flex items-center gap-2">
-            <input type="text" id="solder-search" aria-label="Поиск по реестру сплавов и припоев" placeholder="Поиск (ПОС-61, SAC305, 183°C)..." class="input-base font-mono text-xs flex-1"/>
-            <button type="button" id="solder-reset-btn" class="btn btn-secondary text-xs px-2.5 py-1.5 whitespace-nowrap min-h-[36px] hidden" title="Сбросить поиск и фильтры">✕ Сброс</button>
-          </div>
 
-        </div>
-
-        <div class="overflow-x-auto">
-          <table id="solder-table-grid" class="w-full text-left font-mono text-xs border-collapse">
+          <div class="tech-table-wrap">
+            <table id="solder-table-grid" class="tech-table w-full text-left font-mono text-xs border-collapse">
             <thead>
               <tr class="border-b border-paper-border bg-paper-subtle text-ink">
                 <th class="py-2.5 px-3">Марка сплава</th>
@@ -1142,95 +1118,67 @@ include __DIR__ . '/includes/header.php';
             </tbody>
           </table>
         </div>
+        </div>
       </section>
 
       <!-- СВЯЗАННЫЕ СТАТЬИ БАЗЫ ЗНАНИЙ (ИНФОРМАЦИОННЫЙ МОСТ ВЕРСТАК -> ЖУРНАЛ) -->
-      <section class="border-t border-paper-border pt-10 space-y-6">
-        <div class="flex items-end justify-between flex-wrap gap-2">
-          <div class="space-y-1">
-            <span class="font-mono text-xs text-accent font-bold uppercase tracking-wider">БАЗА ЗНАНИЙ ЖУРНАЛА</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight font-sans">
+      <section class="section-frame">
+        <div class="section-tab section-tab--articles">База знаний журнала</div>
+        <div class="section-box section-box--articles space-y-4">
+          <div class="flex items-end justify-between flex-wrap gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-ink font-sans m-0">
               Теоретическая база к расчётам верстака
             </h2>
+            <a href="<?= esc_url($site_root) ?>#articles" class="text-xs font-mono text-ink underline font-bold">
+              Все статьи журнала →
+            </a>
           </div>
-          <a href="index.php#articles" class="text-xs font-mono text-ink-muted hover:text-accent font-semibold flex items-center gap-1">
-            <span>Все статьи журнала</span>
-            <span>→</span>
-          </a>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Статья 1: Термопрофили -->
-          <article class="sketch-card p-4 flex flex-col justify-between space-y-3 bg-card hover:border-accent transition-colors group">
-            <div class="space-y-2">
-              <span class="pill-orange text-stamp uppercase font-bold">Основы</span>
-              <h3 class="text-sm font-bold text-ink group-hover:text-accent transition-colors leading-snug">
-                <a href="<?= esc_url($site_root . 'temperaturnye-profili/') ?>">
-                  Температурные профили: как не перегреть плату
-                </a>
-              </h3>
-              <p class="text-xs text-ink-muted leading-relaxed font-serif line-clamp-2">
-                Теплоемкость текстолита и кривые нагрева для BGA-монтажа.
-              </p>
-            </div>
-            <a href="<?= esc_url($site_root . 'temperaturnye-profili/') ?>" class="text-xs font-mono font-bold text-ink group-hover:text-accent pt-2 border-t border-paper-border">
-              Читать регламент →
+          <div class="grid-2">
+            <a href="<?= esc_url($site_root . 'temperaturnye-profili/') ?>" class="tool-card">
+              <div class="tool-card__left">
+                <div>
+                  <div class="article-card__meta">[ОСНОВЫ]</div>
+                  <div class="tool-title">Температурные профили: как не перегреть плату</div>
+                  <div class="tool-desc">Теплоёмкость текстолита и кривые нагрева для BGA-монтажа.</div>
+                </div>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
-          </article>
 
-          <!-- Статья 2: Флюсы -->
-          <article class="sketch-card p-4 flex flex-col justify-between space-y-3 bg-card hover:border-accent transition-colors group">
-            <div class="space-y-2">
-              <span class="pill-orange text-stamp uppercase font-bold">Материалы</span>
-              <h3 class="text-sm font-bold text-ink group-hover:text-accent transition-colors leading-snug">
-                <a href="<?= esc_url($site_root . 'gid-po-flyusam/') ?>">
-                  Гид по флюсам: RMA, NC и no-clean в шприце
-                </a>
-              </h3>
-              <p class="text-xs text-ink-muted leading-relaxed font-serif line-clamp-2">
-                Какой флюс оставить, а какой обязательно смыть с платы.
-              </p>
-            </div>
-            <a href="<?= esc_url($site_root . 'gid-po-flyusam/') ?>" class="text-xs font-mono font-bold text-ink group-hover:text-accent pt-2 border-t border-paper-border">
-              Читать регламент →
+            <a href="<?= esc_url($site_root . 'gid-po-flyusam/') ?>" class="tool-card">
+              <div class="tool-card__left">
+                <div>
+                  <div class="article-card__meta">[МАТЕРИАЛЫ]</div>
+                  <div class="tool-title">Гид по флюсам: RMA, NC и no-clean в шприце</div>
+                  <div class="tool-desc">Какой флюс оставить, а какой обязательно смыть с платы.</div>
+                </div>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
-          </article>
 
-          <!-- Статья 3: Жала -->
-          <article class="sketch-card p-4 flex flex-col justify-between space-y-3 bg-card hover:border-accent transition-colors group">
-            <div class="space-y-2">
-              <span class="pill-orange text-stamp uppercase font-bold">Инструменты</span>
-              <h3 class="text-sm font-bold text-ink group-hover:text-accent transition-colors leading-snug">
-                <a href="<?= esc_url($site_root . 'zhala-payalnika/') ?>">
-                  Жала паяльника: T12 против JBC C245
-                </a>
-              </h3>
-              <p class="text-xs text-ink-muted leading-relaxed font-serif line-clamp-2">
-                Скорость нагрева, теплоотдача и ресурс картриджей.
-              </p>
-            </div>
-            <a href="<?= esc_url($site_root . 'zhala-payalnika/') ?>" class="text-xs font-mono font-bold text-ink group-hover:text-accent pt-2 border-t border-paper-border">
-              Читать регламент →
+            <a href="<?= esc_url($site_root . 'zhala-payalnika/') ?>" class="tool-card">
+              <div class="tool-card__left">
+                <div>
+                  <div class="article-card__meta">[ИНСТРУМЕНТЫ]</div>
+                  <div class="tool-title">Жала паяльника: T12 против JBC C245</div>
+                  <div class="tool-desc">Скорость нагрева, теплоотдача и ресурс картриджей.</div>
+                </div>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
-          </article>
 
-          <!-- Статья 4: Сплав Розе -->
-          <article class="sketch-card p-4 flex flex-col justify-between space-y-3 bg-card hover:border-accent transition-colors group">
-            <div class="space-y-2">
-              <span class="pill-orange text-stamp uppercase font-bold">Материалы</span>
-              <h3 class="text-sm font-bold text-ink group-hover:text-accent transition-colors leading-snug">
-                <a href="<?= esc_url($site_root . 'splav-roze/') ?>">
-                  Сплав Розе и Вуда: риски и правила
-                </a>
-              </h3>
-              <p class="text-xs text-ink-muted leading-relaxed font-serif line-clamp-2">
-                Как не оставить хрупкий сплав в силовом контакте.
-              </p>
-            </div>
-            <a href="<?= esc_url($site_root . 'splav-roze/') ?>" class="text-xs font-mono font-bold text-ink group-hover:text-accent pt-2 border-t border-paper-border">
-              Читать регламент →
+            <a href="<?= esc_url($site_root . 'splav-roze/') ?>" class="tool-card">
+              <div class="tool-card__left">
+                <div>
+                  <div class="article-card__meta">[МАТЕРИАЛЫ]</div>
+                  <div class="tool-title">Сплав Розе и Вуда: риски и правила</div>
+                  <div class="tool-desc">Как не оставить хрупкий сплав в силовом контакте.</div>
+                </div>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
-          </article>
+          </div>
         </div>
       </section>
 
@@ -1247,21 +1195,12 @@ include __DIR__ . '/includes/header.php';
     };
   </script>
 
-  <!-- Scripts -->
-  <script src="<?= $assets_base ?>/assets/js/ui-helpers.js"></script>
-  <script src="<?= $assets_base ?>/assets/js/workbench.js"></script>
-  <script src="<?= $assets_base ?>/assets/js/flux-calc.js"></script>
-  <script src="<?= $assets_base ?>/assets/js/solder-table.js"></script>
+  <!-- Scripts (ui-helpers.js loaded synchronously in header.php) -->
+  <script src="<?= esc_url($assets_base) ?>/assets/js/workbench.js"></script>
+  <script src="<?= esc_url($assets_base) ?>/assets/js/flux-calc.js"></script>
+  <script src="<?= esc_url($assets_base) ?>/assets/js/solder-table.js"></script>
   <script>
     (function() {
-      const toggle = document.getElementById('theme-toggle');
-      if (toggle) {
-        toggle.addEventListener('click', function() {
-          const isDark = document.documentElement.classList.toggle('dark');
-          localStorage.setItem('tp_theme', isDark ? 'dark' : 'light');
-        });
-      }
-
       // Sync Card 1 mini-selectors with Temperature Calculator (#temp) and compute live result
       const qWork = document.getElementById('quick-temp-work');
       const qSolder = document.getElementById('quick-temp-solder');
@@ -1313,17 +1252,4 @@ include __DIR__ . '/includes/header.php';
     })();
   </script>
 
-  <!-- Editorial Minimal Footer -->
-  <?php require_once __DIR__ . '/includes/footer-editorial.php'; ?>
-
-  <!-- Mobile Sticky Quick Bar (44px WCAG Touch Targets) -->
-  <?php require_once __DIR__ . '/includes/mobile-bar.php'; ?>
-
-  <!-- Tactile Lab Drawer (Teenage Engineering & Emil Kowalski pattern) -->
-  <?php require_once __DIR__ . '/includes/lab-drawer.php'; ?>
-
-  <!-- Global Engineering Search Modal (Ctrl+K) -->
-  <?php require_once __DIR__ . '/includes/search-modal.php'; ?>
-
-</body>
-</html>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

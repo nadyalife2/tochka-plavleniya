@@ -1,511 +1,1657 @@
-/* ===== BREADCRUMB ===== */
-.breadcrumb {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 2rem;
-    color: var(--text-muted);
-}
-.breadcrumb a {
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: 0.2s;
-}
-.breadcrumb a:hover {
-    color: var(--text-main);
-    text-decoration: underline;
-}
-.breadcrumb span {
-    margin: 0 0.5rem;
+/**
+ * article.css — Единые стили для статей, лонгридов и регламентов «ТОЧКА ПЛАВЛЕНИЯ»
+ * Интегрирован с токенами tokens.css
+ */
+
+@import url('tokens.css');
+
+/* 1. Полоса прогресса чтения */
+#reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  background: var(--color-accent);
+  width: 0%;
+  z-index: 9999;
+  transition: width 0.08s linear;
 }
 
-/* ===== ARTICLE HERO ===== */
+/* 2. Шапка статьи (Hero) */
 .article-hero {
-    background: var(--accent-green);
-    border: var(--border-width) solid var(--border);
-    border-radius: 16px;
-    padding: 2.5rem 3rem;
-    margin-bottom: 2.5rem;
-    box-shadow: 6px 6px 0px var(--shadow-color);
-    position: relative;
-    overflow: hidden;
+  background: var(--color-card);
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-card);
+  position: relative;
 }
-.article-hero::before {
-    content: '';
-    position: absolute;
-    top: -50px;
-    right: -50px;
-    width: 200px;
-    height: 200px;
-    background: var(--accent-yellow);
-    border-radius: 50%;
-    border: var(--border-width) solid var(--border);
-    opacity: 0.6;
-}
+
 .article-hero .tag {
-    display: inline-block;
-    padding: 0.35rem 0.9rem;
-    background: var(--accent-orange);
-    color: #FFFFFF;
-    border: var(--border-width) solid var(--border);
-    border-radius: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 1.25rem;
-    box-shadow: 3px 3px 0px var(--shadow-color);
-    position: relative;
-    z-index: 1;
-}
-.article-hero h1 {
-    font-family: var(--font-serif);
-    font-size: clamp(2.2rem, 4.5vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.05;
-    margin-bottom: 1.25rem;
-    letter-spacing: -0.02em;
-    position: relative;
-    z-index: 1;
-}
-.article-hero .meta {
-    display: flex;
-    gap: 1.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-main);
-    position: relative;
-    z-index: 1;
-    flex-wrap: wrap;
-}
-.article-hero .meta-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--bg-card);
-    padding: 4px 12px;
-    border-radius: 6px;
-    border: var(--border-width) solid var(--border);
-    box-shadow: 2px 2px 0px var(--shadow-color);
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: var(--color-accent);
+  color: var(--color-accent-text, #0c0c0c);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
 }
 
-/* ===== AUTHOR & HARDWARE BADGE ===== */
-.author-badge-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    background: var(--bg);
-    border: var(--border-width) solid var(--border);
-    border-radius: 12px;
-    padding: 1rem 1.25rem;
-    margin-bottom: 2rem;
-    box-shadow: 3px 3px 0px var(--shadow-color);
-    flex-wrap: wrap;
-}
-.author-info {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-}
-.author-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--accent-orange);
-    border: 2px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    color: #FFFFFF;
-    font-family: var(--font-mono);
-    font-size: 1.1rem;
-}
-.author-text {
-    display: flex;
-    flex-direction: column;
-}
-.author-name {
-    font-weight: 700;
-    font-size: 0.95rem;
-}
-.author-role {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-}
-.verified-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    background: var(--accent-green);
-    border: 2px solid var(--border);
-    padding: 0.3rem 0.75rem;
-    border-radius: 100px;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 700;
-    box-shadow: 2px 2px 0px var(--shadow-color);
+.article-hero h1,
+.hero-h1 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h1, clamp(1.75rem, 3.2vw, 2.25rem));
+  font-weight: 800;
+  line-height: var(--leading-tight, 1.18);
+  margin-bottom: 1rem;
+  color: var(--color-ink);
+  letter-spacing: var(--tracking-tight, -0.025em);
 }
 
-/* ===== ARTICLE LAYOUT ===== */
-.article-layout {
-    display: grid;
-    grid-template-columns: 1fr 280px;
-    gap: 2.5rem;
-    margin-bottom: 4rem;
+.hero-sub {
+  font-family: var(--font-serif);
+  font-size: var(--text-lead, 1.125rem);
+  line-height: var(--leading-normal, 1.55);
+  color: var(--color-ink-muted);
+  max-width: 68ch;
 }
 
-/* ===== ARTICLE CONTENT ===== */
+/* 3. Контент статьи (Модульная карточная архитектура DESIGN.md) */
 .article-content {
-    background: var(--bg-card);
-    border: var(--border-width) solid var(--border);
-    border-radius: 16px;
-    padding: 2.5rem;
-    box-shadow: 6px 6px 0px var(--shadow-color);
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-wrap: break-word;
+  word-break: normal;
 }
-.article-content h2 {
-    font-family: var(--font-serif);
-    font-size: 1.85rem;
-    font-weight: 800;
-    margin: 2.25rem 0 1rem;
-    letter-spacing: -0.02em;
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 0.5rem;
+
+.article-content h1,
+.article-content h2,
+.article-content h3,
+.article-content h4,
+.article-content p,
+.article-content li,
+.article-content blockquote {
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-width: 0;
 }
+
+.article-content a {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.article-content > p.article-lead,
+.article-content > p.text-lg {
+  background: var(--color-card, #ffffff);
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-lg, 8px);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0,0,0,0.03));
+  font-family: var(--font-serif);
+  font-size: var(--text-lead, 1.125rem);
+  line-height: var(--leading-relaxed, 1.7);
+  color: var(--color-ink);
+  margin-bottom: 1.75rem;
+  max-width: 68ch;
+}
+
+.article-content h2:not(.section-tab):not(.zine-card__bar > h2) {
+  font-family: var(--font-sans);
+  font-size: var(--text-h2, clamp(1.375rem, 2.2vw, 1.625rem));
+  font-weight: 700;
+  line-height: var(--leading-snug, 1.32);
+  letter-spacing: var(--tracking-snug, -0.015em);
+  margin: 2.5rem 0 1rem;
+  color: var(--color-ink);
+  border-bottom: none;
+  padding-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.article-content h2:not(.section-tab):not(.zine-card__bar > h2)::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 1.1em;
+  background: var(--color-accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+  transition: transform var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), background-color var(--duration-fast, 150ms) ease;
+}
+.article-content h2:not(.section-tab):not(.zine-card__bar > h2):hover::before {
+  transform: scaleY(1.12);
+  background-color: var(--color-accent-hover);
+}
+
 .article-content h3 {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin: 1.75rem 0 0.75rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-h3, 1.25rem);
+  font-weight: 700;
+  line-height: var(--leading-snug, 1.32);
+  letter-spacing: var(--tracking-snug, -0.015em);
+  margin: 2rem 0 0.75rem;
+  color: var(--color-ink);
 }
+
+.article-content h4 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h4, 1.0625rem);
+  font-weight: 600;
+  line-height: var(--leading-snug, 1.35);
+  letter-spacing: var(--tracking-normal, 0em);
+  margin: 1.5rem 0 0.5rem;
+  color: var(--color-ink);
+}
+
 .article-content p {
-    font-size: 1.05rem;
-    line-height: 1.8;
-    margin-bottom: 1.4rem;
-    color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: var(--text-body, 1rem);
+  line-height: var(--leading-relaxed, 1.7);
+  margin-bottom: 1.25rem;
+  color: var(--color-ink);
+  max-width: 68ch;
 }
-.article-content ul, .article-content ol {
-    margin: 1.25rem 0;
-    padding-left: 1.75rem;
+
+.article-content blockquote {
+  font-family: var(--font-serif);
+  font-size: var(--text-lead, 1.125rem);
+  line-height: var(--leading-relaxed, 1.7);
+  font-style: italic;
+  color: var(--color-ink);
+  border-left: 2px solid var(--color-accent);
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  margin: 1.75rem 0;
+  max-width: 68ch;
 }
+
+.article-content code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-paper-subtle, #f6f6f6);
+  border: 1px solid var(--border-soft, #dcd8d0);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm, 4px);
+  color: var(--color-ink);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.article-content pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-paper-subtle);
+  border: 1px solid var(--color-paper-border);
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.75rem 0;
+  color: var(--color-ink);
+  max-width: min(68ch, 100%);
+}
+
+.article-content pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.article-content a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.article-content a:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+}
+
+.article-content ul,
+.article-content ol {
+  margin: 1.25rem 0;
+  padding-left: 1.75rem;
+  max-width: 68ch;
+}
+
 .article-content li {
-    font-size: 1.05rem;
-    line-height: 1.75;
-    margin-bottom: 0.6rem;
+  font-size: var(--text-body, 1rem);
+  line-height: var(--leading-normal, 1.55);
+  margin-bottom: 0.5rem;
+  color: var(--color-ink);
 }
 
-/* CALLOUT BLOCKS & TL;DR (Hand-Drawn Pencil / Felt Pen Note Effect) */
+/* 4. Таблицы (BOM / Спецификации) */
+.wp-block-table,
+.article-content .wp-block-table,
+figure.bom-table,
+.bom-table.wp-block-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.5rem 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-paper-border);
+}
+
+.article-content table,
+.prose table,
+.bom-table table,
+table.bom-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  margin: 0;
+  text-align: left;
+}
+
+.article-content th,
+.prose thead th,
+.bom-table th,
+table.bom-table th {
+  background: var(--color-paper-subtle);
+  padding: 0.65rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  border-bottom: 2px solid var(--color-paper-border-dark);
+}
+
+.article-content td,
+.prose td,
+.bom-table td,
+table.bom-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--color-paper-border);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-normal, 1.55);
+}
+
+.article-content tr:last-child td,
+.bom-table tr:last-child td,
+table.bom-table tr:last-child td {
+  border-bottom: none;
+}
+
+.article-content tr:hover td,
+.bom-table tr:hover td,
+table.bom-table tr:hover td {
+  background: var(--color-paper-subtle);
+}
+
+/* 5. Липкое оглавление (TOC) */
+.toc-sidebar {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding-left: 14px;
+  border-left: 1px solid var(--color-paper-border);
+}
+
+.toc-link {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+  padding: 5px 0;
+  text-decoration: none;
+  transition: color 0.15s ease;
+  position: relative;
+}
+
+.toc-link:hover,
+.toc-link.active {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.toc-link.active::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  background: var(--color-accent);
+  border-radius: 2px;
+}
+
+/* 6. Врезки и Callouts */
 .callout {
-    padding: 1.5rem 1.75rem;
-    margin: 1.75rem 0;
-    position: relative;
-    border: none !important;
-    background-size: 100% 100% !important;
-    background-repeat: no-repeat !important;
-    box-shadow: none !important;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-paper-border);
+  background: var(--color-paper-subtle);
 }
-.callout-title {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.6rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 3px 10px;
-    background: linear-gradient(100deg, rgba(253, 224, 71, 0.85) 0%, rgba(250, 204, 21, 0.6) 100%);
-    border-radius: 3px 8px 4px 6px;
-    color: #1E293B;
-    transform: rotate(-0.5deg);
-    box-shadow: 0 1px 4px rgba(234, 179, 8, 0.2);
-}
+
 .callout.tldr {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M3,5 C35,2 65,3 97,4 C98,35 96,65 97,95 C65,98 35,96 5,97 C3,65 2,35 3,5' fill='%23FEFCE8' stroke='%23EAB308' stroke-width='1.5' stroke-linecap='round' fill-opacity='0.95'/><path d='M5,7 C38,4 62,5 95,6 C96,38 95,62 95,93 C62,95 38,94 7,95 C5,62 4,38 5,7' fill='none' stroke='%23FACC15' stroke-width='1' stroke-linecap='round' opacity='0.7'/></svg>") !important;
+  background: var(--color-sketch-yellow-bg);
+  border: 1px solid var(--color-sketch-yellow);
 }
-.callout.tldr .callout-title::before {
-    content: '✦ ';
-}
-.callout.important {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M3,5 C35,2 65,3 97,4 C98,35 96,65 97,95 C65,98 35,96 5,97 C3,65 2,35 3,5' fill='%23FFFBEB' stroke='%23F59E0B' stroke-width='1.5' stroke-linecap='round' fill-opacity='0.95'/><path d='M5,7 C38,4 62,5 95,6 C96,38 95,62 95,93 C62,95 38,94 7,95 C5,62 4,38 5,7' fill='none' stroke='%23FBBF24' stroke-width='1' stroke-linecap='round' opacity='0.7'/></svg>") !important;
-}
-.callout.important .callout-title {
-    background: linear-gradient(100deg, rgba(251, 191, 36, 0.85) 0%, rgba(245, 158, 11, 0.6) 100%);
-}
-.callout.important .callout-title::before {
-    content: '▲ ';
-}
-.callout.tip {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M3,5 C35,2 65,3 97,4 C98,35 96,65 97,95 C65,98 35,96 5,97 C3,65 2,35 3,5' fill='%23F0FDF4' stroke='%23047857' stroke-width='1.5' stroke-linecap='round' fill-opacity='0.95'/><path d='M5,7 C38,4 62,5 95,6 C96,38 95,62 95,93 C62,95 38,94 7,95 C5,62 4,38 5,7' fill='none' stroke='%2334D399' stroke-width='1' stroke-linecap='round' opacity='0.7'/></svg>") !important;
-}
-.callout.tip .callout-title {
-    background: linear-gradient(100deg, rgba(167, 243, 208, 0.85) 0%, rgba(52, 211, 153, 0.6) 100%);
-}
-.callout.tip .callout-title::before {
-    content: '◈ ';
-}
+
+.callout.important,
 .callout.danger {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M3,5 C35,2 65,3 97,4 C98,35 96,65 97,95 C65,98 35,96 5,97 C3,65 2,35 3,5' fill='%23FEF2F2' stroke='%23EF4444' stroke-width='1.5' stroke-linecap='round' fill-opacity='0.95'/><path d='M5,7 C38,4 62,5 95,6 C96,38 95,62 95,93 C62,95 38,94 7,95 C5,62 4,38 5,7' fill='none' stroke='%23F87171' stroke-width='1' stroke-linecap='round' opacity='0.7'/></svg>") !important;
-    color: var(--text-main);
-}
-.callout.danger .callout-title {
-    background: linear-gradient(100deg, rgba(254, 202, 202, 0.85) 0%, rgba(248, 113, 113, 0.6) 100%);
-}
-.callout.danger .callout-title::before {
-    content: '■ ';
-}
-.callout p {
-    font-size: 0.98rem;
-    margin-bottom: 0;
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
 }
 
-/* CODE WRAPPER & BLOCK */
-.code-wrapper {
-    border: var(--border-width) solid var(--border);
-    border-radius: 12px;
-    margin: 1.75rem 0;
-    overflow: hidden;
-    box-shadow: 4px 4px 0px var(--shadow-color);
-    background: #1A1A1A;
-    position: relative;
-}
-.code-wrapper.collapsible {
-    max-height: 340px;
-}
-.code-wrapper.collapsible .code-block {
-    max-height: 270px;
-    overflow: hidden;
-}
-.code-expand-overlay {
-    display: none;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 90px;
-    background: linear-gradient(180deg, rgba(26, 26, 26, 0) 0%, rgba(26, 26, 26, 0.95) 70%, #1A1A1A 100%);
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 0.75rem;
-    z-index: 10;
-}
-.code-wrapper.collapsible .code-expand-overlay {
-    display: flex;
-}
-.code-expand-btn {
-    background: var(--accent-orange);
-    color: #1A1A1A;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 800;
-    padding: 0.4rem 1rem;
-    border: 2px solid var(--border);
-    border-radius: 6px;
-    cursor: pointer;
-    box-shadow: 2px 2px 0px #000000;
-    transition: all 0.15s ease;
-}
-.code-expand-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0px #000000;
-}
-.code-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 1rem;
-    background: #252525;
-    border-bottom: 2px solid #333333;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: #A0A0A0;
-}
-.code-filename {
-    font-weight: 700;
-    color: #E6EDF3;
-}
-.copy-code-btn {
-    background: #333333;
-    color: #FFFFFF;
-    border: 1px solid #555555;
-    border-radius: 4px;
-    padding: 0.2rem 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-.copy-code-btn:hover {
-    background: var(--accent-orange);
-    border-color: var(--accent-orange);
-    color: #1A1A1A;
-    font-weight: 700;
-}
-.code-block {
-    color: #E6EDF3;
-    padding: 1.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-    line-height: 1.6;
-    overflow-x: auto;
-}
-.code-block code {
-    display: block;
+.callout.tip {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
 }
 
-/* TABLES */
-.article-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 1.75rem 0;
-    border: var(--border-width) solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 4px 4px 0px var(--shadow-color);
-}
-.article-table th {
-    background: var(--accent-yellow);
-    padding: 0.85rem;
-    text-align: left;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-bottom: var(--border-width) solid var(--border);
-}
-.article-table td {
-    padding: 0.85rem;
-    border-bottom: 1.5px solid var(--border);
-    font-size: 0.95rem;
-}
-.article-table tr:last-child td {
-    border-bottom: none;
-}
-.article-table tr:hover {
-    background: var(--accent-green);
+/* 7. Адаптивные изображения и подписи */
+.article-content figure {
+  margin: 1.75rem 0;
 }
 
-/* Inline SVG placeholder */
-.inline-svg {
-    width: 100%;
-    height: 260px;
-    background: var(--accent-peach);
-    border: var(--border-width) solid var(--border);
-    border-radius: 12px;
-    margin: 1.75rem 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    box-shadow: 4px 4px 0px var(--shadow-color);
-    padding: 1rem;
+.article-content img:not(.snyusya-hover-gif):not(.folder-mascot):not(.result-strip__mascot):not(.snyusya-blend):not(.article-card__img) {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md, 6px);
+  border: 1px solid var(--color-paper-border);
+  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.05);
 }
 
-/* SIDEBAR */
-.sidebar {
-    position: sticky;
-    top: 2rem;
-    height: fit-content;
-}
-.sidebar-block {
-    background: var(--bg-card);
-    border: var(--border-width) solid var(--border);
-    border-radius: 12px;
-    padding: 1.25rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 4px 4px 0px var(--shadow-color);
-}
-.sidebar-title {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.85rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 2px solid var(--border);
-}
-.toc-list {
-    list-style: none;
-}
-.toc-list li {
-    margin-bottom: 0.4rem;
-}
-.toc-list a {
-    text-decoration: none;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    display: block;
-    padding: 0.2rem 0;
-    transition: 0.2s;
-}
-.toc-list a:hover, .toc-list a.active {
-    color: var(--text-main);
-    font-weight: 700;
-    padding-left: 0.5rem;
-    border-left: 3px solid var(--accent-orange);
+html.dark .article-content img:not(.snyusya-hover-gif):not(.folder-mascot):not(.result-strip__mascot):not(.snyusya-blend):not(.article-card__img) {
+  border-color: var(--color-paper-border-dark);
+  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.25);
 }
 
-/* INTERACTIVE WIDGET IN ARTICLE */
-.interactive-widget {
-    background: var(--accent-blue);
-    border: var(--border-width) solid var(--border);
-    border-radius: 14px;
-    padding: 1.75rem;
-    margin: 2.5rem 0;
-    box-shadow: 5px 5px 0px var(--shadow-color);
+/* Центрирование и выравнивание картинок */
+.article-content .aligncenter,
+.article-content figure.aligncenter {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
 }
-.interactive-widget h3 {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
-    font-weight: 800;
-    margin-bottom: 0.5rem;
+.article-content figure.aligncenter img {
+  margin-left: auto;
+  margin-right: auto;
 }
-.widget-form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.85rem;
-    margin-top: 1.25rem;
+
+.article-content .alignwide {
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 }
-.widget-input {
-    padding: 0.65rem;
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    font-family: var(--font-sans);
-    font-size: 0.95rem;
-    background: white;
+
+/* Техническая подпись к фото в стиле документации */
+.article-content figcaption {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+  text-align: center;
+  margin-top: 0.6rem;
+  letter-spacing: 0.02em;
 }
-.widget-button {
-    grid-column: span 2;
-    padding: 0.85rem;
-    background: var(--accent-yellow);
-    border: var(--border-width) solid var(--border);
-    border-radius: 8px;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    cursor: pointer;
-    box-shadow: 3px 3px 0px var(--shadow-color);
-    transition: 0.15s;
+
+.article-content figcaption::before {
+  content: "▸ ";
+  color: var(--color-ink);
+  font-weight: bold;
 }
-.widget-button:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 5px 5px 0px var(--shadow-color);
+
+/* 8. Галереи WordPress (сетки 2, 3, 4 фото) */
+.article-content .wp-block-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-content .wp-block-gallery figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.article-content .wp-block-gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md, 6px);
+}
+
+/* 9. Блок «Медиа и текст» */
+.article-content .wp-block-media-text,
+.wp-block-media-text {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  margin: 2rem 0;
+  padding: 1.25rem;
+  background: var(--color-paper-subtle);
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-lg, 8px);
+  min-width: 0;
+}
+
+.article-content .wp-block-media-text__content,
+.article-content .wp-block-media-text__media,
+.wp-block-media-text__content,
+.wp-block-media-text__media {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.article-content .wp-block-media-text__media img,
+.wp-block-media-text__media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-sm, 4px);
+}
+
+/* Зеркальное чередование: иллюстрация справа, текст слева */
+.article-content .wp-block-media-text.has-media-on-the-right .wp-block-media-text__media,
+.wp-block-media-text.has-media-on-the-right .wp-block-media-text__media {
+  grid-column: 2;
+  grid-row: 1;
+}
+.article-content .wp-block-media-text.has-media-on-the-right .wp-block-media-text__content,
+.wp-block-media-text.has-media-on-the-right .wp-block-media-text__content {
+  grid-column: 1;
+  grid-row: 1;
 }
 
 @media (max-width: 768px) {
-    .article-layout { grid-template-columns: 1fr; }
-    .sidebar { position: static; }
-    .widget-form { grid-template-columns: 1fr; }
-    .widget-button { grid-column: span 1; }
-    .author-badge-row { flex-direction: column; align-items: flex-start; }
+  .article-content .wp-block-media-text,
+  .wp-block-media-text,
+  .wp-block-media-text.is-stacked-on-mobile {
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+  }
+  .article-content .wp-block-media-text.has-media-on-the-right .wp-block-media-text__media,
+  .wp-block-media-text.has-media-on-the-right .wp-block-media-text__media {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  .article-content .wp-block-media-text.has-media-on-the-right .wp-block-media-text__content,
+  .wp-block-media-text.has-media-on-the-right .wp-block-media-text__content {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
 }
+
+/* 10. Фирменные стили изображений (Block Styles) */
+
+/* Стиль 1: Инженерный чертёж */
+.is-style-blueprint img {
+  border: 1.5px dashed var(--color-paper-border-dark);
+  background: var(--color-paper-subtle);
+  padding: 4px;
+}
+
+/* 10.1 Фирменные UI-паттерны изображений статьи (DESIGN.md Editorial Lab) */
+
+/* Базовый контейнер иллюстрации */
+.article-figure,
+figure.article-figure {
+  margin: 2rem 0;
+  display: block;
+  position: relative;
+  clear: both;
+}
+
+.article-figure img,
+.article-figure svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md, 8px);
+  border: 1.5px solid var(--border-strong, #111111);
+  background-color: var(--color-paper, #ffffff);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  transition: transform var(--duration-base, 200ms) ease, box-shadow var(--duration-base, 200ms) ease;
+}
+
+.article-figure:hover img,
+.article-figure:hover svg {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 1. Паттерн: Полная ширина контентной колонки (Full-width 16:9 / 21:9) */
+.article-figure--full,
+figure.article-figure--full {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.article-figure--full img,
+.article-figure--full svg {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* 2. Паттерн: Боковая врезка справа с обтеканием текстом (Aside Right) */
+.article-figure--aside-right,
+figure.article-figure--aside-right {
+  float: right;
+  width: 340px;
+  max-width: 45%;
+  margin: 0.5rem 0 1.5rem 2rem;
+  clear: right;
+}
+.article-figure--aside-right img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* 3. Паттерн: Боковая врезка слева с обтеканием текстом (Aside Left) */
+.article-figure--aside-left,
+figure.article-figure--aside-left {
+  float: left;
+  width: 340px;
+  max-width: 45%;
+  margin: 0.5rem 2rem 1.5rem 0;
+  clear: left;
+}
+.article-figure--aside-left img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* 4. Паттерн: Двухколоночное сравнение (БРАК vs НОРМА / Comparison 50-50) */
+.article-figure--comparison,
+.article-figure--split,
+figure.article-figure--comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  background: var(--color-paper-subtle, #f2f2f4);
+  border: 1.5px solid var(--border-strong, #111111);
+  border-radius: var(--radius-card, 8px);
+  padding: 1.25rem;
+  margin: 2rem 0;
+}
+.article-figure--comparison .comparison-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.article-figure--comparison .comparison-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  width: fit-content;
+}
+.article-figure--comparison .comparison-badge--defect {
+  background: #FEF2F2;
+  color: #B3261E;
+  border: 1px solid #FCA5A5;
+}
+.article-figure--comparison .comparison-badge--norm {
+  background: #F0FDF4;
+  color: #1A7F4C;
+  border: 1px solid #86EFAC;
+}
+
+/* 4.1 Интерактивная шторка «БРАК vs НОРМА» (Before/After Slider) */
+.article-comparison-slider {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong, #111111);
+  border-radius: var(--radius-card, 8px);
+  background: var(--color-paper, #FAF6F0);
+  margin: 2rem 0;
+  user-select: none;
+  touch-action: pan-y;
+}
+.article-comparison-slider__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.article-comparison-slider__layer img,
+.article-comparison-slider__layer svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.article-comparison-slider__before {
+  clip-path: inset(0 calc(100% - var(--split-pos, 50%)) 0 0);
+  z-index: 2;
+}
+.article-comparison-slider__divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split-pos, 50%);
+  width: 2px;
+  background: #111111;
+  z-index: 3;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.article-comparison-slider__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background: #FAF6F0;
+  border: 2px solid #111111;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, monospace);
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #D97706;
+}
+.article-comparison-slider__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 4;
+  margin: 0;
+}
+.article-comparison-slider__label {
+  position: absolute;
+  top: 12px;
+  z-index: 3;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.article-comparison-slider__label--defect {
+  left: 12px;
+  background: #FEF2F2;
+  color: #B3261E;
+  border: 1px solid #FCA5A5;
+}
+.article-comparison-slider__label--norm {
+  right: 12px;
+  background: #F0FDF4;
+  color: #1A7F4C;
+  border: 1px solid #86EFAC;
+}
+
+/* 5. Паттерн: Инженерный чертёж на миллиметровке (Blueprint Mat) */
+.article-figure--blueprint,
+figure.article-figure--blueprint {
+  background-color: var(--color-paper-subtle, #f2f2f4);
+  background-image: radial-gradient(var(--border-soft, #dcd8d0) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+  border: 1.5px dashed var(--border-strong, #111111);
+  border-radius: var(--radius-card, 8px);
+  padding: 1rem;
+}
+.article-figure--blueprint img,
+.article-figure--blueprint svg {
+  border: 1px solid var(--border-soft, #dcd8d0);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+.article-figure--blueprint .blueprint-stamp {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-ink, #0c0c0c);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-strong, #111111);
+  border-radius: 4px;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+
+/* Инженерная подпись к рисунку */
+.article-figure figcaption,
+.article-figure__caption {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-ink-muted, #4a4a4a);
+  margin-top: 0.75rem;
+  text-align: left;
+}
+.article-figure figcaption .schema-tag {
+  display: inline-block;
+  font-weight: 800;
+  color: var(--color-accent, #D97706);
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-right: 6px;
+  font-size: 0.75rem;
+}
+
+/* Мобильная адаптивность паттернов */
+@media (max-width: 768px) {
+  .article-figure--aside-right,
+  .article-figure--aside-left,
+  figure.article-figure--aside-right,
+  figure.article-figure--aside-left {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 1.5rem 0 !important;
+  }
+  .article-figure--comparison,
+  .article-figure--split {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+    padding: 0.875rem !important;
+  }
+  .article-figure--blueprint {
+    padding: 0.625rem !important;
+  }
+  .article-figure--blueprint .blueprint-stamp {
+    position: static;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Стиль 2: Лабораторный снимок (Полароид с микроскопа) */
+.is-style-polaroid {
+  background: var(--color-card, #ffffff);
+  border: 1px solid var(--color-paper-border);
+  border-radius: 4px;
+  padding: 10px 10px 14px 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: inline-block;
+  margin: 1.5rem auto;
+  text-align: center;
+  transition: transform var(--duration-base, 200ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--duration-base, 200ms) ease;
+}
+.is-style-polaroid:hover {
+  transform: translateY(-2px) rotate(-0.5deg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+}
+.is-style-polaroid img {
+  border: none;
+  box-shadow: none;
+  border-radius: 2px;
+}
+.is-style-polaroid figcaption {
+  font-family: var(--font-hand, cursive);
+  font-size: 1.05rem;
+  color: var(--color-ink);
+  margin-top: 8px;
+}
+.is-style-polaroid figcaption::before {
+  content: "";
+}
+
+/* Стиль 3: С крафтовым скотчем (Washi Tape) */
+.is-style-washi {
+  position: relative;
+  display: inline-block;
+  margin: 2rem auto;
+}
+.is-style-washi::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+  width: 90px;
+  height: 22px;
+  background: rgba(234, 179, 8, 0.45);
+  border: 1px dashed rgba(202, 138, 4, 0.5);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* 11. Дополнительные инженерные паттерны ТОЧКА ПЛАВЛЕНИЯ (DESIGN.md Blueprint) */
+
+/* 11.1 Врезка: Главный принцип (TL;DR Post-It Sticker) */
+.callout-tldr,
+.wp-block-group.callout-tldr,
+.callout.tldr,
+.wp-block-group.callout.tldr {
+  position: relative !important;
+  background: var(--color-sketch-yellow-bg, #fffdf5) !important;
+  border: 1px solid var(--color-sketch-yellow, #fde047) !important;
+  border-radius: var(--radius-md, 8px) !important;
+  padding: 1.5rem 1.75rem !important;
+  margin: 1.75rem 0 !important;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.03)) !important;
+  max-width: 68ch !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  transition: transform var(--duration-base, 200ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--duration-base, 200ms) ease, border-color var(--duration-base, 200ms) ease !important;
+}
+.callout-tldr:hover,
+.wp-block-group.callout-tldr:hover,
+.callout.tldr:hover,
+.wp-block-group.callout.tldr:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.14) !important;
+  border-color: #eab308 !important;
+}
+.callout-tldr::before,
+.wp-block-group.callout-tldr::before,
+.callout.tldr::before,
+.wp-block-group.callout.tldr::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 24px;
+  width: 48px;
+  height: 12px;
+  background: rgba(235, 222, 179, 0.85);
+  transform: rotate(-0.5deg);
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  z-index: 2;
+}
+.callout-tldr h3,
+.callout-tldr .callout-title,
+.callout.tldr h3,
+.callout.tldr .callout-title {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-xs, 0.75rem) !important;
+  font-weight: 700 !important;
+  line-height: var(--leading-tight, 1.2) !important;
+  letter-spacing: var(--tracking-wider, 0.07em) !important;
+  text-transform: uppercase !important;
+  color: var(--color-ink) !important;
+  margin: 0 0 0.5rem 0 !important;
+}
+.callout-tldr p,
+.callout.tldr p {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-body, 1rem) !important;
+  font-weight: 500 !important;
+  line-height: var(--leading-relaxed, 1.68) !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+}
+
+/* 11.2 Заметка на полях (Marginalia / Aside Notes - Caveat Hand) */
+.callout-aside,
+.wp-block-group.callout-aside,
+.marginalia-box,
+.wp-block-group.marginalia-box {
+  position: relative !important;
+  background: rgba(254, 249, 195, 0.35) !important;
+  border: 1px dashed var(--border-soft, #dcd8d0) !important;
+  border-radius: var(--radius-md, 8px) !important;
+  padding: 1.15rem 1.35rem !important;
+  margin: 1.5rem 0 !important;
+  float: none !important;
+  max-width: 68ch !important;
+  clear: both !important;
+  transition: transform var(--duration-base, 200ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--duration-base, 200ms) ease, box-shadow var(--duration-base, 200ms) ease !important;
+}
+.callout-aside:hover,
+.wp-block-group.callout-aside:hover,
+.marginalia-box:hover,
+.wp-block-group.marginalia-box:hover {
+  transform: translateY(-1px) rotate(-0.25deg) !important;
+  border-color: #94a3b8 !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04) !important;
+}
+.callout-aside::before,
+.wp-block-group.callout-aside::before,
+.marginalia-box::before,
+.wp-block-group.marginalia-box::before {
+  content: none !important;
+  display: none !important;
+}
+.callout-aside p:first-child,
+.wp-block-group.callout-aside p:first-child {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-xs, 0.75rem) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: var(--tracking-wider, 0.07em) !important;
+  color: var(--color-accent-text, #c23f06) !important;
+  margin: 0 0 0.35rem 0 !important;
+}
+.callout-aside p:last-child,
+.wp-block-group.callout-aside p:last-child,
+.marginalia-box p,
+.marginalia-text {
+  font-family: var(--font-hand, 'Caveat', cursive) !important;
+  font-size: 1.25rem !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.01em !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+}
+
+/* 11.3 Врезка: Техника безопасности (Safety Warning) */
+.callout-safety,
+.wp-block-group.callout-safety {
+  position: relative !important;
+  background: var(--color-paper-subtle, #f5f2eb) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+  border-radius: var(--radius-md, 8px) !important;
+  padding: 1.25rem 1.5rem !important;
+  margin: 1.75rem 0 !important;
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(0, 0, 0, 0.03)) !important;
+  max-width: 68ch !important;
+  transition: border-color var(--duration-base, 200ms) ease, box-shadow var(--duration-base, 200ms) ease, transform var(--duration-base, 200ms) var(--ease-out) !important;
+}
+.callout-safety:hover,
+.wp-block-group.callout-safety:hover {
+  border-color: var(--color-accent) !important;
+  box-shadow: var(--shadow-card-hover, 0 2px 6px rgba(20, 20, 20, 0.05)) !important;
+  transform: translateY(-1px) !important;
+}
+.callout-safety p {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-body, 0.9375rem) !important;
+  line-height: var(--leading-normal, 1.6) !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+}
+.callout-safety strong {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 0.75rem);
+  letter-spacing: var(--tracking-wide, 0.04em);
+  text-transform: uppercase;
+  color: var(--color-accent-text, #c23f06) !important;
+  font-weight: 700 !important;
+}
+
+/* 11.4 Врезка: Совет мастера (Pro Tip) */
+.callout-pro,
+.wp-block-group.callout-pro {
+  padding: 1.25rem 1.5rem !important;
+  margin: 1.75rem 0 !important;
+  border-radius: var(--radius-md, 8px) !important;
+  background: var(--color-paper-subtle, #f5f2eb) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(0, 0, 0, 0.03)) !important;
+  max-width: 68ch !important;
+  transition: border-color var(--duration-base, 200ms) ease, box-shadow var(--duration-base, 200ms) ease, transform var(--duration-base, 200ms) var(--ease-out) !important;
+}
+.callout-pro:hover,
+.wp-block-group.callout-pro:hover {
+  border-color: rgba(26, 127, 76, 0.35) !important;
+  box-shadow: var(--shadow-card-hover, 0 2px 6px rgba(20, 20, 20, 0.05)) !important;
+  transform: translateY(-1px) !important;
+}
+.callout-pro p {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-body, 0.9375rem) !important;
+  line-height: var(--leading-normal, 1.6) !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+}
+.callout-pro strong {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 0.75rem);
+  letter-spacing: var(--tracking-wide, 0.04em);
+  text-transform: uppercase;
+  color: var(--color-success, #1a7f4c) !important;
+  font-weight: 700 !important;
+}
+
+/* 11.5 Врезка: Стандарт IPC-A-610 / ГОСТ */
+.callout-ipc,
+.wp-block-group.callout-ipc {
+  padding: 1.25rem 1.5rem !important;
+  margin: 1.75rem 0 !important;
+  border-radius: var(--radius-md, 8px) !important;
+  background: var(--color-paper-subtle, #f5f2eb) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(0, 0, 0, 0.03)) !important;
+  max-width: 68ch !important;
+  transition: border-color var(--duration-base, 200ms) ease, box-shadow var(--duration-base, 200ms) ease, transform var(--duration-base, 200ms) var(--ease-out) !important;
+}
+.callout-ipc:hover,
+.wp-block-group.callout-ipc:hover {
+  border-color: var(--color-ink-muted) !important;
+  box-shadow: var(--shadow-card-hover, 0 2px 6px rgba(20, 20, 20, 0.05)) !important;
+  transform: translateY(-1px) !important;
+}
+.callout-ipc p {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-body, 0.9375rem) !important;
+  line-height: var(--leading-normal, 1.6) !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+}
+.callout-ipc strong {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 0.75rem);
+  letter-spacing: var(--tracking-wide, 0.04em);
+  text-transform: uppercase;
+  color: var(--color-ink-muted) !important;
+  font-weight: 700 !important;
+}
+
+/* 11.6 Карточка оснастки «Что понадобится» (Tools Box) */
+.tools-box,
+.wp-block-group.tools-box {
+  background: var(--color-card, #ffffff) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+  border-radius: var(--radius-lg, 8px) !important;
+  padding: 1.5rem 1.75rem !important;
+  margin: 2rem 0 !important;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.03)) !important;
+  max-width: 68ch !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+}
+.tools-box h3,
+.tools-box h4 {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-xs, 0.75rem) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: var(--tracking-wider, 0.07em) !important;
+  color: var(--color-ink) !important;
+  margin: 0 0 1rem 0 !important;
+  padding-bottom: 0.5rem !important;
+  border-bottom: 1px dashed var(--color-paper-border) !important;
+}
+.tools-box ul {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)) !important;
+  gap: 0.75rem 1.25rem !important;
+}
+.tools-box p {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-sm, 0.875rem) !important;
+  line-height: var(--leading-normal, 1.6) !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+}
+.tools-box li {
+  position: relative !important;
+  padding-left: 1.5rem !important;
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-sm, 0.875rem) !important;
+  line-height: var(--leading-normal, 1.55) !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+  transition: transform var(--duration-fast, 150ms) var(--ease-out), color var(--duration-fast, 150ms) ease !important;
+}
+.tools-box li:hover {
+  transform: translateX(2px) !important;
+}
+.tools-box li::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  color: var(--color-ink);
+  font-weight: bold;
+  transition: transform var(--duration-fast, 150ms) ease, color var(--duration-fast, 150ms) ease;
+}
+.tools-box li:hover::before {
+  transform: translateX(1px);
+  color: var(--color-accent-hover);
+}
+
+/* 11.7 Пошаговые карточки регламента (Step Cards) */
+.step-card,
+.wp-block-group.step-card {
+  background: var(--color-card, #ffffff) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+  border-radius: var(--radius-lg, 8px) !important;
+  padding: 1.5rem 1.75rem !important;
+  margin: 1.25rem 0 !important;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.03)) !important;
+  transition: border-color var(--duration-base, 200ms) var(--ease-out), transform var(--duration-base, 200ms) var(--ease-out), box-shadow var(--duration-base, 200ms) ease !important;
+  max-width: 68ch !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+}
+.step-card:hover {
+  border-color: var(--color-accent, #eb5211) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow: var(--shadow-card-hover, 0 2px 6px rgba(20, 20, 20, 0.05)) !important;
+}
+.step-card h4 {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-h4, 1.0625rem) !important;
+  font-weight: 700 !important;
+  line-height: var(--leading-snug, 1.35) !important;
+  color: var(--color-ink) !important;
+  margin: 0.35rem 0 0.5rem 0 !important;
+}
+.step-card p {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-body, 0.9375rem) !important;
+  line-height: var(--leading-relaxed, 1.65) !important;
+  color: var(--color-ink-muted) !important;
+  margin: 0 !important;
+}
+.step-badge,
+.step-badge-yellow,
+.step-badge-orange,
+.step-badge-mint,
+.step-badge-blue {
+  display: inline-block;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide, 0.05em);
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  transition: transform var(--duration-fast, 150ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.step-card h4 .step-badge,
+.step-card h4 .step-badge-yellow,
+.step-card h4 .step-badge-orange,
+.step-card h4 .step-badge-mint,
+.step-card h4 .step-badge-blue {
+  vertical-align: middle !important;
+  margin-right: 0.5rem !important;
+  margin-bottom: 0 !important;
+}
+.step-badge-orange {
+  background: var(--color-accent-subtle);
+  color: var(--color-ink);
+  border: 1px solid var(--color-accent);
+}
+.step-badge-yellow {
+  background: rgba(234, 179, 8, 0.08);
+  color: #a16207;
+  border: 1px solid rgba(234, 179, 8, 0.25);
+}
+.step-badge-mint {
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.step-badge-blue {
+  background: rgba(14, 165, 233, 0.08);
+  color: #0369a1;
+  border: 1px solid rgba(14, 165, 233, 0.25);
+}
+
+/* 11.8 Сравнение «БРАК vs НОРМА (ДО / ПОСЛЕ)» (Compare Grid) */
+.compare-grid,
+.wp-block-group.compare-grid {
+  margin: 2rem 0 !important;
+  max-width: 68ch !important;
+}
+.compare-grid,
+.compare-grid > .wp-block-group__inner-container {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 1.25rem !important;
+}
+@media (max-width: 640px) {
+  .compare-grid,
+  .compare-grid > .wp-block-group__inner-container {
+    grid-template-columns: 1fr !important;
+  }
+}
+.compare-card,
+.compare-col,
+.wp-block-column.compare-col {
+  border-radius: var(--radius-lg, 8px) !important;
+  padding: 1.5rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem !important;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.03)) !important;
+  transition: transform var(--duration-base, 200ms) var(--ease-out), box-shadow var(--duration-base, 200ms) ease, border-color var(--duration-base, 200ms) ease !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+  background: var(--color-card, #ffffff) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+}
+.compare-card:hover,
+.compare-col:hover,
+.wp-block-column.compare-col:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: var(--shadow-card-hover, 0 2px 6px rgba(20, 20, 20, 0.05)) !important;
+}
+.compare-card.defect,
+.compare-col.defect,
+.wp-block-column.compare-col:has(.badge-defect) {
+  background: var(--color-card, #ffffff) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+}
+.compare-card.defect:hover,
+.compare-col.defect:hover,
+.wp-block-column.compare-col:has(.badge-defect):hover {
+  border-color: rgba(239, 68, 68, 0.45) !important;
+}
+.compare-card.norm,
+.compare-col.norm,
+.wp-block-column.compare-col:has(.badge-norm) {
+  background: var(--color-card, #ffffff) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+}
+.compare-card.norm:hover,
+.compare-col.norm:hover,
+.wp-block-column.compare-col:has(.badge-norm):hover {
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+.compare-card p {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-sm, 0.875rem) !important;
+  line-height: var(--leading-normal, 1.55) !important;
+  color: var(--color-ink) !important;
+  margin: 0 !important;
+}
+.badge-defect {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.08);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide, 0.05em);
+  text-transform: uppercase;
+}
+.badge-norm {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide, 0.05em);
+  text-transform: uppercase;
+}
+
+/* 11.9 Чек-лист готовности к пайке (Checklist Box) */
+.checklist-box,
+.wp-block-group.checklist-box {
+  background: var(--color-card, #ffffff) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+  border-radius: var(--radius-lg, 8px) !important;
+  padding: 1.5rem 1.75rem !important;
+  margin: 2rem 0 !important;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.03)) !important;
+  max-width: 68ch !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+}
+.checklist-box h3,
+.checklist-box h4,
+.checklist-box p:first-child {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-xs, 0.75rem) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: var(--tracking-wider, 0.07em) !important;
+  color: var(--color-ink) !important;
+  margin: 0 0 1rem 0 !important;
+  padding-bottom: 0.5rem !important;
+  border-bottom: 1px dashed var(--color-paper-border) !important;
+}
+.checklist-box ul {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.65rem !important;
+}
+.checklist-box li {
+  font-family: var(--font-mono) !important;
+  font-size: 0.85rem !important;
+  line-height: 1.5 !important;
+  color: var(--color-ink) !important;
+  padding: 0.3rem 0.4rem !important;
+  border-bottom: 1px dashed var(--color-paper-border) !important;
+  margin: 0 !important;
+  border-radius: var(--radius-sm, 4px);
+  transition: background-color var(--duration-fast, 150ms) ease, padding-left var(--duration-fast, 150ms) var(--ease-out) !important;
+}
+.checklist-box li:hover {
+  background-color: var(--color-paper-subtle) !important;
+  padding-left: 0.65rem !important;
+}
+.checklist-box li:last-child {
+  border-bottom: none !important;
+}
+.checklist-box .checklist-item {
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-sm, 0.875rem) !important;
+  line-height: var(--leading-normal, 1.55) !important;
+  color: var(--color-ink) !important;
+  padding: 0.35rem 0.5rem !important;
+  border-bottom: 1px dashed var(--color-paper-border) !important;
+  margin: 0.35rem 0 0 0 !important;
+  max-width: 68ch !important;
+  border-radius: var(--radius-sm, 4px);
+  transition: background-color var(--duration-fast, 150ms) ease, padding-left var(--duration-fast, 150ms) var(--ease-out) !important;
+}
+.checklist-box .checklist-item:hover {
+  background-color: var(--color-paper-subtle) !important;
+  padding-left: 0.75rem !important;
+}
+.checklist-box .checklist-item:last-child {
+  border-bottom: none !important;
+}
+.checklist-box .check-icon {
+  display: inline-block;
+  color: var(--color-success, #1a7f4c) !important;
+  font-weight: 700 !important;
+  margin-right: 0.35rem !important;
+  transition: transform var(--duration-fast, 150ms) var(--ease-spring);
+}
+.checklist-box li:hover .check-icon,
+.checklist-box .checklist-item:hover .check-icon {
+  transform: scale(1.15);
+}
+
+/* 11.10 Карточки FAQ (FAQ Items) */
+.faq-item,
+.wp-block-group.faq-item {
+  background: var(--color-card, #ffffff) !important;
+  border: 1px solid var(--border-soft, #dcd8d0) !important;
+  border-radius: var(--radius-lg, 8px) !important;
+  padding: 1.25rem 1.5rem !important;
+  margin: 0.85rem 0 !important;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.03)) !important;
+  transition: border-color var(--duration-base, 200ms) var(--ease-out), transform var(--duration-base, 200ms) var(--ease-out), box-shadow var(--duration-base, 200ms) ease !important;
+  max-width: 68ch !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+}
+.faq-item:hover {
+  border-color: var(--color-accent, #eb5211) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow-card-hover, 0 2px 6px rgba(20, 20, 20, 0.05)) !important;
+}
+.faq-item h4,
+.faq-item p:first-child {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-h4, 1.0625rem) !important;
+  font-weight: 700 !important;
+  line-height: var(--leading-snug, 1.35) !important;
+  color: var(--color-ink) !important;
+  margin: 0 0 0.5rem 0 !important;
+}
+.faq-item p:last-child {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-body, 0.9375rem) !important;
+  line-height: var(--leading-normal, 1.6) !important;
+  color: var(--color-ink-muted) !important;
+  margin: 0 !important;
+}
+
+/* 11.11 Крупная цитата / принцип (Quote Hero) */
+.quote-hero {
+  border: 1px solid var(--color-paper-border);
+  background: var(--color-paper-subtle, #f5f2eb);
+  padding: 1.5rem 1.75rem;
+  margin: 2rem 0;
+  border-radius: var(--radius-md, 6px);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: var(--text-lead, 1.125rem);
+  line-height: var(--leading-relaxed, 1.65);
+  font-style: italic;
+  color: var(--color-ink, #1a1a1a);
+  max-width: 68ch;
+}
+
+/* 11.12 Макро-галерея (Gallery Macro) */
+.gallery-macro {
+  margin: 2rem 0;
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-lg, 8px);
+  overflow: hidden;
+  background: var(--color-card, #ffffff);
+}
+.macro-caption {
+  padding: 0.75rem 1rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  border-top: 1px solid var(--color-paper-border);
+}
+
+/* 11.13 График термопрофиля (Thermal Profile SVG) */
+.thermal-profile {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-paper-border);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--color-card, #ffffff);
+}
+.sketch-frame svg circle,
+.thermal-profile svg circle {
+  transition: r var(--duration-fast, 150ms) var(--ease-spring), stroke-width var(--duration-fast, 150ms) ease;
+  cursor: pointer;
+}
+.sketch-frame svg circle:hover,
+.thermal-profile svg circle:hover {
+  r: 8px;
+  stroke-width: 3px;
+}
+
+/* 12. ТЁМНАЯ ТЕМА (DARK MODE) */
+html.dark .article-content > p:first-of-type,
+html.dark .article-content > p.text-lg,
+html.dark .tools-box,
+html.dark .wp-block-group.tools-box,
+html.dark .step-card,
+html.dark .wp-block-group.step-card,
+html.dark .checklist-box,
+html.dark .wp-block-group.checklist-box,
+html.dark .faq-item,
+html.dark .wp-block-group.faq-item {
+  background: var(--color-card, #111827) !important;
+  border-color: var(--color-paper-border, #1e293b) !important;
+}
+
+html.dark .callout-tldr,
+html.dark .wp-block-group.callout-tldr,
+html.dark .callout.tldr,
+html.dark .wp-block-group.callout.tldr {
+  background: #1c1912 !important;
+  border-color: #854d0e !important;
+}
+
+html.dark .callout-aside,
+html.dark .wp-block-group.callout-aside,
+html.dark .marginalia-box,
+html.dark .wp-block-group.marginalia-box {
+  background: rgba(202, 138, 4, 0.15) !important;
+  border-color: #d97706 !important;
+}
+
+html.dark .compare-card.defect,
+html.dark .compare-col.defect,
+html.dark .wp-block-column.compare-col:has(.badge-defect) {
+  background: #2a1215 !important;
+  border-color: #7f1d1d !important;
+}
+
+html.dark .compare-card.norm,
+html.dark .compare-col.norm,
+html.dark .wp-block-column.compare-col:has(.badge-norm) {
+  background: #0d2818 !important;
+  border-color: #065f46 !important;
+}
+
+html.dark .step-badge-yellow {
+  background: rgba(250, 204, 21, 0.12) !important;
+  color: #fde047 !important;
+  border-color: rgba(250, 204, 21, 0.35) !important;
+}
+
+html.dark .step-badge-mint {
+  background: rgba(52, 211, 153, 0.12) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html.dark .step-badge-blue {
+  background: rgba(56, 189, 248, 0.12) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+html.dark .step-badge-orange {
+  background: rgba(249, 115, 22, 0.15) !important;
+  color: #fdba74 !important;
+  border-color: rgba(249, 115, 22, 0.4) !important;
+}
+
+html.dark .badge-defect {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+html.dark .badge-norm {
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+
+/* 13. ДОСТУПНОСТЬ: РЕЖИМ REDUCED MOTION (WCAG 2.1 AAA) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .step-card:hover,
+  .compare-card:hover,
+  .faq-item:hover,
+  .callout-tldr:hover,
+  .callout-aside:hover,
+  .callout-safety:hover,
+  .callout-pro:hover,
+  .callout-ipc:hover,
+  .is-style-polaroid:hover,
+  .tools-box li:hover,
+  .checklist-box li:hover,
+  .checklist-box .checklist-item:hover {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Режим «У верстака» (Workbench Mode) — крупный шрифт, высокий контраст,
+   эргономика работы под паяльной лампой на расстоянии 50–70 см
+   ========================================================================== */
+body.workbench-mode-active {
+  --color-paper: #ffffff;
+  --color-ink: #000000;
+  --color-ink-muted: #1f2937;
+}
+
+html.dark body.workbench-mode-active {
+  --color-paper: #09090b;
+  --color-ink: #f9fafb;
+  --color-ink-muted: #e5e7eb;
+}
+
+body.workbench-mode-active .article-content {
+  font-size: 1.18rem !important;
+  line-height: 1.85 !important;
+}
+
+body.workbench-mode-active .article-content p,
+body.workbench-mode-active .article-content li {
+  font-size: 1.18rem !important;
+  line-height: 1.85 !important;
+  color: var(--color-ink) !important;
+}
+
+body.workbench-mode-active .article-content h2:not(.section-tab):not(.zine-card__bar > h2) {
+  font-size: 1.6rem !important;
+  border-bottom: 2.5px solid #f59e0b !important;
+  padding-bottom: 0.4rem;
+}
+
+body.workbench-mode-active .article-content table {
+  font-size: 1.05rem !important;
+}
+
+/* Мобильная адаптивность таблиц пайки */
+@media (max-width: 640px) {
+  .wp-block-table,
+  .article-content .wp-block-table,
+  figure.bom-table {
+    border-radius: 6px;
+    box-shadow: inset -8px 0 8px -6px rgba(0, 0, 0, 0.15);
+  }
+  .article-content table {
+    font-size: 0.82rem;
+  }
+  .article-content th,
+  .article-content td {
+    padding: 0.5rem 0.6rem;
+  }
+}
+
+
+
+
 

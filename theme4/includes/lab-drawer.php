@@ -6,12 +6,12 @@
 ?>
 <!-- Lab Drawer Backdrop & Container -->
 <div id="lab-drawer-backdrop" class="lab-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="lab-drawer-title" aria-hidden="true">
-  <div class="lab-drawer-panel" id="lab-drawer-panel">
+  <div class="lab-drawer-panel" id="lab-drawer-panel" style="background: var(--snyusya-paper, #ffffff); border-left: 1.5px solid var(--snyusya-border, #111111);">
     
     <!-- Drawer Header -->
-    <div class="p-4 border-b border-paper-border bg-paper flex items-center justify-between shrink-0">
+    <div class="p-4 border-b border-paper-border bg-paper flex items-center justify-between shrink-0" style="background: var(--snyusya-paper-header, #f0efe9); border-bottom: 1.5px solid var(--snyusya-border, #111111);">
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
+        <span class="portal-dot" aria-hidden="true"></span>
         <div>
           <span class="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">[ЛАБОРАТОРНЫЙ ИНСТРУМЕНТ]</span>
           <h3 id="lab-drawer-title" class="text-sm font-bold text-ink font-mono uppercase tracking-wider">
@@ -19,7 +19,7 @@
           </h3>
         </div>
       </div>
-      <button type="button" id="lab-drawer-close" class="p-2 text-ink-muted hover:text-ink transition-colors rounded border border-paper-border bg-paper-subtle min-w-[44px] min-h-[44px] flex items-center justify-center tactile-press cursor-pointer" aria-label="Закрыть выдвижную панель (Esc)">
+      <button type="button" id="lab-drawer-close" class="p-2 text-ink hover:text-ink transition-colors rounded bg-paper flex items-center justify-center tactile-press cursor-pointer" style="min-width:44px; min-height:44px; border:1.5px solid var(--snyusya-border,#111111); box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);" aria-label="Закрыть выдвижную панель (Esc)">
         <?= tp_icon('x', 'w-4 h-4') ?>
       </button>
     </div>
@@ -28,7 +28,7 @@
     <div class="flex-grow overflow-y-auto p-4 space-y-5 font-sans text-sm">
       
       <!-- 1. Экспресс-селектор припоя с цифровым табло -->
-      <div class="framework-card p-3.5 space-y-3 bg-card border border-paper-border rounded">
+      <div class="framework-card p-3.5 space-y-3 bg-card rounded" style="border: 1.5px solid var(--snyusya-border, #111111); box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);">
         <div class="flex items-center justify-between text-xs font-mono">
           <span class="module-tag">[MOD.01 // СПЛАВ]</span>
           <div id="drawer-readout" class="readout-display">
@@ -63,7 +63,7 @@
       </div>
 
       <!-- 2. Экспресс-калькулятор падения напряжения в проводе -->
-      <div class="framework-card p-3.5 space-y-3 bg-card border border-paper-border rounded">
+      <div class="framework-card p-3.5 space-y-3 bg-card rounded" style="border: 1.5px solid var(--snyusya-border, #111111); box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);">
         <div class="flex items-center justify-between text-xs font-mono">
           <span class="module-tag">[MOD.02 // ПРОВОД]</span>
           <span class="text-[11px] font-bold text-accent font-mono" id="drawer-wire-drop">ΔU = 0.09 В</span>
@@ -71,11 +71,11 @@
         <p class="text-xs text-ink-muted">Быстрый расчет сечения медного провода:</p>
         <div class="grid grid-cols-2 gap-2 text-xs font-mono">
           <div>
-            <label class="block text-[10px] uppercase text-ink-faint mb-1">Ток (Ампер):</label>
+            <label for="drawer-current" class="block text-[10px] uppercase text-ink-faint mb-1">Ток (Ампер):</label>
             <input type="number" id="drawer-current" value="2.5" step="0.5" min="0.1" max="100" class="field py-1 text-xs">
           </div>
           <div>
-            <label class="block text-[10px] uppercase text-ink-faint mb-1">Сечение (мм²):</label>
+            <label for="drawer-section" class="block text-[10px] uppercase text-ink-faint mb-1">Сечение (мм²):</label>
             <select id="drawer-section" class="field py-1 text-xs">
               <option value="0.2">0.20 мм² (AWG 24)</option>
               <option value="0.35">0.35 мм² (AWG 22)</option>
@@ -93,7 +93,7 @@
       </div>
 
       <!-- 3. Памятка по классам флюсов IPC J-STD-004 -->
-      <div class="framework-card p-3.5 space-y-2 bg-card border border-paper-border rounded">
+      <div class="framework-card p-3.5 space-y-2 bg-card rounded" style="border: 1.5px solid var(--snyusya-border, #111111); box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);">
         <div class="flex items-center justify-between text-xs font-mono">
           <span class="module-tag">[MOD.03 // ХИМИЯ]</span>
           <span class="text-[10px] text-ink-faint">IPC J-STD-004</span>

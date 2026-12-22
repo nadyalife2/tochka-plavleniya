@@ -98,7 +98,7 @@ $articles = [
         'date'     => '15 июл 2026',
         'author'   => 'Мария Канифоль',
         'icon'     => 'drop',
-        'image'    => 'https://image.qwenlm.ai/public_source/439a7a74-597a-4187-a71c-1abbf07ab726/1cb217151-e6ef-4d7e-bafa-ad806b9ccce8.png'
+        'image'    => '/assets/img/mascot/2.webp'
     ],
     [
         'id'       => 7,
@@ -114,7 +114,7 @@ $articles = [
         'date'     => '10 июл 2026',
         'author'   => 'Иван Пайкин',
         'icon'     => 'drop',
-        'image'    => 'https://image.qwenlm.ai/public_source/439a7a74-597a-4187-a71c-1abbf07ab726/15dd6dbde-db15-4e17-8fda-e3bb1a6afa8f.png'
+        'image'    => '/assets/img/mascot/3.webp'
     ],
     [
         'id'       => 8,
@@ -130,7 +130,7 @@ $articles = [
         'date'     => '05 июл 2026',
         'author'   => 'Мария Канифоль',
         'icon'     => 'board',
-        'image'    => 'https://image.qwenlm.ai/public_source/439a7a74-597a-4187-a71c-1abbf07ab726/13b081235-33ee-4b22-bc56-d705ec7d3cab.png'
+        'image'    => '/assets/img/mascot/4.webp'
     ],
     [
         'id'       => 9,
@@ -147,7 +147,7 @@ $articles = [
         'date'     => '01 июл 2026',
         'author'   => 'Иван Пайкин',
         'icon'     => 'chip',
-        'image'    => 'https://image.qwenlm.ai/public_source/439a7a74-597a-4187-a71c-1abbf07ab726/1c1f6b86a-91ec-41fa-99fd-e3e2ca4548a9.png'
+        'image'    => '/assets/img/mascot/4.webp'
     ],
     [
         'id'       => 10,
@@ -181,7 +181,7 @@ $articles = [
         'date'     => '20 июн 2026',
         'author'   => 'Мария Канифоль',
         'icon'     => 'thermometer',
-        'image'    => 'https://image.qwenlm.ai/public_source/439a7a74-597a-4187-a71c-1abbf07ab726/1dac4df59-7c91-4cd1-90bd-4eec5b1f3d16.png'
+        'image'    => '/assets/img/mascot/1.webp'
     ],
     [
         'id'       => 12,
@@ -198,7 +198,7 @@ $articles = [
         'date'     => '15 июн 2026',
         'author'   => 'Иван Пайкин',
         'icon'     => 'drop',
-        'image'    => 'https://image.qwenlm.ai/public_source/439a7a74-597a-4187-a71c-1abbf07ab726/19085d6ab-8b91-4bb8-aab8-88de0d60a98e.png'
+        'image'    => '/assets/img/mascot/2.webp'
     ]
 ];
 

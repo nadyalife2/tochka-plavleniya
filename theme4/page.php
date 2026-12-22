@@ -32,42 +32,44 @@ $extra_head = '<link rel="stylesheet" href="' . esc_url($assets_base) . '/assets
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<main id="main-content" class="w-full flex-grow pt-8 pb-20">
-  <div class="max-w-[860px] mx-auto px-5 sm:px-8 py-6 space-y-6">
+<main id="main-content" class="w-full flex-grow pb-10 space-y-6">
 
-    <nav class="text-xs font-mono text-ink-faint flex items-center gap-1.5 flex-wrap" aria-label="Хлебные крошки">
-      <a class="hover:text-ink transition-colors" href="<?= esc_url($site_root) ?>">Главная</a>
-      <span aria-hidden="true">→</span>
-      <span class="text-ink font-semibold"><?= esc_html($tchp_page_name) ?></span>
-    </nav>
-
-    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-paper-subtle border border-paper-border text-ink font-mono text-xs">
-      <span class="w-1.5 h-1.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
-      <span class="font-bold tracking-wider uppercase">Страница</span>
-      <span class="text-ink-faint">/</span>
-      <span class="text-stamp text-ink-muted uppercase">Журнал ТЧП</span>
+  <section class="zine-card">
+    <div class="zine-card__bar">
+      <span>СТРАНИЦА // ЖУРНАЛ ТЧП</span>
+      <span><span class="portal-dot" aria-hidden="true"></span>ДОКУМЕНТАЦИЯ</span>
     </div>
+    <div class="zine-card__body space-y-3">
+      <nav class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap" aria-label="Хлебные крошки">
+        <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>">Главная</a>
+        <span aria-hidden="true">→</span>
+        <span class="text-ink font-bold"><?= esc_html($tchp_page_name) ?></span>
+      </nav>
 
-    <h1 class="text-3xl sm:text-5xl font-bold text-ink tracking-tight font-serif leading-[1.15]">
-      <?= esc_html($tchp_page_name) ?>
-    </h1>
-
-    <div class="article-content text-ink text-base leading-[1.75]">
-      <?php if (function_exists('have_posts')) : ?>
-        <?php while (have_posts()) : the_post(); ?>
-          <?php the_content(); ?>
-        <?php endwhile; ?>
-      <?php endif; ?>
+      <h1 class="article-title"><?= esc_html($tchp_page_name) ?></h1>
     </div>
+  </section>
 
-    <div class="pt-4 border-t border-paper-border flex flex-wrap items-center gap-3 text-xs font-mono text-ink-muted">
-      <span>Полезное:</span>
-      <a href="<?= esc_url($site_root) ?>interactive.php" class="text-ink underline hover:text-accent transition-colors">Интерактивный верстак</a>
-      <span class="text-ink-faint">·</span>
-      <a href="<?= esc_url($site_root) ?>#articles" class="text-ink underline hover:text-accent transition-colors">Статьи и регламенты</a>
+  <section class="section-frame">
+    <div class="section-box">
+      <div class="article-content text-ink text-base leading-[1.75]">
+        <?php if (function_exists('have_posts')) : ?>
+          <?php while (have_posts()) : the_post(); ?>
+            <?php the_content(); ?>
+          <?php endwhile; ?>
+        <?php endif; ?>
+      </div>
     </div>
+  </section>
 
+  <div class="result-strip">
+    <span>Полезные разделы портала</span>
+    <div class="flex flex-wrap gap-2">
+      <a href="<?= esc_url($site_root) ?>interactive.php" class="btn btn-primary">Интерактивный верстак</a>
+      <a href="<?= esc_url($site_root) ?>#articles" class="btn btn-secondary">Статьи и регламенты</a>
+    </div>
   </div>
+
 </main>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -83,13 +83,19 @@ if (function_exists('have_posts') && have_posts()) {
             }
         }
 
-        // FAQ items
+        // FAQ items, sources & canonical URL
         $article_faq = function_exists('tchp_get_article_faq') ? tchp_get_article_faq($post_id) : [];
+        $article_sources = function_exists('tchp_get_article_sources') ? tchp_get_article_sources($post_id) : [];
+        $canonical_url = function_exists('get_permalink') ? get_permalink($post_id) : '';
+        $solder_alloy = get_post_meta($post_id, 'tchp_solder_alloy', true) ?: '';
+        $temp_range   = get_post_meta($post_id, 'tchp_temp_range', true) ?: '';
+        $temp_peak    = get_post_meta($post_id, 'tchp_temp_peak', true) ?: '';
 
         // Additional head tags (Schema.org & article CSS)
+        $tchp_article_css_ver = file_exists(__DIR__ . '/assets/css/article.css') ? filemtime(__DIR__ . '/assets/css/article.css') : '1.0.0';
         ob_start();
         ?>
-        <link rel="stylesheet" href="<?= esc_url($assets_base) ?>/assets/css/article.css">
+        <link rel="stylesheet" href="<?= esc_url($assets_base) ?>/assets/css/article.css?v=<?= $tchp_article_css_ver ?>">
         <?php
         $should_render_schema = function_exists('tchp_should_render_theme_schema')
             ? tchp_should_render_theme_schema($post_id)
@@ -115,121 +121,107 @@ if (function_exists('have_posts') && have_posts()) {
           });
         </script>
 
-        <!-- Main Container: 100% Identical to site2/article.php -->
-        <main class="w-full flex-grow pt-8 pb-20" id="main-content">
-          <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
+        <!-- Main Container in Snyusya Notebook Layout -->
+        <main class="w-full flex-grow pb-10 space-y-6" id="main-content">
 
-            <!-- Breadcrumbs -->
-            <nav class="text-xs font-mono text-ink-faint mb-8 flex items-center gap-1.5 flex-wrap" aria-label="Хлебные крошки">
-              <a class="hover:text-ink transition-colors" href="<?= esc_url($site_root) ?>">Главная</a>
-              <span>→</span>
-              <?php if ($primary_cat): ?>
-                <a class="hover:text-ink transition-colors" href="<?= esc_url(get_category_link($primary_cat->term_id)) ?>"><?= esc_html($primary_cat->name) ?></a>
-                <span>→</span>
-              <?php else: ?>
-                <a class="hover:text-ink transition-colors" href="<?= esc_url($site_root) ?>#articles">Гайды</a>
-                <span>→</span>
-              <?php endif; ?>
-              <span class="text-ink truncate max-w-xs sm:max-w-md"><?= esc_html(get_the_title()) ?></span>
-            </nav>
+          <!-- Breadcrumbs -->
+          <nav class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap" aria-label="Хлебные крошки">
+            <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>">Главная</a>
+            <span aria-hidden="true">→</span>
+            <?php if ($primary_cat): ?>
+              <a class="underline hover:text-ink" href="<?= esc_url(get_category_link($primary_cat->term_id)) ?>"><?= esc_html($primary_cat->name) ?></a>
+              <span aria-hidden="true">→</span>
+            <?php else: ?>
+              <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>#articles">Гайды</a>
+              <span aria-hidden="true">→</span>
+            <?php endif; ?>
+            <span class="text-ink font-bold truncate max-w-xs sm:max-w-md"><?= esc_html(get_the_title()) ?></span>
+          </nav>
 
-            <!-- Center Article + Table of Contents Layout -->
-            <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          <!-- Center Article + Table of Contents Layout -->
+          <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-              <!-- Central Editorial Column (730px wide max, space-y-5) -->
-              <div class="lg:col-span-8 max-w-[730px] space-y-5">
+            <!-- Central Editorial Column (8 cols) -->
+            <div class="lg:col-span-8 space-y-6 min-w-0">
 
-                <!-- Article Header Card -->
-                <div class="bg-paper border border-paper-border rounded-lg p-5 sm:p-8 space-y-5 shadow-sm">
+              <!-- Article Header Zine Card -->
+              <section class="zine-card">
+                <div class="zine-card__bar">
+                  <span><?= !empty($standard) ? esc_html($standard) : 'ТЕХРЕГЛАМЕНТ РАБОТ' ?><?= !empty($std_class) ? ' · ' . esc_html($std_class) : '' ?></span>
+                  <span><span class="portal-dot" aria-hidden="true"></span><?= !empty($editorial['is_verified']) ? 'ОТК-2026' : 'РЕДАКЦИЯ ТЧП' ?></span>
+                </div>
+                <div class="zine-card__body space-y-4">
+                  <span class="otk-stamp" aria-label="Штамп ОТК">ОТК</span>
 
-                  <!-- Header Stamp & Technical Spec Bar -->
-                  <div class="flex items-center justify-between pb-3 border-b border-paper-border text-xs font-mono">
-                    <div class="flex items-center gap-2">
-                      <div class="w-7 h-7 rounded border border-paper-border bg-paper-subtle flex items-center justify-center text-ink shrink-0">
-                        <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24" width="16">
-                          <rect height="18" rx="2" width="18" x="3" y="3"></rect>
-                          <path d="M8 7v10"></path>
-                          <path d="M16 7v10"></path>
-                          <circle cx="12" cy="7" r="1"></circle>
-                          <circle cx="12" cy="17" r="1"></circle>
-                        </svg>
-                      </div>
-                      <span class="font-bold text-ink uppercase tracking-wider">
-                        <?= !empty($standard) ? esc_html($standard) : 'ТЕХРЕГЛАМЕНТ РАБОТ' ?>
-                      </span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <button type="button" onclick="window.print()" class="no-print hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted hover:text-ink text-stamp font-mono font-medium transition-colors cursor-pointer" title="Распечатать технологическую карту (Ctrl+P)">
-                        <?= tp_icon('printer', 'w-3.5 h-3.5') ?>
-                        <span>Печать техкарты</span>
-                      </button>
-                      <?php if (!empty($std_class)): ?>
-                        <span class="font-mono text-stamp font-bold uppercase px-2 py-0.5 rounded border border-paper-border bg-paper-subtle text-ink">
-                          <?= esc_html($std_class) ?>
-                        </span>
-                      <?php endif; ?>
-                    </div>
+                  <div class="article-meta-row pr-16">
+                    <span><?= esc_html(get_the_author()) ?></span>
+                    <span>~<?= esc_html($reading_time) ?> мин чтения</span>
+                    <span>Уровень: <?= esc_html($difficulty) ?></span>
+                    <?php if (!empty($standard)): ?>
+                      <span><?= esc_html($standard) ?></span>
+                    <?php endif; ?>
+                    <?php if (!empty($std_class)): ?>
+                      <span><?= esc_html($std_class) ?></span>
+                    <?php endif; ?>
                   </div>
 
-                  <!-- Article Header Block -->
-                  <header class="space-y-4">
-                    <h1 class="text-3xl sm:text-4xl font-bold text-ink tracking-[-0.02em] leading-[1.18] font-serif">
-                      <?= esc_html(get_the_title()) ?>
-                    </h1>
+                  <h1 class="article-title"><?= esc_html(get_the_title()) ?></h1>
 
-                    <!-- Meta line -->
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm text-ink-muted font-mono pt-1 pb-2">
-                      <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full border border-paper-border bg-paper-subtle text-stamp flex items-center justify-center font-bold text-ink">ТП</span>
-                        <span class="text-ink font-semibold"><?= esc_html(get_the_author()) ?></span>
-                      </div>
-                      <span class="text-ink-faint">·</span>
+                  <?php if (has_excerpt()): ?>
+                    <p class="hero-lead"><?= esc_html(get_the_excerpt()) ?></p>
+                  <?php endif; ?>
+
+                  <div class="quick-spec-passport p-3.5 rounded bg-paper-subtle space-y-2 text-xs font-mono" style="border: 1.5px solid var(--snyusya-border, #111111);">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-paper-border">
+                      <span class="font-bold uppercase">ПАСПОРТ ТЕХПРОЦЕССА</span>
                       <time datetime="<?= esc_attr(get_the_date('c')) ?>"><?= esc_html(get_the_date('j F Y')) ?></time>
-                      <span class="text-ink-faint">·</span>
-                      <span class="flex items-center gap-1"><?= tp_icon('clock', 'w-3.5 h-3.5') ?>~<?= esc_html($reading_time) ?> мин чтения</span>
-                      <span class="text-ink-faint">·</span>
-                      <span class="flex items-center gap-1"><?= tp_icon('graduation-cap', 'w-3.5 h-3.5') ?>Уровень: <?= esc_html($difficulty) ?></span>
-                      <span class="text-ink-faint">·</span>
-                      <?php if (!empty($editorial['is_verified'])): ?>
-                        <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-500 font-bold" title="<?= esc_attr('Проверил инженер: ' . ($editorial['reviewer_name'] ?: 'ОТК') . (!empty($editorial['reviewed_at']) ? ' (' . date_i18n('d.m.Y', strtotime($editorial['reviewed_at'])) . ')' : '')) ?>">
-                          <?= tp_icon('shield-check', 'w-3.5 h-3.5') ?>Проверено редакцией
-                        </span>
-                      <?php else: ?>
-                        <span class="flex items-center gap-1 text-ink-muted font-mono text-xs" title="Материал ожидает подтверждения инженером ОТК">
-                          <?= tp_icon('clock', 'w-3.5 h-3.5') ?>Редакционная проверка не завершена
-                        </span>
-                      <?php endif; ?>
-                      <button type="button" id="btnWorkbenchMode" onclick="toggleWorkbenchMode()" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-amber-600/40 bg-amber-500/10 text-amber-900 dark:text-amber-300 font-mono text-xs font-bold hover:bg-amber-500/20 transition-all cursor-pointer ml-auto" title="Режим для чтения за паяльным верстаком: крупный контрастный шрифт и удержание экрана включенным (Wake Lock)">
-                        <span>⚡ Верстак-режим</span>
-                      </button>
                     </div>
-
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div><span class="text-ink-muted block">Время:</span><strong>~<?= esc_html($reading_time) ?> мин</strong></div>
+                      <div><span class="text-ink-muted block">Стандарт:</span><strong><?= esc_html($standard ?: 'IPC-A-610G') ?></strong></div>
+                      <div><span class="text-ink-muted block">Сплав:</span><strong><?= esc_html($solder_alloy && $solder_alloy !== 'universal' ? safe_strtoupper($solder_alloy) : 'Универсальный') ?></strong></div>
+                      <div><span class="text-ink-muted block">Режим жала:</span><strong><?= esc_html($temp_range ?: ($temp_peak ?: 'По паспорту')) ?></strong></div>
+                    </div>
                     <?php if (!empty($required_tools)): ?>
-                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-mono">
-                      <span class="text-ink-muted uppercase font-bold text-stamp">Оснастка:</span>
-                      <?php foreach ($required_tools as $tool): ?>
-                        <?php
-                        $tool_name = is_array($tool) ? ($tool['name'] ?? '') : (string) $tool;
-                        $tool_model = is_array($tool) ? ($tool['model'] ?? '') : '';
-                        $tool_purpose = is_array($tool) ? ($tool['purpose'] ?? '') : '';
-                        if (empty($tool_name)) continue;
+                      <div class="pt-1 flex flex-wrap items-center gap-1.5">
+                        <span class="text-ink-muted uppercase font-bold">Оснастка:</span>
+                        <?php foreach ($required_tools as $tool):
+                          $tool_name = is_array($tool) ? ($tool['name'] ?? '') : (string) $tool;
+                          $tool_model = is_array($tool) ? ($tool['model'] ?? '') : '';
+                          $tool_purpose = is_array($tool) ? ($tool['purpose'] ?? '') : '';
+                          if (empty($tool_name)) continue;
                         ?>
-                        <span class="bg-paper-subtle px-2 py-0.5 rounded border border-paper-border text-ink-muted font-mono font-medium" <?= !empty($tool_purpose) ? 'title="' . esc_attr($tool_purpose) . '"' : '' ?>>
-                          <?= esc_html($tool_name) ?><?= !empty($tool_model) ? ' (' . esc_html($tool_model) . ')' : '' ?>
-                        </span>
-                      <?php endforeach; ?>
-                    </div>
+                          <span class="px-2 py-0.5 rounded bg-paper border border-paper-border" <?= !empty($tool_purpose) ? 'title="' . esc_attr($tool_purpose) . '"' : '' ?>>
+                            <?= esc_html($tool_name) ?><?= !empty($tool_model) ? ' (' . esc_html($tool_model) . ')' : '' ?>
+                          </span>
+                        <?php endforeach; ?>
+                      </div>
                     <?php endif; ?>
+                  </div>
 
-                    <!-- Lead Paragraph -->
-                    <?php if (has_excerpt()): ?>
-                      <p class="text-lg text-ink font-serif leading-[1.65] pt-2">
-                        <?= esc_html(get_the_excerpt()) ?>
-                      </p>
+                  <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                    <button type="button" id="btnWorkbenchMode" onclick="toggleWorkbenchMode()" class="btn btn-secondary text-xs font-mono" style="min-height:40px;" title="Режим для чтения за паяльным верстаком: крупный контрастный шрифт и удержание экрана включенным (Wake Lock)">
+                      <?= tp_icon('zap', 'w-4 h-4') ?>
+                      <span>Верстак-режим</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="no-print hidden sm:inline-flex btn btn-secondary text-xs font-mono" style="min-height:40px;" title="Распечатать технологическую карту (Ctrl+P)">
+                      <?= tp_icon('printer', 'w-4 h-4') ?>
+                      <span>Печать техкарты</span>
+                    </button>
+                    <?php if (!empty($editorial['is_verified'])): ?>
+                      <span class="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold ml-auto" title="<?= esc_attr('Проверил инженер: ' . ($editorial['reviewer_name'] ?: 'ОТК') . (!empty($editorial['reviewed_at']) ? ' (' . date_i18n('d.m.Y', strtotime($editorial['reviewed_at'])) . ')' : '')) ?>">
+                        <?= tp_icon('shield-check', 'w-4 h-4') ?>
+                        <span>Проверено редакцией</span>
+                      </span>
+                    <?php else: ?>
+                      <span class="flex items-center gap-1 text-ink-muted font-mono text-xs ml-auto" title="Материал ожидает подтверждения инженером ОТК">
+                        <?= tp_icon('clock', 'w-4 h-4') ?>
+                        <span>Редакционная проверка не завершена</span>
+                      </span>
                     <?php endif; ?>
-                  </header>
-
-                </div><!-- /Article Header Card -->
+                  </div>
+                </div>
+              </section>
 
                 <?php
                 // Детекция тем с высоким напряжением 220В / сетевые блоки питания
@@ -237,20 +229,22 @@ if (function_exists('have_posts') && have_posts()) {
                 $is_high_voltage = (bool) preg_match('/220\s*[ВBвb]|сетев|импульсн|400\s*[ВBвb]|высоковольт|блок\s*питани/ui', $check_safety_text);
                 ?>
                 <?php if ($is_high_voltage): ?>
-                  <div class="my-4 p-4 rounded-lg border-2 border-red-600/80 bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-100 font-mono text-xs sm:text-sm shadow-xs">
-                    <div class="flex items-center gap-2 font-bold text-red-700 dark:text-red-400 uppercase tracking-wider text-sm mb-1.5">
-                      <span class="text-base">⚠️</span>
+                  <div class="section-frame" role="alert">
+                    <div class="section-tab section-tab--defect flex items-center gap-1.5">
+                      <?= tp_icon('alert-triangle', 'w-4 h-4') ?>
                       <span>ОТК БЕЗОПАСНОСТИ: ОПАСНОЕ НАПРЯЖЕНИЕ (220 В)</span>
                     </div>
-                    <p class="leading-relaxed">
-                      Работа с первичными цепями сетевого оборудования смертельно опасна. Перед началом пайки <strong>обесточьте устройство</strong> (выньте вилку из розетки) и <strong>разрядите входной сетевой электролит (400–450 В)</strong> через резистор 1–2 кОм мощностью 2–5 Вт. Запрещено закорачивать банку отверткой или касаться радиаторов горячей стороны!
-                    </p>
+                    <div class="section-box section-box--defect font-mono text-xs sm:text-sm leading-relaxed">
+                      Работа с первичными цепями сетевого оборудования смертельно опасна. Перед началом пайки <strong>обесточьте устройство</strong> (выньте вилку из розетки) и <strong>разрядите входной сетевой электролит (400–450 В)</strong> через резистор 1–2 кОм мощностью 2–5 Вт. Запрещено закорачивать банку отвёрткой или касаться радиаторов горячей стороны!
+                    </div>
                   </div>
                 <?php endif; ?>
 
                 <?php if (has_post_thumbnail()): ?>
-                  <div class="rounded-lg overflow-hidden border border-paper-border shadow-xs bg-paper">
-                    <?php the_post_thumbnail('large', ['class' => 'w-full h-auto block object-cover']); ?>
+                  <div class="zine-card overflow-hidden">
+                    <div class="zine-card__body p-3">
+                      <?php the_post_thumbnail('large', ['class' => 'w-full h-auto block object-cover rounded']); ?>
+                    </div>
                   </div>
                 <?php endif; ?>
 
@@ -282,41 +276,39 @@ if (function_exists('have_posts') && have_posts()) {
 
                 <?php if (!empty($excerpt_text)): ?>
                   <!-- AEO Answer First Technological Verdict Card -->
-                  <div class="my-4 p-4 rounded-lg border-2 border-accent/80 bg-accent/10 font-sans shadow-2xs" aria-label="Технологический вердикт Answer First">
-                    <div class="flex items-center gap-2 mb-1.5 font-mono text-xs font-bold uppercase tracking-wider text-ink">
-                      <span class="w-2 h-2 rounded-full bg-accent inline-block"></span>
-                      <span>ANSWER FIRST // ТЕХНОЛОГИЧЕСКИЙ ВЕРДИКТ:</span>
-                    </div>
-                    <p class="text-sm sm:text-base font-semibold text-ink leading-snug m-0">
+                  <div class="postit-note" aria-label="Технологический вердикт Answer First">
+                    <div class="postit-note__title">ANSWER FIRST // ТЕХНОЛОГИЧЕСКИЙ ВЕРДИКТ</div>
+                    <p class="text-sm sm:text-base font-semibold leading-snug m-0">
                       <?= esc_html($excerpt_text) ?>
                     </p>
                   </div>
                 <?php endif; ?>
 
-                <!-- Gutenberg / Editor Dynamic Post Content (Cards rendered inside) -->
+                <div class="pcb-connector" aria-hidden="true">
+                  <div class="pcb-bus"><span></span><span></span><span></span></div>
+                  <div class="pcb-bus"><span></span><span></span><span></span></div>
+                </div>
+
+                <!-- Gutenberg / Editor Dynamic Post Content -->
                 <article class="article-content space-y-5 text-ink leading-relaxed">
                   <?= $post_content_html; ?>
                 </article>
 
                 <?php if (!empty($article_faq)): ?>
                   <!-- Visible FAQ Section (Single Source of Truth) -->
-                  <section class="border border-paper-border rounded-lg bg-paper p-5 sm:p-6 space-y-4 shadow-xs" id="article-faq">
-                    <div class="flex items-center gap-2 pb-2 border-b border-paper-border">
-                      <div class="w-7 h-7 rounded border border-paper-border bg-paper-subtle flex items-center justify-center text-ink shrink-0">
-                        <?= tp_icon('help-circle', 'w-4 h-4 text-accent') ?>
-                      </div>
-                      <h2 class="text-lg sm:text-xl font-bold font-serif text-ink m-0">
-                        Часто задаваемые вопросы (FAQ)
-                      </h2>
+                  <section class="zine-card" id="article-faq" aria-labelledby="article-faq-title">
+                    <div class="zine-card__bar">
+                      <h2 id="article-faq-title">ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ (FAQ)</h2>
+                      <span>ОТК // ВОПРОС-ОТВЕТ</span>
                     </div>
-                    <div class="space-y-3 pt-1">
+                    <div class="zine-card__body space-y-3">
                       <?php foreach ($article_faq as $faq_item): ?>
-                        <details class="group border border-paper-border rounded bg-paper-subtle/50 p-3.5 open:bg-paper transition-colors">
+                        <details class="group rounded bg-paper-subtle p-3.5 open:bg-paper transition-colors" style="border: 1.5px solid var(--snyusya-border, #111111);">
                           <summary class="font-bold text-xs sm:text-sm text-ink cursor-pointer list-none flex items-center justify-between gap-2 select-none">
                             <span><?= esc_html($faq_item['q']) ?></span>
-                            <span class="text-ink-muted text-xs font-mono transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+                            <span class="text-ink-muted text-xs font-mono" aria-hidden="true">▾</span>
                           </summary>
-                          <div class="mt-2 text-xs sm:text-sm text-ink-muted leading-relaxed font-sans border-t border-paper-border/60 pt-2">
+                          <div class="mt-2 text-xs sm:text-sm text-ink-muted leading-relaxed font-sans border-t border-paper-border pt-2">
                             <?= esc_html($faq_item['a']) ?>
                           </div>
                         </details>
@@ -325,42 +317,74 @@ if (function_exists('have_posts') && have_posts()) {
                   </section>
                 <?php endif; ?>
 
+                <!-- Normative Sources & Citations Section -->
+                <section class="zine-card" id="sec-sources" aria-labelledby="sec-sources-title">
+                  <div class="zine-card__bar">
+                    <h2 id="sec-sources-title">НОРМАТИВНЫЕ ИСТОЧНИКИ И СТАНДАРТЫ</h2>
+                    <span>GEO / E-E-A-T</span>
+                  </div>
+                  <div class="zine-card__body">
+                    <?php if (!empty($article_sources)): ?>
+                      <ul class="bullet-list font-mono text-xs sm:text-sm">
+                        <?php foreach ($article_sources as $src):
+                          $s_title = is_array($src) ? ($src['title'] ?? ($src['name'] ?? ($src['url'] ?? ''))) : (string) $src;
+                          $s_url   = is_array($src) ? ($src['url'] ?? '') : '';
+                          $s_note  = is_array($src) ? ($src['note'] ?? '') : '';
+                          if ($s_title === '' && $s_url === '') continue;
+                        ?>
+                          <li>
+                            <?php if (!empty($s_url)): ?>
+                              <a href="<?= esc_url($s_url) ?>" target="_blank" rel="noopener noreferrer" class="underline font-bold">
+                                <?= esc_html($s_title ?: $s_url) ?>
+                              </a>
+                            <?php else: ?>
+                              <strong><?= esc_html($s_title) ?></strong>
+                            <?php endif; ?>
+                            <?php if (!empty($s_note)): ?>
+                              <span class="text-ink-muted"> — <?= esc_html($s_note) ?></span>
+                            <?php endif; ?>
+                          </li>
+                        <?php endforeach; ?>
+                      </ul>
+                    <?php else: ?>
+                      <p class="text-xs font-mono text-ink-muted m-0">
+                        Технические данные сверены с ГОСТ 21930-76, ГОСТ 21931-76 и стандартом IPC-A-610G.
+                      </p>
+                    <?php endif; ?>
+                  </div>
+                </section>
+
                 <?php
-                // Display Tags if present
                 $post_tags = get_the_tags();
                 if (!empty($post_tags)):
                 ?>
-                  <div class="flex items-center gap-2 flex-wrap pt-2">
+                  <div class="flex items-center gap-2 flex-wrap pt-1">
                     <span class="font-mono text-xs text-ink-muted">Теги:</span>
                     <?php foreach ($post_tags as $tag): ?>
-                      <a href="<?= esc_url(get_tag_link($tag->term_id)) ?>" class="text-xs font-mono px-2 py-0.5 rounded bg-paper-subtle border border-paper-border text-ink hover:border-paper-border-dark transition-colors">
+                      <a href="<?= esc_url(get_tag_link($tag->term_id)) ?>" class="tag-btn">
                         #<?= esc_html($tag->name) ?>
                       </a>
                     <?php endforeach; ?>
                   </div>
                 <?php endif; ?>
 
-                <!-- Interactive Tools Box (tochkicamp style bottom CTA) -->
-                <div class="border border-paper-border rounded-lg bg-paper p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-                  <div class="space-y-0.5">
-                    <div class="font-semibold text-sm text-ink">Инженерный справочник и калькуляторы ТЧП</div>
-                    <p class="text-xs text-ink-muted">Таблицы термопрофилей, допуски IPC-A-610 и подбор флюсов в интерактивном верстаке.</p>
-                  </div>
-                  <a class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 border border-ink bg-ink text-paper text-xs font-mono font-medium rounded hover:bg-ink-muted transition-colors shrink-0 shadow-sm" href="<?= esc_url($site_root) ?>interactive.php">
-                    <span>Открыть калькуляторы →</span>
-                  </a>
-                </div>
-
-                <!-- Share Bar & Feedback -->
-                <div class="flex flex-wrap items-center justify-between border border-paper-border bg-paper-subtle p-5 sm:p-6 rounded-lg gap-4 shadow-xs">
+                <!-- Interactive Tools Box & Share Strip -->
+                <div class="result-strip">
                   <div>
-                    <div class="font-bold text-ink text-sm font-mono">Понравился регламент?</div>
-                    <div class="text-xs text-ink-muted font-sans mt-0.5">Поделитесь ссылкой с коллегами по монтажу и ремонту</div>
+                    <div class="text-sm">Инженерный справочник и калькуляторы ТЧП</div>
+                    <div class="text-xs font-sans font-normal text-ink-muted mt-1">
+                      Таблицы термопрофилей, допуски IPC-A-610 и подбор флюсов · Поделиться регламентом
+                    </div>
                   </div>
-                  <button type="button" id="copy-article-link-btn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{var t=this.querySelector('.btn-label');if(t){t.textContent='Скопировано!';setTimeout(()=>{t.textContent='Скопировать ссылку';},2500);}});" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-ink text-paper text-xs font-mono font-medium hover:opacity-90 transition-opacity cursor-pointer focus-visible:ring-2 focus-visible:ring-accent">
-                    <?= tp_icon('link', 'w-4 h-4') ?>
-                    <span class="btn-label">Скопировать ссылку</span>
-                  </button>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="copy-article-link-btn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{var t=this.querySelector('.btn-label');if(t){t.textContent='Скопировано!';setTimeout(()=>{t.textContent='Скопировать ссылку';},2500);}});" class="btn btn-secondary text-xs font-mono">
+                      <?= tp_icon('link', 'w-4 h-4') ?>
+                      <span class="btn-label">Скопировать ссылку</span>
+                    </button>
+                    <a class="btn btn-primary text-xs font-mono" href="<?= esc_url($site_root) ?>interactive.php">
+                      <span>Открыть калькуляторы →</span>
+                    </a>
+                  </div>
                 </div>
 
                 <!-- Post Navigation (Prev / Next) -->
@@ -370,18 +394,26 @@ if (function_exists('have_posts') && have_posts()) {
                   $next_post = get_next_post();
                   ?>
                   <?php if ($prev_post): ?>
-                    <a href="<?= esc_url(get_permalink($prev_post)) ?>" class="p-4 rounded-lg border border-paper-border bg-paper hover:bg-paper-subtle transition-colors flex flex-col gap-1 group shadow-xs">
-                      <span class="text-stamp font-mono text-ink-muted">← Предыдущая статья</span>
-                      <span class="text-xs font-bold text-ink group-hover:text-accent transition-colors line-clamp-2"><?= esc_html(get_the_title($prev_post)) ?></span>
+                    <a href="<?= esc_url(get_permalink($prev_post)) ?>" class="tool-card">
+                      <div class="tool-card__left">
+                        <div>
+                          <div class="article-card__meta">← Предыдущая статья</div>
+                          <div class="tool-title"><?= esc_html(get_the_title($prev_post)) ?></div>
+                        </div>
+                      </div>
                     </a>
                   <?php else: ?>
                     <div></div>
                   <?php endif; ?>
 
                   <?php if ($next_post): ?>
-                    <a href="<?= esc_url(get_permalink($next_post)) ?>" class="p-4 rounded-lg border border-paper-border bg-paper hover:bg-paper-subtle transition-colors flex flex-col gap-1 sm:text-right group shadow-xs">
-                      <span class="text-stamp font-mono text-ink-muted">Следующая статья →</span>
-                      <span class="text-xs font-bold text-ink group-hover:text-accent transition-colors line-clamp-2"><?= esc_html(get_the_title($next_post)) ?></span>
+                    <a href="<?= esc_url(get_permalink($next_post)) ?>" class="tool-card">
+                      <div class="tool-card__left">
+                        <div>
+                          <div class="article-card__meta">Следующая статья →</div>
+                          <div class="tool-title"><?= esc_html(get_the_title($next_post)) ?></div>
+                        </div>
+                      </div>
                     </a>
                   <?php endif; ?>
                 </nav>
@@ -395,25 +427,31 @@ if (function_exists('have_posts') && have_posts()) {
                 ]);
                 if (!empty($related_posts)):
                 ?>
-                <div class="pt-4 space-y-3">
-                  <div class="text-stamp font-mono text-ink-faint uppercase">Другие материалы:</div>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <?php foreach ($related_posts as $rel): ?>
-                      <?php
-                      $rel_cats = get_the_category($rel->ID);
-                      $rel_cat_name = !empty($rel_cats) ? $rel_cats[0]->name : 'Материал';
-                      ?>
-                      <a class="p-3 border border-paper-border rounded bg-paper hover:border-paper-border-dark transition-colors block shadow-xs" href="<?= esc_url(get_permalink($rel)) ?>">
-                        <div class="text-stamp font-mono text-ink-faint uppercase"><?= esc_html($rel_cat_name) ?></div>
-                        <div class="font-medium text-ink mt-1 line-clamp-2"><?= esc_html(get_the_title($rel)) ?></div>
-                      </a>
-                    <?php endforeach; ?>
+                <div class="section-frame">
+                  <h2 class="section-tab">Другие материалы</h2>
+                  <div class="section-box">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                      <?php foreach ($related_posts as $rel): ?>
+                        <?php
+                        $rel_cats = get_the_category($rel->ID);
+                        $rel_cat_name = !empty($rel_cats) ? $rel_cats[0]->name : 'Материал';
+                        ?>
+                        <a class="tool-card" href="<?= esc_url(get_permalink($rel)) ?>">
+                          <div class="tool-card__left">
+                            <div>
+                              <div class="article-card__meta"><?= esc_html($rel_cat_name) ?></div>
+                              <div class="tool-title text-xs"><?= esc_html(get_the_title($rel)) ?></div>
+                            </div>
+                          </div>
+                        </a>
+                      <?php endforeach; ?>
+                    </div>
                   </div>
                 </div>
                 <?php endif; ?>
 
                 <?php
-                // Comments template
+                // Comments template (152-ФЗ disabled via filter)
                 if (function_exists('comments_open') && (comments_open() || get_comments_number())):
                   if (function_exists('comments_template')) comments_template();
                 endif;
@@ -422,69 +460,62 @@ if (function_exists('have_posts') && have_posts()) {
               </div><!-- /Central Editorial Column -->
 
               <!-- Sticky Floating Sidebar (Desktop) -->
-              <aside class="hidden lg:block lg:col-span-4 sticky top-20 space-y-6">
+              <aside class="hidden lg:block lg:col-span-4 sticky top-6 space-y-5 min-w-0">
 
                 <!-- Article Passport Card -->
-                <div class="border border-paper-border bg-paper p-4.5 rounded-lg space-y-3.5 shadow-sm">
-                  <div class="flex items-center justify-between text-stamp font-mono pb-2.5 border-b border-paper-border">
-                    <span class="font-bold text-ink uppercase flex items-center gap-1.5">
-                      <span class="w-1.5 h-1.5 rounded-full bg-accent inline-block"></span>
-                      ПАСПОРТ ТЕХПРОЦЕССА
-                    </span>
-                    <span class="text-accent font-bold"><?= esc_html($reading_time) ?> МИН</span>
+                <div class="zine-card">
+                  <div class="zine-card__bar">
+                    <span>ПАСПОРТ ТЕХПРОЦЕССА</span>
+                    <span><?= esc_html($reading_time) ?> МИН</span>
                   </div>
-                  <div class="space-y-2 text-xs font-mono">
-                    <div class="flex items-center justify-between py-1 border-b border-paper-border/60">
+                  <div class="zine-card__body space-y-2 text-xs font-mono">
+                    <div class="flex items-center justify-between py-1 border-b border-paper-border">
                       <span class="text-ink-muted">Статус:</span>
                       <?php if (!empty($editorial['is_verified'])): ?>
-                        <span class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Регламент готов
-                        </span>
+                        <span class="font-bold text-emerald-700 dark:text-emerald-400">Регламент готов</span>
                       <?php elseif (!empty($editorial['is_outdated'])): ?>
-                        <span class="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1" title="Контент изменен после последней проверки">
-                          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> На ревизии
-                        </span>
+                        <span class="font-bold text-amber-700 dark:text-amber-400">На ревизии</span>
                       <?php else: ?>
-                        <span class="font-bold text-ink-muted flex items-center gap-1">
-                          <span class="w-1.5 h-1.5 rounded-full bg-gray-400 inline-block"></span> Черновик
-                        </span>
+                        <span class="font-bold text-ink-muted">Черновик</span>
                       <?php endif; ?>
                     </div>
-                    <div class="flex items-center justify-between py-1 border-b border-paper-border/60">
+                    <div class="flex items-center justify-between py-1 border-b border-paper-border">
                       <span class="text-ink-muted">Категория:</span>
                       <span class="text-ink font-bold"><?= esc_html($primary_cat ? $primary_cat->name : 'Монтаж РЭА') ?></span>
                     </div>
-                    <div class="flex items-center justify-between py-1 border-b border-paper-border/60">
+                    <div class="flex items-center justify-between py-1 border-b border-paper-border">
                       <span class="text-ink-muted">Сложность:</span>
                       <span class="text-ink font-bold"><?= esc_html($difficulty) ?></span>
                     </div>
-                    <div class="flex items-center justify-between py-1 border-b border-paper-border/60">
+                    <div class="flex items-center justify-between py-1 border-b border-paper-border">
                       <span class="text-ink-muted">Хронометраж:</span>
                       <span class="text-ink font-bold">~<?= esc_html($reading_time) ?> мин</span>
                     </div>
                     <div class="flex items-center justify-between pt-1">
                       <span class="text-ink-muted">Стандарт:</span>
-                      <span class="font-bold text-accent font-mono"><?= esc_html($standard) ?></span>
+                      <span class="font-bold text-ink font-mono"><?= esc_html($standard ?: 'IPC-A-610G') ?></span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Article Table of Contents (TOC) -->
                 <?php if (!empty($article_toc)): ?>
-                <div class="border border-paper-border bg-paper p-4.5 rounded-lg space-y-3 shadow-sm">
-                  <div class="flex items-center justify-between text-stamp font-mono text-ink pb-2 border-b border-paper-border">
-                    <span class="font-bold uppercase tracking-wider">ОГЛАВЛЕНИЕ РЕГЛАМЕНТА</span>
-                    <span class="text-accent font-bold"><?= count($article_toc) ?> ЭТАПА</span>
+                <div class="zine-card" id="table-of-contents">
+                  <div class="zine-card__bar">
+                    <span>ОГЛАВЛЕНИЕ РЕГЛАМЕНТА</span>
+                    <span><?= count($article_toc) ?> ЭТАПА</span>
                   </div>
-                  <nav class="space-y-1 text-xs font-mono">
-                    <?php foreach ($article_toc as $idx => $toc_item): ?>
-                      <a href="#<?= esc_attr($toc_item['id']) ?>" 
-                         class="flex items-center gap-2 px-2.5 py-1.5 rounded transition-all text-ink-muted hover:text-ink hover:bg-paper-subtle group">
-                        <span class="text-stamp text-ink-faint font-bold shrink-0 group-hover:text-accent">§ <?= sprintf('%02d', $idx + 1) ?></span>
-                        <span class="truncate"><?= esc_html($toc_item['title']) ?></span>
-                      </a>
-                    <?php endforeach; ?>
-                  </nav>
+                  <div class="zine-card__body">
+                    <nav class="space-y-1 text-xs font-mono">
+                      <?php foreach ($article_toc as $idx => $toc_item): ?>
+                        <a href="#<?= esc_attr($toc_item['id']) ?>"
+                           class="flex items-center gap-2 px-2.5 py-1.5 rounded transition-all text-ink-muted hover:text-ink hover:bg-paper-subtle">
+                          <span class="text-ink font-bold shrink-0">§ <?= sprintf('%02d', $idx + 1) ?></span>
+                          <span class="truncate"><?= esc_html($toc_item['title']) ?></span>
+                        </a>
+                      <?php endforeach; ?>
+                    </nav>
+                  </div>
                 </div>
                 <?php endif; ?>
 
@@ -501,76 +532,77 @@ if (function_exists('have_posts') && have_posts()) {
                 $series_posts = get_posts($series_query_args);
                 if (!empty($series_posts)):
                 ?>
-                <div class="border border-paper-border bg-paper p-4 rounded-lg space-y-3 shadow-sm">
-                  <div class="flex items-center justify-between text-stamp font-mono text-ink-faint uppercase pb-2 border-b border-paper-border">
+                <div class="zine-card">
+                  <div class="zine-card__bar">
                     <span>СТАТЬИ РАЗДЕЛА</span>
                     <span>СЕРИЯ ТЧП</span>
                   </div>
-                  <nav class="space-y-1 text-xs font-mono max-h-[360px] overflow-y-auto pr-1">
-                    <a href="<?= esc_url(get_permalink($post_id)) ?>" class="block px-2.5 py-2 rounded transition-all bg-ink text-paper font-bold shadow-xs">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="truncate">→ <?= esc_html(get_the_title()) ?></span>
-                        <span class="text-stamp text-paper/70 shrink-0"><?= esc_html($reading_time) ?>м</span>
-                      </div>
-                    </a>
-                    <?php foreach ($series_posts as $idx => $sp): ?>
-                      <a href="<?= esc_url(get_permalink($sp)) ?>" 
-                         class="block px-2.5 py-2 rounded transition-all text-ink-muted hover:text-ink hover:bg-paper-subtle">
+                  <div class="zine-card__body">
+                    <nav class="space-y-1 text-xs font-mono max-h-[360px] overflow-y-auto pr-1">
+                      <a href="<?= esc_url(get_permalink($post_id)) ?>" class="block px-2.5 py-2 rounded bg-ink text-paper font-bold">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="truncate"><?= ($idx + 2) ?>. <?= esc_html(get_the_title($sp)) ?></span>
-                          <span class="text-stamp text-ink-faint shrink-0">~5м</span>
+                          <span class="truncate">→ <?= esc_html(get_the_title()) ?></span>
+                          <span class="shrink-0"><?= esc_html($reading_time) ?>м</span>
                         </div>
                       </a>
-                    <?php endforeach; ?>
-                  </nav>
+                      <?php foreach ($series_posts as $idx => $sp): ?>
+                        <a href="<?= esc_url(get_permalink($sp)) ?>"
+                           class="block px-2.5 py-2 rounded text-ink-muted hover:text-ink hover:bg-paper-subtle">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="truncate"><?= ($idx + 2) ?>. <?= esc_html(get_the_title($sp)) ?></span>
+                            <span class="shrink-0">~5м</span>
+                          </div>
+                        </a>
+                      <?php endforeach; ?>
+                    </nav>
+                  </div>
                 </div>
                 <?php endif; ?>
 
                 <!-- Interactive Workbench Bridge -->
-                <div class="sketch-card p-4 bg-paper border border-paper-border rounded-lg space-y-3 shadow-xs">
-                  <div class="flex items-center justify-between font-mono text-xs pb-1.5 border-b border-paper-border">
-                    <span class="pill-orange text-stamp uppercase font-bold">ВЕРСТАК</span>
-                    <span class="text-ink-faint">LAB-TOOL</span>
-                  </div>
-                  <div class="space-y-1">
-                    <div class="text-xs font-bold text-ink font-mono uppercase tracking-wide">
-                      Калькуляторы и сплавы
-                    </div>
-                    <p class="text-xs text-ink-muted leading-relaxed font-serif">
-                      Рассчитайте безопасный терморежим жала или подберите флюс под ваш сплав в 1 клик.
-                    </p>
-                  </div>
-                  <a class="btn btn-primary w-full text-xs font-mono py-2 flex items-center justify-center gap-1.5" href="<?= esc_url($site_root) ?>interactive.php">
-                    <span>Открыть калькуляторы</span>
-                    <span>→</span>
+                <div class="postit-note space-y-3">
+                  <div class="postit-note__title">ВЕРСТАК // LAB-TOOL</div>
+                  <p class="text-xs font-sans leading-relaxed m-0">
+                    Рассчитайте безопасный терморежим жала или подберите флюс под ваш сплав в 1 клик.
+                  </p>
+                  <a class="btn btn-primary w-full text-xs font-mono" href="<?= esc_url($site_root) ?>interactive.php">
+                    <span>Открыть калькуляторы →</span>
                   </a>
                 </div>
 
                 <!-- Verified Engineer Badge -->
-                <div class="p-4 rounded-lg border border-paper-border bg-paper space-y-2.5 shadow-xs">
-                  <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded border border-paper-border bg-ink text-paper font-mono font-bold flex items-center justify-center text-xs shrink-0">
-                      ТП
-                    </div>
-                    <div>
-                      <div class="font-bold text-ink text-xs font-sans"><?= !empty($editorial['reviewer_name']) ? esc_html($editorial['reviewer_name']) : esc_html(get_the_author()) ?></div>
-                      <div class="text-stamp text-ink-muted font-mono">Лаборатория ТОЧКА ПЛАВЛЕНИЯ</div>
-                    </div>
+                <div class="zine-card">
+                  <div class="zine-card__bar">
+                    <span>АВТОР И КОНТРОЛЬ</span>
+                    <span>ТЧП</span>
                   </div>
-                  <div class="border-t border-paper-border pt-2">
-                    <?php if (!empty($editorial['is_verified'])): ?>
-                      <span class="pill-tag-mint text-stamp font-mono">
-                        ✓ Инженерная верификация
-                      </span>
-                    <?php elseif (!empty($editorial['is_outdated'])): ?>
-                      <span class="text-stamp font-mono text-amber-600 dark:text-amber-400">
-                        ⚠️ Требуется повторная верификация
-                      </span>
-                    <?php else: ?>
-                      <span class="text-stamp font-mono text-ink-muted">
-                        ⏳ Ожидает проверки инженером
-                      </span>
-                    <?php endif; ?>
+                  <div class="zine-card__body space-y-2.5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded border border-paper-border bg-ink text-paper font-mono font-bold flex items-center justify-center text-xs shrink-0">
+                        ТП
+                      </div>
+                      <div>
+                        <div class="font-bold text-ink text-xs font-sans"><?= !empty($editorial['reviewer_name']) ? esc_html($editorial['reviewer_name']) : esc_html(get_the_author()) ?></div>
+                        <div class="text-stamp text-ink-muted font-mono">Лаборатория ТОЧКА ПЛАВЛЕНИЯ</div>
+                      </div>
+                    </div>
+                    <div class="border-t border-paper-border pt-2">
+                      <?php if (!empty($editorial['is_verified'])): ?>
+                        <span class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                          ✓ Инженерная верификация
+                        </span>
+                      <?php elseif (!empty($editorial['is_outdated'])): ?>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-mono text-amber-700 dark:text-amber-400">
+                          <?= tp_icon('alert-triangle', 'w-3.5 h-3.5') ?>
+                          <span>Требуется повторная верификация</span>
+                        </span>
+                      <?php else: ?>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted">
+                          <?= tp_icon('clock', 'w-3.5 h-3.5') ?>
+                          <span>Ожидает проверки инженером</span>
+                        </span>
+                      <?php endif; ?>
+                    </div>
                   </div>
                 </div>
 
@@ -578,7 +610,6 @@ if (function_exists('have_posts') && have_posts()) {
 
             </div><!-- /Layout Grid -->
 
-          </div>
         </main>
 
         <!-- Interactive Checklist Client Script -->
@@ -622,12 +653,13 @@ if (function_exists('have_posts') && have_posts()) {
         function toggleWorkbenchMode() {
           const body = document.body;
           const btn = document.getElementById('btnWorkbenchMode');
+          const iconHtml = btn && btn.querySelector('svg') ? btn.querySelector('svg').outerHTML : '';
           const isActive = body.classList.toggle('workbench-mode-active');
           if (isActive) {
             if (btn) {
-              btn.style.backgroundColor = '#f59e0b';
-              btn.style.color = '#000000';
-              btn.innerHTML = '<span>⚡ Верстак: ВКЛ (экран горит)</span>';
+              btn.style.backgroundColor = '#ffc700';
+              btn.style.color = '#0c0c0c';
+              btn.innerHTML = iconHtml + '<span>Верстак: ВКЛ (экран горит)</span>';
             }
             if ('wakeLock' in navigator) {
               navigator.wakeLock.request('screen').then(wl => {
@@ -638,7 +670,7 @@ if (function_exists('have_posts') && have_posts()) {
             if (btn) {
               btn.style.backgroundColor = '';
               btn.style.color = '';
-              btn.innerHTML = '<span>⚡ Верстак-режим</span>';
+              btn.innerHTML = iconHtml + '<span>Верстак-режим</span>';
             }
             if (tchpWakeLock) {
               tchpWakeLock.release().catch(() => {});

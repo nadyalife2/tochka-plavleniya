@@ -34,6 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const tempArticleLink = document.getElementById('temp-article-link');
   const tempArticleTitle = document.getElementById('temp-article-title');
   const quickTaskButtons = document.querySelectorAll('.quick-task-btn');
+  const heatmapContainer = document.getElementById('temp-heatmap-container');
+  const thermalCanvas = document.getElementById('thermal-canvas');
+  const heatmapTalDisplay = document.getElementById('heatmap-tal-display');
+  const heatmapTipTemp = document.getElementById('heatmap-tip-temp');
+  const heatmapJointTemp = document.getElementById('heatmap-joint-temp');
+  let thermalSim = null;
 
   let activeQuickTask = 'wire';
 
@@ -76,6 +82,505 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // ───────────────────────────────────────────────────────────────────────────
+  // ИНТЕРАКТИВНЫЙ СИМУЛЯТОР ТЕПЛОПРОВОДНОСТИ (CANVAS 2D HEATMAP // 60 FPS)
+  // ───────────────────────────────────────────────────────────────────────────
+  class ThermalSimulator {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d', { alpha: false });
+      this.w = canvas.width || 480;
+      this.h = canvas.height || 130;
+      this.cols = 60;
+      this.rows = 20;
+      this.cellW = this.w / this.cols;
+      this.cellH = this.h / this.rows;
+
+      this.grid = new Float32Array(this.cols * this.rows);
+      this.prevGrid = new Float32Array(this.cols * this.rows);
+
+      this.ambientTemp = 24.0;
+      this.tipTemp = 280.0;
+      this.meltTemp = 183.0;
+      this.conductivity = 0.22;
+      this.coolingRate = 0.018;
+
+      this.tipX = this.cols / 2;
+      this.tipY = this.rows / 2;
+      this.isContactActive = false;
+      this.isToggleActive = false;
+      this.touchTimeSec = 0.0;
+      this.timeAccumulator = 0.0;
+      this.lastFrameTime = performance.now();
+      this.animId = null;
+      this.isRunning = false;
+      this.isVisible = true;
+      this.shouldRun = false;
+
+      this.palette = this.generateIronbowPalette();
+      this.initEvents();
+      this.initVisibilityObserver();
+      this.reset();
+    }
+
+    generateIronbowPalette() {
+      const p = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const t = i / 255;
+        let r = 0, g = 0, b = 0;
+        if (t < 0.25) {
+          const f = t / 0.25;
+          r = Math.floor(20 + 70 * f);
+          g = Math.floor(22 + 20 * f);
+          b = Math.floor(35 + 120 * f);
+        } else if (t < 0.55) {
+          const f = (t - 0.25) / 0.30;
+          r = Math.floor(90 + 130 * f);
+          g = Math.floor(42 + 60 * f);
+          b = Math.floor(155 * (1 - f));
+        } else if (t < 0.85) {
+          const f = (t - 0.55) / 0.30;
+          r = Math.min(255, Math.floor(220 + 35 * f));
+          g = Math.floor(102 + 97 * f);
+          b = Math.floor(10 * f);
+        } else {
+          const f = (t - 0.85) / 0.15;
+          r = 255;
+          g = Math.floor(199 + 56 * f);
+          b = Math.floor(150 * f);
+        }
+        p[i] = (255 << 24) | (b << 16) | (g << 8) | r;
+      }
+      return p;
+    }
+
+    releaseContact() {
+      this.isContactActive = false;
+      this.isToggleActive = false;
+      const heatBtn = document.getElementById('sim-heat-btn');
+      const heatLabel = document.getElementById('sim-heat-label');
+      if (heatBtn) {
+        heatBtn.setAttribute('aria-pressed', 'false');
+        heatBtn.classList.remove('ring-2', 'ring-ink');
+      }
+      if (heatLabel) {
+        heatLabel.textContent = '● Начать нагрев';
+      }
+    }
+
+    setContactActive(active, isToggle = false) {
+      if (active) {
+        this.isContactActive = true;
+        this.isToggleActive = isToggle;
+        const heatBtn = document.getElementById('sim-heat-btn');
+        const heatLabel = document.getElementById('sim-heat-label');
+        if (heatBtn) {
+          heatBtn.setAttribute('aria-pressed', 'true');
+          heatBtn.classList.add('ring-2', 'ring-ink');
+        }
+        if (heatLabel) {
+          heatLabel.textContent = '■ Остановить нагрев';
+        }
+        this.start();
+      } else {
+        this.releaseContact();
+      }
+    }
+
+    toggleHeating() {
+      if (this.isContactActive) {
+        this.releaseContact();
+      } else {
+        this.setContactActive(true, true);
+      }
+    }
+
+    reset() {
+      for (let i = 0; i < this.grid.length; i++) {
+        this.grid[i] = this.ambientTemp;
+        this.prevGrid[i] = this.ambientTemp;
+      }
+      this.touchTimeSec = 0;
+      this.timeAccumulator = 0;
+      this.lastFrameTime = performance.now();
+      this.releaseContact();
+    }
+
+    configure(tipTemp, solidusTemp, liquidusTemp, workType) {
+      this.reset();
+      this.tipTemp = tipTemp || 280;
+      if (typeof liquidusTemp === 'string') {
+        workType = liquidusTemp;
+        liquidusTemp = solidusTemp;
+      }
+      this.solidusTemp = solidusTemp || 183;
+      this.liquidusTemp = liquidusTemp || 190;
+      this.meltTemp = this.liquidusTemp;
+
+      // Критерий устойчивости фон Неймана для 2D явной схемы Эйлера (k <= 0.25)
+      if (workType === 'smd_small') {
+        this.conductivity = 0.08;
+        this.coolingRate = 0.022;
+      } else if (workType === 'smd_large' || workType === 'copper_pipe') {
+        this.conductivity = 0.19;
+        this.coolingRate = 0.030;
+      } else if (workType && workType.startsWith('wire')) {
+        this.conductivity = 0.15;
+        this.coolingRate = 0.016;
+      } else {
+        this.conductivity = 0.13;
+        this.coolingRate = 0.018;
+      }
+
+      this.start();
+    }
+
+    initEvents() {
+      const getPos = (e) => {
+        const rect = this.canvas.getBoundingClientRect();
+        const clientX = e.clientX !== undefined ? e.clientX : (e.touches ? e.touches[0].clientX : rect.left + rect.width / 2);
+        const clientY = e.clientY !== undefined ? e.clientY : (e.touches ? e.touches[0].clientY : rect.top + rect.height / 2);
+        const x = Math.max(0, Math.min(this.w, (clientX - rect.left) * (this.w / rect.width)));
+        const y = Math.max(0, Math.min(this.h, (clientY - rect.top) * (this.h / rect.height)));
+        return {
+          c: Math.floor(x / this.cellW),
+          r: Math.floor(y / this.cellH)
+        };
+      };
+
+      // Pointer Events для объединения мыши, стилуса и тачскрина на холсте
+      this.canvas.addEventListener('pointerdown', (e) => {
+        try { this.canvas.setPointerCapture(e.pointerId); } catch(err) {}
+        const pos = getPos(e);
+        this.tipX = pos.c;
+        this.tipY = pos.r;
+        this.setContactActive(true, false);
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        const pos = getPos(e);
+        this.tipX = pos.c;
+        this.tipY = pos.r;
+        // Координаты обновляются без перезапуска цикла, не сбивая delta-time
+      });
+
+      this.canvas.addEventListener('pointerup', (e) => {
+        try { this.canvas.releasePointerCapture(e.pointerId); } catch(err) {}
+        if (!this.isToggleActive) {
+          this.releaseContact();
+        }
+      });
+
+      this.canvas.addEventListener('pointercancel', (e) => {
+        try { this.canvas.releasePointerCapture(e.pointerId); } catch(err) {}
+        if (!this.isToggleActive) {
+          this.releaseContact();
+        }
+      });
+
+      this.canvas.addEventListener('pointerleave', (e) => {
+        if (!this.canvas.hasPointerCapture || !this.canvas.hasPointerCapture(e.pointerId)) {
+          if (!this.isToggleActive) {
+            this.releaseContact();
+          }
+        }
+      });
+
+      // Аппаратные кнопки доступности (нативный клик обрабатывает мышь, тач и клавиатурные Space/Enter без дублирования)
+      const heatBtn = document.getElementById('sim-heat-btn');
+      const releaseBtn = document.getElementById('sim-release-btn');
+      const resetBtn = document.getElementById('sim-reset-btn');
+
+      if (heatBtn) {
+        heatBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.toggleHeating();
+        });
+      }
+
+      if (releaseBtn) {
+        releaseBtn.addEventListener('click', () => {
+          this.releaseContact();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          this.reset();
+          this.render();
+          if (heatmapTalDisplay) heatmapTalDisplay.textContent = `TAL (> ${this.liquidusTemp || 183} °C): 0.0 с`;
+          if (heatmapJointTemp) heatmapJointTemp.textContent = `${Math.round(this.ambientTemp)} °C ○ ТВЁРДОЕ`;
+        });
+      }
+
+      // Гарантированный сброс контакта при потере фокуса страницы
+      window.addEventListener('blur', () => {
+        if (!this.isToggleActive) {
+          this.releaseContact();
+        }
+      });
+
+      // Сворачивание / разворачивание модели
+      const toggleBtn = document.getElementById('toggle-sim-btn');
+      const simBody = document.getElementById('temp-heatmap-body');
+      const toggleStatus = document.getElementById('toggle-sim-status');
+      if (toggleBtn && simBody) {
+        toggleBtn.addEventListener('click', () => {
+          const isHidden = simBody.classList.contains('hidden');
+          if (isHidden) {
+            simBody.classList.remove('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            if (toggleStatus) toggleStatus.textContent = 'Скрыть симуляцию ↑';
+            this.start();
+          } else {
+            simBody.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            if (toggleStatus) toggleStatus.textContent = 'Показать симуляцию ↓';
+            this.releaseContact();
+            this.stop();
+          }
+        });
+      }
+    }
+
+    step() {
+      const now = performance.now();
+      let frameTime = (now - (this.lastFrameTime || now)) / 1000;
+      if (frameTime > 0.2) frameTime = 0.2; // Предотвращение лавинообразных скачков при зависании вкладки
+      this.lastFrameTime = now;
+      this.timeAccumulator += frameTime;
+
+      // Фиксированный шаг моделирования (Fixed DT = 1/60 c) с субстеппингом для стабильности физики
+      const FIXED_DT = 1 / 60;
+      let substeps = 0;
+      while (this.timeAccumulator >= FIXED_DT && substeps < 4) {
+        this.substep(FIXED_DT);
+        this.timeAccumulator -= FIXED_DT;
+        substeps++;
+      }
+
+      // Обновление контрольных приборов интерфейса
+      const cols = this.cols;
+      const rows = this.rows;
+      const padX = Math.floor(cols / 2);
+      const padY = Math.floor(rows / 2);
+      const padTemp = this.grid[padY * cols + padX];
+
+      if (heatmapTipTemp) heatmapTipTemp.textContent = `${Math.round(this.tipTemp)} °C`;
+      if (heatmapJointTemp) {
+        let stateStr = '';
+        let stateClass = '';
+        if (padTemp < this.solidusTemp) {
+          stateStr = `${Math.round(padTemp)} °C ○ ТВЁРДОЕ`;
+          stateClass = 'text-cyan font-bold';
+        } else if (padTemp < this.liquidusTemp) {
+          stateStr = `${Math.round(padTemp)} °C ◐ ПЛАВЛЕНИЕ`;
+          stateClass = 'text-amber-400 font-bold';
+        } else {
+          stateStr = `${Math.round(padTemp)} °C ● РАСПЛАВ`;
+          stateClass = 'text-accent font-bold';
+        }
+        heatmapJointTemp.textContent = stateStr;
+        heatmapJointTemp.className = stateClass;
+      }
+      if (heatmapTalDisplay) {
+        heatmapTalDisplay.textContent = `TAL (> ${this.liquidusTemp || 183} °C): ${this.touchTimeSec.toFixed(1)} с`;
+      }
+    }
+
+    substep(dt) {
+      const cols = this.cols;
+      const rows = this.rows;
+      const prev = this.prevGrid;
+      const curr = this.grid;
+      const k = this.conductivity;
+      const loss = this.coolingRate;
+      const ambient = this.ambientTemp;
+      const dtScale = dt * 60; // 1.0 при эталонном шаге 1/60 секунды
+
+      prev.set(curr);
+
+      const tx = Math.max(1, Math.min(cols - 2, Math.floor(this.tipX)));
+      const ty = Math.max(1, Math.min(rows - 2, Math.floor(this.tipY)));
+
+      // Теплопередача через контактное термосопротивление и теплоёмкость жала станции (без мгновенного скачка)
+      if (this.isContactActive) {
+        const contactCoeff = 0.28 * dtScale;
+        const contactCoeffEdge = 0.14 * dtScale;
+        prev[ty * cols + tx] += (this.tipTemp - prev[ty * cols + tx]) * contactCoeff;
+        if (tx > 0) prev[ty * cols + (tx - 1)] += (this.tipTemp * 0.93 - prev[ty * cols + (tx - 1)]) * contactCoeffEdge;
+        if (tx < cols - 1) prev[ty * cols + (tx + 1)] += (this.tipTemp * 0.93 - prev[ty * cols + (tx + 1)]) * contactCoeffEdge;
+        if (ty > 0) prev[(ty - 1) * cols + tx] += (this.tipTemp * 0.93 - prev[(ty - 1) * cols + tx]) * contactCoeffEdge;
+        if (ty < rows - 1) prev[(ty + 1) * cols + tx] += (this.tipTemp * 0.93 - prev[(ty + 1) * cols + tx]) * contactCoeffEdge;
+      }
+
+      // 2D-уравнение теплопроводности (разностная схема Лапласа, строго откалиброванная под dt)
+      for (let r = 1; r < rows - 1; r++) {
+        const rowOffset = r * cols;
+        for (let c = 1; c < cols - 1; c++) {
+          const idx = rowOffset + c;
+          const left = prev[idx - 1];
+          const right = prev[idx + 1];
+          const up = prev[idx - cols];
+          const down = prev[idx + cols];
+          const center = prev[idx];
+
+          const laplacian = left + right + up + down - 4 * center;
+          let newT = center + (k * laplacian - loss * (center - ambient)) * dtScale;
+          curr[idx] = Math.max(ambient, Math.min(this.tipTemp + 20, newT));
+        }
+      }
+
+      // Граничные условия: естественный теплоотвод в текстолит и окружающую среду по периметру
+      const edgeLoss = 0.08 * dtScale;
+      for (let c = 0; c < cols; c++) {
+        curr[c] += (ambient - curr[c]) * edgeLoss;
+        curr[(rows - 1) * cols + c] += (ambient - curr[(rows - 1) * cols + c]) * edgeLoss;
+      }
+      for (let r = 0; r < rows; r++) {
+        curr[r * cols] += (ambient - curr[r * cols]) * edgeLoss;
+        curr[r * cols + (cols - 1)] += (ambient - curr[r * cols + (cols - 1)]) * edgeLoss;
+      }
+
+      // TAL (Time Above Liquidus) — накопленное интегральное время выше точки ликвидуса контрольной площадки
+      const padX = Math.floor(cols / 2);
+      const padY = Math.floor(rows / 2);
+      const padTemp = curr[padY * cols + padX];
+      if (padTemp >= (this.liquidusTemp || 183)) {
+        this.touchTimeSec += dt;
+      }
+    }
+
+    render() {
+      const imgData = this.ctx.createImageData(this.w, this.h);
+      const buf = new Uint32Array(imgData.data.buffer);
+      const cols = this.cols;
+      const cellW = this.cellW;
+      const cellH = this.cellH;
+      const maxT = Math.max(350, this.tipTemp + 30);
+      const rangeT = maxT - this.ambientTemp;
+
+      for (let y = 0; y < this.h; y++) {
+        const r = Math.min(this.rows - 1, Math.floor(y / cellH));
+        const rowOffset = r * cols;
+        const pyOffset = y * this.w;
+
+        for (let x = 0; x < this.w; x++) {
+          const c = Math.min(this.cols - 1, Math.floor(x / cellW));
+          const tVal = this.grid[rowOffset + c];
+          const norm = Math.max(0, Math.min(1, (tVal - this.ambientTemp) / rangeT));
+          const palIdx = Math.floor(norm * 255);
+          buf[pyOffset + x] = this.palette[palIdx];
+        }
+      }
+
+      this.ctx.putImageData(imgData, 0, 0);
+      this.drawOverlays();
+    }
+
+    drawOverlays() {
+      const ctx = this.ctx;
+
+      // Draw faint CAD grid lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x < this.w; x += 40) {
+        ctx.moveTo(x, 0); ctx.lineTo(x, this.h);
+      }
+      for (let y = 0; y < this.h; y += 35) {
+        ctx.moveTo(0, y); ctx.lineTo(this.w, y);
+      }
+      ctx.stroke();
+
+      // Draw virtual copper pad & track
+      const cx = this.w / 2;
+      const cy = this.h / 2;
+      ctx.strokeStyle = 'rgba(255, 199, 0, 0.4)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 90, cy);
+      ctx.lineTo(cx + 90, cy);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 199, 0, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Active tip crosshair
+      const tx = this.tipX * this.cellW + this.cellW / 2;
+      const ty = this.tipY * this.cellH + this.cellH / 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+      ctx.moveTo(tx - 10, ty); ctx.lineTo(tx + 10, ty);
+      ctx.moveTo(tx, ty - 10); ctx.lineTo(tx, ty + 10);
+      ctx.stroke();
+    }
+
+    initVisibilityObserver() {
+      if ('IntersectionObserver' in window) {
+        this.observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            this.isVisible = entry.isIntersecting;
+            if (this.isVisible && this.shouldRun) {
+              this.start();
+            } else if (!this.isVisible && this.isRunning) {
+              this.stopLoopOnly();
+            }
+          });
+        }, { threshold: 0.05 });
+        this.observer.observe(this.canvas);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          this.releaseContact();
+          if (this.isRunning) this.stopLoopOnly();
+        } else if (this.isVisible && this.shouldRun) {
+          this.lastFrameTime = performance.now();
+          this.start();
+        }
+      });
+    }
+
+    start() {
+      this.shouldRun = true;
+      this.lastFrameTime = performance.now();
+      if (!this.isVisible || this.isRunning) return;
+      this.isRunning = true;
+
+      const loop = () => {
+        this.step();
+        this.render();
+        if (this.isRunning) {
+          this.animId = requestAnimationFrame(loop);
+        }
+      };
+
+      this.animId = requestAnimationFrame(loop);
+    }
+
+    stopLoopOnly() {
+      this.isRunning = false;
+      if (this.animId) cancelAnimationFrame(this.animId);
+      this.animId = null;
+    }
+
+    stop() {
+      this.shouldRun = false;
+      this.stopLoopOnly();
+    }
+  }
+
+  if (thermalCanvas) {
+    thermalSim = new ThermalSimulator(thermalCanvas);
+    window.thermalSim = thermalSim;
+  }
+
   function updateTempCalculator() {
     if (!tempSolder || !tempWork || !tempRangeDisplay) return;
 
@@ -84,6 +589,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tempEmptyState) tempEmptyState.classList.add('hidden');
       if (tempResultContent) tempResultContent.classList.remove('hidden');
       if (tempMeterBox) tempMeterBox.style.display = 'none';
+      if (heatmapContainer) heatmapContainer.style.display = 'none';
+      if (thermalSim) thermalSim.stop();
 
       if (tempStatusBadge) {
         tempStatusBadge.textContent = 'ТРЕБУЕТСЯ ВЫБОР';
@@ -104,7 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (tempArticleLink && tempArticleTitle) {
-        tempArticleLink.href = 'article.php?slug=chto-kupit-dlya-pervoj-payki';
+        tempArticleLink.href = (window.TCHP_BASE || '/') + 'chto-kupit-dlya-pervoj-payki/';
         tempArticleTitle.textContent = 'С чего начать: базовые правила пайки и безопасность';
       }
       return;
@@ -121,14 +628,14 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // State: Валидация выбора
     if (!sVal) {
-      if (window.TCHP_UI) window.TCHP_UI.showFieldError(tempSolder, 'Выберите марку припоя');
+      if (window.TCHP_UI) window.TCHP_UI.showFieldError(tempSolder, 'Укажите марку припоя (например, ПОС-61 или SAC305) для расчёта точки ликвидуса');
       return;
     } else if (window.TCHP_UI) {
       window.TCHP_UI.clearFieldError(tempSolder);
     }
 
     if (!wVal) {
-      if (window.TCHP_UI) window.TCHP_UI.showFieldError(tempWork, 'Выберите тип монтажной операции');
+      if (window.TCHP_UI) window.TCHP_UI.showFieldError(tempWork, 'Укажите тип детали или проводника: теплоёмкость меди определяет нужный запас тепла жала');
       return;
     } else if (window.TCHP_UI) {
       window.TCHP_UI.clearFieldError(tempWork);
@@ -157,7 +664,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       tempRangeDisplay.textContent = 'Паяльник не подходит';
       tempRangeDisplay.style.fontSize = '1.35rem';
+      tempRangeDisplay.classList.remove('temp-heat-pulse');
+      if (tempMeterBox) tempMeterBox.style.display = 'none';
       if (tempBarFill) tempBarFill.style.width = '0%';
+      if (heatmapContainer) heatmapContainer.style.display = 'none';
+      if (thermalSim) thermalSim.stop();
       if (tempTipDisplay) tempTipDisplay.textContent = 'Требуется газовая горелка';
       
       if (tempAdviceDisplay) {
@@ -170,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (tempArticleLink && tempArticleTitle) {
-        tempArticleLink.href = 'article.php?slug=temperaturnye-profili';
+        tempArticleLink.href = (window.TCHP_BASE || '/') + 'temperaturnye-profili/';
         tempArticleTitle.textContent = 'Температурные профили и ограничения оборудования';
       }
       return;
@@ -178,12 +689,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Режим нормального ориентира
     if (tempStatusBadge) {
-      tempStatusBadge.textContent = 'ОРИЕНТИР';
-      tempStatusBadge.className = 'font-mono text-xs px-2 py-0.5 rounded font-bold uppercase bg-accent text-ink';
+      const avg = (item.t_min + item.t_max) / 2;
+      if (avg <= 300) {
+        tempStatusBadge.textContent = 'СТАРТОВЫЙ ОРИЕНТИР // СТАНДАРТНЫЙ РЕЖИМ';
+        tempStatusBadge.className = 'font-mono text-xs px-2 py-0.5 rounded font-bold uppercase bg-paper-subtle border border-paper-border text-ink';
+      } else {
+        tempStatusBadge.textContent = 'ПОВЫШЕННЫЙ НАГРЕВ // ТРЕБУЕТСЯ ПРЕДНАГРЕВ';
+        tempStatusBadge.className = 'font-mono text-xs px-2 py-0.5 rounded font-bold uppercase bg-amber-400 text-ink';
+      }
     }
 
     tempRangeDisplay.style.fontSize = '';
-    tempRangeDisplay.textContent = `${item.t_min} – ${item.t_max} °C`;
+    tempRangeDisplay.innerHTML = `${item.t_min} – ${item.t_max} <span class="text-amber-500 dark:text-amber-400 font-bold ml-1">°C</span>`;
+
+    // Tactile micro-animation: trigger temperature heat pulse
+    tempRangeDisplay.classList.remove('temp-heat-pulse');
+    void tempRangeDisplay.offsetWidth;
+    tempRangeDisplay.classList.add('temp-heat-pulse');
 
     // Visual temperature meter gauge (чтение динамических токенов)
     if (tempBarFill) {
@@ -234,15 +756,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (tempArticleLink && tempArticleTitle) {
       if (wVal.startsWith('wire')) {
-        tempArticleLink.href = 'article.php?slug=luzhenie-provoda';
+        tempArticleLink.href = (window.TCHP_BASE || '/') + 'luzhenie-provoda/';
         tempArticleTitle.textContent = 'Микроурок: Лужение провода без «деревянного» кончика';
       } else if (wVal === 'gnd' || wVal === 'pth' || wVal === 'smd_heavy') {
-        tempArticleLink.href = 'article.php?slug=podbor-zhala-k-polygonu';
+        tempArticleLink.href = (window.TCHP_BASE || '/') + 'podbor-zhala-k-polygonu/';
         tempArticleTitle.textContent = 'Микроурок: Подбор жала к массивному полигону (GND)';
       } else {
-        tempArticleLink.href = 'article.php?slug=pravilo-treh-sekund';
+        tempArticleLink.href = (window.TCHP_BASE || '/') + 'pravilo-treh-sekund/';
         tempArticleTitle.textContent = 'Микроурок: Тепловое окно и правило 2–3 секунд';
       }
+    }
+
+    // Reveal and configure thermal simulation
+    if (heatmapContainer) heatmapContainer.style.display = 'block';
+    if (thermalCanvas) {
+      if (!thermalSim) {
+        thermalSim = new ThermalSimulator(thermalCanvas);
+      }
+      // Получаем физические параметры сплава из единого реестра TCHP_MATERIALS
+      const mat = (window.TCHP_MATERIALS && window.TCHP_MATERIALS[sVal]) || {};
+      const solT = mat.t_melt_min || 183;
+      const liqT = mat.t_melt_max || 190;
+      const avg = (item.t_min + item.t_max) / 2;
+      thermalSim.configure(avg, solT, liqT, wVal);
     }
 
   }
@@ -345,7 +881,24 @@ document.addEventListener('DOMContentLoaded', () => {
     ironClassDisplay.textContent = item.class || 'Универсальная станция';
     if (ironControlDisplay) ironControlDisplay.textContent = item.control || 'Цифровой термостат';
     if (ironTipDisplay) ironTipDisplay.textContent = item.tip_type || 'T12 / C245 совместимые';
+
     if (ironNoteDisplay) ironNoteDisplay.textContent = item.note || '';
+
+    const presetsDisplay = document.getElementById('iron-presets-display');
+    if (presetsDisplay) {
+      const presetsMap = {
+        wire: ['Pinecil V2 (USB-PD)', 'TS101', 'T12 Mini'],
+        boards_tht: ['KSGER T12', 'Quick 957D', 'Hakko FX-888D'],
+        smd: ['KSGER T12 (T12-BC2)', 'Aixun T3A (C245)', 'Quick 957D'],
+        smd_fine: ['Sugon T26D (JBC C210)', 'Aixun T3B', 'JBC CD-2BQF'],
+        connectors: ['Aixun T3A (C245-784)', 'JBC Heavy Duty C245', 'T12 Топорик'],
+        bga_rework: ['Quick 861DW (1000W)', 'Atten ST-862D', 'JBC CD-2BQF'],
+        pipes: ['Горелка MAPP Gas', 'Мощный паяльник 150-200W']
+      };
+      const list = presetsMap[tVal] || ['KSGER T12', 'Aixun T3A', 'Quick 861DW', 'JBC CD-2BQF'];
+      presetsDisplay.innerHTML = list.map(name => `<span class="px-2 py-0.5 rounded border border-paper-border bg-paper text-ink font-bold">${name}</span>`).join('');
+    }
+
 
     // Must have list
     if (ironMustDisplay) {
@@ -525,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lBlock.className = 'pt-2 border-t border-paper-border flex flex-wrap items-center gap-2 text-xs font-mono';
         lBlock.innerHTML = `
           <span class="text-ink-muted">Статьи по теме:</span>
-          ${node.links.map(l => `<a href="/article.php?slug=${encodeURIComponent(l)}" class="text-accent hover:underline font-bold">${l} →</a>`).join(', ')}
+          ${node.links.map(l => `<a href="${window.TCHP_BASE || '/'}${encodeURIComponent(l)}/" class="text-accent hover:underline font-bold">${l} →</a>`).join(', ')}
         `;
         card.appendChild(lBlock);
       }
@@ -656,14 +1209,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateConsumption() {
     if (!consType || !consDiam || !consCount || !consLength || !consWeight) return;
 
-    const type = consType.value;
-    const diam = parseFloat(consDiam.value);
-    const count = parseInt(consCount.value) || 1;
+    const type = consType.value || 'point';
+    const rawDiam = parseFloat(consDiam.value);
+    const diam = (isNaN(rawDiam) || rawDiam <= 0) ? 0.8 : Math.max(0.2, Math.min(5.0, rawDiam));
+    const rawCount = parseInt(consCount.value, 10);
+    const count = (isNaN(rawCount) || rawCount <= 0) ? 1 : Math.max(1, Math.min(100000, rawCount));
 
     try {
       localStorage.setItem('tp_cons_type', type);
-      localStorage.setItem('tp_cons_diam', consDiam.value);
-      localStorage.setItem('tp_cons_count', consCount.value);
+      localStorage.setItem('tp_cons_diam', diam.toString());
+      localStorage.setItem('tp_cons_count', count.toString());
     } catch(e) {}
 
     // mm per point for 0.8mm wire as baseline
@@ -672,9 +1227,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (type === 'wire') mmPerPoint = 20;
 
     // Adjust for diameter (volume preservation: r^2 * h = const)
-    // base diam = 0.8, r = 0.4. V ~ 0.16 * h
-    // new diam = d, r = d/2. V ~ (d/2)^2 * h_new
-    // h_new = h_old * (0.8 / d)^2
     const lengthMm = mmPerPoint * count * Math.pow(0.8 / diam, 2);
     
     // Add 15% margin
@@ -684,10 +1236,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalLengthCm = totalLengthMm / 10;
     
     // Weight: density of POS-61 is ~8.5 g/cm3
-    // Vol in cm3 = pi * (diam/20)^2 * totalLengthCm
     const rCm = diam / 20;
     const volCm3 = Math.PI * rCm * rCm * totalLengthCm;
     const weightG = volCm3 * 8.5;
+
+    if (!isFinite(totalLengthCm) || totalLengthCm <= 0) {
+      consLength.textContent = '~ 0 см';
+      consWeight.textContent = 'Вес: ~ 0.0 г';
+      return;
+    }
 
     consLength.textContent = `~ ${Math.ceil(totalLengthCm)} см`;
     consWeight.textContent = `Вес: ~ ${weightG.toFixed(1)} г`;

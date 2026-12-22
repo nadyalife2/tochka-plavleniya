@@ -1,21 +1,25 @@
-<!-- Cookie Consent Banner (Editorial Style / 152-ФЗ Zero-PII) -->
+<!-- Cookie Consent Banner (Snyusya Style / 152-ФЗ Zero-PII) -->
+<?php
+$cb_site_root = isset($site_root) ? (string) $site_root : (function_exists('home_url') ? home_url('/') : '/');
+$cb_privacy_url = function_exists('home_url') ? home_url('/privacy/') : ($cb_site_root . 'privacy.php');
+?>
 <div id="cookie-consent-banner" class="cookie-banner-container transform transition-all duration-300 translate-y-0 opacity-100 hidden">
-  <div class="border border-paper-border-dark bg-paper dark:bg-card p-3 sm:p-4 rounded-lg shadow-xl relative">
+  <div class="p-3 sm:p-4 relative" style="background: var(--snyusya-paper, #ffffff); border: 1.5px solid var(--snyusya-border, #111111); border-radius: 10px; box-shadow: 0 3px 0 var(--snyusya-shadow-color, #111111);">
     
     <!-- Mobile Compact Layout (2-row: Header row + Actions row) -->
     <div class="cookie-banner-mobile text-xs font-mono">
       <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-paper-border">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+          <span class="portal-dot shrink-0" aria-hidden="true"></span>
           <span class="font-bold text-ink text-[11px] uppercase tracking-wider">Cookies и аналитика (152-ФЗ)</span>
         </div>
-        <button id="cookie-close-btn" type="button" class="text-ink-muted hover:text-ink min-w-[28px] min-h-[28px] flex items-center justify-center p-1 rounded hover:bg-paper-subtle cursor-pointer" aria-label="Закрыть без согласия">
-          <?= tp_icon('x', 'w-3.5 h-3.5') ?>
+        <button id="cookie-close-btn" type="button" class="text-ink hover:text-ink flex items-center justify-center p-1 rounded bg-paper cursor-pointer shrink-0" style="min-width:44px; min-height:44px; border:1.5px solid var(--snyusya-border,#111111);" aria-label="Закрыть без согласия">
+          <?= tp_icon('x', 'w-4 h-4') ?>
         </button>
       </div>
       <div class="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono">
-        <a class="text-ink-muted hover:text-ink underline text-[11px] py-1" href="<?php echo function_exists('home_url') ? esc_url(home_url('/privacy/')) : 'privacy.php'; ?>">Политика 152-ФЗ →</a>
-        <button id="cookie-accept-btn" type="button" class="px-3.5 py-1.5 min-h-[32px] bg-ink text-paper text-[11px] font-mono font-medium rounded hover:opacity-90 transition-opacity cursor-pointer shadow-xs flex items-center justify-center shrink-0">
+        <a class="text-ink-muted hover:text-ink underline text-[11px] py-2" href="<?php echo htmlspecialchars($cb_privacy_url, ENT_QUOTES, 'UTF-8'); ?>">Политика 152-ФЗ →</a>
+        <button id="cookie-accept-btn" type="button" class="btn snyusya-btn btn-primary text-xs font-mono font-bold cursor-pointer flex items-center justify-center shrink-0" style="min-height:44px; min-width:96px; padding:8px 16px; background:var(--snyusya-amber,#ffc700); color:#0c0c0c; border:1.5px solid var(--snyusya-border,#111111); border-radius:6px; box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);">
           Принять
         </button>
       </div>
@@ -25,10 +29,10 @@
     <div class="cookie-banner-desktop space-y-2.5">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+          <span class="portal-dot" aria-hidden="true"></span>
           <span class="font-mono text-xs font-bold uppercase text-ink tracking-wider">Файлы Cookie и аналитика</span>
         </div>
-        <button id="cookie-close-btn-desk" type="button" class="text-ink-faint hover:text-ink font-mono min-w-[32px] min-h-[32px] flex items-center justify-center p-1 rounded hover:bg-paper-subtle cursor-pointer" aria-label="Закрыть без согласия">
+        <button id="cookie-close-btn-desk" type="button" class="text-ink hover:text-ink font-mono flex items-center justify-center p-1 rounded bg-paper cursor-pointer shrink-0" style="min-width:40px; min-height:40px; border:1.5px solid var(--snyusya-border,#111111);" aria-label="Закрыть без согласия">
           <?= tp_icon('x', 'w-4 h-4') ?>
         </button>
       </div>
@@ -38,8 +42,8 @@
       </p>
 
       <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-paper-border text-[11px] font-mono">
-        <a class="text-ink-muted hover:text-ink underline min-h-[32px] flex items-center" href="<?php echo function_exists('home_url') ? esc_url(home_url('/privacy/')) : 'privacy.php'; ?>">Политика 152-ФЗ →</a>
-        <button id="cookie-accept-btn-desk" type="button" class="px-3.5 py-1.5 min-h-[36px] bg-ink text-paper text-xs font-mono font-medium rounded hover:opacity-90 transition-opacity shadow-xs border border-paper-border-dark dark:border-paper-border cursor-pointer flex items-center justify-center">
+        <a class="text-ink-muted hover:text-ink underline flex items-center" style="min-height:38px;" href="<?php echo htmlspecialchars($cb_privacy_url, ENT_QUOTES, 'UTF-8'); ?>">Политика 152-ФЗ →</a>
+        <button id="cookie-accept-btn-desk" type="button" class="btn snyusya-btn btn-primary text-xs font-mono font-bold cursor-pointer flex items-center justify-center" style="min-height:40px; padding:8px 16px; background:var(--snyusya-amber,#ffc700); color:#0c0c0c; border:1.5px solid var(--snyusya-border,#111111); border-radius:6px; box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);">
           Принять
         </button>
       </div>

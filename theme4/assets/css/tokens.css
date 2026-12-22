@@ -102,12 +102,46 @@
   --color-sketch-yellow-bg: #fffdf5;
   --color-sketch-tape: rgba(235, 222, 179, 0.85);
 
-  /* --- ТИПОГРАФИКА: IBM Plex Sans, Newsreader & JetBrains Mono --- */
+  /* --- ТИПОГРАФИКА: Unbounded, IBM Plex Sans, Newsreader, JetBrains Mono & Caveat --- */
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-display: "Unbounded", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --font-serif: Newsreader, Georgia, serif;
   --font-mono: "JetBrains Mono", monospace;
   --font-hand: Caveat, cursive;
+
+  /* --- SNYUSYA NOTEBOOK TOKENS (Light Mode, namespaced --snyusya-*) --- */
+  --snyusya-bg: #ffffff;
+  --snyusya-paper: #ffffff;
+  --snyusya-paper-header: #f0efe9;
+  --snyusya-ink: #0c0c0c;
+  --snyusya-ink-muted: #4a4a4a;
+  --snyusya-border: #111111;
+  --snyusya-shadow-color: #111111;
+  --snyusya-margin-red: #9e2a2b;
+  --snyusya-margin-line: rgba(184, 63, 63, 0.38);
+  --snyusya-grid-line: rgba(26, 26, 26, 0.055);
+  --snyusya-grid-line-strong: rgba(26, 26, 26, 0.1);
+  --snyusya-amber: #ffc700;
+  --snyusya-amber-hover: #e5b200;
+  --snyusya-portal: #8cff1a;
+  --snyusya-portal-soft: #efffd6;
+  --snyusya-cyan: #5ce1e6;
+  --snyusya-cyan-soft: #e6fbfc;
+  --snyusya-pink: #ff66a3;
+  --snyusya-pink-soft: #fff0f6;
+  --snyusya-folder-calc-bg: #f4f3ec;
+  --snyusya-folder-calc-tab: #eae8de;
+  --snyusya-folder-articles-bg: #f5f5f1;
+  --snyusya-folder-articles-tab: #eae9e2;
+  --snyusya-folder-defect-bg: #fff9fb;
+  --snyusya-folder-norm-bg: #f8ffef;
+  --snyusya-card-hover-bg: #fffef7;
+  --snyusya-tool-hover-bg: #fffdf4;
+  --snyusya-postit-bg: #fffdf0;
+  --snyusya-radius-sm: 6px;
+  --snyusya-radius-md: 10px;
+  --snyusya-tear-line: rgba(26, 26, 26, 0.14);
+  --snyusya-footer-rule: rgba(26, 26, 26, 0.25);
 
   /* Шкала размеров текста (Typographic Scale) */
   --text-display: clamp(2rem, 4vw, 2.75rem); /* 32px–44px */
@@ -186,9 +220,9 @@ html.dark {
 
   --color-ink: #f5f5f7;
   --ink: #f5f5f7;
-  --color-ink-muted: #a1a1a6;
-  --muted: #a1a1a6;
-  --color-ink-faint: #636366;
+  --color-ink-muted: #b8b8be;
+  --muted: #b8b8be;
+  --color-ink-faint: #b0b5bf;
 
   --color-accent: #FFC700;
   --color-accent-text: #000000;
@@ -216,6 +250,38 @@ html.dark {
 
   /* Оптическая микрокомпенсация плотности текста в тёмной теме */
   --tracking-normal: 0.01em;
+
+  /* --- SNYUSYA NOTEBOOK TOKENS (Dark Mode — WCAG AAA >= 7:1) --- */
+  --snyusya-bg: #121212;
+  --snyusya-paper: #1c1c1e;
+  --snyusya-paper-header: #252529;
+  --snyusya-ink: #f5f5f7;
+  --snyusya-ink-muted: #b8b8be;
+  --snyusya-border: #4a4a52;
+  --snyusya-shadow-color: #000000;
+  --snyusya-margin-red: #fca5a5;
+  --snyusya-margin-line: rgba(248, 113, 113, 0.32);
+  --snyusya-grid-line: rgba(255, 255, 255, 0.045);
+  --snyusya-grid-line-strong: rgba(255, 255, 255, 0.085);
+  --snyusya-amber: #ffc700;
+  --snyusya-amber-hover: #ffd633;
+  --snyusya-portal: #8cff1a;
+  --snyusya-portal-soft: #1e2d14;
+  --snyusya-cyan: #5ce1e6;
+  --snyusya-cyan-soft: #132a2d;
+  --snyusya-pink: #ff66a3;
+  --snyusya-pink-soft: #311723;
+  --snyusya-folder-calc-bg: #162123;
+  --snyusya-folder-calc-tab: #1c2c2f;
+  --snyusya-folder-articles-bg: #191d16;
+  --snyusya-folder-articles-tab: #22281e;
+  --snyusya-folder-defect-bg: #26161d;
+  --snyusya-folder-norm-bg: #162414;
+  --snyusya-card-hover-bg: #242428;
+  --snyusya-tool-hover-bg: #242428;
+  --snyusya-postit-bg: #292414;
+  --snyusya-tear-line: rgba(255, 255, 255, 0.14);
+  --snyusya-footer-rule: rgba(255, 255, 255, 0.22);
 }
 
 /* ==========================================================================

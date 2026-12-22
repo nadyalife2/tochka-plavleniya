@@ -6,10 +6,10 @@
 ?>
 <!-- Global Search Modal Container -->
 <div id="search-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="global-search-input">
-  <div id="search-modal-box">
+  <div id="search-modal-box" style="background: var(--snyusya-paper, #ffffff); border: 1.5px solid var(--snyusya-border, #111111); box-shadow: 0 4px 0 var(--snyusya-shadow-color, #111111); border-radius: 10px;">
     
     <!-- Search Header / Input Bar -->
-    <div class="flex items-center px-4 py-3.5 border-b border-paper-border bg-paper/50 dark:bg-paper/10">
+    <div class="flex items-center px-4 py-3.5 border-b border-paper-border" style="background: var(--snyusya-paper-header, #f0efe9);">
       <?= tp_icon('search', 'w-6 h-6 text-accent mr-3 select-none') ?>
       <input type="text" id="global-search-input" 
              class="w-full bg-transparent text-ink placeholder:text-ink-faint text-base sm:text-lg font-sans focus:outline-none focus:ring-0" 
@@ -18,8 +18,8 @@
              autocomplete="off" 
              spellcheck="false">
       <div class="flex items-center gap-1.5 ml-2">
-        <kbd class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 bg-paper-border/50 text-ink-muted rounded border border-paper-border select-none">ESC</kbd>
-        <button type="button" id="search-modal-close" class="p-2 text-ink-muted hover:text-ink hover:bg-paper-border/30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded border border-paper-border sm:border-transparent cursor-pointer" aria-label="Закрыть поиск" title="Закрыть поиск (Esc)">
+        <kbd class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 bg-paper text-ink-muted rounded border border-paper-border select-none">ESC</kbd>
+        <button type="button" id="search-modal-close" class="p-2 text-ink hover:text-ink transition-colors flex items-center justify-center rounded bg-paper cursor-pointer" style="min-width:44px; min-height:44px; border:1.5px solid var(--snyusya-border,#111111);" aria-label="Закрыть поиск" title="Закрыть поиск (Esc)">
           <?= tp_icon('x', 'w-5 h-5') ?>
         </button>
 
@@ -27,18 +27,18 @@
     </div>
 
     <!-- Filter Category Badges -->
-    <div class="flex items-center gap-1.5 px-4 py-2 border-b border-paper-border/70 overflow-x-auto text-xs font-mono scrollbar-none bg-paper/30 relative">
+    <div class="flex items-center gap-1.5 px-4 py-2 border-b border-paper-border overflow-x-auto text-xs font-mono scrollbar-none bg-paper relative">
       <span class="text-ink-faint text-[11px] uppercase mr-1 select-none">Раздел:</span>
-      <button type="button" data-filter="all" class="search-category-pill active px-2.5 py-1 rounded">Все</button>
-      <button type="button" data-filter="сплавы" class="search-category-pill px-2.5 py-1 rounded">Сплавы</button>
-      <button type="button" data-filter="флюсы" class="search-category-pill px-2.5 py-1 rounded">Флюсы</button>
-      <button type="button" data-filter="дефекты" class="search-category-pill px-2.5 py-1 rounded">Дефекты</button>
-      <button type="button" data-filter="инструменты" class="search-category-pill px-2.5 py-1 rounded">Инструменты</button>
-      <button type="button" data-filter="стандарты" class="search-category-pill px-2.5 py-1 rounded">Стандарты</button>
+      <button type="button" data-filter="all" class="search-category-pill active px-2.5 py-1 rounded" aria-pressed="true">Все</button>
+      <button type="button" data-filter="сплавы" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Сплавы</button>
+      <button type="button" data-filter="флюсы" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Флюсы</button>
+      <button type="button" data-filter="дефекты" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Дефекты</button>
+      <button type="button" data-filter="инструменты" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Инструменты</button>
+      <button type="button" data-filter="стандарты" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Стандарты</button>
     </div>
 
     <!-- Onboarding Quick Start Chips (1-Click Discovery) -->
-    <div id="search-onboard-chips" class="px-4 py-1.5 border-b border-paper-border/40 bg-paper-subtle/40 flex items-center justify-between gap-2 overflow-x-auto scrollbar-none text-xs font-mono">
+    <div id="search-onboard-chips" class="px-4 py-1.5 border-b border-paper-border bg-paper-subtle flex items-center justify-between gap-2 overflow-x-auto scrollbar-none text-xs font-mono">
       <div class="flex items-center gap-1.5 shrink-0">
         <span class="text-ink-faint text-[10px] uppercase tracking-wider font-bold">Быстрый старт:</span>
         <button type="button" class="search-quick-chip px-2 py-0.5 rounded border border-paper-border bg-paper hover:border-accent hover:text-accent transition-colors text-[11px] cursor-pointer" data-query="ПОС-61">ПОС-61</button>
@@ -344,6 +344,7 @@
     if (!modal) return;
     lastFocusedElement = document.activeElement;
     modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     setTimeout(() => {
       searchInput.focus();
@@ -354,6 +355,7 @@
   function closeSearch() {
     if (!modal) return;
     modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     searchInput.value = '';
     activeIndex = -1;
@@ -361,6 +363,9 @@
       lastFocusedElement.focus();
     }
   }
+
+  window.openSearchModal = openSearch;
+  window.closeSearchModal = closeSearch;
 
   // Open triggers
   document.addEventListener('click', function(e) {
@@ -412,8 +417,12 @@
   // Filter pills
   categoryPills.forEach(pill => {
     pill.addEventListener('click', () => {
-      categoryPills.forEach(p => p.classList.remove('active'));
+      categoryPills.forEach(p => {
+        p.classList.remove('active');
+        p.setAttribute('aria-pressed', 'false');
+      });
       pill.classList.add('active');
+      pill.setAttribute('aria-pressed', 'true');
       currentCategory = pill.dataset.filter;
       renderResults(searchInput.value.trim());
     });

@@ -1,511 +1,1107 @@
 <?php
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/articles-data.php';
+require_once __DIR__ . '/includes/rubrics-data.php';
 
-// Filter by category
-$tag_filter = isset($_GET['tag']) ? $_GET['tag'] : 'all';
-$filtered_articles = [];
-foreach ($articles as $article) {
-    if ($tag_filter === 'all' || $article['tag_key'] === $tag_filter) {
-        $filtered_articles[] = $article;
+$page_title = "Точка Плавления — Инженерный справочник по пайке и монтажу";
+$page_desc  = "Открытые технологические регламенты пайки, карты температур жала станции по ГОСТ и IPC, химическая классификация флюсов и интерактивный верстак инженера.";
+$current_page = 'index';
+
+$assets_base = function_exists('get_template_directory_uri') ? get_template_directory_uri() : '';
+$site_root = function_exists('home_url') ? home_url('/') : '/';
+$tchp_home = $site_root;
+
+// Динамическая выборка опубликованных статей из WordPress с fallback на справочник
+$recent_articles = [];
+
+if (function_exists('get_posts')) {
+    $wp_recent = get_posts([
+        'numberposts' => 4,
+        'post_status' => 'publish',
+        'post_type'   => 'post',
+        'orderby'     => 'date',
+        'order'       => 'DESC',
+    ]);
+
+    if (!empty($wp_recent)) {
+        foreach ($wp_recent as $p) {
+            $cats = get_the_category($p->ID);
+            $primary_cat = !empty($cats) ? $cats[0]->name : 'Инженерия';
+            $cat_slug = !empty($cats) ? $cats[0]->slug : 'materialy';
+            
+            $content_text = strip_tags($p->post_content);
+            $char_count = function_exists('mb_strlen') ? mb_strlen($content_text, 'UTF-8') : strlen($content_text);
+            $read_min = max(2, min(15, (int)round($char_count / 1100)));
+            if ($read_min < 2) $read_min = 3;
+
+            $excerpt = !empty($p->post_excerpt) 
+                ? $p->post_excerpt 
+                : (function_exists('wp_trim_words') ? wp_trim_words($content_text, 22, '...') : mb_substr($content_text, 0, 140) . '...');
+
+            $author = get_the_author_meta('display_name', $p->post_author) ?: 'Инженер ОТК';
+
+            $recent_articles[] = [
+                'id'       => $p->ID,
+                'slug'     => $p->post_name,
+                'title'    => get_the_title($p->ID),
+                'url'      => get_permalink($p->ID),
+                'tag'      => $primary_cat,
+                'tag_key'  => $cat_slug,
+                'read_min' => $read_min,
+                'excerpt'  => $excerpt,
+                'author'   => $author,
+                'image'    => (function_exists('get_the_post_thumbnail_url') ? get_the_post_thumbnail_url($p->ID, 'large') : '') ?: ($assets_base . '/assets/img/og-cover.png'),
+                'is_wp'    => true
+            ];
+        }
     }
 }
+
+// Если в WP меньше 4 статей или запуск автономный — добираем из базы знаний articles-data.php
+if (count($recent_articles) < 4) {
+    $needed = 4 - count($recent_articles);
+    $static_candidates = array_slice($articles, 0, $needed);
+    foreach ($static_candidates as $sa) {
+        $link = tchp_get_article_url($sa['slug'], $sa['id'] ?? 0);
+        $sa_img = $sa['image'] ?? ($assets_base . '/assets/img/og-cover.png');
+        if (str_starts_with($sa_img, '/') && !empty($assets_base)) {
+            $sa_img = rtrim($assets_base, '/') . $sa_img;
+        }
+        $recent_articles[] = [
+            'id'       => $sa['id'] ?? 0,
+            'slug'     => $sa['slug'],
+            'title'    => $sa['title'],
+            'url'      => $link,
+            'tag'      => $sa['tag'],
+            'tag_key'  => $sa['tag_key'] ?? '',
+            'read_min' => $sa['read_min'] ?? 4,
+            'excerpt'  => $sa['excerpt'] ?? '',
+            'author'   => $sa['author'] ?? 'Инженер ОТК',
+            'image'    => $sa_img,
+            'is_wp'    => false
+        ];
+    }
+}
+
+// Флагманский материал для главной страницы
+$featured_article = $articles[3] ?? $articles[0]; // Жало T12 vs C245 на верстаке
+$f_url = tchp_get_article_url($featured_article['slug'], $featured_article['id'] ?? 0);
+$f_tag_pill = get_semantic_tag_pill($featured_article['tag_key'] ?? 'tools');
+
+// Полный каталог опубликованных статей + микроуроков для интерактивной Bento-сетки
+$bento_articles = [];
+$seen_bento_slugs = [];
+foreach ($recent_articles as $ra) {
+    $rslug = $ra['slug'] ?? '';
+    if ($rslug && !isset($seen_bento_slugs[$rslug])) {
+        $seen_bento_slugs[$rslug] = true;
+        $bento_articles[] = [
+            'id'      => $ra['id'] ?? 0,
+            'title'   => $ra['title'] ?? '',
+            'tag'     => $ra['tag_key'] ?? 'basics',
+            'badge'   => '[' . safe_strtoupper($ra['tag'] ?? 'Статья') . ']',
+            'time'    => ($ra['read_min'] ?? 4) . ' мин',
+            'img'     => $ra['image'] ?? ($assets_base . '/assets/img/mascot/1.webp'),
+            'gif'     => '',
+            'excerpt' => $ra['excerpt'] ?? '',
+            'href'    => $ra['url'] ?? tchp_get_article_url($rslug, $ra['id'] ?? 0),
+        ];
+    }
+}
+$mascot_cycle = ['1', '4', '2', '3'];
+$m_idx = 0;
+foreach ($articles as $sa) {
+    if (!empty($sa['draft'])) continue;
+    $sslug = $sa['slug'] ?? '';
+    if (!$sslug || isset($seen_bento_slugs[$sslug])) continue;
+    $seen_bento_slugs[$sslug] = true;
+    $raw_img = $sa['image'] ?? '';
+    $gif_img = '';
+    if (empty($raw_img)) {
+        $m_num = $mascot_cycle[$m_idx % count($mascot_cycle)];
+        $m_idx++;
+        $raw_img = $assets_base . '/assets/img/mascot/' . $m_num . '.webp';
+        $gif_img = $assets_base . '/assets/img/mascot/' . $m_num . '-anim.webp';
+    } else {
+        if (str_starts_with($raw_img, '/') && !empty($assets_base)) {
+            $raw_img = rtrim($assets_base, '/') . $raw_img;
+        }
+        if (preg_match('#/assets/img/mascot/([1-4])\.webp$#', $raw_img, $mm)) {
+            $gif_img = $assets_base . '/assets/img/mascot/' . $mm[1] . '-anim.webp';
+        }
+    }
+    $bento_articles[] = [
+        'id'      => $sa['id'] ?? 0,
+        'title'   => $sa['title'] ?? '',
+        'tag'     => $sa['tag_key'] ?? 'basics',
+        'badge'   => '[' . safe_strtoupper($sa['tag'] ?? 'Регламент') . ']',
+        'time'    => ($sa['read_min'] ?? 3) . ' мин',
+        'img'     => $raw_img,
+        'gif'     => $gif_img,
+        'excerpt' => $sa['excerpt'] ?? '',
+        'href'    => tchp_get_article_url($sslug, $sa['id'] ?? 0),
+    ];
+}
+
+// Инженерный FAQ главной страницы (источник правды для видимого блока и JSON-LD)
+$index_faq = [
+    [
+        'q' => 'Какую температуру выставить для припоя ПОС-61?',
+        'a' => 'Припой ПОС-61 плавится в интервале 183–190 °C (ГОСТ 21931-76). На паяльной станции выставляйте 260–290 °C как стартовый ориентир для мелкой пайки (SMD, тонкие провода). Полное технологическое окно жала для разных теплоёмкостей узлов составляет 240–320 °C (см. Калькулятор верстака). Запас в 75–100 °C необходим, чтобы компенсировать отвод тепла в медные дорожки платы.'
+    ],
+    [
+        'q' => 'Нужен ли новичку дорогой паяльник вроде JBC?',
+        'a' => 'Нет. Для уверенного старта достаточно паяльной станции на картриджах Hakko T12 или портативного USB-PD паяльника (Pinecil, TS101). Они прогреваются за 8–10 секунд и стабильно держат температуру благодаря встроенной в картридж термопаре.'
+    ],
+    [
+        'q' => 'Как не отслоить медную дорожку от текстолита?',
+        'a' => 'Главное правило: время контакта жала с контактной площадкой не должно превышать 2.5–3 секунд. Если припой не плавится за это время — увеличьте площадь пятна контакта жала (клин вместо иглы) или используйте подогрев платы, но не давите на медь силой.'
+    ],
+    [
+        'q' => 'Какой флюс выбрать для первого раза и надо ли его смывать?',
+        'a' => 'Выбирайте гелевый флюс класса No-Clean (ROL0 / REL0). Канифоль безопасна, но твердеет; активные кислотные флюсы для электроники категорически запрещены — их остатки разъедают медь и вызывают микротоки утечки.'
+    ]
+];
+
+ob_start();
 ?>
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Журнал и открытая лаборатория — ТОЧКА ПЛАВЛЕНИЯ</title>
-  <meta name="description" content="Инженерный журнал, открытые регламенты монтажа SMD/BGA компонентов, калькулятор флюсов и реестр сплавов — лаборатория ТОЧКА ПЛАВЛЕНИЯ.">
-
-  <!-- OpenGraph Meta -->
-  <meta property="og:type" content="website"/>
-  <meta property="og:title" content="Журнал и открытая лаборатория — ТОЧКА ПЛАВЛЕНИЯ"/>
-  <meta property="og:description" content="Инженерный журнал, открытые регламенты монтажа SMD/BGA компонентов, калькулятор флюсов и реестр сплавов — лаборатория ТОЧКА ПЛАВЛЕНИЯ."/>
-  <meta property="og:site_name" content="ТОЧКА ПЛАВЛЕНИЯ"/>
-  
-  <!-- Immediate Theme Init Script (Zero FOUC) -->
-  <script>
-    (function() {
-      const saved = localStorage.getItem('tp_theme');
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (saved === 'dark' || (!saved && prefersDark)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
+  <?php if (!defined('RANK_MATH_VERSION') && !function_exists('rank_math')): ?>
+  <link rel="canonical" href="<?= $tchp_home ?>">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "<?= $tchp_home ?>#website",
+        "url": "<?= $tchp_home ?>",
+        "name": "ТОЧКА ПЛАВЛЕНИЯ",
+        "description": "Инженерный справочник по пайке, температурные режимы жала и интерактивный верстак.",
+        "inLanguage": "ru-RU",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "<?= $tchp_home ?>?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "<?= $tchp_home ?>#faq",
+        "inLanguage": "ru-RU",
+        "mainEntity": [
+          <?php foreach ($index_faq as $i => $item): ?>
+          {
+            "@type": "Question",
+            "name": <?= json_encode($item['q'], JSON_UNESCAPED_UNICODE) ?>,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": <?= json_encode($item['a'], JSON_UNESCAPED_UNICODE) ?>
+            }
+          }<?= $i < count($index_faq) - 1 ? ',' : '' ?>
+          <?php endforeach; ?>
+        ]
       }
-    })();
+    ]
+  }
   </script>
+  <?php endif; ?>
+<?php
+$extra_head = ob_get_clean();
+include __DIR__ . '/includes/header.php';
+?>
 
-  <!-- Preconnect for Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Main Content in Snyusya Notebook Layout -->
+  <main id="main-content" class="w-full flex-grow pb-8 space-y-6">
 
-  <!-- Self-Hosted Fonts & Compiled Tailwind CSS -->
-  <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/build.css">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-
-  <!-- Common Design Tokens & Base Styles -->
-  <link rel="stylesheet" href="assets/css/common.css">
-</head>
-<body class="font-sans min-h-screen flex flex-col justify-between text-[17px] leading-[1.7]">
-
-  <!-- Top Minimal Header Bar -->
-  <header class="w-full border-b border-paper-border sticky top-0 z-40 bg-paper/95 backdrop-blur-sm">
-    <div class="max-w-[1140px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-6">
-      
-      <!-- Brand mark & Title -->
-      <div class="flex items-center gap-6">
-        <a class="logo" href="index.php">ТОЧКА<span>.</span>ПЛАВЛЕНИЯ</a>
-
-        <!-- Desktop Nav -->
-        <?php 
-        $current_page = 'index';
-        include __DIR__ . '/includes/header-nav.php'; 
-        ?>
+    <!-- 1. HERO ZINE CARD -->
+    <section id="top" class="zine-card scroll-mt-24">
+      <div class="margin-note margin-note--low">Жало чистое? Тогда поехали!</div>
+      <div class="zine-card__bar">
+        <span>ТОЧКА.ПЛАВЛЕНИЯ // ISSUE #04</span>
+        <span><span class="portal-dot" aria-hidden="true"></span>[ОТК-2026]</span>
       </div>
-
-      <!-- Right Action / Dark Mode Toggle & Telegram -->
-      <div class="flex items-center gap-3">
-        <a class="hidden sm:inline-block text-[12.5px] text-ink-muted hover:text-ink transition-colors font-mono" href="#articles">
-          [↓ к статьям]
-        </a>
-
-        <!-- Dark/Light Mode Switcher (Sketch Style) -->
-        <button id="theme-toggle" type="button" class="sketch-pill-gray hover:border-ink/50 text-ink font-mono text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:translate-y-0.5" title="Сменить тему (Светлая / Тёмная)" aria-label="Сменить тему">
-          <svg class="w-3.5 h-3.5 dark:hidden stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <svg class="w-3.5 h-3.5 hidden dark:inline stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4.5"></circle>
-            <path d="M12 2.5v1.8M12 19.7v1.8M4.93 4.93l1.3 1.3M17.77 17.77l1.3 1.3M2.5 12h1.8M19.7 12h1.8M6.23 17.77l-1.3 1.3M19.07 4.93l-1.3 1.3"></path>
-          </svg>
-          <span class="hidden sm:inline text-[11px] text-ink-muted dark:text-ink-faint font-mono">Тема</span>
-        </button>
-
-        <a class="inline-flex items-center gap-1.5 px-3 py-1 border border-paper-border-dark dark:border-paper-border bg-ink text-paper text-[12.5px] font-mono font-medium rounded hover:opacity-90 transition-opacity" href="interactive.php" aria-label="Открыть интерактивный верстак инженера">
-          <span>Верстак / Тулзы</span>
-          <span class="material-symbols-outlined text-[13px]">build</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Container -->
-  <main class="w-full flex-grow pt-8 pb-16">
-    <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
-      
-      <!-- Breadcrumbs -->
-      <nav class="text-[12px] font-mono text-ink-faint mb-6 flex items-center gap-1.5 flex-wrap">
-        <a class="hover:text-ink transition-colors" href="index.php">Главная</a>
-        <span>→</span>
-        <span class="text-ink">Журнал и открытая лаборатория ТЧП</span>
-      </nav>
-
-      <!-- Hero Section -->
-      <section class="border-b border-paper-border pb-10 mb-10">
-        <div class="max-w-3xl space-y-5">
-          
-          <!-- Tape & Label Badge -->
-          <div class="relative inline-block mb-1">
-            <div class="absolute -top-2 left-6 w-10 h-3 bg-[#ebdeb3]/80 dark:bg-[#786a48]/70 border-l border-r border-[#d2c39b]/70 dark:border-[#968458]/70 shadow-sm rotate-[-2deg] z-10 pointer-events-none" style="backdrop-filter: blur(1px);"></div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#fef08a]/60 dark:bg-[#ca8a04]/25 border border-[#fde047] dark:border-[#ca8a04]/60 text-ink font-mono text-[11px] shadow-sm rotate-[-1.2deg] sketch-border">
-              <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-              <span class="font-bold tracking-wider uppercase">ВЕРСТАК // QC PASSED 2026</span>
-              <span class="text-ink-faint">|</span>
-              <span class="text-[10px] text-ink-muted">ПРАКТИКА БЕЗ ТЕОРИИ</span>
-            </div>
-          </div>
-
-          <!-- Metadata -->
-          <div class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted">
-            <span class="w-2 h-2 rounded-full bg-ink inline-block"></span>
-            <span class="uppercase tracking-wider font-semibold text-ink">Инженерный регламент v2.4</span>
-            <span>·</span>
-            <span>Лаборатория поверхностного монтажа</span>
-          </div>
-
-          <!-- Headline -->
-          <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-bold text-ink tracking-[-0.03em] leading-[1.1] font-sans">
-            Паяем. Проектируем. Прошиваем.
-          </h1>
-
-          <!-- Lead text -->
-          <p class="text-lg sm:text-[19px] text-ink/90 font-serif leading-[1.65]">
-            Журнал и открытая документация о том, как превратить кучу разрозненных SMD/BGA компонентов в надежное устройство. Без воды, с интерактивными симуляторами термопрофилей, допусками IPC/JEDEC и проверенными режимами пайки.
+      <div class="zine-card__body hero">
+        <span class="otk-stamp font-mono" style="font-family: var(--font-mono, 'JetBrains Mono', monospace);" aria-label="Штамп ОТК">ОТК</span>
+        <div>
+          <span class="hero-eyebrow">ПРАКТИЧЕСКАЯ ЛАБОРАТОРИЯ · ГОСТ &amp; IPC-A-610G</span>
+          <h1 class="hero-title">Точная температура пайки за 10 секунд</h1>
+          <p class="hero-lead">
+            Режимы жала, стандарты ГОСТ/IPC, физика 9 сплавов и разбор реального брака без воды. Объясняет чихуахуа Снюся.
           </p>
-
-          <!-- Editorial Manifesto Note (Sketch Style) -->
-          <div class="font-hand text-lg sm:text-xl text-ink-muted/80 italic rotate-[-1deg] inline-flex items-center gap-2 pt-0.5 pb-1">
-            <span>«Анти-идеальный веб. Структура обнажена. Искренность форм.»</span>
+          <div class="article-meta-row" aria-label="Ключевые показатели портала">
+            <span>0.1 мм допуски SMD</span>
+            <span>9 сплавов ГОСТ/IPC</span>
+            <span>8 онлайн-тулзов</span>
+            <span>0 ₽ open-source</span>
           </div>
-
-          <!-- CTA Buttons -->
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <a class="inline-flex items-center gap-2 px-4 py-2 border border-paper-border-dark dark:border-paper-border bg-ink text-paper text-xs font-mono font-medium rounded hover:opacity-90 transition-opacity" href="article.php">
-              <span>Читать главный регламент</span>
-              <span class="text-xs">→</span>
-            </a>
-            <a class="inline-flex items-center gap-2 px-3.5 py-2 border border-paper-border bg-paper text-ink text-xs font-mono font-medium rounded hover:border-paper-border-dark transition-colors" href="article.php#simulator">
-              <span>Инженерный калькулятор</span>
-            </a>
-            <div class="hidden sm:flex items-center gap-1.5 font-mono text-[11px] text-ink bg-[#fef08a] dark:bg-[#ca8a04]/30 border border-[#fde047] dark:border-[#ca8a04] px-2.5 py-0.5 shadow-sm sketch-border" style="transform: rotate(-0.5deg);">
-              <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-              <span class="font-medium">rev 2.4.1 актуализирован</span>
-            </div>
+          <div class="hero-actions">
+            <a href="#calculators" class="btn btn-primary">Открыть калькуляторы</a>
+            <a href="#articles" class="btn btn-secondary">Читать статьи</a>
           </div>
-
         </div>
-      </section>
-
-      <!-- Category Filter Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-8 font-mono text-xs" id="articles">
-        <a href="index.php?tag=all#articles" class="px-3 py-1 rounded <?= $tag_filter === 'all' ? 'bg-ink text-paper font-medium' : 'border border-paper-border bg-paper text-ink-muted hover:border-paper-border-dark hover:text-ink' ?> transition-all">
-          Все материалы
-        </a>
-        <a href="index.php?tag=basics#articles" class="px-3 py-1 rounded <?= $tag_filter === 'basics' ? 'bg-ink text-paper font-medium' : 'border border-paper-border bg-paper text-ink-muted hover:border-paper-border-dark hover:text-ink' ?> transition-all">
-          Основы
-        </a>
-        <a href="index.php?tag=smd#articles" class="px-3 py-1 rounded <?= $tag_filter === 'smd' ? 'bg-ink text-paper font-medium' : 'border border-paper-border bg-paper text-ink-muted hover:border-paper-border-dark hover:text-ink' ?> transition-all">
-          SMD и BGA
-        </a>
-        <a href="index.php?tag=tools#articles" class="px-3 py-1 rounded <?= $tag_filter === 'tools' ? 'bg-ink text-paper font-medium' : 'border border-paper-border bg-paper text-ink-muted hover:border-paper-border-dark hover:text-ink' ?> transition-all">
-          Инструменты
-        </a>
-        <a href="index.php?tag=materials#articles" class="px-3 py-1 rounded <?= $tag_filter === 'materials' ? 'bg-ink text-paper font-medium' : 'border border-paper-border bg-paper text-ink-muted hover:border-paper-border-dark hover:text-ink' ?> transition-all">
-          Сплавы и флюсы
-        </a>
+        <div class="hero-visual">
+          <div class="speech-bubble">Канифоль в руки,<br />и без косяков!</div>
+          <img
+            src="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
+            data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
+            data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/1-anim.webp"
+            alt="Снюся — главный герой блога Точка Плавления"
+            class="snyusya-blend snyusya-hover-gif"
+            tabindex="0"
+          />
+        </div>
       </div>
+    </section>
 
-      <!-- Main Layout: 8 cols Editorial + 4 cols Sidebar -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        <!-- Left Column: Articles -->
-        <div class="lg:col-span-8 space-y-8">
-          
-          <!-- FEATURED MAIN ARTICLE (Hero Card) -->
-          <article class="border border-paper-border rounded-lg bg-card p-6 sm:p-7 space-y-5 shadow-sm transition-all hover:border-paper-border-dark relative" id="featured">
-            
-            <!-- Image Frame -->
-            <div class="overflow-hidden rounded border border-paper-border bg-paper relative">
-              <img src="https://lh3.googleusercontent.com/aida/AEtjO1XPXO_7vFBi0-sZRVk7MH6OetXskpHt5Xcf3Ip6nfHDDYM7qdO0nERNQaH_49PYrri281JQZUD0JhgzliwsR7F5Ks8GvSMY32dTxDUIHzZ_P5Drz6niq2ZSyIRirmXvsdrZExlqKeZ_11m0Vf64Fa9fYCMG9SMrAAg0F5hGzsceoEP1ajdrLph6LgFKfgF6aLS30BF8hJJkW20S0l03CIQZ4uc7pmSJ_MFPJyqCHL4KNonVuGSJXGX1rAg" alt="Схема термопрофиля пайки BGA и распределения тепла" class="w-full h-52 sm:h-60 object-cover object-center" loading="lazy">
-              <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-paper/90 border border-paper-border text-[11px] font-mono text-ink-muted rounded backdrop-blur-sm">
-                FIG. 4.0 // SCHEMATIC
+    <div class="pcb-connector" aria-hidden="true">
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- 2. CALCULATORS FOLDER & EXPRESS WORKBENCH -->
+    <section id="calculators" class="section-frame scroll-mt-24" aria-labelledby="calc-heading">
+      <div class="margin-note margin-note--tilt-left">Не гадай на глаз — посчитай!</div>
+      <h2 id="calc-heading" class="section-tab section-tab--calc">Калькуляторы и верстак</h2>
+      <div class="section-box section-box--calc space-y-5">
+        <div class="grid-2">
+          <a href="<?= esc_url($site_root) ?>interactive.php#temp" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <?= tp_icon('tool-thermometer', 'tool-svg') ?>
+              </div>
+              <div>
+                <div class="tool-title">Температура жала</div>
+                <div class="tool-desc">ПОС-61 / SAC305 / масса полигона</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="<?= esc_url($site_root) ?>interactive.php#calculator" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <?= tp_icon('tool-solder', 'tool-svg') ?>
+              </div>
+              <div>
+                <div class="tool-title">Припой и флюс</div>
+                <div class="tool-desc">Расчёт расхода и дозировки</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="<?= esc_url($site_root) ?>interactive.php#iron" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <?= tp_icon('tool-led', 'tool-svg') ?>
+              </div>
+              <div>
+                <div class="tool-title">Паяльник T12 / C245</div>
+                <div class="tool-desc">Подбор станции и картриджа</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a href="<?= esc_url($site_root) ?>interactive.php#defect" class="tool-card">
+            <div class="tool-card__left">
+              <div class="tool-icon" aria-hidden="true">
+                <?= tp_icon('tool-chip', 'tool-svg') ?>
+              </div>
+              <div>
+                <div class="tool-title">Дерево дефектов</div>
+                <div class="tool-desc">Диагностика брака и теплоотвода</div>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <!-- LIVE EXPRESS WORKBENCH WIDGET (Preserved #express-workbench-card & #exp-* IDs) -->
+        <div id="express-workbench-card" class="zine-card">
+          <div class="zine-card__bar">
+            <span>БЫСТРЫЙ РАСЧЁТ // ТЕМПЕРАТУРА ЖАЛА</span>
+            <span>ГОСТ 21931 / IPC-A-610</span>
+          </div>
+          <div class="zine-card__body space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-ink font-sans">Экспресс-подбор температуры жала</h3>
+                <p class="text-xs sm:text-sm text-ink-muted font-sans mt-1">
+                  Стартовый ориентир уставки паяльной станции для защиты дорожек и компонентов от перегрева.
+                </p>
+              </div>
+              <button id="drawer-open-trigger" type="button" onclick="if(window.openLabDrawer) window.openLabDrawer();" aria-haspopup="dialog" aria-expanded="false" class="btn btn-secondary text-xs font-mono shrink-0">
+                <?= tp_icon('sliders', 'w-4 h-4') ?>
+                <span>Выдвижная панель</span>
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <span class="block text-xs font-mono font-bold text-ink uppercase tracking-wide">Что вы паяете? (быстрый выбор):</span>
+              <div class="tag-row" id="exp-task-presets">
+                <button type="button" data-mass="pth" data-solder="pos61" class="exp-preset-btn tag-btn">Провод / разъём</button>
+                <button type="button" data-mass="smd" data-solder="pos61" class="exp-preset-btn tag-btn active">Плата / SMD</button>
+                <button type="button" data-mass="copper" data-solder="pos61" class="exp-preset-btn tag-btn">Массивная медь</button>
+                <button type="button" data-mass="pth" data-solder="sac305" class="exp-preset-btn tag-btn">Без свинца (RoHS)</button>
               </div>
             </div>
 
-            <!-- Meta Top -->
-            <div class="flex items-center justify-between font-mono text-xs text-ink-muted pt-1">
-              <div class="flex items-center gap-2">
-                <span class="text-ink font-hand text-lg font-bold italic tracking-wide rotate-[-1.5deg] inline-block">Иван Пайкин</span>
-                <span class="text-ink-faint">·</span>
-                <span>~8 мин чтения</span>
+            <div class="rounded border border-paper-border bg-paper-subtle p-3 sm:p-4 space-y-3 font-mono text-xs" style="border: 1.5px solid var(--snyusya-border, #111111);">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1 min-w-0">
+                  <label for="exp-solder-select" class="block font-bold text-ink text-xs uppercase tracking-wide">
+                    Припой / марка сплава:
+                  </label>
+                  <select id="exp-solder-select" class="w-full bg-paper border border-paper-border rounded px-2.5 py-2 pr-8 text-ink font-mono text-xs" style="min-height:40px; border:1.5px solid var(--snyusya-border,#111111);">
+                    <option value="pos61" selected>ПОС-61 (ГОСТ 21931 • 183–190 °C)</option>
+                    <option value="sn63pb37">Sn63Pb37 (Эвтектика • 183 °C)</option>
+                    <option value="sac305">SAC305 (RoHS • 217–220 °C)</option>
+                    <option value="pos40">ПОС-40 (ГОСТ 21931 • 183–238 °C)</option>
+                    <option value="sn42bi58">Sn42Bi58 (Низкотемп. • 138 °C)</option>
+                    <option value="roze">Сплав Розе (Демонтаж • 94 °C)</option>
+                  </select>
+                </div>
+
+                <div class="space-y-1 min-w-0">
+                  <label for="exp-mass-select" class="block font-bold text-ink text-xs uppercase tracking-wide">
+                    Тип паяемого узла:
+                  </label>
+                  <select id="exp-mass-select" class="w-full bg-paper border border-paper-border rounded px-2.5 py-2 pr-8 text-ink font-mono text-xs" style="min-height:40px; border:1.5px solid var(--snyusya-border,#111111);">
+                    <option value="smd" selected>SMD детали (1–2 слоя)</option>
+                    <option value="pth">Выводной монтаж (DIP, провода)</option>
+                    <option value="copper">Массивная медь / Полигоны GND</option>
+                  </select>
+                </div>
               </div>
-              <span class="text-[11px] text-ink-faint uppercase font-mono">IPC/JEDEC</span>
+
+              <div class="rounded bg-paper p-4 space-y-3" style="border:1.5px solid var(--snyusya-border,#111111);" aria-live="polite">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="text-xs font-mono font-bold text-ink-muted uppercase tracking-wider">
+                      Температура на станции:
+                    </div>
+                    <div class="flex items-center gap-3 flex-wrap">
+                      <div class="text-3xl sm:text-4xl font-bold font-mono text-ink tracking-tight flex items-baseline">
+                        <span id="exp-temp-out">260 – 295</span>
+                        <span class="text-accent font-bold ml-1.5 text-2xl sm:text-3xl">°C</span>
+                      </div>
+                      <button type="button" id="exp-copy-btn" class="btn btn-secondary text-xs font-mono" style="min-height:40px; padding:6px 12px;" title="Скопировать значение">
+                        <?= tp_icon('copy', 'w-3.5 h-3.5') ?>
+                        <span>Копировать</span>
+                      </button>
+                    </div>
+                    <p class="text-xs text-ink-muted font-sans">Стартовый ориентир для выбранной задачи.</p>
+                  </div>
+                </div>
+
+                <details class="pt-2 border-t border-paper-border font-mono text-xs text-ink-muted">
+                  <summary class="cursor-pointer text-ink font-bold list-none flex items-center justify-between gap-2 flex-wrap select-none">
+                    <span>Подробнее о режиме ▾</span>
+                    <span id="exp-safety-badge" class="pill-blue text-[11px] font-bold px-2 py-0.5 rounded">РАБОЧЕЕ ОКНО</span>
+                  </summary>
+                  <div class="pt-2.5 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                      <span>Интервал плавления: <strong id="exp-liq-val" class="text-ink">183–190 °C</strong></span>
+                      <span>Градиент теплоотвода: <strong id="exp-delta-val" class="text-accent">+75...105 °C</strong></span>
+                    </div>
+                    <div class="pt-1 text-stamp text-ink-faint">
+                      Стандарты: ГОСТ 21931-76 / IPC-A-610 · Контроль времени контакта: 2.0–3.0 с
+                    </div>
+                  </div>
+                </details>
+              </div>
             </div>
 
-            <!-- Title & Excerpt -->
-            <div class="space-y-3">
-              <h2 class="text-2xl sm:text-[28px] font-bold text-ink tracking-tight leading-[1.2]">
-                <a class="hover:underline decoration-ink underline-offset-4" href="article.php">
-                  Температурные профили: как не перегреть плату за $300
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="<?= esc_url($site_root) ?>interactive.php#temp" class="btn btn-primary text-xs font-mono">
+                <span>Верстак (полный расчёт) →</span>
+              </a>
+              <a href="<?= esc_url($site_root) ?>interactive.php#table" class="text-xs font-mono text-ink-muted hover:text-ink underline">
+                Реестр 9 сплавов ГОСТ
+              </a>
+              <span class="text-ink-faint text-xs">·</span>
+              <a id="exp-article-link" href="<?= esc_url(tchp_get_article_url('temperaturnye-profili', 1)) ?>" class="text-xs font-mono text-ink font-bold underline">
+                Гид по термопрофилям ПОС-61 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pcb-connector" aria-hidden="true">
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- 3. ARTICLES BENTO FOLDER -->
+    <section id="articles" class="section-frame scroll-mt-24" aria-labelledby="articles-heading">
+      <div class="margin-note">Сначала читай про брак, потом паяй!</div>
+      <img
+        src="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp"
+        data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp"
+        data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/4-anim.webp"
+        alt="Снюся осматривает статьи с лупой"
+        class="folder-mascot folder-mascot--top-right snyusya-hover-gif"
+        tabindex="0"
+      />
+      <img
+        src="<?= esc_url($assets_base) ?>/assets/img/mascot/2.webp"
+        alt=""
+        aria-hidden="true"
+        class="folder-mascot folder-mascot--mid-left"
+      />
+      <img
+        src="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
+        alt=""
+        aria-hidden="true"
+        class="folder-mascot folder-mascot--bottom-right"
+      />
+      <h2 id="articles-heading" class="section-tab section-tab--articles">Статьи и уроки (<?= count($bento_articles) ?>)</h2>
+      <div class="section-box section-box--articles">
+        <div class="folder-toolbar">
+          <div class="search-box">
+            <?= tp_icon('search', 'w-4 h-4 shrink-0') ?>
+            <input id="article-search" type="search" aria-label="Поиск по статьям, сплавам, ГОСТ" placeholder="Поиск по статьям, сплавам, ГОСТ..." />
+          </div>
+          <div class="tag-row" id="tag-filters" role="group" aria-label="Фильтр по тегам">
+            <button type="button" class="tag-btn active" data-tag="all" aria-pressed="true">Все</button>
+            <button type="button" class="tag-btn" data-tag="basics" aria-pressed="false">Новичкам</button>
+            <button type="button" class="tag-btn" data-tag="smd" aria-pressed="false">SMD</button>
+            <button type="button" class="tag-btn" data-tag="materials" aria-pressed="false">Сплавы и флюс</button>
+            <button type="button" class="tag-btn" data-tag="tools" aria-pressed="false">Инструмент</button>
+            <button type="button" class="tag-btn" data-tag="defect" aria-pressed="false">Брак и IPC</button>
+          </div>
+        </div>
+
+        <div id="articles-grid" class="articles-bento">
+          <?php
+          $ssr_items = array_slice($bento_articles, 0, 6);
+          foreach ($ssr_items as $idx => $ba):
+            $layout_cls = $idx === 0 ? 'article-card--wide article-card--img-left'
+              : (($idx === 1 || $idx === 2) ? 'article-card--img-right'
+              : ($idx === 3 ? 'article-card--wide article-card--img-right' : 'article-card--half article-card--img-right'));
+            $has_gif = !empty($ba['gif']);
+          ?>
+            <a href="<?= esc_url($ba['href']) ?>" class="article-card <?= $layout_cls ?>">
+              <img src="<?= esc_url($ba['img']) ?>" <?= $has_gif ? 'data-static="' . esc_attr($ba['img']) . '" data-gif="' . esc_attr($ba['gif']) . '"' : '' ?> alt="" class="article-card__img<?= $has_gif ? ' snyusya-hover-gif' : '' ?>" />
+              <div class="article-card__body">
+                <div class="article-card__meta"><?= esc_html($ba['badge']) ?> · <?= esc_html($ba['time']) ?></div>
+                <h3 class="article-card__title"><?= esc_html($ba['title']) ?></h3>
+                <p class="article-card__excerpt"><?= esc_html($ba['excerpt']) ?></p>
+              </div>
+              <?php if ($idx === 0): ?><span class="arrow" aria-hidden="true">→</span><?php endif; ?>
+            </a>
+          <?php endforeach; ?>
+        </div>
+
+        <nav class="pagination" aria-label="Пагинация статей">
+          <div id="pagination-info" class="pagination__info" aria-live="polite"></div>
+          <div id="pagination-btns" class="pagination__btns"></div>
+        </nav>
+      </div>
+    </section>
+
+    <div class="pcb-connector" aria-hidden="true">
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+      <div class="pcb-bus"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- 4. EDITORIAL CONTENT + STICKY REFERENCE SIDEBAR -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (8 cols) -->
+      <div class="lg:col-span-8 space-y-6 min-w-0">
+
+        <!-- FEATURED FLAGSHIP ARTICLE -->
+        <?php if ($featured_article): ?>
+          <article class="zine-card">
+            <div class="zine-card__bar">
+              <span>ФЛАГМАНСКИЙ ТЕХРЕГЛАМЕНТ // ОТК</span>
+              <span>~<?= e($featured_article['read_min'] ?? 8) ?> МИН</span>
+            </div>
+            <div class="zine-card__body space-y-4">
+              <div class="article-meta-row">
+                <span><?= e($featured_article['author'] ?? 'Инженер ОТК') ?></span>
+                <span><?= e($featured_article['tag']) ?></span>
+                <span>2026</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-ink font-sans leading-snug">
+                <a class="hover:underline" href="<?= esc_url($f_url) ?>">
+                  <?= e($featured_article['title']) ?>
                 </a>
               </h2>
-              <p class="text-ink/85 font-serif text-[16px] leading-relaxed">
-                Разбираем теплоёмкость текстолита и строим правильную кривую нагрева для BGA-монтажа и сложных многослойных плат. Разбираем, почему стандартная пайка «по цифрам на табло фена» убивает платы, и как выставить 4 фазы термопрофиля.
+              <p class="text-ink-muted font-sans leading-relaxed">
+                <?= e($featured_article['excerpt']) ?>
               </p>
-            </div>
-
-            <!-- Technical Flow Strip -->
-            <div class="rounded border border-paper-border bg-paper-subtle p-4 flex items-center justify-between font-mono text-xs text-ink-muted overflow-x-auto relative">
-              <div class="flex items-center gap-4 shrink-0">
-                <span class="text-ink-muted">Ликвидус SAC305: <strong class="text-ink">217°C</strong></span>
-                <span class="text-ink-faint">→</span>
-                <span class="text-ink-muted">ПОС-61: <strong class="text-ink">183°C</strong></span>
-                <span class="text-ink-faint">→</span>
-                <span class="text-ink-muted">Окно TAL: <strong class="font-medium text-ink">45–75 с</strong></span>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-paper-border">
+                <span class="font-mono text-xs text-ink-muted">T12: 70 Вт · C245: 130 Вт · GND: 1.5 с</span>
+                <a class="btn btn-primary" href="<?= esc_url($f_url) ?>">
+                  <span>Читать флагманский разбор</span>
+                  <span aria-hidden="true">→</span>
+                </a>
               </div>
-              <span class="text-[11px] text-ink-faint font-mono">FIG. 4.1</span>
             </div>
-
-            <!-- Card Bottom Bar -->
-            <div class="flex items-center justify-between pt-2 border-t border-paper-border font-mono text-xs text-ink-muted">
-              <div class="flex items-center gap-2">
-                <span class="text-ink">Регламент BGA</span>
-                <span class="text-ink-faint">·</span>
-                <span>10 авг 2026</span>
-              </div>
-              <a class="text-ink font-semibold hover:underline flex items-center gap-1 group" href="article.php">
-                <span class="underline decoration-ink decoration-2 underline-offset-4">Читать регламент</span>
-                <span>→</span>
-              </a>
-            </div>
-
           </article>
+        <?php endif; ?>
 
-          <!-- 2x2 Secondary Articles Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
-            <!-- Card 1: SMD 0402 vs 0603 -->
-            <article class="border border-paper-border rounded-lg bg-card p-5 flex flex-col justify-between space-y-4 hover:border-paper-border-dark transition-colors">
-              <div class="overflow-hidden rounded border border-paper-border bg-paper">
-                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYi7MdtqY4d65d01YGA76Nb9UaAhDQ7QkjjWLOubwy90v1ERBKSlSZppwjkUC5jpi9kY1HdnQ5FHJR21MXRmgii-iF6CYNt9W4mNydzzoSQsgYTW_6wcWir8FOtb6ioNVbDgKW05RwHoKlGk90RvpJXFOV0hLsAaFjRijsi-njQlJ2_aoNGm_Q0M2v_1jGJM6d0HEoWjg1G2ov5xWDRXeKNl2a49NrjH0NmXjEyipzYiA6d1bDpnFu" alt="SMD 0402 vs 0603 сравнение" class="w-full h-36 object-cover object-center" loading="lazy">
-              </div>
-              <div class="space-y-2">
-                <div class="flex items-center justify-between text-[11px] font-mono text-ink-faint">
-                  <span class="uppercase font-medium text-ink border-b border-paper-border pb-0.5">SMD</span>
-                  <span>~4 мин</span>
+        <!-- RUBRICS -->
+        <section id="rubrics" class="section-frame scroll-mt-24" aria-labelledby="rubrics-heading">
+          <h2 id="rubrics-heading" class="section-tab">Тематические разделы (4)</h2>
+          <div class="section-box">
+            <div class="grid-2">
+              <?php
+              $rubric_order = ['start', 'materialy', 'praktika', 'oshibki'];
+              foreach ($rubric_order as $rslug):
+                if (!isset($RUBRICS[$rslug])) continue;
+                $rub = $RUBRICS[$rslug];
+              ?>
+                <a href="<?= esc_url($site_root) ?>category.php?slug=<?= urlencode($rslug) ?>" class="tool-card">
+                  <div class="tool-card__left">
+                    <div>
+                      <div class="article-card__meta">SEC.0<?= match($rslug) {'start'=>1, 'materialy'=>2, 'praktika'=>3, 'oshibki'=>4} ?> · <?= count($rub['article_ids'] ?? []) ?> регламентов</div>
+                      <div class="tool-title"><?= e($rub['title']) ?></div>
+                      <div class="tool-desc"><?= e($rub['lead']) ?></div>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 MICRO-LESSONS -->
+        <section id="lessons" class="section-frame scroll-mt-24" aria-labelledby="lessons-heading">
+          <h2 id="lessons-heading" class="section-tab">Прикладные микроуроки (10)</h2>
+          <div class="section-box">
+            <div class="grid-2">
+              <?php
+              if (function_exists('get_all_lessons')):
+                foreach (get_all_lessons() as $idx => $l):
+                  $l_url = tchp_get_article_url($l['slug'] ?? '', 0);
+                  $l_idx = str_pad($idx + 1, 2, '0', STR_PAD_LEFT);
+              ?>
+                <a href="<?= esc_url($l_url) ?>" class="tool-card">
+                  <div class="tool-card__left">
+                    <div>
+                      <div class="article-card__meta">[РЕГЛАМЕНТ-<?= $l_idx ?>] · ~<?= e($l['read_min'] ?? 2) ?> МИН</div>
+                      <div class="tool-title"><?= e($l['title']) ?></div>
+                      <div class="tool-desc"><?= e($l['subtitle'] ?? '') ?></div>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              <?php
+                endforeach;
+              endif;
+              ?>
+            </div>
+          </div>
+        </section>
+
+        <!-- FAQ (Visible answers matching JSON-LD FAQPage) -->
+        <section id="faq" class="zine-card scroll-mt-24" aria-labelledby="faq-heading">
+          <div class="zine-card__bar">
+            <h2 id="faq-heading">ЧАСТЫЕ ВОПРОСЫ // ИНЖЕНЕРНЫЙ FAQ</h2>
+            <span>ПРАКТИКА</span>
+          </div>
+          <div class="zine-card__body">
+            <div class="grid-2">
+              <?php foreach ($index_faq as $f): ?>
+                <div class="p-3.5 rounded bg-paper-subtle space-y-1.5" style="border:1.5px solid var(--snyusya-border,#111111);">
+                  <h3 class="font-bold text-ink text-sm font-mono"><?= e($f['q']) ?></h3>
+                  <p class="text-ink-muted leading-relaxed font-sans text-xs"><?= e($f['a']) ?></p>
                 </div>
-                <h3 class="text-base font-bold text-ink leading-snug tracking-tight">
-                  <a class="hover:underline" href="article.php">SMD 0402 vs 0603: что выбрать для прототипа</a>
-                </h3>
-                <p class="text-[13.5px] text-ink-muted leading-relaxed">
-                  Плотность монтажа против ремонтопригодности — детальный анализ паразитных емкостей и удобства ручной пайки на верстаке.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-paper-border flex items-center justify-between text-xs font-mono">
-                <span class="text-ink-faint">Компоненты</span>
-                <a class="text-ink font-medium hover:underline" href="article.php">Подробнее →</a>
-              </div>
-            </article>
-
-            <!-- Card 2: T12 vs JBC C245 -->
-            <article class="border border-paper-border rounded-lg bg-card p-5 flex flex-col justify-between space-y-4 hover:border-paper-border-dark transition-colors">
-              <div class="overflow-hidden rounded border border-paper-border bg-paper">
-                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuChE9QvE8LozVtk7VrKxyYI-SrHgrPhImpEKRwWLy8fCBhxDhgQJbz22eBoGpZ97AEmkDILNPB6nXPLwk4Pq62v8qVL76AJmtm7Y3M86EKjJYmx-yPJkCc-vq1O-rNVWNo_vypZINr_lZHpl4QKTYJnCzMarAZm24hHEabOepCGf90eCac2R0yEBmu4eXa8cQtRGKfECNtCPUpfGFTV4N28XpeOWVBdpVriBQO9ZdB_yuU45CFoJi1n" alt="Картриджи жал T12 vs JBC C245 в разрезе" class="w-full h-36 object-cover object-center" loading="lazy">
-              </div>
-              <div class="space-y-2">
-                <div class="flex items-center justify-between text-[11px] font-mono text-ink-faint">
-                  <span class="uppercase font-medium text-ink border-b border-paper-border pb-0.5">Инструменты</span>
-                  <span>~6 мин</span>
-                </div>
-                <h3 class="text-base font-bold text-ink leading-snug tracking-tight">
-                  <a class="hover:underline" href="article.php">Жала паяльника: T12 против JBC C245 на верстаке</a>
-                </h3>
-                <p class="text-[13.5px] text-ink-muted leading-relaxed">
-                  Сравниваем скорость компенсации тепла на земляных полигонах, ресурс картриджей и экономику работы под микроскопом.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-paper-border flex items-center justify-between text-xs font-mono">
-                <span class="text-ink-faint">Оборудование</span>
-                <a class="text-ink font-medium hover:underline" href="article.php">Подробнее →</a>
-              </div>
-            </article>
-
-            <!-- Card 3: Гид по флюсам -->
-            <article class="border border-paper-border rounded-lg bg-card p-5 flex flex-col justify-between space-y-4 hover:border-paper-border-dark transition-colors">
-              <div class="overflow-hidden rounded border border-paper-border bg-paper">
-                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDq0hH5xM39QDK1ZqCle8_Wk1nH4vsPEFi-qLOCIaH0mt5-NgDzrCsJkTQtjTFrNG8X9c4iXDGbdoYyxa9w9vsD5lhmodhFeYkAWkHXAFy0RloCfAkIN97lpnpFIzEqofnLwCZ_hIQ31MPvwYjr0YKml4OBALGI73SBp5g7T0cpRCK35Hp4utgd9ONG1OB3QN5BnZnqPkHXUtJPjiJgakBYuQhMka55il18DlWwDTGLTl5ZZrP1LM9R" alt="Дозатор флюс-геля для монтажа BGA" class="w-full h-36 object-cover object-center" loading="lazy">
-              </div>
-              <div class="space-y-2">
-                <div class="flex items-center justify-between text-[11px] font-mono text-ink-faint">
-                  <span class="uppercase font-medium text-ink border-b border-paper-border pb-0.5">Материалы</span>
-                  <span>~5 мин</span>
-                </div>
-                <h3 class="text-base font-bold text-ink leading-snug tracking-tight">
-                  <a class="hover:underline" href="article.php">Гид по флюсам: RMA, NC и No-Clean в шприце</a>
-                </h3>
-                <p class="text-[13.5px] text-ink-muted leading-relaxed">
-                  Какой флюс оставить, а какой смывать до блеска изопропиловым спиртом в УЗ-ванне, чтобы плата не деградировала через полгода.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-paper-border flex items-center justify-between text-xs font-mono">
-                <span class="text-ink-faint">Химия</span>
-                <a class="text-ink font-medium hover:underline" href="article.php">Подробнее →</a>
-              </div>
-            </article>
-
-            <!-- Card 4: Симулятор термопрофиля -->
-            <article class="border border-paper-border rounded-lg bg-card p-5 flex flex-col justify-between space-y-4 hover:border-paper-border-dark transition-colors" id="calc">
-              <div class="overflow-hidden rounded border border-paper-border bg-paper">
-                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz3EwM-yiiGuYAXSgycnw3IamGAkG45KS9762AyA9_0RrrlkIL1iHEpmka6kq84n028UCS8F5Fng_yDk-0oMCYSywnUmcfYDGuiLzBNmGEgPgYJ8ARSDGgl4mTd4p03iPJtH9_gFS7toreuV8Ud6t3Xmsz0WiLpKTjwhgbdra-vGgts3_XRkNXVfXR3rTGpqCpuw9nDyhp6gptDUKonPp2XCLgE7N0Aidcy7Pd8JuRU4TaqQqNEHPP" alt="Схема термовоздушной станции и профиля пайки" class="w-full h-36 object-cover object-center" loading="lazy">
-              </div>
-              <div class="space-y-2">
-                <div class="flex items-center justify-between text-[11px] font-mono text-ink-faint">
-                  <span class="uppercase font-semibold text-ink px-1.5 py-0.5 rounded bg-paper-subtle border border-paper-border">Интерактивно</span>
-                  <span class="text-ink font-medium">Калькулятор</span>
-                </div>
-                <h3 class="text-base font-bold text-ink leading-snug tracking-tight">
-                  <a class="hover:underline" href="article.php#simulator">Симулятор термопрофиля фена и стола</a>
-                </h3>
-                <p class="text-[13.5px] text-ink-muted leading-relaxed">
-                  Расчет 4 фаз нагрева: Preheat, Soak, Reflow и Cooling под сплавы SAC305, ПОС-61 и Sn42Bi58 по контактной термопаре.
-                </p>
-              </div>
-              <div class="pt-3 border-t border-paper-border flex items-center justify-between text-xs font-mono">
-                <span class="text-ink-faint">SAC305 / ПОС-61</span>
-                <a class="text-ink font-semibold hover:underline" href="article.php#simulator">Открыть калькулятор →</a>
-              </div>
-            </article>
-
-          </div>
-
-        </div>
-
-        <!-- Right Column: Sidebar -->
-        <aside class="lg:col-span-4 space-y-6">
-          
-          <!-- Post-it Note Sticker (Caveat font) -->
-          <div class="border border-[#fde047] dark:border-[#ca8a04]/70 bg-[#fef08a]/40 dark:bg-[#ca8a04]/15 p-4 rounded-lg space-y-2 text-xs shadow-sm sketch-border">
-            <div class="flex items-center justify-between font-mono text-[10.5px] uppercase font-bold text-ink border-b border-[#fde047] dark:border-[#ca8a04]/50 pb-1.5">
-              <span class="flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-                Заметка на верстак
-              </span>
-              <span class="text-[10px] text-ink-muted font-normal">LAB-QC</span>
-            </div>
-            <div class="space-y-1.5">
-              <p class="font-hand text-[17px] leading-snug text-ink italic font-semibold rotate-[-0.5deg]">
-                «Термопару фиксировать <span class="font-mono font-bold text-xs px-1.5 py-0.5 bg-[#fef08a] dark:bg-[#ca8a04]/40 border border-[#fde047] dark:border-[#ca8a04] not-italic inline-block">строго каптоном</span> прямо к галтелям BGA, иначе датчик меряет воздух фена!»
-              </p>
-              <p class="font-serif italic text-[11.5px] text-ink-muted border-t border-[#fde047]/60 dark:border-[#ca8a04]/40 pt-1">
-                — из полевого блокнота инженера: структура обнажена, без идеализации
-              </p>
-            </div>
-            <div class="pt-1 flex items-center justify-between font-mono text-[10px] text-ink-muted">
-              <span>Контроль t°C</span>
-              <span class="font-semibold text-ink">J-STD-020E</span>
+              <?php endforeach; ?>
             </div>
           </div>
-
-          <!-- Sections list -->
-          <div class="relative border border-paper-border rounded-lg bg-card p-5 space-y-3.5 shadow-sm">
-            <div class="flex items-center justify-between text-[11px] font-mono text-ink-faint uppercase pb-2 border-b border-paper-border">
-              <span>Регламенты ТЧП</span>
-              <span>Разделы</span>
-            </div>
-            <div class="space-y-2 text-xs font-mono">
-              <a class="flex items-center justify-between py-1 text-ink hover:text-ink-muted transition-colors" href="article.php#step-1">
-                <span>1. Профилирование BGA</span>
-                <span class="text-ink-faint">J-STD</span>
-              </a>
-              <a class="flex items-center justify-between py-1 text-ink hover:text-ink-muted transition-colors" href="article.php#alloys">
-                <span>2. Металлургия сплавов</span>
-                <span class="text-ink-faint">Таблица</span>
-              </a>
-              <a class="flex items-center justify-between py-1 text-ink hover:text-ink-muted transition-colors" href="article.php#step-4">
-                <span>3. Защита от влаги MSL</span>
-                <span class="text-ink-faint">Сушка</span>
-              </a>
-              <a class="flex items-center justify-between py-1 text-ink hover:text-ink-muted transition-colors" href="interactive.php#calculator">
-                <span>4. Выбор флюсов</span>
-                <span class="text-ink-faint">RMA/NC</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Live Lab box -->
-          <div class="border border-paper-border bg-paper-subtle/60 p-5 rounded-lg space-y-2.5 text-xs relative">
-            <div class="flex items-center justify-between font-mono text-[11px] font-bold uppercase text-ink">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 bg-ink rounded-full inline-block"></span>
-                Лаборатория ТЧП
-              </div>
-              <span class="text-[11px] text-ink bg-paper-subtle border border-paper-border-dark px-2 py-0.5 font-mono font-bold inline-block sketch-border" style="transform: rotate(0.6deg);">OPEN</span>
-            </div>
-            <p class="text-ink-muted leading-relaxed">
-              Практические замеры, отчеты дефектов пайки и тесты термоинтерфейсов в открытой базе знаний.
-            </p>
-            <a class="inline-block pt-1 font-mono text-[11.5px] font-semibold text-ink underline decoration-ink decoration-2 hover:decoration-ink-muted" href="interactive.php">
-              Интерактивные расчеты →
-            </a>
-          </div>
-
-          <!-- Tape & Caution Sketch Box -->
-          <div class="relative p-3.5 bg-paper-subtle border-2 border-dashed border-ink/70 rotate-[1.2deg] shadow-sm space-y-1.5 sketch-border">
-            <div class="absolute -top-2.5 right-8 w-12 h-3.5 bg-[#ebdeb3]/80 dark:bg-[#786a48]/70 border-l border-r border-[#d2c39b]/80 dark:border-[#968458]/70 shadow-sm rotate-[-3deg] pointer-events-none" style="backdrop-filter: blur(1px);"></div>
-            <div class="flex items-center justify-between font-mono text-[11px] font-bold text-ink">
-              <span class="flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-accent stroke-current inline-block" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>НЕ ГРЕТЬ ВЫШЕ 245°C
-              </span>
-              <span class="px-1.5 py-0.5 text-[11px] bg-paper border border-paper-border-dark">J-STD</span>
-            </div>
-            <p class="font-mono text-[11px] text-ink-muted leading-tight">
-              Деградация подложки и интерметаллидов начинается через 8 секунд перегрева.
-            </p>
-          </div>
-
-          <!-- Reference Temperatures Box -->
-          <div class="border border-paper-border rounded-lg bg-card p-5 space-y-3 relative">
-            <div class="flex items-center justify-between">
-              <div class="text-[11px] font-mono text-ink-faint uppercase">Опорные температуры:</div>
-              <span class="font-mono text-[11px] text-ink-faint">FIG. 1.2 // REWORK</span>
-            </div>
-            <div class="space-y-2 font-mono text-xs">
-              <div class="flex items-center justify-between pb-1.5 border-b border-paper-border">
-                <span class="text-ink-muted">SAC305 (ликвидус)</span>
-                <span class="sketch-pill-gray text-ink font-bold text-[11px]">217°C</span>
-              </div>
-              <div class="flex items-center justify-between pb-1.5 border-b border-paper-border">
-                <span class="text-ink-muted">ПОС-61 (эвтектика)</span>
-                <span class="sketch-pill-yellow text-ink font-bold text-[11px]">183°C</span>
-              </div>
-              <div class="flex items-center justify-between pb-1.5 border-b border-paper-border">
-                <span class="text-ink-muted">Sn42Bi58 (низкотемп.)</span>
-                <span class="sketch-pill-gray text-ink font-medium text-[11px]">138°C</span>
-              </div>
-              <div class="flex items-center justify-between p-2 bg-paper-subtle border border-paper-border rounded">
-                <span class="text-ink font-medium flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
-                  Макс. пик кристалла
-                </span>
-                <span class="sketch-pill-gray text-ink font-bold text-[11px]">245°C</span>
-              </div>
-            </div>
-
-            <!-- Hand drawn sketch doodle of BGA package with dimensions -->
-            <div class="pt-2 border-t border-paper-border flex items-center justify-between text-ink-faint font-mono text-[11px]">
-              <div class="flex items-center gap-1.5">
-                <svg class="w-10 h-5 text-ink-muted" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" viewBox="0 0 50 24">
-                  <rect height="14" stroke-dasharray="2 2" width="34" x="8" y="3"></rect>
-                  <circle cx="14" cy="19" r="1.5"></circle>
-                  <circle cx="25" cy="19" r="1.5"></circle>
-                  <circle cx="36" cy="19" r="1.5"></circle>
-                  <line x1="2" x2="6" y1="3" y2="3"></line>
-                  <line x1="2" x2="6" y1="17" y2="17"></line>
-                  <line x1="4" x2="4" y1="3" y2="17"></line>
-                </svg>
-                <span>BGA BALL MATRIX</span>
-              </div>
-              <span class="text-ink-muted font-medium">d = 0.45mm</span>
-            </div>
-          </div>
-
-        </aside>
+        </section>
 
       </div>
 
-      <!-- Bottom Interactive CTA -->
-      <div class="mt-12 border border-paper-border rounded-lg bg-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-0.5">
-          <div class="font-semibold text-sm text-ink">Инженерный справочник и калькуляторы ТЧП</div>
-          <p class="text-xs text-ink-muted">Таблицы термопрофилей, допуски IPC-A-610 и подбор флюсов в интерактивном верстаке.</p>
+      <!-- RIGHT COLUMN: Sticky Reference Sidebar (4 cols) -->
+      <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-6 min-w-0">
+
+        <!-- 1. POST-IT NOTE -->
+        <div class="postit-note">
+          <div class="postit-note__title">[ЗАМЕТКА ВЕРСТАКА // БАЗА-01]</div>
+          <p class="font-sans text-sm leading-relaxed">
+            «Греем не припой, а спаиваемые выводы детали и контактную площадку. Припой сам потечёт в зону наивысшей температуры!»
+          </p>
         </div>
-        <a class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 border border-paper-border-dark dark:border-paper-border bg-ink text-paper text-xs font-mono font-medium rounded hover:opacity-90 transition-opacity shrink-0 shadow-sm" href="interactive.php">
-          <span>Открыть калькуляторы →</span>
-        </a>
-      </div>
+
+        <!-- 2. LIQUIDUS INTERACTIVE LIST -->
+        <div class="zine-card">
+          <div class="zine-card__bar">
+            <span>ЛИКВИДУС МЕТАЛЛОВ</span>
+            <span>ГОСТ 21931</span>
+          </div>
+          <div class="zine-card__body space-y-3">
+            <p class="text-xs font-mono text-ink-muted">Кликните марку припоя для просмотра состава:</p>
+            <div id="liquidus-interactive-list" class="space-y-1.5 font-mono text-xs">
+              <details class="group rounded bg-paper-subtle" style="border:1.5px solid var(--snyusya-border,#111111);">
+                <summary class="flex items-center justify-between p-2.5 cursor-pointer select-none list-none">
+                  <span class="font-bold text-ink">ПОС-61 // ГОСТ 21931</span>
+                  <span class="font-bold text-ink tabular-nums">183–190 °C</span>
+                </summary>
+                <div class="px-2.5 pb-2.5 pt-1.5 border-t border-paper-border text-xs text-ink-muted space-y-1 bg-paper">
+                  <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">59–61% Sn, ост. Pb</span></div>
+                  <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">260–295 °C</span></div>
+                  <div class="pt-1 text-right">
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="183–190 °C">Скопировать 183–190 °C</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="group rounded bg-paper-subtle" style="border:1.5px solid var(--snyusya-border,#111111);">
+                <summary class="flex items-center justify-between p-2.5 cursor-pointer select-none list-none">
+                  <span class="font-bold text-ink">Sn63Pb37 // Эвтектика</span>
+                  <span class="font-bold text-ink tabular-nums">183 °C</span>
+                </summary>
+                <div class="px-2.5 pb-2.5 pt-1.5 border-t border-paper-border text-xs text-ink-muted space-y-1 bg-paper">
+                  <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">63% Sn, 37% Pb</span></div>
+                  <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">260–290 °C</span></div>
+                  <div class="pt-1 text-right">
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="183 °C">Скопировать 183 °C</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="group rounded bg-paper-subtle" style="border:1.5px solid var(--snyusya-border,#111111);">
+                <summary class="flex items-center justify-between p-2.5 cursor-pointer select-none list-none">
+                  <span class="font-bold text-ink">SAC305 // Бессвинец</span>
+                  <span class="font-bold text-ink tabular-nums">217 °C</span>
+                </summary>
+                <div class="px-2.5 pb-2.5 pt-1.5 border-t border-paper-border text-xs text-ink-muted space-y-1 bg-paper">
+                  <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">96.5% Sn, 3.0% Ag, 0.5% Cu</span></div>
+                  <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">310–335 °C</span></div>
+                  <div class="pt-1 text-right">
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="217 °C">Скопировать 217 °C</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="group rounded bg-paper-subtle" style="border:1.5px solid var(--snyusya-border,#111111);">
+                <summary class="flex items-center justify-between p-2.5 cursor-pointer select-none list-none">
+                  <span class="font-bold text-ink">Sn42Bi58 // Низкотемп.</span>
+                  <span class="font-bold text-ink tabular-nums">138 °C</span>
+                </summary>
+                <div class="px-2.5 pb-2.5 pt-1.5 border-t border-paper-border text-xs text-ink-muted space-y-1 bg-paper">
+                  <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">42% Sn, 58% Bi</span></div>
+                  <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">200–230 °C</span></div>
+                  <div class="pt-1 text-right">
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="138 °C">Скопировать 138 °C</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="group rounded bg-paper-subtle" style="border:1.5px solid var(--snyusya-border,#111111);">
+                <summary class="flex items-center justify-between p-2.5 cursor-pointer select-none list-none">
+                  <span class="font-bold text-ink">Сплав Розе // Демонтаж</span>
+                  <span class="font-bold text-ink tabular-nums">94 °C</span>
+                </summary>
+                <div class="px-2.5 pb-2.5 pt-1.5 border-t border-paper-border text-xs text-ink-muted space-y-1 bg-paper">
+                  <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">50% Bi, 32% Pb, 18% Sn</span></div>
+                  <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">140–180 °C</span></div>
+                  <div class="pt-1 text-right">
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="94 °C">Скопировать 94 °C</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="text-right">
+              <a href="<?= esc_url($site_root) ?>interactive.php#table" class="font-mono text-xs text-ink underline font-bold">
+                Вся таблица припоев (9 марок) →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. TIP CUTAWAY SCHEMATIC -->
+        <div class="zine-card">
+          <div class="zine-card__bar">
+            <span>ЧЕРТЁЖ № 01-Ж // ЖАЛО</span>
+            <span>СХЕМА</span>
+          </div>
+          <div class="zine-card__body space-y-3">
+            <div class="rounded bg-paper p-2 flex items-center justify-center" style="border:1.5px solid var(--snyusya-border,#111111);">
+              <img
+                src="<?= esc_url($assets_base) ?>/assets/schematics/tip-cutaway.svg"
+                alt="Разрез паяльного жала: медный сердечник, защитный слой железа и рабочая поверхность"
+                width="300"
+                height="150"
+                class="max-w-full h-auto object-contain"
+              />
+            </div>
+            <p class="text-xs font-mono text-ink-muted leading-relaxed">
+              Медный сердечник передаёт тепло, слой железа защищает медь от растворения в расплавленном олове.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. TRUST / METROLOGY -->
+        <div id="trust" class="zine-card">
+          <div class="zine-card__bar">
+            <span>МЕТРОЛОГИЯ</span>
+            <span>ОТК-2026</span>
+          </div>
+          <div class="zine-card__body font-mono text-xs space-y-1.5 text-ink-muted">
+            <div>• ГОСТ 21930 / 21931: ПОС-61 (183–190 °C)</div>
+            <div>• IPC-J-STD-006: Sn63Pb37 (183 °C эвтектика)</div>
+            <div>• ISO 9453: Бессвинец SAC305 (217 °C)</div>
+            <div>• IPC-A-610G: Стандарты приёмки РЭА (Класс 2/3)</div>
+            <div>• IEC 61340-5-1: Электростатическая защита ESD</div>
+          </div>
+        </div>
+
+      </aside>
 
     </div>
+
   </main>
 
-  <!-- Editorial Minimal Footer -->
-  <?php require_once __DIR__ . '/includes/footer-editorial.php'; ?>
-
-  <!-- Theme Toggle JS -->
   <script>
-    (function() {
-      const toggle = document.getElementById('theme-toggle');
-      if (toggle) {
-        toggle.addEventListener('click', function() {
-          const isDark = document.documentElement.classList.toggle('dark');
-          localStorage.setItem('tp_theme', isDark ? 'dark' : 'light');
+    // Интерактивная Bento-сетка статей с поиском, фильтрацией, пагинацией и hover-GIF
+    (function initSnyusyaArticlesBento() {
+      const ARTICLES = <?= json_encode($bento_articles, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+      const PAGE_SIZE = 6;
+      let currentPage = 1;
+      let activeTag = 'all';
+      let searchQuery = '';
+
+      const gridEl = document.getElementById('articles-grid');
+      const infoEl = document.getElementById('pagination-info');
+      const btnsEl = document.getElementById('pagination-btns');
+      const tabEl = document.getElementById('articles-heading');
+      const searchEl = document.getElementById('article-search');
+      if (!gridEl || !infoEl || !btnsEl || !tabEl || !searchEl) return;
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+      }
+
+      function matchesTag(a, tag) {
+        if (tag === 'all') return true;
+        if (a.tag === tag) return true;
+        if (tag === 'defect') {
+          const hay = (a.title + ' ' + a.excerpt + ' ' + a.badge).toLowerCase();
+          return a.tag === 'defects' || a.tag === 'oshibki' || /брак|дефект|перегрев|оплёт|ipc|смыв|разруш/.test(hay);
+        }
+        return false;
+      }
+
+      function getFiltered() {
+        const q = searchQuery.trim().toLowerCase();
+        return ARTICLES.filter((a) => {
+          const matchTag = matchesTag(a, activeTag);
+          const matchQ = !q ||
+            a.title.toLowerCase().includes(q) ||
+            a.badge.toLowerCase().includes(q) ||
+            a.tag.toLowerCase().includes(q) ||
+            a.excerpt.toLowerCase().includes(q);
+          return matchTag && matchQ;
         });
       }
+
+      function getCardLayoutClass(idx) {
+        if (idx === 0) return 'article-card--wide article-card--img-left';
+        if (idx === 1 || idx === 2) return 'article-card--img-right';
+        if (idx === 3) return 'article-card--wide article-card--img-right';
+        return 'article-card--half article-card--img-right';
+      }
+
+      function resetFilters() {
+        activeTag = 'all';
+        searchQuery = '';
+        searchEl.value = '';
+        currentPage = 1;
+        document.querySelectorAll('#tag-filters .tag-btn').forEach((b) => {
+          const isAll = b.dataset.tag === 'all';
+          b.classList.toggle('active', isAll);
+          b.setAttribute('aria-pressed', String(isAll));
+        });
+        render();
+        searchEl.focus();
+      }
+
+      function render() {
+        const list = getFiltered();
+        const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = list.slice(start, start + PAGE_SIZE);
+
+        tabEl.textContent = list.length === ARTICLES.length
+          ? `Статьи и уроки (${ARTICLES.length})`
+          : `Статьи и уроки (${list.length} из ${ARTICLES.length})`;
+
+        if (!pageItems.length) {
+          gridEl.innerHTML = `
+            <div class="empty-state" role="status">
+              <div>По запросу ничего не найдено. Снюся проверил всё.</div>
+              <div class="empty-state__actions">
+                <button type="button" class="btn btn-secondary" id="reset-filters-btn">Сбросить фильтры</button>
+              </div>
+            </div>`;
+          const resetBtn = document.getElementById('reset-filters-btn');
+          if (resetBtn) resetBtn.addEventListener('click', resetFilters);
+          infoEl.textContent = '0 результатов';
+          btnsEl.innerHTML = '';
+          return;
+        }
+
+        gridEl.innerHTML = pageItems.map((a, idx) => {
+          const gifClass = a.gif ? 'snyusya-hover-gif' : '';
+          return `
+            <a href="${escapeHtml(a.href)}" class="article-card ${getCardLayoutClass(idx)}">
+              <img src="${escapeHtml(a.img)}" data-idx="${idx}" alt="" class="article-card__img ${gifClass}" />
+              <div class="article-card__body">
+                <div class="article-card__meta">${escapeHtml(a.badge)} · ${escapeHtml(a.time)}</div>
+                <h3 class="article-card__title">${escapeHtml(a.title)}</h3>
+                <p class="article-card__excerpt">${escapeHtml(a.excerpt)}</p>
+              </div>
+              ${idx === 0 ? '<span class="arrow" aria-hidden="true">→</span>' : ''}
+            </a>
+          `;
+        }).join('');
+
+        gridEl.querySelectorAll('img.article-card__img[data-idx]').forEach((imgEl) => {
+          const item = pageItems[Number(imgEl.dataset.idx)];
+          if (item && item.gif) {
+            imgEl.dataset.static = item.img;
+            imgEl.dataset.gif = item.gif;
+          }
+          imgEl.removeAttribute('data-idx');
+        });
+
+        infoEl.textContent = `Показано ${pageItems.length} из ${list.length} · Страница ${currentPage} из ${totalPages}`;
+        if (totalPages <= 1) {
+          btnsEl.innerHTML = '';
+        } else {
+          let html = `<button type="button" class="page-btn" aria-label="Предыдущая страница" ${currentPage <= 1 ? 'disabled' : ''} data-page="${currentPage - 1}">←</button>`;
+          for (let p = 1; p <= totalPages; p++) {
+            const activeAttr = p === currentPage ? 'aria-current="page"' : '';
+            html += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" ${activeAttr} data-page="${p}">${p}</button>`;
+          }
+          html += `<button type="button" class="page-btn" aria-label="Следующая страница" ${currentPage >= totalPages ? 'disabled' : ''} data-page="${currentPage + 1}">→</button>`;
+          btnsEl.innerHTML = html;
+
+          btnsEl.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const p = Number(btn.dataset.page);
+              if (p >= 1 && p <= totalPages) {
+                currentPage = p;
+                render();
+              }
+            });
+          });
+        }
+
+        if (window.TCHP_UI && typeof window.TCHP_UI.initSnyusyaHoverGifs === 'function') {
+          window.TCHP_UI.initSnyusyaHoverGifs(gridEl);
+        }
+      }
+
+      searchEl.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        currentPage = 1;
+        render();
+      });
+
+      document.querySelectorAll('#tag-filters .tag-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#tag-filters .tag-btn').forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+          activeTag = btn.dataset.tag;
+          currentPage = 1;
+          render();
+        });
+      });
+
+      render();
     })();
   </script>
 
-</body>
-</html>
+  <script>
+    // Живой интерактивный калькулятор ориентировочной температуры жала на главной странице
+    (function initExpressWorkbench() {
+      const solderEl = document.getElementById('exp-solder-select');
+      const massEl = document.getElementById('exp-mass-select');
+      const tempOutEl = document.getElementById('exp-temp-out');
+      const liqValEl = document.getElementById('exp-liq-val');
+      const deltaValEl = document.getElementById('exp-delta-val');
+      const safetyEl = document.getElementById('exp-safety-badge');
+      const copyBtn = document.getElementById('exp-copy-btn');
+
+      if (!solderEl || !massEl || !tempOutEl) return;
+
+      // Единая матрица диапазонов уставки станции, сформированная на базе $MATERIALS_REGISTRY
+      const MATRIX = window.TCHP_EXPRESS_MATRIX || {
+        pos61: {
+          smd: { range: '260 – 295', liq: '183–190 °C', delta: '+75...105 °C', max: 295 },
+          pth: { range: '280 – 320', liq: '183–190 °C', delta: '+95...130 °C', max: 320 },
+          copper: { range: '300 – 340', liq: '183–190 °C', delta: '+115...150 °C', max: 340 }
+        },
+        sn63pb37: {
+          smd: { range: '260 – 290', liq: '183 °C', delta: '+75...105 °C', max: 290 },
+          pth: { range: '275 – 315', liq: '183 °C', delta: '+90...130 °C', max: 315 },
+          copper: { range: '300 – 340', liq: '183 °C', delta: '+115...155 °C', max: 340 }
+        },
+        sac305: {
+          smd: { range: '310 – 335', liq: '217 °C', delta: '+93...118 °C', max: 335 },
+          pth: { range: '320 – 350', liq: '217 °C', delta: '+103...133 °C', max: 350 },
+          copper: { range: '340 – 370', liq: '217 °C', delta: '+123...153 °C', max: 370 }
+        },
+        sn42bi58: {
+          smd: { range: '200 – 225', liq: '138 °C', delta: '+62...87 °C', max: 225 },
+          pth: { range: '210 – 235', liq: '138 °C', delta: '+72...97 °C', max: 235 },
+          copper: { range: '220 – 245', liq: '138 °C', delta: '+82...107 °C', max: 245 }
+        },
+        pos40: {
+          smd: { range: '280 – 310', liq: '183–238 °C', delta: '+75...105 °C', max: 310 },
+          pth: { range: '300 – 330', liq: '183–238 °C', delta: '+95...125 °C', max: 330 },
+          copper: { range: '320 – 350', liq: '183–238 °C', delta: '+115...145 °C', max: 350 }
+        },
+        roze: {
+          smd: { range: '140 – 170', liq: '94 °C', delta: '+46...76 °C', max: 170 },
+          pth: { range: '150 – 180', liq: '94 °C', delta: '+56...86 °C', max: 180 },
+          copper: { range: '160 – 190', liq: '94 °C', delta: '+66...96 °C', max: 190 }
+        },
+        rose: {
+          smd: { range: '140 – 170', liq: '94 °C', delta: '+46...76 °C', max: 170 },
+          pth: { range: '150 – 180', liq: '94 °C', delta: '+56...86 °C', max: 180 },
+          copper: { range: '160 – 190', liq: '94 °C', delta: '+66...96 °C', max: 190 }
+        }
+      };
+
+      function updateCalc() {
+        const sKey = solderEl.value || 'pos61';
+        const mKey = massEl.value || 'smd';
+        const data = MATRIX[sKey]?.[mKey];
+
+        // Сохранение выбора мастера в браузере (LocalStorage Retention Loop)
+        try {
+          localStorage.setItem('tp_saved_solder', sKey);
+          localStorage.setItem('tp_saved_mass', mKey);
+        } catch (e) {}
+
+        if (!data) {
+          tempOutEl.textContent = '—';
+          liqValEl.textContent = '—';
+          deltaValEl.textContent = '—';
+          safetyEl.className = 'pill-yellow text-[11px] font-bold px-2 py-0.5 rounded';
+          safetyEl.textContent = 'НЕТ ДАННЫХ ДЛЯ ВЫБРАННОГО СОЧЕТАНИЯ';
+          return;
+        }
+
+        tempOutEl.textContent = data.range;
+        liqValEl.textContent = data.liq;
+        deltaValEl.textContent = data.delta;
+
+        if (data.max > 340) {
+          safetyEl.className = 'pill-orange text-[11px] font-bold px-2 py-0.5 rounded';
+          safetyEl.textContent = 'ОРАНЖЕВАЯ ЗОНА // РИСК ПЕРЕГРЕВА МЕДИ (КОНТАКТ < 3 С)';
+        } else if (data.max < 200) {
+          safetyEl.className = 'pill-yellow text-[11px] font-bold px-2 py-0.5 rounded';
+          safetyEl.textContent = 'ДЕМОНТАЖНЫЙ РЕЖИМ // НИЗКАЯ ТЕМПЕРАТУРА';
+        } else {
+          safetyEl.className = 'pill-blue text-[11px] font-bold px-2 py-0.5 rounded';
+          safetyEl.textContent = 'СТАРТОВЫЙ ДИАПАЗОН // РАБОЧЕЕ ОКНО';
+        }
+
+        // Обновление контекстной ссылки на статью о сплаве
+        const artEl = document.getElementById('exp-article-link');
+        const SOLDER_ARTICLES = {
+          pos61: { slug: 'temperaturnye-profili', title: 'Гид по термопрофилям ПОС-61 ↗' },
+          sn63pb37: { slug: 'sac305-vs-sn63pb37', title: 'Сравнение Sn63Pb37 и SAC305 ↗' },
+          sac305: { slug: 'sac305-vs-sn63pb37', title: 'Статья о пайке SAC305 (RoHS) ↗' },
+          pos40: { slug: 'temperaturnye-profili', title: 'Температурные режимы ПОС-40 ↗' },
+          sn42bi58: { slug: 'temperaturnye-profili', title: 'Низкотемпературная пайка Sn42Bi58 ↗' },
+          roze: { slug: 'splav-roze', title: 'Статья: Сплав Розе и демонтаж ↗' },
+          rose: { slug: 'splav-roze', title: 'Статья: Сплав Розе и демонтаж ↗' }
+        };
+        if (artEl && SOLDER_ARTICLES[sKey]) {
+          const art = SOLDER_ARTICLES[sKey];
+          const root = window.TCHP_BASE || '/';
+          artEl.href = root + encodeURIComponent(art.slug) + '/';
+          artEl.textContent = art.title;
+        }
+      }
+
+      // Поддержка кнопок быстрого выбора задачи
+      const presetButtons = document.querySelectorAll('.exp-preset-btn');
+      presetButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const m = btn.dataset.mass;
+          const s = btn.dataset.solder;
+          if (m && massEl) massEl.value = m;
+          if (s && solderEl) solderEl.value = s;
+          presetButtons.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+          updateCalc();
+        });
+      });
+
+      // Восстановление сохранённого профиля мастера (LocalStorage Retention)
+      try {
+        const savedSolder = localStorage.getItem('tp_saved_solder');
+        const savedMass = localStorage.getItem('tp_saved_mass');
+        if (savedSolder && solderEl.querySelector(`option[value="${savedSolder}"]`)) {
+          solderEl.value = savedSolder;
+        }
+        if (savedMass && massEl.querySelector(`option[value="${savedMass}"]`)) {
+          massEl.value = savedMass;
+        }
+      } catch (e) {}
+
+      solderEl.addEventListener('change', updateCalc);
+      massEl.addEventListener('change', updateCalc);
+      updateCalc();
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+          const val = tempOutEl.textContent + ' °C';
+          if (window.TCHP_UI && typeof window.TCHP_UI.copyToClipboard === 'function') {
+            window.TCHP_UI.copyToClipboard(val, copyBtn, '✓ Скопировано');
+            return;
+          }
+          navigator.clipboard.writeText(val).then(function() {
+            const oldHtml = copyBtn.innerHTML;
+            copyBtn.textContent = '✓ Скопировано';
+            setTimeout(function() {
+              copyBtn.innerHTML = oldHtml;
+            }, 1500);
+          }).catch(function() {
+            prompt('Значение температуры:', val);
+          });
+        });
+      }
+
+      // Кнопки копирования в таблице ликвидуса
+      document.querySelectorAll('.copy-solder-temp').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const t = btn.getAttribute('data-temp');
+          navigator.clipboard.writeText(t).then(function() {
+            const oldText = btn.textContent;
+            btn.textContent = '✓ Скопировано!';
+            setTimeout(function() {
+              btn.textContent = oldText;
+            }, 1500);
+          });
+        });
+      });
+    })();
+  </script>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>

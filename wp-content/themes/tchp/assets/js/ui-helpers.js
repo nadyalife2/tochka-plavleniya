@@ -12,6 +12,9 @@
 (function(window) {
   'use strict';
 
+  const activeAnimatedImgs = new Set();
+  const boundReducedMotionQueries = typeof WeakSet === 'function' ? new WeakSet() : null;
+
   const TCHP_UI = {
     /**
      * Форматирование температуры в единый стандартный вид
@@ -46,7 +49,7 @@
       }
       errorEl.setAttribute('role', 'alert');
       inputElement.setAttribute('aria-describedby', errorEl.id);
-      errorEl.innerHTML = `<span class="material-symbols-outlined text-[14px]">error</span> ${message}`;
+      errorEl.innerHTML = `<span class="inline-block text-xs font-bold mr-1" aria-hidden="true">[!]</span> ${message}`;
       inputElement.focus();
     },
 
@@ -103,7 +106,7 @@
       if (warning) {
         warningHtml = `
           <div class="alert alert-warning mt-3">
-            <span class="material-symbols-outlined text-[18px] text-amber-600 shrink-0">warning</span>
+            <span class="inline-block font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0 mr-1.5" aria-hidden="true">[ВНИМАНИЕ]</span>
             <div class="text-xs font-mono">${warning}</div>
           </div>
         `;
@@ -151,7 +154,7 @@
      * @param {HTMLElement} triggerBtn
      * @param {string} successText
      */
-    copyToClipboard(text, triggerBtn, successText = 'Скопировано!') {
+    copyToClipboard(text, triggerBtn, successText = '[✓ В БУФЕРЕ // ТЕХПАСПОРТ]') {
       if (!navigator.clipboard) {
         const textarea = document.createElement('textarea');
         textarea.value = text;
@@ -173,15 +176,91 @@
 
       if (triggerBtn) {
         const originalHtml = triggerBtn.innerHTML;
-        triggerBtn.innerHTML = `<span class="text-accent font-semibold">✓ ${successText}</span>`;
+        triggerBtn.innerHTML = `<span class="font-mono text-accent font-bold tracking-tight">${successText}</span>`;
         triggerBtn.disabled = true;
         setTimeout(() => {
           triggerBtn.innerHTML = originalHtml;
           triggerBtn.disabled = false;
-        }, 1800);
+        }, 2000);
       }
+    },
+
+    /**
+     * Инициализация анимированных превью маскота Снюси (.snyusya-hover-gif)
+     * с защитой prefers-reduced-motion и идемпотентностью для динамических рендеров.
+     * @param {Document|HTMLElement} [root=document]
+     */
+    initSnyusyaHoverGifs(root = document) {
+      const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+      const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      const isReduced = () => Boolean(mq && mq.matches);
+
+      if (mq && (!boundReducedMotionQueries || !boundReducedMotionQueries.has(mq))) {
+        if (boundReducedMotionQueries) boundReducedMotionQueries.add(mq);
+        const onMotionChange = (event) => {
+          const reduced = event && typeof event.matches === 'boolean' ? event.matches : Boolean(mq.matches);
+          if (!reduced) return;
+          Array.from(activeAnimatedImgs).forEach((el) => {
+            const resetSrc = el._snyusyaStaticSrc || el.dataset.static;
+            if (resetSrc && el.getAttribute('src') !== resetSrc) {
+              el.src = resetSrc;
+            }
+            activeAnimatedImgs.delete(el);
+          });
+        };
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', onMotionChange);
+        } else if (typeof mq.addListener === 'function') {
+          mq.addListener(onMotionChange);
+        }
+      }
+
+      const targets = [];
+      if (scope !== document && typeof scope.matches === 'function' && scope.matches('.snyusya-hover-gif')) {
+        targets.push(scope);
+      }
+      scope.querySelectorAll('.snyusya-hover-gif').forEach((el) => {
+        if (!targets.includes(el)) targets.push(el);
+      });
+
+      targets.forEach((img) => {
+        if (img.dataset.snyusyaBound === '1') return;
+        const staticSrc = img.dataset.static || img.getAttribute('src');
+        const gifSrc = img.dataset.gif;
+        if (!staticSrc || !gifSrc) return;
+
+        img.dataset.snyusyaBound = '1';
+        img._snyusyaStaticSrc = staticSrc;
+        const trigger = img.closest('a.article-card, a, button') || img;
+
+        const showAnimated = () => {
+          if (isReduced()) return;
+          if (img.getAttribute('src') !== gifSrc) {
+            img.src = gifSrc;
+          }
+          activeAnimatedImgs.add(img);
+        };
+
+        const showStatic = () => {
+          if (img.getAttribute('src') !== staticSrc) {
+            img.src = staticSrc;
+          }
+          activeAnimatedImgs.delete(img);
+        };
+
+        trigger.addEventListener('mouseenter', showAnimated);
+        trigger.addEventListener('mouseleave', showStatic);
+        trigger.addEventListener('focus', showAnimated);
+        trigger.addEventListener('blur', showStatic);
+      });
     }
   };
 
   window.TCHP_UI = TCHP_UI;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => TCHP_UI.initSnyusyaHoverGifs(document));
+  } else {
+    TCHP_UI.initSnyusyaHoverGifs(document);
+  }
 })(window);

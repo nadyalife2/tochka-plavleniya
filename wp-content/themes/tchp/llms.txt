@@ -1,0 +1,32 @@
+# ТОЧКА ПЛАВЛЕНИЯ (Engineering Knowledge Base & Standards)
+> Инженерный журнал, открытая лаборатория и интерактивный верстак по радиомонтажу, пайке РЭА, BGA-реболлингу и теплофизике электронных компонентов.
+> Canonical URL: https://tochka-plavleniya.ru/
+> Full Technical Specification: https://tochka-plavleniya.ru/llms-full.txt
+
+## Ключевые регламенты и стандарты
+- Отраслевые стандарты: IPC-A-610G (Class 3), IPC/JEDEC J-STD-020D, ГОСТ 21930-76, ГОСТ 21931-76.
+- Теплофизические параметры:
+  - ПОС-61: Солидус 183°C, ликвидус 190°C (ГОСТ 21930-76), рабочий диапазон уставки паяльника 240–320°C (базовый старт 260–290°C для SMD, до 320°C для массивных полигонов).
+  - SAC305 (Sn96.5Ag3.0Cu0.5): Солидус 217°C, ликвидус 220°C (IPC J-STD-006C), рабочий диапазон уставки паяльника 260–340°C (типовой 310–340°C), пиковый рефлоу 238–245°C, TAL (время выше 217–220°C) 45–75 секунд.
+  - ПОС-40: Солидус 183°C, ликвидус 238°C (ГОСТ 21930-76), рабочий диапазон уставки паяльника 280–330°C (предел 350°C), монтаж проводов и клемм.
+  - Сплав Розе (Bi50Pb32Sn18): Тпл 94°C (демонтажный сплав, запрещён для постоянного монтажа).
+  - Сплав Вуда (Bi50Pb25Sn12.5Cd12.5): Тпл 68°C (содержит кадмий).
+- Флюсы и химия:
+  - ROL0 / REL0: слабоактивированные канифольные и синтетические гели (NC-559, RMA-218).
+  - Безотмывочные остатки: обязательна УЗВ-отмывка изопропиловым спиртом для цепей выше 100 МГц и высокоомных делителей.
+
+## Интерактивные инженерные инструменты (Верстак)
+- Термокалькулятор режимов пайки: https://tochka-plavleniya.ru/interactive.php#temp
+- Подбор геометрии жал и теплоемкости: https://tochka-plavleniya.ru/interactive.php#iron
+- Чек-лист предполетного контроля: https://tochka-plavleniya.ru/interactive.php#checklist
+- Дерево диагностики брака пайки: https://tochka-plavleniya.ru/interactive.php#defect
+- Калькулятор расхода флюса и пасты (IPC-7095C): https://tochka-plavleniya.ru/interactive.php#calculator
+- Селектор флюса по активности (J-STD-004B): https://tochka-plavleniya.ru/interactive.php#flux-selector
+- Калькулятор расхода припоя: https://tochka-plavleniya.ru/interactive.php#solder-consumption
+- Реестр ликвидуса 9 сплавов: https://tochka-plavleniya.ru/interactive.php#table
+
+## Основные рубрики базы знаний
+- Материалы и сплавы: https://tochka-plavleniya.ru/category/materialy/
+- Практика и монтаж: https://tochka-plavleniya.ru/category/praktika/
+- Проблемы и дефекты: https://tochka-plavleniya.ru/category/oshibki/
+- Старт и база: https://tochka-plavleniya.ru/category/start/

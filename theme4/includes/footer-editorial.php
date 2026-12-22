@@ -1,30 +1,32 @@
 <?php $site_root = function_exists('home_url') ? home_url('/') : '/'; ?>
-<!-- Editorial Minimal Footer (Unified across all pages) -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer__row">
-      <div class="footer__copy">
-        <a class="footer__brand logo" href="<?= $site_root ?>">
-          ТОЧКА<span class="logo-squircle" aria-hidden="true"><span class="logo-dot"></span></span>ПЛАВЛЕНИЯ
-        </a>
-        <span class="footer__sep">•</span>
-        <span>Инженерный регламент и теплофизика монтажа</span>
-        <span class="footer__sep">•</span>
-        <span>© <?= date('Y') ?></span>
-      </div>
-      <nav class="footer-nav">
-        <a href="<?= $site_root ?>#articles">Статьи</a>
-        <a href="<?= $site_root ?>interactive.php#calculator">Калькулятор флюсов</a>
-        <a href="<?= $site_root ?>interactive.php#table">Таблица припоев</a>
-        <a href="<?= $site_root ?>interactive.php">Верстак</a>
-        <a href="<?= $site_root ?>privacy.php">Конфиденциальность</a>
-        <a href="<?= $site_root ?>terms.php">Соглашение</a>
-      </nav>
-    </div>
-  </div>
+<!-- Snyusya Editorial Footer (Unified across all pages) -->
+<footer class="site-footer">
+  <span>ТОЧКА.ПЛАВЛЕНИЯ · Блог ведёт Снюся · © <?= date('Y') ?></span>
+  <nav aria-label="Навигация в подвале">
+    <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>#articles">Статьи</a>
+    <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>interactive.php">Верстак</a>
+    <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>privacy.php">Конфиденциальность</a>
+    <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>terms.php">Соглашение</a>
+    <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>cookies.php">Cookies</a>
+    <span class="scale-badge">1 клетка = 1 мм</span>
+  </nav>
 </footer>
+</div><!-- /.snyusya-shell -->
 
 <!-- Cookie Consent Banner -->
 <?php require_once __DIR__ . '/cookie-banner.php'; ?>
+
+<script>
+  (function() {
+    const toggle = document.getElementById('theme-toggle');
+    if (toggle && !toggle.dataset.themeBound) {
+      toggle.dataset.themeBound = '1';
+      toggle.addEventListener('click', function() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('tp_theme', isDark ? 'dark' : 'light');
+      });
+    }
+  })();
+</script>
 
 <?php if (function_exists('wp_footer')) wp_footer(); ?>

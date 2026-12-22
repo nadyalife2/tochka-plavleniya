@@ -17,11 +17,12 @@ require_once __DIR__ . '/lab-drawer.php';
 require_once __DIR__ . '/search-modal.php';
 ?>
 
-  <!-- Global Theme Toggle Handler -->
+  <!-- Global Theme Toggle Handler (Idempotent) -->
   <script>
     (function() {
       const toggle = document.getElementById('theme-toggle');
-      if (toggle) {
+      if (toggle && !toggle.dataset.themeBound) {
+        toggle.dataset.themeBound = '1';
         toggle.addEventListener('click', function() {
           const isDark = document.documentElement.classList.toggle('dark');
           localStorage.setItem('tp_theme', isDark ? 'dark' : 'light');
@@ -30,118 +31,18 @@ require_once __DIR__ . '/search-modal.php';
     })();
   </script>
 
-  <!-- Dynamic Side-Logo Script (Matching Headphones Site Behavior) -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const sideLogo = document.getElementById('sideLogo');
-      const hero = document.querySelector('.hero') || document.getElementById('top');
-      const container = document.querySelector('.hero .container') || document.querySelector('.container');
-      const topElement = document.getElementById('top') || document.body;
-
-      if (sideLogo) {
-        sideLogo.addEventListener('click', function(e) {
-          e.preventDefault();
-          if (topElement) {
-            topElement.scrollIntoView({ behavior: 'smooth' });
-          } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-
-        sideLogo.addEventListener('mousedown', function() {
-          this.style.transform = 'scale(0.96)';
-        });
-
-        sideLogo.addEventListener('mouseup', function() {
-          this.style.transform = 'scale(1)';
-        });
-
-        sideLogo.addEventListener('mouseleave', function() {
-          this.style.transform = 'scale(1)';
-        });
-      }
-
-      const GAP = 6;
-
-      function applyFixedLeft() {
-        if (!sideLogo || !container) return;
-        if (window.innerWidth <= 768) {
-          sideLogo.style.left = '';
-          return;
-        }
-        const containerRect = container.getBoundingClientRect();
-        const logoWidth = sideLogo.offsetWidth || 36;
-
-        if (containerRect.left > 0 && logoWidth > 0) {
-          const newLeft = containerRect.left - logoWidth - GAP;
-          if (newLeft > 0) {
-            sideLogo.style.left = newLeft + 'px';
-          } else {
-            sideLogo.style.left = '10px';
-          }
-        }
-      }
-
-      function onScroll() {
-        if (!sideLogo || !hero) return;
-        const heroTop = hero.getBoundingClientRect().top + window.pageYOffset;
-
-        if (window.innerWidth <= 768) {
-          if (window.pageYOffset > 100) {
-            sideLogo.classList.add('is-fixed');
-          } else {
-            sideLogo.classList.remove('is-fixed');
-          }
-          sideLogo.style.left = '';
-          return;
-        }
-
-        if (window.pageYOffset >= heroTop + 30) {
-          sideLogo.classList.add('is-fixed');
-          applyFixedLeft();
-        } else {
-          sideLogo.classList.remove('is-fixed');
-          sideLogo.style.left = '';
-        }
-      }
-
-      let ticking = false;
-      function updateScroll() {
-        onScroll();
-        ticking = false;
-      }
-
-      function requestScrollUpdate() {
-        if (!ticking) {
-          requestAnimationFrame(updateScroll);
-          ticking = true;
-        }
-      }
-
-      window.addEventListener('scroll', requestScrollUpdate, { passive: true });
-      window.addEventListener('touchmove', requestScrollUpdate, { passive: true });
-      window.addEventListener('resize', function () {
-        if (window.innerWidth <= 768) {
-          if (sideLogo) sideLogo.style.left = '';
-          return;
-        }
-        if (sideLogo && sideLogo.classList.contains('is-fixed')) {
-          applyFixedLeft();
-        }
-      });
-
-      function initPosition() {
-        if (sideLogo && sideLogo.classList.contains('is-fixed')) {
-          applyFixedLeft();
-        }
-      }
-      setTimeout(initPosition, 50);
-      window.addEventListener('load', initPosition);
-    });
-  </script>
-
   <!-- Floating Accessible "Подняться к меню" Button -->
-  <button id="scroll-to-menu-btn" type="button" aria-label="Подняться к главному меню" title="Подняться к главному меню (Home)" class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-2 rounded border border-paper-border hover:border-accent bg-paper/95 dark:bg-card/95 text-ink font-mono text-xs shadow-md transition-all active:translate-y-0.5 cursor-pointer opacity-0 pointer-events-none group duration-200">
+  <style>
+    #scroll-to-menu-btn {
+      bottom: 4.5rem;
+      border: 1.5px solid var(--snyusya-border, #111111);
+      box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);
+    }
+    @media (min-width: 640px) {
+      #scroll-to-menu-btn { bottom: 1.5rem; }
+    }
+  </style>
+  <button id="scroll-to-menu-btn" type="button" aria-label="Подняться к главному меню" title="Подняться к главному меню (Home)" class="fixed right-4 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-2 rounded bg-paper dark:bg-card text-ink font-mono text-xs transition-all active:translate-y-0.5 cursor-pointer opacity-0 pointer-events-none group duration-200">
     <svg class="w-4 h-4 text-accent transition-transform group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
     <span class="font-bold text-ink">К меню</span>
     <kbd class="hidden sm:inline-block text-[10px] text-ink-muted bg-paper-subtle px-1.5 py-0.2 rounded border border-paper-border select-none">Home</kbd>

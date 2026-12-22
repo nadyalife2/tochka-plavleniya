@@ -5,12 +5,12 @@
  */
 ?>
 <!-- Global Search Modal Container -->
-<div id="search-modal" role="dialog" aria-modal="true" aria-labelledby="global-search-input">
-  <div id="search-modal-box">
+<div id="search-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="global-search-input">
+  <div id="search-modal-box" style="background: var(--snyusya-paper, #ffffff); border: 1.5px solid var(--snyusya-border, #111111); box-shadow: 0 4px 0 var(--snyusya-shadow-color, #111111); border-radius: 10px;">
     
     <!-- Search Header / Input Bar -->
-    <div class="flex items-center px-4 py-3.5 border-b border-paper-border bg-paper/50 dark:bg-paper/10">
-      <span class="material-symbols-outlined text-accent text-2xl mr-3 select-none">search</span>
+    <div class="flex items-center px-4 py-3.5 border-b border-paper-border" style="background: var(--snyusya-paper-header, #f0efe9);">
+      <?= tp_icon('search', 'w-6 h-6 text-accent mr-3 select-none') ?>
       <input type="text" id="global-search-input" 
              class="w-full bg-transparent text-ink placeholder:text-ink-faint text-base sm:text-lg font-sans focus:outline-none focus:ring-0" 
              style="outline:none !important; box-shadow:none !important;"
@@ -18,23 +18,35 @@
              autocomplete="off" 
              spellcheck="false">
       <div class="flex items-center gap-1.5 ml-2">
-        <kbd class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 bg-paper-border/50 text-ink-muted rounded border border-paper-border select-none">ESC</kbd>
-        <button type="button" id="search-modal-close" class="p-1 text-ink-muted hover:text-ink transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center rounded" aria-label="Закрыть поиск">
-          <span class="material-symbols-outlined text-xl">close</span>
+        <kbd class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 bg-paper text-ink-muted rounded border border-paper-border select-none">ESC</kbd>
+        <button type="button" id="search-modal-close" class="p-2 text-ink hover:text-ink transition-colors flex items-center justify-center rounded bg-paper cursor-pointer" style="min-width:44px; min-height:44px; border:1.5px solid var(--snyusya-border,#111111);" aria-label="Закрыть поиск" title="Закрыть поиск (Esc)">
+          <?= tp_icon('x', 'w-5 h-5') ?>
         </button>
+
       </div>
     </div>
 
     <!-- Filter Category Badges -->
-    <div class="flex items-center gap-1.5 px-4 py-2 border-b border-paper-border/70 overflow-x-auto text-xs font-mono scrollbar-none bg-paper/30 relative">
+    <div class="flex items-center gap-1.5 px-4 py-2 border-b border-paper-border overflow-x-auto text-xs font-mono scrollbar-none bg-paper relative">
       <span class="text-ink-faint text-[11px] uppercase mr-1 select-none">Раздел:</span>
-      <button type="button" data-filter="all" class="search-category-pill active px-2.5 py-1 rounded bg-[#fde047] dark:bg-[#ca8a04]/40 text-ink font-bold -rotate-1 transition-all">Все</button>
-      <button type="button" data-filter="сплавы" class="search-category-pill px-2.5 py-1 rounded border border-paper-border text-ink-muted hover:text-ink transition-all">Сплавы</button>
-      <button type="button" data-filter="флюсы" class="search-category-pill px-2.5 py-1 rounded border border-paper-border text-ink-muted hover:text-ink transition-all">Флюсы</button>
-      <button type="button" data-filter="дефекты" class="search-category-pill px-2.5 py-1 rounded border border-paper-border text-ink-muted hover:text-ink transition-all">Дефекты</button>
-      <button type="button" data-filter="инструменты" class="search-category-pill px-2.5 py-1 rounded border border-paper-border text-ink-muted hover:text-ink transition-all">Инструменты</button>
-      <button type="button" data-filter="стандарты" class="search-category-pill px-2.5 py-1 rounded border border-paper-border text-ink-muted hover:text-ink transition-all">Стандарты</button>
-      <div class="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#fde047] to-transparent opacity-50 dark:opacity-20"></div>
+      <button type="button" data-filter="all" class="search-category-pill active px-2.5 py-1 rounded" aria-pressed="true">Все</button>
+      <button type="button" data-filter="сплавы" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Сплавы</button>
+      <button type="button" data-filter="флюсы" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Флюсы</button>
+      <button type="button" data-filter="дефекты" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Дефекты</button>
+      <button type="button" data-filter="инструменты" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Инструменты</button>
+      <button type="button" data-filter="стандарты" class="search-category-pill px-2.5 py-1 rounded" aria-pressed="false">Стандарты</button>
+    </div>
+
+    <!-- Onboarding Quick Start Chips (1-Click Discovery) -->
+    <div id="search-onboard-chips" class="px-4 py-1.5 border-b border-paper-border bg-paper-subtle flex items-center justify-between gap-2 overflow-x-auto scrollbar-none text-xs font-mono">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="text-ink-faint text-[10px] uppercase tracking-wider font-bold">Быстрый старт:</span>
+        <button type="button" class="search-quick-chip px-2 py-0.5 rounded border border-paper-border bg-paper hover:border-accent hover:text-accent transition-colors text-[11px] cursor-pointer" data-query="ПОС-61">ПОС-61</button>
+        <button type="button" class="search-quick-chip px-2 py-0.5 rounded border border-paper-border bg-paper hover:border-accent hover:text-accent transition-colors text-[11px] cursor-pointer" data-query="SAC305">SAC305</button>
+        <button type="button" class="search-quick-chip px-2 py-0.5 rounded border border-paper-border bg-paper hover:border-accent hover:text-accent transition-colors text-[11px] cursor-pointer" data-query="RMA-218">RMA-218</button>
+        <button type="button" class="search-quick-chip px-2 py-0.5 rounded border border-paper-border bg-paper hover:border-accent hover:text-accent transition-colors text-[11px] cursor-pointer" data-query="Мостики">Мостики</button>
+      </div>
+      <span class="text-[10px] text-ink-faint hidden sm:inline select-none">1 клик для поиска</span>
     </div>
 
     <!-- Live Search Results List -->
@@ -49,7 +61,7 @@
         <span><kbd class="px-1.5 py-0.5 bg-paper-border/60 rounded border border-paper-border text-ink">Enter</kbd> Выбрать</span>
       </div>
       <span class="text-accent font-semibold flex items-center gap-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span> ТЧП // Инженерная база
+        <span class="w-1.5 h-1.5 rounded-full bg-accent inline-block"></span> ТЧП // Инженерная база
       </span>
     </div>
 
@@ -58,6 +70,7 @@
 
 <script>
 (function() {
+  const TCHP_BASE = <?= json_encode(function_exists('home_url') ? home_url('/') : '/', JSON_UNESCAPED_SLASHES) ?>;
   const KNOWLEDGE_BASE = [
     // Сплавы и припои
     {
@@ -65,7 +78,7 @@
       category: "сплавы",
       badge: "183–190 °C // ГОСТ",
       desc: "Отечественный оловянно-свинцовый припой (59–61% Sn, остальное Pb). Имеет интервал кристаллизации 7 °C (не эвтектика). Сортамент проволоки с флюсом — ГОСТ 21931-76.",
-      url: "/interactive.php#table",
+      url: TCHP_BASE + "interactive.php#table",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     {
@@ -73,7 +86,7 @@
       category: "сплавы",
       badge: "183 °C // Эвтектика",
       desc: "Зарубежный эвтектический оловянно-свинцовый припой (63% Sn / 37% Pb) с фиксированной точкой затвердевания 183 °C без пастообразного состояния.",
-      url: "/interactive.php#table",
+      url: TCHP_BASE + "interactive.php#table",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     {
@@ -81,7 +94,7 @@
       category: "сплавы",
       badge: "217–220 °C // Lead-Free",
       desc: "Основной промышленный бессвинцовый стандарт (IPC J-STD-006C). Матовая сатинированная фактура галтели является естественной физической нормой.",
-      url: "/article.php?slug=temperaturnye-profili#simulator",
+      url: TCHP_BASE + "temperaturnye-profili/#simulator",
       badgeColor: "bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border-sky-300"
     },
     {
@@ -89,7 +102,7 @@
       category: "сплавы",
       badge: "94 °C // Демонтажный",
       desc: "Низкотемпературный сплав для безопасного демонтажа разъемов и экранов без перегрева текстолита. Хрупок, не предназначен для силовой пайки.",
-      url: "/category.php?slug=materialy",
+      url: TCHP_BASE + "category/materialy/",
       badgeColor: "bg-purple-100 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border-purple-300"
     },
     {
@@ -97,7 +110,7 @@
       category: "сплавы",
       badge: "68 °C // Токсичен (кадмий)",
       desc: "Сверхнизкотемпературный сплав. Содержит кадмий — требует вытяжки и не применяется для пищевой или бытовой электроники.",
-      url: "/category.php?slug=materialy",
+      url: TCHP_BASE + "category/materialy/",
       badgeColor: "bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300"
     },
     {
@@ -105,7 +118,7 @@
       category: "сплавы",
       badge: "183–238 °C // Интервал 55°C",
       desc: "Неэвтектический припой с широким пастообразным состоянием. Подходит для пайки проводов и радиаторов, но противопоказан для прецизионного SMD.",
-      url: "/category.php?slug=materialy",
+      url: TCHP_BASE + "category/materialy/",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     // Флюсы
@@ -114,7 +127,7 @@
       category: "флюсы",
       badge: "ROL0 / Безотмывочный",
       desc: "Слабоактивированный канифольный гелевый флюс. Идеален для BGA, реболлинга и SMD микромонтажа. Не кипит и не разбрасывает шары при 240°C.",
-      url: "/article.php?slug=temperaturnye-profili#materials-toolkit",
+      url: TCHP_BASE + "temperaturnye-profili/#materials-toolkit",
       badgeColor: "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300"
     },
     {
@@ -122,7 +135,7 @@
       category: "флюсы",
       badge: "ROL0 // Чистый остаток",
       desc: "Универсальный безотмывочный флюс средней вязкости с высоким поверхностным натяжением для центровки BGA чипов.",
-      url: "/category.php?slug=materialy",
+      url: TCHP_BASE + "category/materialy/",
       badgeColor: "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300"
     },
     {
@@ -130,7 +143,7 @@
       category: "флюсы",
       badge: "R0 // Нейтральный",
       desc: "Базовый флюс класса R. Диэлектрик при комнатной температуре. Требует очистки изопропанолом из-за хрупкости остатков и сбора пыли.",
-      url: "/category.php?slug=materialy",
+      url: TCHP_BASE + "category/materialy/",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     {
@@ -138,7 +151,7 @@
       category: "флюсы",
       badge: "ROM1 // Смывка обязательна",
       desc: "Содержит активаторы (триэтаноламин). Отлично лудит медь и сталь, но остатки гидрофильны — обязательна тщательная промывка плат.",
-      url: "/category.php?slug=materialy",
+      url: TCHP_BASE + "category/materialy/",
       badgeColor: "bg-red-100 dark:bg-red-950/40 text-red-800 dark:text-red-300 border-red-300"
     },
     // Дефекты пайки
@@ -147,7 +160,7 @@
       category: "дефекты",
       badge: "Короткое замыкание",
       desc: "Замыкание между соседними выводами QFP/SOIC. Причины: избыток пасты, низкая активность флюса или перекос трафарета. Устраняется медной оплеткой.",
-      url: "/category.php?slug=oshibki",
+      url: TCHP_BASE + "category/oshibki/",
       badgeColor: "bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300"
     },
     {
@@ -155,7 +168,7 @@
       category: "дефекты",
       badge: "Обрыв SMD 0402/0603",
       desc: "Подъем пассивного компонента вертикально на одной контактной площадке из-за разницы скоростей расплавления припоя на противоположных концах.",
-      url: "/category.php?slug=oshibki",
+      url: TCHP_BASE + "category/oshibki/",
       badgeColor: "bg-orange-100 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300 border-orange-300"
     },
     {
@@ -163,7 +176,7 @@
       category: "дефекты",
       badge: "IPC-A-610 Дефект",
       desc: "Зернистая тусклая поверхность галтели, отсутствие интерметаллического слоя. Возникает из-за недостаточного прогрева или сдвига детали при остывании.",
-      url: "/category.php?slug=oshibki",
+      url: TCHP_BASE + "category/oshibki/",
       badgeColor: "bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300"
     },
     {
@@ -171,7 +184,7 @@
       category: "дефекты",
       badge: "IPC-7095 Class 3",
       desc: "Газовые пустоты в шариковых выводах свыше 25% площади сечения. Вызваны недостаточным временем фазы Soak (выпаривания растворителей флюса).",
-      url: "/article.php?slug=temperaturnye-profili#simulator",
+      url: TCHP_BASE + "temperaturnye-profili/#simulator",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     {
@@ -179,7 +192,7 @@
       category: "дефекты",
       badge: "Критический перегрев",
       desc: "Расслоение слоев FR-4 при превышении температуры стеклования Tg (130–170°C) без предварительного нижнего подогрева.",
-      url: "/article.php?slug=temperaturnye-profili",
+      url: TCHP_BASE + "temperaturnye-profili/",
       badgeColor: "bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300"
     },
     // Оборудование и инструменты
@@ -188,7 +201,7 @@
       category: "инструменты",
       badge: "Турбинный термофен",
       desc: "Эталонная термовоздушная станция с прямым потоком воздуха до 120 л/мин и керамическим нагревателем. Быстрый выход на режим за 3 секунды.",
-      url: "/article.php?slug=temperaturnye-profili#materials-toolkit",
+      url: TCHP_BASE + "temperaturnye-profili/#materials-toolkit",
       badgeColor: "bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border-sky-300"
     },
     {
@@ -196,7 +209,7 @@
       category: "инструменты",
       badge: "Сравнение нагревателей",
       desc: "Картриджи со встроенной термопарой и нагревателем. JBC передает до 130 Вт в пятно контакта за счет моментального ПИД-отклика.",
-      url: "/category.php?slug=start",
+      url: TCHP_BASE + "category/start/",
       badgeColor: "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300"
     },
     {
@@ -204,7 +217,7 @@
       category: "инструменты",
       badge: "Обязательно для BGA",
       desc: "Снижает температурный градиент между верхней и нижней стороной платы, предотвращая коробление и тепловой удар по микросхемам.",
-      url: "/category.php?slug=praktika",
+      url: TCHP_BASE + "category/praktika/",
       badgeColor: "bg-purple-100 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border-purple-300"
     },
     // Стандарты и регламенты
@@ -213,7 +226,7 @@
       category: "стандарты",
       badge: "Международный стандарт",
       desc: "Определяет требования к галтелям припоя, смачиваемости выводов и дефектам для изделий Класса 1, 2 и 3 (High Reliability).",
-      url: "/article.php?slug=temperaturnye-profili",
+      url: TCHP_BASE + "temperaturnye-profili/",
       badgeColor: "bg-teal-50 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 border-teal-300"
     },
     {
@@ -221,7 +234,7 @@
       category: "стандарты",
       badge: "Reflow термопрофили",
       desc: "Регламентирует максимальные температуры пика (260°C) и времена выдержки для предотвращения эффекта попкорна в корпусах микросхем.",
-      url: "/article.php?slug=temperaturnye-profili#thermal-zones",
+      url: TCHP_BASE + "temperaturnye-profili/#thermal-zones",
       badgeColor: "bg-teal-50 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 border-teal-300"
     },
     {
@@ -229,7 +242,7 @@
       category: "стандарты",
       badge: "ГОСТ РФ // Сплавы",
       desc: "Государственный стандарт на химический состав, марки и температуры солидус/ликвидус отечественных припоев серии ПОС.",
-      url: "/category.php?slug=materialy",
+      url: TCHP_BASE + "category/materialy/",
       badgeColor: "bg-teal-50 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 border-teal-300"
     },
     // 10 Прикладных микроуроков ТЧП (2–3 мин)
@@ -238,7 +251,7 @@
       category: "инструменты",
       badge: "Урок 2 мин // Монтаж",
       desc: "Физика капиллярного затекания: как защитить провод от ломкости под изоляцией и сохранить гибкость жил.",
-      url: "article.php?slug=luzhenie-provoda",
+      url: TCHP_BASE + "luzhenie-provoda/",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     {
@@ -246,7 +259,7 @@
       category: "инструменты",
       badge: "Урок 3 мин // Ремонт",
       desc: "Метод разбавления сплавом Розе: безопасный демонтаж разъемов без расплавления пластика и отрыва пятаков.",
-      url: "article.php?slug=zamena-razema-payalnikom",
+      url: TCHP_BASE + "zamena-razema-payalnikom/",
       badgeColor: "bg-purple-100 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border-purple-300"
     },
     {
@@ -254,7 +267,7 @@
       category: "инструменты",
       badge: "Урок 2 мин // Теплопередача",
       desc: "Геометрия теплопередачи: почему игла типа I бесполезна на земляных шинах и как клин 2.4D решает проблему.",
-      url: "article.php?slug=podbor-zhala-k-polygonu",
+      url: TCHP_BASE + "podbor-zhala-k-polygonu/",
       badgeColor: "bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border-sky-300"
     },
     {
@@ -262,7 +275,7 @@
       category: "флюсы",
       badge: "Урок 3 мин // Химия",
       desc: "Паразитные утечки в цепях ОУ и кварцев, белые разводы активаторов и двухстадийная отмывка изопропилом.",
-      url: "article.php?slug=smyvka-flyusa-pravila",
+      url: TCHP_BASE + "smyvka-flyusa-pravila/",
       badgeColor: "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300"
     },
     {
@@ -270,7 +283,7 @@
       category: "инструменты",
       badge: "Урок 2 мин // Безопасность",
       desc: "Почему невидимый разряд в 50 Вольт пробивает затворы полевиков и как организовать правильное заземление через 1 МОм.",
-      url: "article.php?slug=antistatika-esd-praktika",
+      url: TCHP_BASE + "antistatika-esd-praktika/",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     {
@@ -278,7 +291,7 @@
       category: "дефекты",
       badge: "Урок 2 мин // Демонтаж",
       desc: "Механика поверхностного натяжения: почему нельзя тянуть остывающую медь и как синхронно уводить жало.",
-      url: "article.php?slug=vypayka-opletkoy",
+      url: TCHP_BASE + "vypayka-opletkoy/",
       badgeColor: "bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300"
     },
     {
@@ -286,7 +299,7 @@
       category: "стандарты",
       badge: "Урок 2 мин // Контроль",
       desc: "Анатомия идеальной пайки: почему выпуклый «шарик» считается браком и как получить правильный вогнутый мениск.",
-      url: "article.php?slug=dozirovanie-menisk-ipc",
+      url: TCHP_BASE + "dozirovanie-menisk-ipc/",
       badgeColor: "bg-teal-50 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 border-teal-300"
     },
     {
@@ -294,7 +307,7 @@
       category: "стандарты",
       badge: "Урок 2 мин // Термодинамика",
       desc: "Термическая деструкция связующего FR-4: почему долгий нагрев при 260 °C опаснее быстрого контакта при 320 °C.",
-      url: "article.php?slug=pravilo-treh-sekund",
+      url: TCHP_BASE + "pravilo-treh-sekund/",
       badgeColor: "bg-sky-100 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border-sky-300"
     },
     {
@@ -302,7 +315,7 @@
       category: "инструменты",
       badge: "Урок 2 мин // Оснастка",
       desc: "Восстановление смачиваемости без наждачки и напильников: химический Tip Tinner, латунная стружка и консервация.",
-      url: "article.php?slug=reanimaciya-zhala",
+      url: TCHP_BASE + "reanimaciya-zhala/",
       badgeColor: "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300"
     },
     {
@@ -310,7 +323,7 @@
       category: "инструменты",
       badge: "Урок 3 мин // Электромонтаж",
       desc: "Скрутка Western Union (линкольн), пропайка по всей длине и 100% герметизация клеевой термоусадкой IP67.",
-      url: "article.php?slug=srashchivanie-provodov",
+      url: TCHP_BASE + "srashchivanie-provodov/",
       badgeColor: "bg-purple-100 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border-purple-300"
     }
   ];
@@ -331,6 +344,7 @@
     if (!modal) return;
     lastFocusedElement = document.activeElement;
     modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     setTimeout(() => {
       searchInput.focus();
@@ -341,6 +355,7 @@
   function closeSearch() {
     if (!modal) return;
     modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     searchInput.value = '';
     activeIndex = -1;
@@ -348,6 +363,9 @@
       lastFocusedElement.focus();
     }
   }
+
+  window.openSearchModal = openSearch;
+  window.closeSearchModal = closeSearch;
 
   // Open triggers
   document.addEventListener('click', function(e) {
@@ -378,6 +396,21 @@
     } else if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
       e.preventDefault();
       closeSearch();
+    } else if (e.key === 'Tab' && modal && modal.classList.contains('active')) {
+      // Focus trap: Tab не уходит за пределы модального окна
+      const focusables = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => el.offsetParent !== null);
+      if (focusables.length) {
+        const firstEl = focusables[0];
+        const lastEl = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === firstEl) {
+          e.preventDefault();
+          lastEl.focus();
+        } else if (!e.shiftKey && document.activeElement === lastEl) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
     }
   });
 
@@ -385,13 +418,25 @@
   categoryPills.forEach(pill => {
     pill.addEventListener('click', () => {
       categoryPills.forEach(p => {
-        p.classList.remove('bg-[#fde047]', 'dark:bg-[#ca8a04]/40', 'text-ink', 'font-bold', 'active', '-rotate-1');
-        p.classList.add('border', 'border-paper-border', 'text-ink-muted');
+        p.classList.remove('active');
+        p.setAttribute('aria-pressed', 'false');
       });
-      pill.classList.remove('border', 'border-paper-border', 'text-ink-muted');
-      pill.classList.add('bg-[#fde047]', 'dark:bg-[#ca8a04]/40', 'text-ink', 'font-bold', 'active', '-rotate-1');
+      pill.classList.add('active');
+      pill.setAttribute('aria-pressed', 'true');
       currentCategory = pill.dataset.filter;
       renderResults(searchInput.value.trim());
+    });
+  });
+
+  // Quick Start Onboarding Chips click listener
+  document.querySelectorAll('.search-quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const q = chip.dataset.query || chip.textContent.trim();
+      if (searchInput) {
+        searchInput.value = q;
+        searchInput.focus();
+        renderResults(q);
+      }
     });
   });
 
@@ -410,10 +455,12 @@
 
     if (filtered.length === 0) {
       resultsContainer.innerHTML = `
-        <div class="py-12 text-center text-ink-muted">
-          <span class="material-symbols-outlined text-4xl text-ink-faint mb-2">search_off</span>
-          <p class="font-mono text-sm">Ничего не найдено по запросу «${escapeHtml(query)}»</p>
-          <p class="text-xs text-ink-faint mt-1">Попробуйте ввести марку припоя (ПОС-61), флюса (RMA-218) или тип дефекта.</p>
+        <div class="py-12 text-center text-ink-muted px-4">
+          <div class="w-10 h-10 mx-auto mb-2 text-ink-faint flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><line x1="8" y1="8" x2="14" y2="14"/></svg>
+          </div>
+          <p class="font-mono text-sm break-words max-w-full font-bold text-ink">В базе знаний пока нет материала по запросу «${escapeHtml(query)}»</p>
+          <p class="text-xs text-ink-muted mt-1.5 max-w-md mx-auto leading-relaxed">Проверьте опечатки или воспользуйтесь быстрыми фильтрами разделов: Сплавы, Флюсы, Дефекты или Инструменты.</p>
         </div>
       `;
       activeIndex = -1;
@@ -466,9 +513,13 @@
   }
 
   // Keyboard navigation inside search results
+  let searchRaf = null;
   if (searchInput) {
     searchInput.addEventListener('input', () => {
-      renderResults(searchInput.value.trim());
+      if (searchRaf) cancelAnimationFrame(searchRaf);
+      searchRaf = requestAnimationFrame(() => {
+        renderResults(searchInput.value.trim());
+      });
     });
 
     searchInput.addEventListener('keydown', (e) => {

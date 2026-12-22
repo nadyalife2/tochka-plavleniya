@@ -84,7 +84,7 @@ svg.w-8, .interactive svg.w-8 { width: 32px; height: 32px; }
       margin: 0 auto;
     }
 
-    /* РљР°СЂС‚РѕС‡РєР° РІ СЃС‚РёР»Рµ СЂРµС„РµСЂРµРЅСЃР° */
+    /* Карточка в стиле референса */
     .tech-card {
       background: var(--color-paper);
       border: 1px solid var(--color-paper-border);
@@ -112,7 +112,7 @@ svg.w-8, .interactive svg.w-8 { width: 32px; height: 32px; }
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
-    /* РЁР°РїРєР° РєР°СЂС‚РѕС‡РєРё */
+    /* Шапка карточки */
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -211,7 +211,7 @@ svg.w-8, .interactive svg.w-8 { width: 32px; height: 32px; }
       object-fit: contain;
     }
 
-    /* Р’С‹РїР°РґР°СЋС‰РёРµ СЃРїРёСЃРєРё Рё РёРЅС„Рѕ-С‡РёРїС‹ РІРЅСѓС‚СЂРё РєР°СЂС‚РѕС‡РєРё */
+    /* Выпадающие списки и инфо-чипы внутри карточки */
     .card-quick-inputs {
       display: flex;
       flex-direction: column;
@@ -261,7 +261,7 @@ svg.w-8, .interactive svg.w-8 { width: 32px; height: 32px; }
       color: var(--color-ink);
     }
 
-    /* РўРµРєСЃС‚РѕРІС‹Р№ Р±Р»РѕРє */
+    /* Текстовый блок */
     .card-info {
       margin-bottom: 16px;
     }
@@ -288,7 +288,7 @@ svg.w-8, .interactive svg.w-8 { width: 32px; height: 32px; }
       color: var(--color-ink-muted);
     }
 
-    /* Р¤СѓС‚РµСЂ Рё СЃРѕР»РёРґРЅР°СЏ С‡РµСЂРЅР°СЏ РєРЅРѕРїРєР° РєР°Рє РІ СЂРµС„РµСЂРµРЅСЃРµ */
+    /* Футер и солидная черная кнопка как в референсе */
     .card-footer {
       display: flex;
       justify-content: space-between;
@@ -356,7 +356,7 @@ svg.w-8, .interactive svg.w-8 { width: 32px; height: 32px; }
       color: var(--color-ink);
     }
 
-    /* РђРґР°РїС‚РёРІ РґР»СЏ РїР»Р°РЅС€РµС‚РѕРІ Рё С‚РµР»РµС„РѕРЅРѕРІ */
+    /* Адаптив для планшетов и телефонов */
     @media (max-width: 900px) {
       .cards-grid {
         grid-template-columns: 1fr;

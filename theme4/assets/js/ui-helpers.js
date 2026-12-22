@@ -12,6 +12,9 @@
 (function(window) {
   'use strict';
 
+  const activeAnimatedImgs = new Set();
+  const boundReducedMotionQueries = typeof WeakSet === 'function' ? new WeakSet() : null;
+
   const TCHP_UI = {
     /**
      * Форматирование температуры в единый стандартный вид
@@ -180,8 +183,84 @@
           triggerBtn.disabled = false;
         }, 2000);
       }
+    },
+
+    /**
+     * Инициализация анимированных превью маскота Снюси (.snyusya-hover-gif)
+     * с защитой prefers-reduced-motion и идемпотентностью для динамических рендеров.
+     * @param {Document|HTMLElement} [root=document]
+     */
+    initSnyusyaHoverGifs(root = document) {
+      const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+      const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      const isReduced = () => Boolean(mq && mq.matches);
+
+      if (mq && (!boundReducedMotionQueries || !boundReducedMotionQueries.has(mq))) {
+        if (boundReducedMotionQueries) boundReducedMotionQueries.add(mq);
+        const onMotionChange = (event) => {
+          const reduced = event && typeof event.matches === 'boolean' ? event.matches : Boolean(mq.matches);
+          if (!reduced) return;
+          Array.from(activeAnimatedImgs).forEach((el) => {
+            const resetSrc = el._snyusyaStaticSrc || el.dataset.static;
+            if (resetSrc && el.getAttribute('src') !== resetSrc) {
+              el.src = resetSrc;
+            }
+            activeAnimatedImgs.delete(el);
+          });
+        };
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', onMotionChange);
+        } else if (typeof mq.addListener === 'function') {
+          mq.addListener(onMotionChange);
+        }
+      }
+
+      const targets = [];
+      if (scope !== document && typeof scope.matches === 'function' && scope.matches('.snyusya-hover-gif')) {
+        targets.push(scope);
+      }
+      scope.querySelectorAll('.snyusya-hover-gif').forEach((el) => {
+        if (!targets.includes(el)) targets.push(el);
+      });
+
+      targets.forEach((img) => {
+        if (img.dataset.snyusyaBound === '1') return;
+        const staticSrc = img.dataset.static || img.getAttribute('src');
+        const gifSrc = img.dataset.gif;
+        if (!staticSrc || !gifSrc) return;
+
+        img.dataset.snyusyaBound = '1';
+        img._snyusyaStaticSrc = staticSrc;
+        const trigger = img.closest('a.article-card, a, button') || img;
+
+        const showAnimated = () => {
+          if (isReduced()) return;
+          if (img.getAttribute('src') !== gifSrc) {
+            img.src = gifSrc;
+          }
+          activeAnimatedImgs.add(img);
+        };
+
+        const showStatic = () => {
+          if (img.getAttribute('src') !== staticSrc) {
+            img.src = staticSrc;
+          }
+          activeAnimatedImgs.delete(img);
+        };
+
+        trigger.addEventListener('mouseenter', showAnimated);
+        trigger.addEventListener('mouseleave', showStatic);
+        trigger.addEventListener('focus', showAnimated);
+        trigger.addEventListener('blur', showStatic);
+      });
     }
   };
 
   window.TCHP_UI = TCHP_UI;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => TCHP_UI.initSnyusyaHoverGifs(document));
+  } else {
+    TCHP_UI.initSnyusyaHoverGifs(document);
+  }
 })(window);
