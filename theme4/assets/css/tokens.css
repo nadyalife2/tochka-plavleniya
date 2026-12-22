@@ -127,8 +127,9 @@
   --snyusya-portal-soft: #efffd6;
   --snyusya-cyan: #5ce1e6;
   --snyusya-cyan-soft: #e6fbfc;
-  --snyusya-pink: #ff66a3;
-  --snyusya-pink-soft: #fff0f6;
+  --snyusya-pink: #ff6db6;
+  --snyusya-pink-vivid: #ff4fa3;
+  --snyusya-pink-soft: #ffd6ec;
   --snyusya-folder-calc-bg: #f4f3ec;
   --snyusya-folder-calc-tab: #eae8de;
   --snyusya-folder-articles-bg: #f5f5f1;
@@ -269,8 +270,9 @@ html.dark {
   --snyusya-portal-soft: #1e2d14;
   --snyusya-cyan: #5ce1e6;
   --snyusya-cyan-soft: #132a2d;
-  --snyusya-pink: #ff66a3;
-  --snyusya-pink-soft: #311723;
+  --snyusya-pink: #ff6db6;
+  --snyusya-pink-vivid: #ff4fa3;
+  --snyusya-pink-soft: #3a1228;
   --snyusya-folder-calc-bg: #162123;
   --snyusya-folder-calc-tab: #1c2c2f;
   --snyusya-folder-articles-bg: #191d16;

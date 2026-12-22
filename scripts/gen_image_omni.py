@@ -30,7 +30,7 @@ FALLBACK_MODELS = [
 DESIGN_STYLE_SUFFIX = (
     ", clean Tochka Plavleniya Snyusya notebook-zine editorial style, bright #FFFFFF/#F5F5F1 graph-paper workbench "
     "background, crisp #111111 ink line clarity, restrained triad accents (#FFC700 amber rosin, #8CFF1A lime norm, "
-    "#5CE1E6 cyan diagram, #FF66A3 pink defect alert), bright natural studio softbox lighting, "
+    "#5CE1E6 cyan diagram, #FF6DB6 portal pink defect alert), bright natural studio softbox lighting, opaque framed editorial photo (no fake checkerboard transparency), "
     "zero dark moody charcoal, zero neon, zero purple glow, zero thick side-border stripes, zero fake text clutter."
 )
 

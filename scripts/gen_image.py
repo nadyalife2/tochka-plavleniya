@@ -16,7 +16,8 @@ STYLE_PREFIX = (
     "Clean editorial technical illustration / documentary macro workbench visual for the Tochka Plavleniya "
     "notebook-zine redesign: bright off-white graph-paper/mat background (#FFFFFF / #F5F5F1), crisp graphite-black "
     "ink outlines and sharp contours (#111111), restrained brand triad accents matching the site palette — "
-    "rosin amber (#FFC700), acceptance lime (#8CFF1A), technical cyan (#5CE1E6), defect-warning pink (#FF66A3). "
+    "rosin amber (#FFC700), acceptance lime (#8CFF1A), technical cyan (#5CE1E6), portal pink (#FF6DB6). "
+    "Opaque editorial illustration meant to sit strictly inside a crisp 1.5px rounded frame — no fake transparent checkerboard. "
     "Even bright natural softbox lighting, high clarity, zero visual clutter, fits seamlessly inside a rounded "
     "white .zine-card with 1.5px #111111 outline. "
 )

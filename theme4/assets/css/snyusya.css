@@ -24,7 +24,7 @@ body {
   color: var(--snyusya-ink, #0c0c0c);
   background-color: var(--snyusya-bg, #ffffff);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.11' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.22' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%238cff1a'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%235ce1e6'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23ffc700'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23ff66a3'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23ff66a3'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.11' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%231a1a1a' stroke-opacity='0.22' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%238cff1a'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%23ff6db6'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%235ce1e6'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23ffc700'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23ff6db6'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23ff6db6'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(to right, var(--snyusya-grid-line, rgba(26, 26, 26, 0.055)) 1px, transparent 1px),
     linear-gradient(to bottom, var(--snyusya-grid-line, rgba(26, 26, 26, 0.055)) 1px, transparent 1px),
     linear-gradient(to right, var(--snyusya-grid-line-strong, rgba(26, 26, 26, 0.1)) 1px, transparent 1px),
@@ -37,7 +37,7 @@ html.dark body {
   color: var(--snyusya-ink, #f5f5f7);
   background-color: var(--snyusya-bg, #121212);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-opacity='0.22' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%238cff1a'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%235ce1e6'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23ffc700'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23ff66a3'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23ff66a3'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.12' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 60 H64 L96 92 V180 L128 212 H220 L252 180 V60 H360'/%3E%3Cpath d='M0 72 H58 L84 98 V186 L122 224 H226 L264 186 V72 H360'/%3E%3Cpath d='M120 0 V48 L152 80 V136 H204 L236 168 V288 L204 320 H120 V360'/%3E%3Cpath d='M280 0 V64 L312 96 V228 L280 260 V360'/%3E%3Cpath d='M0 260 H84 L116 292 H248 L280 260 H360'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1.4'%3E%3Ccircle cx='120' cy='48' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='204' cy='136' r='3.5' fill='%238cff1a'/%3E%3Ccircle cx='252' cy='120' r='3.5' fill='%23ff6db6'/%3E%3Ccircle cx='116' cy='292' r='3.5' fill='%235ce1e6'/%3E%3Ccircle cx='280' cy='260' r='3.5' fill='%23ffc700'/%3E%3Ccircle cx='152' cy='80' r='3.5' fill='%23ff6db6'/%3E%3Ccircle cx='280' cy='64' r='3.5' fill='%231c1c1e'/%3E%3Ccircle cx='84' cy='260' r='3.5' fill='%23ff6db6'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(to right, var(--snyusya-grid-line, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
     linear-gradient(to bottom, var(--snyusya-grid-line, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
     linear-gradient(to right, var(--snyusya-grid-line-strong, rgba(255, 255, 255, 0.085)) 1px, transparent 1px),
@@ -129,9 +129,9 @@ html.dark .snyusya-shell::before {
 .margin-note::before {
   content: "";
   position: absolute;
-  left: -30px;
+  left: -32px;
   top: 50%;
-  width: 26px;
+  width: 30px;
   height: 16px;
   transform: translateY(-45%);
   background-repeat: no-repeat;
@@ -642,6 +642,19 @@ html.dark .pcb-bus span::after {
 
 .pcb-bus span::before { top: -2px; }
 .pcb-bus span::after { bottom: -2px; }
+.pcb-bus span:nth-child(2)::before,
+.pcb-bus span:nth-child(2)::after {
+  background: var(--snyusya-pink, #ff6db6);
+}
+/* Правая шина перед папкой с вкладкой тянется до верхней рамки .section-box */
+.pcb-connector:has(+ .section-frame) {
+  padding-bottom: 0;
+}
+.pcb-connector:has(+ .section-frame) .pcb-bus:last-child {
+  height: calc(100% + 42px);
+  z-index: 2;
+  pointer-events: none;
+}
 
 /* ==========================================================================
    6. ПАПКИ СЕКЦИЙ (.section-frame / .section-tab / .section-box)
@@ -724,7 +737,7 @@ html.dark .pcb-bus span::after {
 .section-tab--defect,
 .snyusya-shell .section-tab--defect,
 .snyusya-shell h2.section-tab--defect {
-  background: var(--snyusya-pink-soft, #fff0f6);
+  background: var(--snyusya-pink-soft, #ffd6ec);
 }
 
 .section-tab--defect::before,
@@ -732,7 +745,7 @@ html.dark .pcb-bus span::after {
 .snyusya-shell h2.section-tab--defect::before {
   background:
     linear-gradient(var(--snyusya-border, #111111), var(--snyusya-border, #111111)) center / 4px 4px no-repeat,
-    var(--snyusya-pink, #ff66a3);
+    var(--snyusya-pink, #ff6db6);
 }
 
 .section-tab--norm,
@@ -960,28 +973,31 @@ svg.tool-svg {
 
 .tag-btn[data-tag="брак"].active,
 .tag-btn[data-tag="defect"].active {
-  background: var(--snyusya-pink, #ff66a3);
+  background: var(--snyusya-pink, #ff6db6);
   color: #0c0c0c;
   border-color: #111111;
 }
 
 .tag-btn[data-tag="брак"]:hover:not(.active),
 .tag-btn[data-tag="defect"]:hover:not(.active) {
-  background: var(--snyusya-pink-soft, #fff0f6);
+  background: var(--snyusya-pink-soft, #ffd6ec);
 }
 
 /* Асимметричная Bento-сетка статей */
 .articles-bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
+  overflow: visible;
+  padding-top: 12px;
+  row-gap: 24px;
 }
 
 .articles-bento > * {
   min-width: 0;
 }
 
-/* Асимметричный смелый вылет Снюси за пределы рамок карточек (как на референсе) */
+/* Карточки статей: вылет ТОЛЬКО у прозрачных Снюсь (и умеренно), непрозрачные схемы/фото — строго в рамке внутри */
 .article-card {
   position: relative;
   overflow: visible;
@@ -1003,140 +1019,74 @@ svg.tool-svg {
   transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 
-.articles-bento {
-  overflow: visible;
-  padding-top: 18px;
-  row-gap: 30px;
+/* Непрозрачные превью (схемы, графики, фото) — всегда строго внутри карточки в чертёжной рамке */
+.article-card__img--contained {
+  margin: 0 !important;
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0 var(--snyusya-shadow-color, #111111) !important;
+  background: #ffffff;
+  width: 112px;
+  height: 78px;
+  flex-shrink: 0;
+}
+
+.article-card--wide .article-card__img--contained {
+  width: 132px;
+  height: 88px;
+}
+
+.article-card__img--schematic {
+  object-fit: contain;
+  padding: 5px;
+}
+
+.article-card__img--photo {
+  object-fit: cover;
+  padding: 0;
+}
+
+/* Прозрачная Снюся: по умолчанию аккуратно внутри; вылет только по классу --breakout (не более 2 на 6 карточек) */
+.article-card__img--mascot {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  object-fit: contain;
 }
 
 @media (min-width: 861px) {
-  .article-card--img-right .article-card__img {
-    margin-right: -38px;
-    margin-top: -32px;
-    margin-bottom: -18px;
-    width: 108px;
-    height: 108px;
+  .article-card--img-right .article-card__img--breakout {
+    margin-right: -24px;
+    margin-top: -20px;
+    margin-bottom: -10px;
+    width: 102px;
+    height: 102px;
     position: relative;
     z-index: 6;
   }
-  .article-card--img-left .article-card__img {
-    margin-left: -34px;
-    margin-top: -28px;
-    margin-bottom: -14px;
-    width: 112px;
-    height: 112px;
+  .article-card--img-left .article-card__img--breakout {
+    margin-left: -22px;
+    margin-top: -18px;
+    margin-bottom: -10px;
+    width: 104px;
+    height: 104px;
     position: relative;
     z-index: 6;
   }
-  .article-card--wide .article-card__img {
-    width: 128px;
-    height: 128px;
+  .article-card--wide .article-card__img--breakout {
+    width: 118px;
+    height: 118px;
   }
-}
-
-/* Кластер стикеров Снюси, выходящих за границы hero-карточки и нижних блоков */
-.hero-sticker {
-  position: absolute;
-  z-index: 7;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hero-sticker img {
-  object-fit: contain;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.hero-sticker__tag {
-  font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.65rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border: 1.5px solid var(--snyusya-border, #111111);
-  border-radius: 4px;
-  background: var(--snyusya-paper, #ffffff);
-  color: var(--snyusya-ink, #0c0c0c);
-  line-height: 1.1;
-  margin-bottom: -6px;
-  position: relative;
-  z-index: 2;
-  white-space: nowrap;
-}
-
-.hero-sticker__tag--pink {
-  background: var(--snyusya-pink-soft, #fff0f6);
-}
-
-.hero-sticker--top-right {
-  top: 6px;
-  right: -46px;
-  width: 92px;
-}
-
-@media (min-width: 1141px) {
-  #top .otk-stamp {
-    top: 12px;
-    right: 68px;
-  }
-  #top .margin-note--low {
-    top: 158px;
-  }
-}
-
-.hero-sticker--bottom-right {
-  bottom: -24px;
-  right: -18px;
-  width: 88px;
-}
-
-.hero-sticker--bottom-mid {
-  bottom: -26px;
-  right: 255px;
-  width: 82px;
-}
-
-.section-sticker-corner {
-  position: absolute;
-  z-index: 6;
-  pointer-events: none;
-  object-fit: contain;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.section-sticker-corner--rubrics {
-  right: -20px;
-  top: -34px;
-  width: 86px;
-  height: 86px;
-}
-
-.section-sticker-corner--faq {
-  right: -20px;
-  bottom: -22px;
-  width: 92px;
-  height: 92px;
 }
 
 @media (max-width: 1140px) {
-  .hero-sticker--top-right,
-  .hero-sticker--bottom-right,
-  .hero-sticker--bottom-mid,
-  .section-sticker-corner--rubrics,
-  .section-sticker-corner--faq {
-    display: none;
-  }
-  .article-card--img-right .article-card__img {
+  .article-card--img-right .article-card__img--breakout {
     margin-right: -10px;
-    margin-top: -16px;
+    margin-top: -12px;
   }
-  .article-card--img-left .article-card__img {
+  .article-card--img-left .article-card__img--breakout {
     margin-left: -8px;
-    margin-top: -16px;
+    margin-top: -12px;
   }
 }
 
@@ -1336,6 +1286,25 @@ html.dark .article-card:hover {
   height: 170px;
 }
 
+/* В узкой 8-колоночной шапке статьи штамп ОТК не перекрывает речевой пузырь Снюси */
+.lg\:col-span-8 .zine-card__body.hero .otk-stamp {
+  top: 10px;
+  right: 12px;
+  width: 50px;
+  height: 50px;
+  font-size: 0.78rem;
+}
+
+.lg\:col-span-8 .zine-card__body.hero .hero-visual {
+  padding-top: 46px;
+}
+
+@media (max-width: 680px) {
+  .lg\:col-span-8 .zine-card__body.hero .hero-visual {
+    padding-top: 10px;
+  }
+}
+
 @media (min-width: 1024px) {
   aside.lg\:col-span-4 {
     position: sticky;
@@ -1362,56 +1331,66 @@ html.dark .article-card:hover {
   white-space: nowrap;
 }
 
+/* Портальный розовый (Rick & Morty pink #ff6db6, контраст с #0c0c0c >= 7.1:1 AAA) */
 .article-meta-row span.pill-pink,
-.snyusya-shell .pill-pink {
-  background: var(--snyusya-pink-soft, #fff0f6);
+.snyusya-shell .pill-pink,
+.snyusya-shell span.pill-pink {
+  background: var(--snyusya-pink, #ff6db6) !important;
+  border: 1.5px solid #111111 !important;
+  color: #0c0c0c !important;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+html.dark .article-meta-row span.pill-pink,
+html.dark .snyusya-shell .pill-pink,
+html.dark .snyusya-shell span.pill-pink {
+  background: var(--snyusya-pink, #ff6db6) !important;
+  color: #0c0c0c !important;
+  border: 1.5px solid #111111 !important;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.postit-note--pink {
+  background: var(--snyusya-pink-soft, #ffd6ec);
+  border-color: var(--snyusya-border, #111111);
+}
+
+.postit-note--pink::before {
+  background: var(--snyusya-pink, #ff6db6);
+}
+
+html.dark .postit-note--pink {
+  background: #3a1228;
+  border-color: var(--snyusya-pink, #ff6db6);
+  color: #fdf2f8;
+}
+
+.zine-card__bar--pink {
+  background: var(--snyusya-pink-soft, #ffd6ec);
+}
+
+html.dark .zine-card__bar--pink {
+  background: #3a1228;
+  border-bottom-color: var(--snyusya-pink, #ff6db6);
+}
+
+.portal-dot--pink {
+  background: var(--snyusya-pink, #ff6db6);
+}
+
+.tag-btn[data-tag="defect"]:not(.active) {
+  background: var(--snyusya-pink-soft, #ffd6ec);
   border: 1.5px solid var(--snyusya-border, #111111);
   color: #0c0c0c;
   box-shadow: none;
 }
 
-html.dark .article-meta-row span.pill-pink,
-html.dark .snyusya-shell .pill-pink {
-  background: rgba(255, 102, 163, 0.22);
-  color: #fdf2f8;
-  border: 1.5px solid var(--snyusya-pink, #ff66a3);
-  box-shadow: none;
-}
-
-.postit-note--pink {
-  background: var(--snyusya-pink-soft, #fff0f6);
-}
-
-.postit-note--pink::before {
-  background: var(--snyusya-pink, #ff66a3);
-}
-
-html.dark .postit-note--pink {
-  background: rgba(255, 102, 163, 0.14);
-  color: #fdf2f8;
-}
-
-.zine-card__bar--pink {
-  background: var(--snyusya-pink-soft, #fff0f6);
-}
-
-html.dark .zine-card__bar--pink {
-  background: rgba(255, 102, 163, 0.2);
-}
-
-.portal-dot--pink {
-  background: var(--snyusya-pink, #ff66a3);
-}
-
-.tag-btn[data-tag="defect"]:not(.active) {
-  background: var(--snyusya-pink-soft, #fff0f6);
-  border: 1.5px solid var(--snyusya-border, #111111);
-  box-shadow: none;
-}
-
 html.dark .tag-btn[data-tag="defect"]:not(.active) {
-  background: rgba(255, 102, 163, 0.16);
-  border-color: var(--snyusya-pink, #ff66a3);
+  background: #3a1228;
+  border-color: var(--snyusya-pink, #ff6db6);
+  color: #ff9dd0;
 }
 
 .metrology-row {
@@ -1643,12 +1622,12 @@ html.dark .postit-note .checklist li {
   padding-right: 210px;
   margin-top: 0 !important;
   border-color: var(--snyusya-border, #111111);
-  background: linear-gradient(180deg, var(--snyusya-paper, #ffffff) 0%, var(--snyusya-pink-soft, #fff0f6) 100%);
+  background: var(--snyusya-pink-soft, #ffd6ec);
 }
 
 html.dark .result-strip--breakout {
-  background: var(--snyusya-paper, #1c1c1e);
-  border-color: var(--snyusya-pink, #ff66a3);
+  background: #2b1220;
+  border-color: var(--snyusya-pink, #ff6db6);
 }
 
 .result-strip__mascot {
@@ -1746,7 +1725,7 @@ html.dark .result-strip--breakout {
 .folder-mascot,
 .result-strip__mascot,
 .snyusya-blend,
-.snyusya-shell .article-card__img {
+.snyusya-shell .article-card__img--mascot {
   border: none !important;
   box-shadow: none !important;
 }
@@ -1788,12 +1767,6 @@ html.dark .result-strip--breakout {
     bottom: -14px;
     width: 148px;
     height: 148px;
-  }
-  .article-card--img-right .article-card__img {
-    margin-right: -12px;
-  }
-  .article-card--img-left .article-card__img {
-    margin-left: -10px;
   }
 }
 
@@ -2028,15 +2001,15 @@ html.dark .interactive .workbench-toc-rail {
 }
 
 .interactive .fig-badge {
-  background: var(--snyusya-pink-soft, #fff0f6) !important;
+  background: var(--snyusya-pink, #ff6db6) !important;
   color: #0c0c0c !important;
-  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border: 1.5px solid #111111 !important;
 }
 
 html.dark .interactive .fig-badge {
-  background: rgba(255, 102, 163, 0.2) !important;
-  color: #fdf2f8 !important;
-  border-color: var(--snyusya-pink, #ff66a3) !important;
+  background: var(--snyusya-pink, #ff6db6) !important;
+  color: #0c0c0c !important;
+  border-color: #111111 !important;
 }
 
 /* Убираем некрасивые полосы/левые бордеры у callout-ов */

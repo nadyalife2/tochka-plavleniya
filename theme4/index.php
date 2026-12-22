@@ -95,16 +95,20 @@ foreach ($recent_articles as $ra) {
     $rslug = $ra['slug'] ?? '';
     if ($rslug && !isset($seen_bento_slugs[$rslug])) {
         $seen_bento_slugs[$rslug] = true;
+        $ra_img = $ra['image'] ?? ($assets_base . '/assets/img/mascot/1.webp');
+        $ra_meta = tchp_classify_preview_image($ra_img);
         $bento_articles[] = [
-            'id'      => $ra['id'] ?? 0,
-            'title'   => $ra['title'] ?? '',
-            'tag'     => $ra['tag_key'] ?? 'basics',
-            'badge'   => '[' . safe_strtoupper($ra['tag'] ?? 'Статья') . ']',
-            'time'    => ($ra['read_min'] ?? 4) . ' мин',
-            'img'     => $ra['image'] ?? ($assets_base . '/assets/img/mascot/1.webp'),
-            'gif'     => '',
-            'excerpt' => $ra['excerpt'] ?? '',
-            'href'    => $ra['url'] ?? tchp_get_article_url($rslug, $ra['id'] ?? 0),
+            'id'             => $ra['id'] ?? 0,
+            'title'          => $ra['title'] ?? '',
+            'tag'            => $ra['tag_key'] ?? 'basics',
+            'badge'          => '[' . safe_strtoupper($ra['tag'] ?? 'Статья') . ']',
+            'time'           => ($ra['read_min'] ?? 4) . ' мин',
+            'img'            => $ra_img,
+            'img_kind'       => $ra_meta['kind'],
+            'allow_breakout' => $ra_meta['allow_breakout'],
+            'gif'            => '',
+            'excerpt'        => $ra['excerpt'] ?? '',
+            'href'           => $ra['url'] ?? tchp_get_article_url($rslug, $ra['id'] ?? 0),
         ];
     }
 }
@@ -130,18 +134,22 @@ foreach ($articles as $sa) {
             $gif_img = $assets_base . '/assets/img/mascot/' . $mm[1] . '-anim.webp';
         }
     }
+    $sa_meta = tchp_classify_preview_image($raw_img);
     $bento_articles[] = [
-        'id'      => $sa['id'] ?? 0,
-        'title'   => $sa['title'] ?? '',
-        'tag'     => $sa['tag_key'] ?? 'basics',
-        'badge'   => '[' . safe_strtoupper($sa['tag'] ?? 'Регламент') . ']',
-        'time'    => ($sa['read_min'] ?? 3) . ' мин',
-        'img'     => $raw_img,
-        'gif'     => $gif_img,
-        'excerpt' => $sa['excerpt'] ?? '',
-        'href'    => tchp_get_article_url($sslug, $sa['id'] ?? 0),
+        'id'             => $sa['id'] ?? 0,
+        'title'          => $sa['title'] ?? '',
+        'tag'            => $sa['tag_key'] ?? 'basics',
+        'badge'          => '[' . safe_strtoupper($sa['tag'] ?? 'Регламент') . ']',
+        'time'           => ($sa['read_min'] ?? 3) . ' мин',
+        'img'            => $raw_img,
+        'img_kind'       => $sa_meta['kind'],
+        'allow_breakout' => $sa_meta['allow_breakout'],
+        'gif'            => $gif_img,
+        'excerpt'        => $sa['excerpt'] ?? '',
+        'href'           => tchp_get_article_url($sslug, $sa['id'] ?? 0),
     ];
 }
+$bento_articles = tchp_assign_bento_breakouts($bento_articles, 2);
 
 // Инженерный FAQ главной страницы (источник правды для видимого блока и JSON-LD)
 $index_faq = [
@@ -245,7 +253,7 @@ include __DIR__ . '/includes/header.php';
           <img
             src="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
             data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
-            data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/1-proud.webp"
+            data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/1-anim.webp"
             alt="Снюся — главный герой блога Точка Плавления"
             class="snyusya-blend snyusya-hover-gif"
             width="225"
@@ -254,18 +262,6 @@ include __DIR__ . '/includes/header.php';
             decoding="async"
             tabindex="0"
           />
-        </div>
-        <div class="hero-sticker hero-sticker--top-right" aria-hidden="true">
-          <span class="hero-sticker__tag">ПО ГОСТУ!</span>
-          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/7-nerd.webp" alt="" width="92" height="92" loading="lazy" decoding="async" />
-        </div>
-        <div class="hero-sticker hero-sticker--bottom-mid" aria-hidden="true">
-          <span class="hero-sticker__tag hero-sticker__tag--pink">БРАК!</span>
-          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/9-angry.webp" alt="" width="78" height="78" loading="lazy" decoding="async" />
-        </div>
-        <div class="hero-sticker hero-sticker--bottom-right" aria-hidden="true">
-          <span class="hero-sticker__tag">ЗАЧЕМ?!</span>
-          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/10-eyeroll.webp" alt="" width="82" height="82" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
@@ -486,15 +482,25 @@ include __DIR__ . '/includes/header.php';
 
         <div id="articles-grid" class="articles-bento">
           <?php
-          $ssr_items = array_slice($bento_articles, 0, 6);
+          $ssr_items = tchp_assign_bento_breakouts(array_slice($bento_articles, 0, 6), 2);
           foreach ($ssr_items as $idx => $ba):
             $layout_cls = $idx === 0 ? 'article-card--wide article-card--img-left'
               : (($idx === 1 || $idx === 2) ? 'article-card--img-right'
               : ($idx === 3 ? 'article-card--wide article-card--img-right' : 'article-card--half article-card--img-right'));
             $has_gif = !empty($ba['gif']);
+            $img_kind = $ba['img_kind'] ?? 'photo';
+            $is_breakout = !empty($ba['breakout']) && $img_kind === 'mascot';
+            $img_cls = 'article-card__img';
+            if ($img_kind === 'mascot') {
+              $img_cls .= ' article-card__img--mascot' . ($is_breakout ? ' article-card__img--breakout' : '');
+            } elseif ($img_kind === 'schematic') {
+              $img_cls .= ' article-card__img--contained article-card__img--schematic';
+            } else {
+              $img_cls .= ' article-card__img--contained article-card__img--photo';
+            }
           ?>
             <a href="<?= esc_url($ba['href']) ?>" class="article-card <?= $layout_cls ?>">
-              <img src="<?= esc_url($ba['img']) ?>" <?= $has_gif ? 'data-static="' . esc_attr($ba['img']) . '" data-gif="' . esc_attr($ba['gif']) . '"' : '' ?> alt="" class="article-card__img<?= $has_gif ? ' snyusya-hover-gif' : '' ?>" />
+              <img src="<?= esc_url($ba['img']) ?>" data-img-kind="<?= esc_attr($img_kind) ?>" data-breakout="<?= $is_breakout ? '1' : '0' ?>" <?= $has_gif ? 'data-static="' . esc_attr($ba['img']) . '" data-gif="' . esc_attr($ba['gif']) . '"' : '' ?> alt="" class="<?= $img_cls ?><?= $has_gif ? ' snyusya-hover-gif' : '' ?>" />
               <div class="article-card__body">
                 <div class="article-card__meta"><?= esc_html($ba['badge']) ?> · <?= esc_html($ba['time']) ?></div>
                 <h3 class="article-card__title"><?= esc_html($ba['title']) ?></h3>
@@ -557,7 +563,6 @@ include __DIR__ . '/includes/header.php';
 
         <!-- RUBRICS -->
         <section id="rubrics" class="section-frame scroll-mt-24" aria-labelledby="rubrics-heading">
-          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/8-celebrate.webp" alt="" aria-hidden="true" class="section-sticker-corner section-sticker-corner--rubrics" width="86" height="86" loading="lazy" decoding="async" />
           <h2 id="rubrics-heading" class="section-tab">Тематические разделы (4)</h2>
           <div class="section-box">
             <div class="grid-2">
@@ -613,7 +618,6 @@ include __DIR__ . '/includes/header.php';
 
         <!-- FAQ (Visible answers matching JSON-LD FAQPage) -->
         <section id="faq" class="zine-card scroll-mt-24" aria-labelledby="faq-heading">
-          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/5-sleepy.webp" alt="" aria-hidden="true" class="section-sticker-corner section-sticker-corner--faq" width="92" height="92" loading="lazy" decoding="async" />
           <div class="zine-card__bar zine-card__bar--pink">
             <h2 id="faq-heading"><span class="portal-dot portal-dot--pink" aria-hidden="true"></span>ЧАСТЫЕ ВОПРОСЫ // ИНЖЕНЕРНЫЙ FAQ</h2>
             <span class="pill-pink px-2 py-0.5 rounded font-bold">ПРАКТИКА</span>
@@ -794,7 +798,7 @@ include __DIR__ . '/includes/header.php';
       <img
         src="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
         data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/3.webp"
-        data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/anim/3-goggles.webp"
+        data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/3-anim.webp"
         alt="Снюся в защитных очках и респираторе проверяет готовность к пайке"
         class="result-strip__mascot snyusya-hover-gif"
         tabindex="0"
@@ -893,11 +897,26 @@ include __DIR__ . '/includes/header.php';
           return;
         }
 
+        let breakoutCount = 0;
+        let prevBreakout = false;
         gridEl.innerHTML = pageItems.map((a, idx) => {
           const gifClass = a.gif ? 'snyusya-hover-gif' : '';
+          const kind = a.img_kind || 'photo';
+          const canBreakout = Boolean(a.allow_breakout) && kind === 'mascot';
+          const isBreakout = canBreakout && breakoutCount < 2 && !prevBreakout;
+          if (isBreakout) breakoutCount++;
+          prevBreakout = isBreakout;
+          let imgCls = 'article-card__img';
+          if (kind === 'mascot') {
+            imgCls += ' article-card__img--mascot' + (isBreakout ? ' article-card__img--breakout' : '');
+          } else if (kind === 'schematic') {
+            imgCls += ' article-card__img--contained article-card__img--schematic';
+          } else {
+            imgCls += ' article-card__img--contained article-card__img--photo';
+          }
           return `
             <a href="${escapeHtml(a.href)}" class="article-card ${getCardLayoutClass(idx)}">
-              <img src="${escapeHtml(a.img)}" data-idx="${idx}" alt="" class="article-card__img ${gifClass}" />
+              <img src="${escapeHtml(a.img)}" data-idx="${idx}" data-img-kind="${escapeHtml(kind)}" data-breakout="${isBreakout ? '1' : '0'}" alt="" class="${imgCls} ${gifClass}" />
               <div class="article-card__body">
                 <div class="article-card__meta">${escapeHtml(a.badge)} · ${escapeHtml(a.time)}</div>
                 <h3 class="article-card__title">${escapeHtml(a.title)}</h3>

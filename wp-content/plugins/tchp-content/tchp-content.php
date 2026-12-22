@@ -2540,7 +2540,8 @@ function tchp_shortcode_result_strip($atts = [], $content = null): string {
     $title      = trim((string) $a['title']);
     $mascot_url = tchp_sc_resolve_mascot_url($a['mascot']);
     $anim_url   = tchp_sc_resolve_mascot_url($a['anim_mascot']);
-    $breakout   = trim((string) $a['breakout']) !== '' ? tchp_sc_bool($a['breakout']) : ($mascot_url !== '');
+    $is_mascot_cutout = $mascot_url !== '' && stripos($mascot_url, '/assets/img/mascot/') !== false;
+    $breakout   = $is_mascot_cutout && (trim((string) $a['breakout']) !== '' ? tchp_sc_bool($a['breakout']) : true);
     $cta_text   = trim((string) $a['cta_text']);
     $cta_url    = tchp_sc_sanitize_link_url($a['cta_url']);
     $alt        = trim((string) $a['mascot_alt']) !== '' ? trim((string) $a['mascot_alt']) : 'Снюся';
@@ -2560,10 +2561,12 @@ function tchp_shortcode_result_strip($atts = [], $content = null): string {
     $html .= '</div>';
 
     if ($mascot_url !== '') {
-        if ($anim_url !== '') {
-            $html .= '<img src="' . $mascot_url . '" data-static="' . $mascot_url . '" data-gif="' . $anim_url . '" tabindex="0" alt="' . tchp_sc_esc_attr($alt) . '" class="result-strip__mascot snyusya-hover-gif" />';
+        $kind_attr = $is_mascot_cutout ? ' data-img-kind="mascot"' : ' data-img-kind="contained"';
+        $img_cls   = $is_mascot_cutout ? 'result-strip__mascot' : 'article-card__img article-card__img--contained article-card__img--photo';
+        if ($is_mascot_cutout && $anim_url !== '') {
+            $html .= '<img src="' . $mascot_url . '" data-static="' . $mascot_url . '" data-gif="' . $anim_url . '"' . $kind_attr . ' tabindex="0" alt="' . tchp_sc_esc_attr($alt) . '" class="' . $img_cls . ' snyusya-hover-gif" />';
         } else {
-            $html .= '<img src="' . $mascot_url . '" alt="' . tchp_sc_esc_attr($alt) . '" class="result-strip__mascot snyusya-blend" />';
+            $html .= '<img src="' . $mascot_url . '"' . $kind_attr . ' alt="' . tchp_sc_esc_attr($alt) . '" class="' . $img_cls . ($is_mascot_cutout ? ' snyusya-blend' : '') . '" />';
         }
     }
     $html .= '</div>';

@@ -925,3 +925,84 @@ if (!function_exists('tchp_render_wp_article_schema')) {
     }
 }
 
+if (!function_exists('tchp_classify_preview_image')) {
+    /**
+     * Классифицирует превью статьи:
+     * - mascot (прозрачная Снюся): можно выводить без рамки; вылет за контур допускается умеренно.
+     * - schematic (SVG-чертёж / схема): непрозрачное изображение, ВСЕГДА строго внутри чертёжной рамки.
+     * - photo (растровое фото / обложка): проверяет альфа-канал по углам (если файл локальный и доступен GD),
+     *   непрозрачные всегда строго внутри рамки карточки.
+     */
+    function tchp_classify_preview_image(string $img_url): array {
+        $url_l = strtolower($img_url);
+        $path_only = (string) (parse_url($url_l, PHP_URL_PATH) ?? $url_l);
+
+        if (strpos($path_only, '/assets/img/mascot/') !== false) {
+            return ['kind' => 'mascot', 'is_transparent' => true, 'allow_breakout' => true];
+        }
+
+        if (strpos($path_only, '/schematics/') !== false || substr($path_only, -4) === '.svg') {
+            return ['kind' => 'schematic', 'is_transparent' => false, 'allow_breakout' => false];
+        }
+
+        // Проверка реальной прозрачности по 4 углам для локальных PNG/WebP при наличии GD
+        $ext = strtolower(pathinfo($path_only, PATHINFO_EXTENSION));
+        if (in_array($ext, ['png', 'webp'], true) && strpos($path_only, '/assets/') === 0) {
+            $local_file = dirname(__DIR__) . str_replace('/', DIRECTORY_SEPARATOR, $path_only);
+            if (is_file($local_file) && function_exists('imagecreatefrompng')) {
+                $im = null;
+                if ($ext === 'png') {
+                    $im = @imagecreatefrompng($local_file);
+                } elseif ($ext === 'webp' && function_exists('imagecreatefromwebp')) {
+                    $im = @imagecreatefromwebp($local_file);
+                }
+                if ($im) {
+                    $w = imagesx($im);
+                    $h = imagesy($im);
+                    $transparent_corners = 0;
+                    $corners = [[0, 0], [max(0, $w - 1), 0], [0, max(0, $h - 1)], [max(0, $w - 1), max(0, $h - 1)]];
+                    foreach ($corners as [$cx, $cy]) {
+                        $rgba = imagecolorat($im, $cx, $cy);
+                        $alpha = ($rgba >> 24) & 0x7F; // 0 = opaque, 127 = fully transparent
+                        if ($alpha >= 100) {
+                            $transparent_corners++;
+                        }
+                    }
+                    imagedestroy($im);
+                    if ($transparent_corners >= 3) {
+                        return ['kind' => 'mascot', 'is_transparent' => true, 'allow_breakout' => true];
+                    }
+                }
+            }
+        }
+
+        return ['kind' => 'photo', 'is_transparent' => false, 'allow_breakout' => false];
+    }
+}
+
+if (!function_exists('tchp_assign_bento_breakouts')) {
+    /**
+     * Правило вкуса и умеренности для сетки превью:
+     * выходить за контур могут ТОЛЬКО прозрачные Снюси, не более $max_breakouts на экран (по умолчанию 2)
+     * и никогда не в двух соседних карточках подряд.
+     */
+    function tchp_assign_bento_breakouts(array $items, int $max_breakouts = 2): array {
+        $count = 0;
+        $prev_breakout = false;
+        foreach ($items as $idx => &$item) {
+            $can = !empty($item['allow_breakout']) && (($item['img_kind'] ?? '') === 'mascot');
+            if ($can && $count < $max_breakouts && !$prev_breakout) {
+                $item['breakout'] = true;
+                $count++;
+                $prev_breakout = true;
+            } else {
+                $item['breakout'] = false;
+                $prev_breakout = false;
+            }
+        }
+        unset($item);
+        return $items;
+    }
+}
+
+
