@@ -691,7 +691,7 @@ include __DIR__ . '/includes/header.php';
           </div>
         </section>
 
-        <section class="result-strip result-strip--breakout" aria-label="Итоговая проверка термопрофиля">
+        <section class="result-strip result-strip--breakout wash-amber" aria-label="Итоговая проверка термопрофиля">
           <div class="space-y-2">
             <span class="pill-pink font-mono text-[11px] font-bold px-2 py-0.5 rounded uppercase">Итог раздела</span>
             <div class="text-base font-sans font-bold text-ink leading-snug">Сверьте кривую с таблицей сплава перед пайкой рабочих плат.</div>
@@ -779,7 +779,7 @@ include __DIR__ . '/includes/header.php';
       </article>
 
       <!-- Result Strip + Copy Article Link + Mascot Breakout -->
-      <div class="result-strip result-strip--breakout">
+      <div class="result-strip result-strip--breakout wash-sage">
         <div>
           <div>ИТОГ: Регламент сверен с IPC-A-610G / ГОСТ 21931.</div>
           <div class="result-strip__cta flex flex-wrap gap-2.5">

@@ -165,7 +165,7 @@ include __DIR__ . '/includes/header.php';
                   </div>
 
                   <div class="card-footer">
-                    <span class="spec-tag font-bold font-mono" id="quick-temp-result">290–320 °C</span>
+                    <span class="spec-tag font-bold font-mono" id="quick-temp-result">305–340 °C</span>
                     <a href="#temp" class="card-btn">Детальный расчёт →</a>
                   </div>
                 </div>
@@ -1232,7 +1232,7 @@ include __DIR__ . '/includes/header.php';
             return;
           }
         }
-        qResult.textContent = '290–320 °C';
+        qResult.textContent = '305–340 °C';
       }
 
       const syncQuickToMain = () => {

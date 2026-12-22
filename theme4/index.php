@@ -536,7 +536,7 @@ include __DIR__ . '/includes/header.php';
               <span>ФЛАГМАНСКИЙ ТЕХРЕГЛАМЕНТ // ОТК</span>
               <span>~<?= e($featured_article['read_min'] ?? 8) ?> МИН</span>
             </div>
-            <div class="zine-card__body space-y-4">
+            <div class="zine-card__body space-y-4 wash-sage">
               <div class="article-meta-row">
                 <span><?= e($featured_article['author'] ?? 'Инженер ОТК') ?></span>
                 <span><?= e($featured_article['tag']) ?></span>
@@ -762,7 +762,7 @@ include __DIR__ . '/includes/header.php';
             <span><span class="portal-dot portal-dot--pink" aria-hidden="true"></span>МЕТРОЛОГИЯ И СТАНДАРТЫ</span>
             <span>ОТК-2026</span>
           </div>
-          <div class="zine-card__body font-mono text-xs space-y-2 text-ink-muted">
+          <div class="zine-card__body font-mono text-xs space-y-2 text-ink-muted wash-cyan">
             <div class="metrology-row"><span class="metrology-row__code">ГОСТ 21931</span><span>ПОС-61 · 183–190 °C</span></div>
             <div class="metrology-row"><span class="metrology-row__code">J-STD-006</span><span>Sn63Pb37 · 183 °C</span></div>
             <div class="metrology-row"><span class="metrology-row__code">ISO 9453</span><span>SAC305 · 217 °C</span></div>
@@ -781,7 +781,7 @@ include __DIR__ . '/includes/header.php';
     </div>
 
     <!-- 5. FINAL BREAKOUT STRIP WITH ASYMMETRIC ANIMATED SNYUSYA -->
-    <section class="result-strip result-strip--breakout" aria-label="Итоговая памятка перед стартом">
+    <section class="result-strip result-strip--breakout wash-rose" aria-label="Итоговая памятка перед стартом">
       <div class="space-y-2">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="pill-pink font-mono text-[11px] font-bold px-2 py-0.5 rounded uppercase">Контроль перед пайкой</span>
