@@ -163,30 +163,31 @@ $index_faq = [
     ]
 ];
 
+$tchp_canonical_home = function_exists('home_url') ? home_url('/') : 'https://tochka-plavleniya.ru/';
 ob_start();
 ?>
   <?php if (!defined('RANK_MATH_VERSION') && !function_exists('rank_math')): ?>
-  <link rel="canonical" href="<?= $tchp_home ?>">
+  <link rel="canonical" href="<?= esc_url($tchp_canonical_home) ?>">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": "<?= $tchp_home ?>#website",
-        "url": "<?= $tchp_home ?>",
+        "@id": "<?= esc_url($tchp_canonical_home) ?>#website",
+        "url": "<?= esc_url($tchp_canonical_home) ?>",
         "name": "ТОЧКА ПЛАВЛЕНИЯ",
         "description": "Инженерный справочник по пайке, температурные режимы жала и интерактивный верстак.",
         "inLanguage": "ru-RU",
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "<?= $tchp_home ?>?s={search_term_string}",
+          "target": "<?= esc_url($tchp_canonical_home) ?>?s={search_term_string}",
           "query-input": "required name=search_term_string"
         }
       },
       {
         "@type": "FAQPage",
-        "@id": "<?= $tchp_home ?>#faq",
+        "@id": "<?= esc_url($tchp_canonical_home) ?>#faq",
         "inLanguage": "ru-RU",
         "mainEntity": [
           <?php foreach ($index_faq as $i => $item): ?>
@@ -247,6 +248,10 @@ include __DIR__ . '/includes/header.php';
             data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/1-anim.webp"
             alt="Снюся — главный герой блога Точка Плавления"
             class="snyusya-blend snyusya-hover-gif"
+            width="225"
+            height="225"
+            fetchpriority="high"
+            decoding="async"
             tabindex="0"
           />
         </div>
@@ -444,13 +449,11 @@ include __DIR__ . '/includes/header.php';
         data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/4-anim.webp"
         alt="Снюся осматривает статьи с лупой"
         class="folder-mascot folder-mascot--top-right snyusya-hover-gif"
+        width="112"
+        height="112"
+        loading="lazy"
+        decoding="async"
         tabindex="0"
-      />
-      <img
-        src="<?= esc_url($assets_base) ?>/assets/img/mascot/2.webp"
-        alt=""
-        aria-hidden="true"
-        class="folder-mascot folder-mascot--mid-left"
       />
       <h2 id="articles-heading" class="section-tab section-tab--articles">Статьи и уроки (<?= count($bento_articles) ?>)</h2>
       <div class="section-box section-box--articles">

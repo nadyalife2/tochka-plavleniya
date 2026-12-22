@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ТОЧКА ПЛАВЛЕНИЯ — Визуальная схема всей системы (Snyusya Pipeline)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --paper: #ffffff;
+      --header: #f0efe9;
+      --ink: #0c0c0c;
+      --muted: #4a4a4a;
+      --border: #111111;
+      --amber: #ffc700;
+      --lime: #8cff1a;
+      --lime-soft: #efffd6;
+      --cyan: #5ce1e6;
+      --cyan-soft: #e6fbfc;
+      --pink: #ff66a3;
+      --pink-soft: #fff0f6;
+      --grid: rgba(26, 26, 26, 0.055);
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    html.dark {
+      --bg: #121212;
+      --paper: #1c1c1e;
+      --header: #26262a;
+      --ink: #f5f5f7;
+      --muted: #b4b4bc;
+      --border: #52525b;
+      --lime-soft: rgba(140, 255, 26, 0.14);
+      --cyan-soft: rgba(92, 225, 230, 0.14);
+      --pink-soft: rgba(255, 102, 163, 0.16);
+      --grid: rgba(255, 255, 255, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .card {
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--border);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .card-bar {
+      background: var(--header);
+      border-bottom: 1.5px solid var(--border);
+      padding: 8px 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-bar--pink { background: var(--pink-soft); }
+    .card-body { padding: 20px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); border: 1.5px solid var(--border); margin-right: 6px; vertical-align: middle; }
+    .dot--pink { background: var(--pink); }
+    .dot--cyan { background: var(--cyan); }
+    .dot--amber { background: var(--amber); }
+    h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 2.8vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    h3 { margin: 0 0 6px; font-size: 0.98rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .mono { font-family: var(--mono); }
+    .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--mono); font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 6px;
+      background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--border);
+    }
+    .btn--amber { background: var(--amber); color: #0c0c0c; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      font-family: var(--mono); font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 7px;
+      background: var(--paper); color: var(--ink);
+    }
+    .tab-btn.active { background: var(--lime); color: #0c0c0c; box-shadow: 0 2px 0 var(--border); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .step {
+      background: var(--paper); border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 14px; box-shadow: 0 2px 0 var(--border); cursor: pointer; position: relative;
+      transition: transform 0.12s ease;
+    }
+    .step:hover { transform: translateY(-2px); }
+    .step-num {
+      display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border: 1.5px solid var(--border); border-radius: 4px; margin-bottom: 8px;
+    }
+    .bg-amber { background: var(--amber); color: #0c0c0c; }
+    .bg-lime { background: var(--lime-soft); }
+    .bg-cyan { background: var(--cyan-soft); }
+    .bg-pink { background: var(--pink-soft); }
+    .step-detail {
+      margin-top: 14px; padding: 14px 16px; border: 1.5px dashed var(--border);
+      border-radius: 8px; background: var(--cyan-soft); font-size: 0.9rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border: 1.5px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--header); font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; }
+    code, pre {
+      font-family: var(--mono); font-size: 0.82rem;
+      background: var(--header); padding: 2px 5px; border-radius: 4px;
+    }
+    pre { padding: 12px; overflow-x: auto; border: 1.5px solid var(--border); border-radius: 6px; margin: 8px 0; }
+    .badge {
+      display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border: 1.5px solid var(--border); border-radius: 4px; white-space: nowrap;
+    }
+    .ok { background: var(--lime); color: #0c0c0c; }
+    .warn { background: var(--amber); color: #0c0c0c; }
+    .risk { background: var(--pink-soft); color: #0c0c0c; }
+    .pcb { display: flex; justify-content: center; gap: 80px; height: 22px; margin: -18px 0 0; }
+    .pcb span { width: 2px; height: 22px; background: var(--border); display: inline-block; position: relative; }
+    .pcb span::before, .pcb span::after {
+      content: ""; position: absolute; left: -3px; width: 8px; height: 8px;
+      background: var(--lime); border: 1.5px solid var(--border);
+    }
+    .pcb span::before { top: -3px; }
+    .pcb span::after { bottom: -3px; }
+    ul { margin: 8px 0; padding-left: 20px; }
+    li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <div class="card-bar">
+      <span><span class="dot"></span>ТОЧКА ПЛАВЛЕНИЯ // АРХИТЕКТУРА И ПОЛНЫЙ ЦИКЛ СТАТЬИ</span>
+      <span>2026-12-22 · ВЕТКА feat/snyusya-redesign-preview</span>
+    </div>
+    <div class="card-body">
+      <div class="top-row">
+        <div>
+          <h1>Как работает вся система — от идеи до живой статьи</h1>
+          <p class="muted">Единая карта: своя тема или рекомендация SEO-базы → Practico 3 → локальный ИИ на смартфоне (Снюся + оценка) → генерация светлых иллюстраций → проверка текста/картинок/кода (SynthID, C2PA, Unicode) → WordPress REST API → ОТК → публикация.</p>
+        </div>
+        <button class="btn btn--amber" id="themeBtn" type="button">Переключить тему</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="pipeline" type="button">1. Поток создания статьи</button>
+    <button class="tab-btn" data-tab="integrity" type="button">2. Цепочка проверок (AI / SynthID / C2PA)</button>
+    <button class="tab-btn" data-tab="launch5" type="button">3. Запуск: 6 статей + #64</button>
+    <button class="tab-btn" data-tab="wp" type="button">4. WordPress и плагины</button>
+    <button class="tab-btn" data-tab="phone" type="button">5. Смартфон-агент и Docker</button>
+    <button class="tab-btn" data-tab="opt" type="button">6. Аудит и оптимизация</button>
+  </div>
+
+  <!-- PANEL 1: PIPELINE -->
+  <section id="panel-pipeline" class="panel active">
+    <div class="card">
+      <div class="card-bar">
+        <span><span class="dot dot--cyan"></span>СКВОЗНОЙ ПАЙПЛАЙН (КЛИКНИТЕ ПО ЛЮБОМУ ШАГУ)</span>
+        <span>2 ВХОДА → 1 РЕЗУЛЬТАТ</span>
+      </div>
+      <div class="card-body">
+        <div class="flow" id="flowGrid">
+          <div class="step" data-key="input">
+            <span class="step-num bg-cyan">ШАГ 01</span>
+            <h3>Вход: тема или рекомендация</h3>
+            <p class="muted">Придуманная тема <em>или</em> пробелы из <code>seo/data/seo.db</code> (Wordstat / конкуренты).</p>
+          </div>
+          <div class="step" data-key="research">
+            <span class="step-num bg-cyan">ШАГ 02</span>
+            <h3>Факты и стандарты (RAG)</h3>
+            <p class="muted">Подбор ГОСТ, IPC-A-610, J-STD-004, HSE/NIOSH и формирование JSON-брифа.</p>
+          </div>
+          <div class="step" data-key="write">
+            <span class="step-num bg-amber">ШАГ 03</span>
+            <h3>Черновик голосом Practico 3</h3>
+            <p class="muted"><code>writer_practico.py</code>: Answer First, формулы, живая логика без канцелярита и воды.</p>
+          </div>
+          <div class="step" data-key="snyusya">
+            <span class="step-num bg-pink">ШАГ 04</span>
+            <h3>Локальный ИИ: Снюся (≥3, ≥1 anim)</h3>
+            <p class="muted"><code>snyusya_director.py</code> на Mi 10T (:8080) назначает 3–4 разные Снюси по смыслу H2.</p>
+          </div>
+          <div class="step" data-key="images">
+            <span class="step-num bg-amber">ШАГ 05</span>
+            <h3>Иллюстрации в стиле зина</h3>
+            <p class="muted"><code>gen_image.py</code> / <code>gen_image_omni.py</code>: светлая миллиметровка, #111111, triad-акценты.</p>
+          </div>
+          <div class="step" data-key="check">
+            <span class="step-num bg-pink">ШАГ 06</span>
+            <h3>Проверка: текст + фото + код</h3>
+            <p class="muted"><code>content_integrity_check.py</code>: Unicode, AI-slop, C2PA/EXIF, размер WebP, PHP/Py lint.</p>
+          </div>
+          <div class="step" data-key="deliver">
+            <span class="step-num bg-lime">ШАГ 07</span>
+            <h3>Отправка в WordPress (Draft)</h3>
+            <p class="muted"><code>delivery_cli.py send-draft</code>: шорткоды <code>[tchp_*]</code> + 19 метаполей <code>tchp_*</code>.</p>
+          </div>
+          <div class="step" data-key="otk">
+            <span class="step-num bg-lime">ШАГ 08</span>
+            <h3>ОТК и публикация</h3>
+            <p class="muted">Проверка глазами в WP, <code>POST /tchp/v1/posts/{id}/verify</code> (SHA-256), кнопка «Опубликовать».</p>
+          </div>
+        </div>
+        <div id="stepDetail" class="step-detail">
+          Нажмите на любой шаг выше — здесь появятся точные команды запуска, файлы, вход/выход и что проверять.
+        </div>
+      </div>
+    </div>
+    <div class="pcb" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="card">
+      <div class="card-bar card-bar--pink"><span><span class="dot dot--pink"></span>КОРОТКАЯ ШПАРГАЛКА ЗАПУСКА С НУЛЯ</span><span>COPY-PASTE</span></div>
+      <div class="card-body">
+<pre>1. Сгенерировать/выбрать бриф и написать черновик (Practico 3):
+   python seo/scripts/writer_practico.py --voice practico3 ...
+
+2. Подобрать >= 3 разные Снюси (1 анимированная) через локальный ИИ на смартфоне:
+   python seo/scripts/snyusya_director.py --file articles/64-samodelnyj-flyus-wp-modular.md
+
+3. Сгенерировать иллюстрации в стиле тетради-зина (светлая миллиметровка + triad):
+   python scripts/gen_image_omni.py --prompt "..." --out public/images/articles/64/hero.png
+
+4. Проверить текст, картинки (C2PA/EXIF/вес) и код:
+   python tools/content_integrity_check.py --text articles/64-samodelnyj-flyus-wp-modular.md --images public/images/articles/64
+
+5. Валидировать пакет и отправить черновик в WordPress по REST API:
+   python tools/delivery_cli.py send-draft --file seo/data/package_64.json --dry-run
+   python tools/delivery_cli.py send-draft --file seo/data/package_64.json --wp-url https://tochka-plavleniya.ru --wp-user automation_bot</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 2: INTEGRITY CHAIN -->
+  <section id="panel-integrity" class="panel">
+    <div class="card">
+      <div class="card-bar card-bar--pink">
+        <span><span class="dot dot--pink"></span>ЦЕПОЧКА ДЕТЕКТА И ГИГИЕНЫ (АУДИТ, НЕ ОБХОД)</span>
+        <span>TEXT · IMAGE · CODE</span>
+      </div>
+      <div class="card-body">
+        <p><strong>Честный статус:</strong> официального открытого детектора Google SynthID не существует, любой reverse-engineering даёт вероятностный результат и ломается после обновлений. В наш локальный инструмент <code>tools/content_integrity_check.py</code> встроены <strong>реальные, работающие локально проверки аудита и происхождения</strong> — плюс точки подключения внешних CLI.</p>
+        <table>
+          <thead><tr><th>Объект</th><th>Что проверяет локальный агент сейчас</th><th>Внешние GitHub-проекты (опционально)</th><th>Позиция / ограничение</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Текст</strong><br><code>.md / .html</code></td>
+              <td>Скрытые Unicode (zero-width, bidi, soft-hyphen, TAG-диапазон), смешанная кириллица+латиница (гомоглифы), AI-slop стоп-фразы, burstiness (средняя длина и разброс предложений).</td>
+              <td><code>OpaceDigitalAgency/opace-ai-content-checker-detector</code> (Unicode/CLI), <code>ksanyok/TextHumanize</code> (статистика), <code>THU-BPM/WaterSeeker</code> (длинные тексты).</td>
+              <td><span class="badge ok">ЛОКАЛЬНО</span> <code>--strip-unicode</code> чистит невидимый мусор. Не используем <code>watermarks-remover</code> для обхода чужих детекторов.</td>
+            </tr>
+            <tr>
+              <td><strong>Изображения</strong><br><code>.webp / .jpg / .png</code></td>
+              <td>Бинарный поиск сигнатур <code>c2pa</code>, <code>caBX</code>, <code>jumb</code>, <code>SynthID</code>, <code>Google</code>, <code>Imagen</code>, <code>Midjourney</code>, <code>DALL-E</code>, <code>FLUX</code>, <code>trainedAlgorithmicMedia</code> + проверка веса и размеров (CWV).</td>
+              <td><code>c2pa-rs / c2patool</code> (строгая проверка манифеста C2PA), <code>ExifTool</code> (XMP/EXIF/IPTC), <code>reverse-SynthID</code> (экспериментальный спектральный анализ).</td>
+              <td><span class="badge warn">ВЕРОЯТНОСТНО</span> Если <code>c2patool</code> / <code>exiftool</code> будут в <code>PATH</code>, скрипт подхватит их автоматически.</td>
+            </tr>
+            <tr>
+              <td><strong>Код</strong><br><code>.php / .py / .js</code></td>
+              <td><code>php -l</code>, <code>py_compile</code>, поиск вшитых секретов (<code>AIzaSy...</code>, <code>sk-...</code>, <code>ghp_...</code>), <code>eval()</code>. Плюс E2E XSS/backref тесты.</td>
+              <td>Встроенные <code>tests/run-all-tests.py</code> и <code>tests/e2e/run_e2e.py</code> (212/212).</td>
+              <td><span class="badge ok">ВСТРОЕНО</span> Работает офлайн за секунды без API-ключей.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted" style="margin-top:12px;"><strong>Про смартфон (Mi 10T):</strong> спектральный анализ картинок и <code>c2patool</code> лучше крутить на ПК (Python/Rust, доли секунды), а смартфону (:8080) отдавать смысловую работу — подбор Снюси (<code>snyusya_director.py</code>), проверку связности и короткий вердикт по заголовкам.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 3: LAUNCH 5+ ARTICLES -->
+  <section id="panel-launch5" class="panel">
+    <div class="card">
+      <div class="card-bar"><span><span class="dot"></span>МИНИМУМ 5 СТАТЕЙ ДЛЯ ЗАПУСКА — ГОТОВНОСТЬ ПАКЕТОВ (SCHEMA v1.1)</span><span>6 / 5 ГОТОВЫ</span></div>
+      <div class="card-body">
+        <table>
+          <thead><tr><th>#</th><th>Статья</th><th>Рубрика</th><th>Schema v1.1</th><th>Статус для WP</th></tr></thead>
+          <tbody>
+            <tr><td><strong>64</strong></td><td>Самодельный флюс из канифоли: состав, вред испарений и сравнение с покупными</td><td><code>materialy</code></td><td><span class="badge ok">PASS</span></td><td>Доведена до конца: модульная версия <code>articles/64-samodelnyj-flyus-wp-modular.md</code>, 4 Снюси (1 anim), JPG 160–205 КБ, убраны <code>[ФОТО-64]</code> и пищевые метафоры.</td></tr>
+            <tr><td><strong>1</strong></td><td>Как паять паяльником: пошаговый гайд для начинающих</td><td><code>start</code></td><td><span class="badge ok">PASS</span></td><td><code>seo/data/package_1.json</code> — готов к отправке в черновик WP.</td></tr>
+            <tr><td><strong>2</strong></td><td>С чего начать пайку: что нужно новичку</td><td><code>start</code></td><td><span class="badge ok">PASS</span></td><td><code>seo/data/package_2.json</code> — готов к отправке в черновик WP.</td></tr>
+            <tr><td><strong>3</strong></td><td>Пайка проводов: как правильно соединить и изолировать</td><td><code>praktika</code></td><td><span class="badge ok">PASS</span></td><td><code>seo/data/package_3.json</code> — готов к отправке в черновик WP.</td></tr>
+            <tr><td><strong>6</strong></td><td>Какой паяльник выбрать: советы для новичка в 2026</td><td><code>start</code></td><td><span class="badge ok">PASS</span></td><td><code>seo/data/package_6.json</code> — готов к отправке в черновик WP.</td></tr>
+            <tr><td><strong>15</strong></td><td>Припой для пайки: виды и как выбрать правильный</td><td><code>materialy</code></td><td><span class="badge ok">PASS</span></td><td><code>seo/data/package_15.json</code> — готов к отправке в черновик WP.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: WORDPRESS -->
+  <section id="panel-wp" class="panel">
+    <div class="card">
+      <div class="card-bar"><span><span class="dot dot--amber"></span>НАСТРОЙКИ И ПЛАГИНЫ WORDPRESS (НА БОЕВОМ САЙТЕ)</span><span>МИНИМАЛЬНЫЙ СТЕК</span></div>
+      <div class="card-body grid-2">
+        <div>
+          <h3>Обязательные плагины (только нужное!)</h3>
+          <ul>
+            <li><strong><code>tchp-content.zip</code> (наш, v1.1.2)</strong> — 19 метаполей паспорта <code>tchp_*</code>, валидация REST, SHA-256, <code>/verify</code>, 13 модульных шорткодов <code>[tchp_*]</code>.</li>
+            <li><strong>Rank Math SEO</strong> — sitemap, canonical, OG/Twitter, Article schema (наша тема автоматически отдаёт ей право собственности и дописывает факты через <code>rank_math/json_ld</code>).</li>
+            <li><strong>Кэш хостинга</strong> (LiteSpeed Cache / WP Super Cache / Nginx FastCGI) — исключить <code>/wp-json/*</code> и авторизованных пользователей.</li>
+            <li><strong>Бэкапы</strong> — автоснапшоты БД и <code>wp-content</code> во внешнее хранилище (UpdraftPlus или панель хостинга).</li>
+            <li><em>Не ставить:</em> тяжелые конструкторы (Elementor), плагины комментариев (у нас 152-ФЗ Zero-PII) и дублирующие SEO-плагины.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Обязательные настройки WP</h3>
+          <ul>
+            <li><strong>Тема:</strong> загрузить свежий <code>theme4.zip</code> (v4.0.0, Snyusya UI, 195+ файлов) — <em>не</em> оставлять старую v2.1.0.</li>
+            <li><strong>HTTPS</strong> обязателен (иначе WordPress отключит Application Passwords).</li>
+            <li><strong>Постоянные ссылки:</strong> <code>/%postname%/</code> (Название записи).</li>
+            <li><strong>Рубрики:</strong> <code>start</code> (или <code>старт-и-база</code>), <code>materialy</code>, <code>praktika</code>, <code>oshibki</code>.</li>
+            <li><strong>Роль для скриптов:</strong> <code>Contributor</code> или <code>tchp_automation</code> (<strong>НЕ Author!</strong> — у бота не должно быть <code>publish_posts</code>).</li>
+            <li><strong>Application Password</strong> → переменные <code>WP_URL</code>, <code>WP_USER</code>, <code>WP_PASS</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 5: SMARTPHONE & DOCKER -->
+  <section id="panel-phone" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-bar card-bar--pink"><span><span class="dot dot--pink"></span>ЛОКАЛЬНЫЙ АГЕНТ НА СМАРТФОНЕ (MI 10T)</span><span>192.168.31.161:8080</span></div>
+        <div class="card-body">
+          <p class="muted">По зафиксированному ТЗ <code>docs/05-local-model-cluster/TZ-LOCAL-MODEL-IN-DSH.md</code> найдены конкретные расхождения, которые нужно применить вручную на ПК/телефоне:</p>
+          <ul>
+            <li><span class="badge risk">P0</span> <strong><code>cordis.patch.yml</code> (DSH):</strong> обновить <code>contextWindow: 4096 → 16384</code>, <code>timeoutMs: 120000 → 900000</code>, заменить инертный <code>chatTemplateKwargs</code> на <code>thinkingFormat: qwen-chat-template</code> + словарь <code>reasoningEfforts</code>.</li>
+            <li><span class="badge risk">P0</span> <strong>Промпт сабагента DSH:</strong> выбирать пресет <code>minimal</code> (20 905 токенов стандартного пресета не влезают в <code>n_ctx=16384</code>!).</li>
+            <li><span class="badge warn">P2</span> <strong>На телефоне (Termux):</strong> сверить запущенный <code>llama-server</code> (фактически 1 <code>adapter.gguf</code> без <code>draft-mtp</code> vs 3 LoRA в доке).</li>
+            <li><span class="badge ok">НОВОЕ</span> <strong>Подключён <code>snyusya_director.py</code>:</strong> обращается к <code>:8080/health</code> и <code>/completion</code> с коротким промптом (~300 токенов!), чтобы укладываться в быстрый префилл на смартфоне.</li>
+            <li><strong>Опционально:</strong> OpenBLAS для ускорения prompt processing; OpenCL на Adreno 650 <em>не</em> тратить время (A6xx не поддерживается).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-bar"><span><span class="dot dot--amber"></span>DOCKER-КОНТЕЙНЕРЫ — ФАКТИЧЕСКИЙ СТАТУС</span><span>ПРОВЕРЕНО</span></div>
+        <div class="card-body">
+          <p><span class="badge risk">ДЕМОН НЕ ЗАПУЩЕН</span> На этой машине Docker Desktop сейчас остановлен (<code>pipe/dockerDesktopLinuxEngine not found</code>), поэтому контейнеры <strong>не пересобирались и не обновлялись</strong> в этой сессии.</p>
+          <p class="muted">Состав <code>docker-compose.yml</code> (UTF-8 проверен — монтирование <code>./сами статьи:/app/сами статьи</code> корректно):</p>
+          <ul>
+            <li><code>tochka-dsh</code> (:8765) — панель DSH, БД <code>seo/data</code>, <code>articles</code>, <code>config</code>.</li>
+            <li><code>wordpress-app</code> (:8040, профиль <code>wp</code>) + <code>wordpress-db</code> (MySQL 8.0.36) — монтирует <code>./wp-content</code> (тема и плагин уже синхронизированы!).</li>
+            <li><code>tochka-qa</code> (профиль <code>qa</code>) — PHP 8.2 CLI.</li>
+          </ul>
+          <p><strong>Команда после запуска Docker Desktop:</strong></p>
+<pre>docker compose build dsh
+docker compose up -d dsh
+docker compose --profile wp up -d</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 6: OPTIMIZATION -->
+  <section id="panel-opt" class="panel">
+    <div class="card">
+      <div class="card-bar"><span><span class="dot dot--cyan"></span>АУДИТ СИСТЕМЫ: ЧТО УЖЕ ХОРОШО И ЧТО УПРОСТИТЬ</span><span>ОПТИМИЗАЦИЯ</span></div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div>
+            <h3>Что уже сделано и работает надёжно</h3>
+            <ul>
+              <li>Единая схема <code>article-contract-v1.1.schema.json</code> + <code>tchp-content.php</code> (19 метаполей, SHA-256, <code>/verify</code>).</li>
+              <li><code>theme4</code> и <code>wp-content/themes/tchp</code> полностью синхронизированы (195 файлов, v4.0.0, 27 Gutenberg-паттернов, 13 шорткодов).</li>
+              <li>Маскоты Снюси сжаты с <strong>8.58 МБ до 0.48 МБ (-94.4%)</strong>.</li>
+              <li>Edge/Lighthouse: устранены 404 <code>/favicon.ico</code>, относительный <code>canonical</code>, <code>label-content-name-mismatch</code>, <code>defer</code> на <code>ui-helpers.js</code>.</li>
+              <li>Автотесты: <code>run-all-tests.py</code> (39 PHP, 43/43 A.1, 12/12 SEO, zip parity) и <code>run_e2e.py</code> (212/212).</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Что стоит упростить (P0 / P1 / P2)</h3>
+            <ul>
+              <li><strong>P0 — Убрать двойной путь статей:</strong> сейчас дублируются <code>articles/</code> и <code>сами статьи/</code> (и <code>theme4/</code> vs <code>wp-content/themes/tchp/</code>). Оставить один источник правды + скрипт-синхронизатор.</li>
+              <li><strong>P1 — Починить <code>theme4/assets/css/base.css</code> &amp; минификацию:</strong> Lighthouse отметил 74% неиспользуемых правил в <code>base.css</code> и отсутствие gzip/brotli + cache headers на Apache/Nginx (при деплое включить кеш статики 1 год и brotli/gzip).</li>
+              <li><strong>P1 — Убрать 6.7 МБ PNG из <code>public/images/articles/64/</code></strong> в архив исходников, в боевой сайт заливать только WebP/JPG (160–205 КБ).</li>
+              <li><strong>P2 — Единая кнопка/скрипт запуска:</strong> один оркестратор <code>publish_article.py</code> (brief → write → snyusya_director → integrity_check → delivery_cli) вместо ручных 5 команд.</li>
+              <li><strong>P2 — Ужать 4 <code>*-anim.webp</code></strong> (453–744 КБ) при необходимости — сейчас они грузятся только по наведению, поэтому не тормозят LCP.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const DETAILS = {
+    input: "<strong>Шаг 01 — Вход:</strong> либо вы задаёте свою тему, либо берёте пробел из <code>seo/data/seo.db</code> / <code>seo/data/topics_from_gaps.json</code> (Wordstat + парсер конкурентов). Выход: выбранный slug и целевой запрос.",
+    research: "<strong>Шаг 02 — Факты и стандарты:</strong> поиск по <code>seo/scripts/standards_rag.py</code> (ГОСТ 21931, ГОСТ 19113, IPC-A-610, J-STD-004, HSE/NIOSH) и сбор брифа <code>seo/scripts/generate_brief.py</code>. Всё, чего нет в стандартах, помечается «данных нет».",
+    write: "<strong>Шаг 03 — Practico 3:</strong> <code>seo/scripts/writer_practico.py --voice practico3</code> пишет плотным практическим голосом: Answer First (≤40 слов), формулы, 1 физический образ, без стоп-фраз, без пищевых метафор и без служебных тегов <code>[ФОТО-64]</code>.",
+    snyusya: "<strong>Шаг 04 — Локальный ИИ Снюси:</strong> <code>seo/scripts/snyusya_director.py</code> отправляет короткий (~300 токенов) промпт на смартфон Mi 10T (<code>192.168.31.161:8080</code>). Правило: ≥3 разные Снюси (1..10.webp) и ≥1 анимированная (1–4-anim.webp). Если телефон офлайн — детерминированный подбор по H2.",
+    images: "<strong>Шаг 05 — Иллюстрации:</strong> <code>scripts/gen_image.py</code> (Imagen 3) или <code>scripts/gen_image_omni.py</code> (OmniRoute). Обновлённые промпты строго держат светлую миллиметровку <code>#FFFFFF/#F5F5F1</code>, контур <code>#111111</code> и triad-акценты (<code>#FFC700</code>, <code>#8CFF1A</code>, <code>#5CE1E6</code>, <code>#FF66A3</code>).",
+    check: "<strong>Шаг 06 — Проверка (Text / Image / Code):</strong> <code>tools/content_integrity_check.py</code> ищет скрытый Unicode, гомоглифы, AI-slop, сигнатуры C2PA/EXIF/SynthID, проверяет вес WebP/JPG под Core Web Vitals, <code>php -l</code>, <code>py_compile</code> и секреты.",
+    deliver: "<strong>Шаг 07 — Доставка в WordPress:</strong> <code>tools/delivery_cli.py send-draft</code> валидирует JSON по <code>article-contract-v1.1.schema.json</code> и грузит черновик (строго <code>draft</code>/<code>pending</code>, никогда не затирает <code>publish</code>) с модульными шорткодами <code>[tchp_*]</code> и 19 метаполями.",
+    otk: "<strong>Шаг 08 — ОТК и публикация:</strong> вы проверяете предпросмотр в WordPress, утверждаете штамп ОТК через <code>POST /wp-json/tchp/v1/posts/{id}/verify</code> (контроль <code>expected_hash</code> SHA-256) и нажимаете «Опубликовать»."
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.step').forEach(el => {
+    el.addEventListener('click', () => {
+      document.getElementById('stepDetail').innerHTML = DETAILS[el.dataset.key] || '';
+    });
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    document.documentElement.classList.toggle('dark');
+  });
+</script>
+</body>
+</html>

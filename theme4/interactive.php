@@ -96,12 +96,24 @@ include __DIR__ . '/includes/header.php';
             <span class="text-ink font-bold">Интерактивный верстак инженера</span>
           </nav>
 
-          <div class="max-w-3xl space-y-3">
-            <span class="hero-eyebrow">8 ИНСТРУМЕНТОВ РАДИОМОНТАЖА</span>
-            <h1 class="hero-title">Интерактивный верстак инженера</h1>
-            <p class="hero-lead">
-              Решение конкретных монтажных задач за 1 клик: расчёт безопасного терморежима станции, подбор паяльного оборудования, диагностика причин брака и нормы расхода химии.
-            </p>
+          <div class="hero">
+            <div class="space-y-3 min-w-0">
+              <span class="hero-eyebrow">8 ИНСТРУМЕНТОВ РАДИОМОНТАЖА</span>
+              <h1 class="hero-title">Интерактивный верстак инженера</h1>
+              <p class="hero-lead">
+                Решение конкретных монтажных задач за 1 клик: расчёт безопасного терморежима станции, подбор паяльного оборудования, диагностика причин брака и нормы расхода химии.
+              </p>
+              <div class="article-meta-row">
+                <span>ГОСТ 21931</span>
+                <span>IPC-A-610G</span>
+                <span>8 расчётов</span>
+                <span class="pill-pink">Без регистрации</span>
+              </div>
+            </div>
+            <div class="hero-visual hero-visual--compact">
+              <div class="speech-bubble">Сначала расчёт,<br />потом паяльник!</div>
+              <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp" data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp" data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/4-anim.webp" alt="Снюся на интерактивном верстаке" class="snyusya-blend snyusya-hover-gif" width="180" height="180" fetchpriority="high" decoding="async" tabindex="0">
+            </div>
           </div>
 
           <!-- Инженерный блок верстака (FIG. 1.1 - 3.1) -->

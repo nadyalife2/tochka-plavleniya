@@ -60,6 +60,7 @@ $tchp_head_escape = static function ($value) {
     $tchp_snyusya_ver = file_exists(dirname(__DIR__) . '/assets/css/snyusya.css') ? filemtime(dirname(__DIR__) . '/assets/css/snyusya.css') : '1.0.0';
     $tchp_ui_ver      = file_exists(dirname(__DIR__) . '/assets/js/ui-helpers.js') ? filemtime(dirname(__DIR__) . '/assets/js/ui-helpers.js') : '1.0.0';
   ?>
+  <link rel="icon" type="image/svg+xml" href="<?= $assets_base ?>/assets/img/favicon.svg">
   <link rel="preload" href="<?= $assets_base ?>/assets/fonts/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxaKYbABA.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= $assets_base ?>/assets/css/tokens.css?v=<?= $tchp_tokens_ver ?>">
   <link rel="stylesheet" href="<?= $assets_base ?>/assets/css/fonts.css?v=<?= $tchp_fonts_ver ?>">
@@ -73,7 +74,7 @@ $tchp_head_escape = static function ($value) {
     window.TCHP_BASE = <?= json_encode(function_exists('home_url') ? home_url('/') : '/', JSON_UNESCAPED_SLASHES) ?>;
     window.TCHP_EXPRESS_MATRIX = <?= json_encode(function_exists('tchp_get_express_workbench_matrix') ? tchp_get_express_workbench_matrix() : [], JSON_UNESCAPED_UNICODE) ?>;
   </script>
-  <script src="<?= $assets_base ?>/assets/js/ui-helpers.js?v=<?= $tchp_ui_ver ?>"></script>
+  <script src="<?= $assets_base ?>/assets/js/ui-helpers.js?v=<?= $tchp_ui_ver ?>" defer></script>
 </head>
 <body class="snyusya-theme font-sans min-h-screen flex flex-col justify-between text-base leading-relaxed">
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:top-3 focus:left-3 focus:bg-accent focus:text-ink focus:px-4 focus:py-2 focus:rounded focus:font-mono focus:text-xs focus:shadow-md focus:outline-none">
@@ -82,8 +83,8 @@ $tchp_head_escape = static function ($value) {
   <div class="snyusya-shell flex-grow flex flex-col">
     <header class="site-header">
       <div class="brand-wrap">
-        <a class="logo" href="<?= $tchp_head_escape($site_root) ?>" aria-label="Точка Плавления — на главную">
-          ТОЧКА<span class="logo-squircle" aria-hidden="true"><span class="logo-dot"></span></span>ПЛАВЛЕНИЯ
+        <a class="logo" href="<?= $tchp_head_escape($site_root) ?>">
+          ТОЧКА<span class="sr-only"> </span><span class="logo-squircle" aria-hidden="true"><span class="logo-dot"></span></span><span class="sr-only"> </span>ПЛАВЛЕНИЯ
         </a>
         <span class="brand-sub">// БЛОГ ВЕДЁТ СНЮСЯ</span>
       </div>
@@ -95,7 +96,7 @@ $tchp_head_escape = static function ($value) {
         <button id="header-drawer-trigger" type="button" onclick="if(window.openLabDrawer)window.openLabDrawer();" class="inline-flex w-10 h-10 min-w-[40px] min-h-[40px] bg-paper text-ink font-mono text-xs rounded transition-all cursor-pointer group items-center justify-center shrink-0" style="border:1.5px solid var(--snyusya-border,#111111); box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);" title="Выдвижной микро-верстак (Сплавы, токи, флюсы)" aria-label="Открыть выдвижной верстак" aria-haspopup="dialog" aria-expanded="false" aria-controls="lab-drawer-backdrop">
           <?= tp_icon('sliders', 'w-4 h-4') ?>
         </button>
-        <button id="theme-toggle" type="button" class="inline-flex bg-paper text-ink font-mono text-xs rounded h-10 px-2.5 sm:px-3 items-center gap-1.5 transition-all cursor-pointer shrink-0" style="min-height:40px; border:1.5px solid var(--snyusya-border,#111111); box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);" title="Сменить тему (Светлая / Тёмная)" aria-label="Сменить тему">
+        <button id="theme-toggle" type="button" class="inline-flex bg-paper text-ink font-mono text-xs rounded h-10 px-2.5 sm:px-3 items-center gap-1.5 transition-all cursor-pointer shrink-0" style="min-height:40px; border:1.5px solid var(--snyusya-border,#111111); box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);" title="Сменить тему (Светлая / Тёмная)" aria-label="Тема: переключить светлую и тёмную">
           <?= tp_icon('moon', 'w-4 h-4 dark:hidden') ?>
           <?= tp_icon('sun', 'w-4 h-4 hidden dark:inline') ?>
           <span class="text-xs text-ink-muted dark:text-ink font-mono">Тема</span>

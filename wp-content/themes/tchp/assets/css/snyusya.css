@@ -14,6 +14,11 @@
    1. ХОЛСТ БЛОКНОТА И ПЕРФОРАЦИЯ СПИРАЛИ
    ========================================================================== */
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-sans, "IBM Plex Sans", system-ui, -apple-system, sans-serif);
   color: var(--snyusya-ink, #0c0c0c);
@@ -976,7 +981,10 @@ svg.tool-svg {
   min-width: 0;
 }
 
+/* Асимметричный вылет Снюси за пределы рамок карточек-превью */
 .article-card {
+  position: relative;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -993,6 +1001,29 @@ svg.tool-svg {
   word-break: normal;
   text-decoration: none;
   transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.articles-bento {
+  overflow: visible;
+  padding-top: 8px;
+  row-gap: 22px;
+}
+
+@media (min-width: 861px) {
+  .article-card--img-right .article-card__img {
+    margin-right: -26px;
+    margin-top: -20px;
+    margin-bottom: -12px;
+    position: relative;
+    z-index: 4;
+  }
+  .article-card--img-left .article-card__img {
+    margin-left: -20px;
+    margin-top: -18px;
+    margin-bottom: -10px;
+    position: relative;
+    z-index: 4;
+  }
 }
 
 .article-card:hover {
@@ -1222,14 +1253,14 @@ html.dark .article-card:hover {
   background: var(--snyusya-pink-soft, #fff0f6);
   border: 1.5px solid var(--snyusya-border, #111111);
   color: #0c0c0c;
-  box-shadow: inset 3px 0 0 var(--snyusya-pink, #ff66a3);
+  box-shadow: none;
 }
 
 html.dark .article-meta-row span.pill-pink,
 html.dark .snyusya-shell .pill-pink {
-  background: rgba(255, 102, 163, 0.2);
+  background: rgba(255, 102, 163, 0.22);
   color: #fdf2f8;
-  border-color: var(--snyusya-pink, #ff66a3);
+  border: 1.5px solid var(--snyusya-pink, #ff66a3);
   box-shadow: none;
 }
 
@@ -1259,8 +1290,14 @@ html.dark .zine-card__bar--pink {
 }
 
 .tag-btn[data-tag="defect"]:not(.active) {
+  background: var(--snyusya-pink-soft, #fff0f6);
+  border: 1.5px solid var(--snyusya-border, #111111);
+  box-shadow: none;
+}
+
+html.dark .tag-btn[data-tag="defect"]:not(.active) {
+  background: rgba(255, 102, 163, 0.16);
   border-color: var(--snyusya-pink, #ff66a3);
-  box-shadow: inset 3px 0 0 var(--snyusya-pink, #ff66a3);
 }
 
 .metrology-row {
@@ -1576,11 +1613,7 @@ html.dark .result-strip--breakout {
 }
 
 .folder-mascot--mid-left {
-  left: -86px;
-  top: 44%;
-  width: 96px;
-  height: 96px;
-  pointer-events: none;
+  display: none !important;
 }
 
 .folder-mascot--bottom-right {
@@ -1635,6 +1668,18 @@ html.dark .result-strip--breakout {
   .otk-stamp {
     right: 10px;
     top: 10px;
+  }
+  .result-strip__mascot {
+    right: 6px;
+    bottom: -14px;
+    width: 148px;
+    height: 148px;
+  }
+  .article-card--img-right .article-card__img {
+    margin-right: -12px;
+  }
+  .article-card--img-left .article-card__img {
+    margin-left: -10px;
   }
 }
 
@@ -1736,6 +1781,154 @@ html.dark .result-strip--breakout {
   .article-card:hover .article-card__img {
     transform: none !important;
   }
+}
+
+/* ==========================================================================
+   13. РЕДИЗАЙН СТРАНИЦЫ КАЛЬКУЛЯТОРОВ (/interactive/) В СТИЛЕ СНЮСИ
+   ========================================================================== */
+
+.interactive .workbench-section {
+  background-color: var(--snyusya-folder-calc-bg, #f4f3ec);
+  background-image:
+    linear-gradient(to right, var(--snyusya-grid-line, rgba(26, 26, 26, 0.05)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--snyusya-grid-line, rgba(26, 26, 26, 0.05)) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1.5px solid var(--snyusya-border, #111111);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--snyusya-shadow-color, #111111);
+  padding: 20px;
+}
+
+html.dark .interactive .workbench-section {
+  background-color: #18181b;
+  border-color: #3f3f46;
+  box-shadow: 0 3px 0 #000000;
+}
+
+.interactive .tech-card,
+.interactive .card-tool {
+  background: var(--snyusya-paper, #ffffff) !important;
+  color: var(--snyusya-ink, #0c0c0c) !important;
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 3px 0 var(--snyusya-shadow-color, #111111) !important;
+  padding: 22px !important;
+  position: relative;
+}
+
+html.dark .interactive .tech-card,
+html.dark .interactive .card-tool {
+  background: #1c1c1e !important;
+  border-color: #3f3f46 !important;
+  box-shadow: 0 3px 0 #000000 !important;
+}
+
+.interactive .card-tool h2,
+.interactive .card-tool .font-serif {
+  font-family: var(--font-display, "Unbounded", "IBM Plex Sans", sans-serif) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+}
+
+.interactive .sketch-pill-yellow {
+  background: var(--snyusya-amber, #ffc700) !important;
+  color: #0c0c0c !important;
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 5px !important;
+  padding: 3px 9px !important;
+  font-family: var(--font-mono, "JetBrains Mono", monospace) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.interactive .sketch-pill-gray {
+  background: var(--snyusya-cyan-soft, #e6fbfc) !important;
+  color: #0c0c0c !important;
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 5px !important;
+  padding: 2px 8px !important;
+  font-family: var(--font-mono, "JetBrains Mono", monospace) !important;
+  font-weight: 600 !important;
+}
+
+html.dark .interactive .sketch-pill-gray {
+  background: rgba(92, 225, 230, 0.16) !important;
+  color: #e6fbfc !important;
+  border-color: #5ce1e6 !important;
+}
+
+.interactive .card-btn,
+.interactive .preset-btn,
+.interactive .quick-task-btn,
+.interactive .flux-quick-chip,
+.interactive .batch-btn,
+.interactive .defect-option-btn {
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111) !important;
+  transition: transform 0.12s ease, background-color 0.12s ease !important;
+}
+
+.interactive .card-btn:hover,
+.interactive .preset-btn:hover,
+.interactive .quick-task-btn:hover,
+.interactive .flux-quick-chip:hover,
+.interactive .batch-btn:hover,
+.interactive .defect-option-btn:hover {
+  transform: translateY(-1px);
+}
+
+.interactive .input-base,
+.interactive select,
+.interactive input[type="number"],
+.interactive input[type="text"] {
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 6px !important;
+}
+
+.interactive .card-diagram {
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+}
+
+.interactive .workbench-toc-rail {
+  background: var(--snyusya-paper, #ffffff) !important;
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 3px 0 var(--snyusya-shadow-color, #111111) !important;
+}
+
+html.dark .interactive .workbench-toc-rail {
+  background: #1c1c1e !important;
+  border-color: #3f3f46 !important;
+  box-shadow: 0 3px 0 #000000 !important;
+}
+
+.interactive .workbench-toc-link.active {
+  background: var(--snyusya-amber, #ffc700) !important;
+  color: #0c0c0c !important;
+  border-left: none !important;
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+}
+
+.interactive .fig-badge {
+  background: var(--snyusya-pink-soft, #fff0f6) !important;
+  color: #0c0c0c !important;
+  border: 1.5px solid var(--snyusya-border, #111111) !important;
+}
+
+html.dark .interactive .fig-badge {
+  background: rgba(255, 102, 163, 0.2) !important;
+  color: #fdf2f8 !important;
+  border-color: var(--snyusya-pink, #ff66a3) !important;
+}
+
+/* Убираем некрасивые полосы/левые бордеры у callout-ов */
+.interactive .card-tool .border-l-4,
+.snyusya-shell .border-l-4 {
+  border-left-width: 1.5px !important;
 }
 
 @media print {

@@ -16,6 +16,17 @@ if ($uri === '/llms.txt' || $uri === '/llms-full.txt' || $uri === '/robots.txt')
     }
 }
 
+// 0.0.1 Favicon (устраняет 404 в консоли и аудите Edge/Lighthouse)
+if ($uri === '/favicon.ico') {
+    $fav = __DIR__ . '/assets/img/favicon.svg';
+    if (file_exists($fav)) {
+        header('Content-Type: image/svg+xml; charset=utf-8');
+        header('Cache-Control: public, max-age=31536000, immutable');
+        readfile($fav);
+        exit;
+    }
+}
+
 // 0.1 Редиректы канонических URL (301 Moved Permanently)
 if (rtrim($uri, '/') === '/bga-rebolling') {
     header('Location: /bga-reballing/', true, 301);

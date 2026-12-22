@@ -11,16 +11,20 @@ import os
 import sys
 from pathlib import Path
 
-# Фирменный стиль лаборатории «Точка Плавления» (DESIGN.md)
+# Фирменный стиль «Точка Плавления · Снюся» (tетрадь-справочник на светлой миллиметровке + triad-акценты)
 STYLE_PREFIX = (
-    "Authentic documentary macro photography inside a clean electronics engineering workshop: "
-    "clean paper-toned workbench mat (#FAF6F0), dark graphite tools (#1A1A1A), genuine amber rosin and copper tones (#D97706), "
-    "diffuse soft natural overhead ring lighting, 50mm f/2.8 macro lens, crisp focal plane, realistic surface reflections. "
+    "Clean editorial technical illustration / documentary macro workbench visual for the Tochka Plavleniya "
+    "notebook-zine redesign: bright off-white graph-paper/mat background (#FFFFFF / #F5F5F1), crisp graphite-black "
+    "ink outlines and sharp contours (#111111), restrained brand triad accents matching the site palette — "
+    "rosin amber (#FFC700), acceptance lime (#8CFF1A), technical cyan (#5CE1E6), defect-warning pink (#FF66A3). "
+    "Even bright natural softbox lighting, high clarity, zero visual clutter, fits seamlessly inside a rounded "
+    "white .zine-card with 1.5px #111111 outline. "
 )
 
 STYLE_NEGATIVE_CONSTRAINTS = (
-    "Strictly avoid: NO neon glow, NO purple or violet AI gradients, NO cyberpunk lighting, "
-    "NO glassmorphism, NO cartoonish 3D rendering, NO futuristic holograms, NO messy dust, natural realistic electronics workshop only."
+    "Strictly avoid: NO dark moody charcoal backgrounds, NO neon glow, NO purple or violet AI gradients, "
+    "NO cyberpunk lighting, NO glassmorphism, NO thick left-edge stripes, NO futuristic holograms, "
+    "NO illegible fake text, NO messy dirty workbench, NO watermarks."
 )
 
 

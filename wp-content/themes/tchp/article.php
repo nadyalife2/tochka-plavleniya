@@ -675,7 +675,31 @@ include __DIR__ . '/includes/header.php';
                 <span class="hidden sm:inline">К-тип / Каптон</span>
               </figcaption>
             </figure>
+
+            <div class="step-split pt-2">
+              <div class="postit-note postit-note--pink">
+                <div class="postit-note__title">Контроль перегрева (ОТК)</div>
+                <p class="font-sans text-sm leading-relaxed m-0">
+                  Если плата потемнела или пошла волной вокруг BGA — снижайте скорость подъёма до 1.5–2 °C/с и добавьте нижний подогрев.
+                </p>
+              </div>
+              <div class="hero-visual hero-visual--compact">
+                <div class="speech-bubble">Замеряй у корпуса, не на фене!</div>
+                <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/2.webp" alt="Снюся предупреждает о перегреве платы" class="snyusya-blend" width="160" height="160" loading="lazy" decoding="async">
+              </div>
+            </div>
           </div>
+        </section>
+
+        <section class="result-strip result-strip--breakout" aria-label="Итоговая проверка термопрофиля">
+          <div class="space-y-2">
+            <span class="pill-pink font-mono text-[11px] font-bold px-2 py-0.5 rounded uppercase">Итог раздела</span>
+            <div class="text-base font-sans font-bold text-ink leading-snug">Сверьте кривую с таблицей сплава перед пайкой рабочих плат.</div>
+            <div class="result-strip__cta flex flex-wrap gap-2">
+              <a href="<?= esc_url($site_root) ?>interactive.php#temp" class="btn btn-primary">Рассчитать термопрофиль</a>
+            </div>
+          </div>
+          <img src="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp" data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/4.webp" data-gif="<?= esc_url($assets_base) ?>/assets/img/mascot/4-anim.webp" alt="Снюся проверяет пайку под лупой" class="result-strip__mascot snyusya-hover-gif" width="184" height="184" loading="lazy" decoding="async" tabindex="0">
         </section>
 
         <!-- Section: FAQ Accordion -->

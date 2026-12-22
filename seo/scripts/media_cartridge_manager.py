@@ -143,11 +143,10 @@ def generate_article_media_pack(topic_title: str, solder_alloy: str = "ПОС-61
             "aspect_ratio": "16:9 (1200x675 px)",
             "recommended_model": "FLUX.1-schnell / Midjourney v6.1",
             "prompt_1": (
-                f"Cinematic ultra-detailed macro photography of professional soldering workbench in high-tech dark lab. "
-                f"Close-up on soldering iron with glowing heated T12 chisel tip, delicate blue silicone ESD heat-resistant mat, "
-                f"modern printed circuit board with real copper traces, green solder mask, spool of {solder_alloy} tin-lead solder wire, "
-                f"translucent golden amber pine rosin block with subtle melted puddle. Soft atmospheric 2700K warm halogen side light "
-                f"and crisp 5000K white LED spot on the joint, shallow depth of field, natural bokeh, no cartoon, 8k resolution, photorealistic."
+                f"Bright clean editorial macro photography of a modern soldering workbench matching the Snyusya notebook-zine style. "
+                f"Off-white millimeter grid mat (#F5F5F1), soldering iron with T12 chisel tip, clean green PCB with crisp copper traces, "
+                f"spool of {solder_alloy} solder wire, translucent amber pine rosin (#FFC700). "
+                f"Bright even 5000K diffuse overhead daylight softbox, razor-sharp focus, zero dark moody background, editorial print clarity, no cartoon, photorealistic."
             ),
             "negative_prompt": "blurry, out of focus, distorted PCB, fake runes, extra fingers, cartoon, plastic 3D render, oversaturated blue lasers, messy wires, AI artifacts",
             "seo_meta": {
@@ -182,10 +181,10 @@ def generate_article_media_pack(topic_title: str, solder_alloy: str = "ПОС-61
             "aspect_ratio": "16:9 (1200x675 px)",
             "recommended_model": "Recraft.ai v3 (Vector/Infographic) / FLUX.1-schnell",
             "prompt_1": (
-                "Clean technical infographic diagram on dark slate charcoal background (#18181D). "
-                "Three sequential horizontal panels: Step 1 (Heat pad 1.5s, soldering tip touching copper pad and component leg), "
-                "Step 2 (Feed solder wire 0.5s from opposite side into thermal bridge), Step 3 (Remove solder then remove iron tip 1.0s). "
-                "Crisp white and amber technical callouts, temperature corridor labels (270C-300C), clean minimalist schematic drawing, high contrast vector UI."
+                "Clean technical sketch-notebook infographic diagram on bright white millimeter grid background (#FFFFFF / #F5F5F1) with crisp #111111 ink outlines. "
+                "Three sequential horizontal panels with rounded 1.5px black borders: Step 1 (Heat pad 1.5s, soldering tip touching copper pad and component leg, cyan #5CE1E6 arrow), "
+                "Step 2 (Feed solder wire 0.5s from opposite side into thermal bridge, amber #FFC700 highlight), Step 3 (Remove solder then iron tip 1.0s, lime #8CFF1A check). "
+                "Clean minimalist engineering zine vector drawing, high contrast black-on-white, zero dark charcoal background, zero neon."
             ),
             "negative_prompt": "cluttered, illegible text, handwritten messy lines, 3D childish cartoon, bright purple neon, fuzzy low resolution",
             "seo_meta": {
