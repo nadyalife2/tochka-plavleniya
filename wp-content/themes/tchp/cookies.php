@@ -80,11 +80,44 @@ include __DIR__ . '/includes/header.php';
       </section>
 
       <section class="section-frame">
-        <h2 class="section-tab">03. Как отключить cookie?</h2>
-        <div class="section-box">
+        <h2 class="section-tab">03. Как отключить cookie и управлять согласием?</h2>
+        <div class="section-box space-y-4">
           <p class="m-0">
-            Вы можете запретить сохранение cookie в настройках любого браузера (Chrome, Firefox, Safari, Edge). Обратите внимание, что в этом случае баннер куки будет выводиться при каждом визите, а выбранная тема оформления может не сохраняться.
+            Вы можете запретить сохранение cookie в настройках любого браузера (Chrome, Firefox, Safari, Edge) или управлять согласием прямо здесь:
           </p>
+          <div class="p-4 rounded bg-paper-subtle space-y-3" style="border:1.5px solid var(--snyusya-border,#111111);">
+            <p id="cookie-settings-status" class="m-0 font-mono text-xs text-ink" aria-live="polite">Текущий статус: загрузка…</p>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" id="cookie-revoke-btn" class="btn btn-secondary text-xs font-mono cursor-pointer" style="min-height:44px;">Отозвать согласие</button>
+              <button type="button" id="cookie-reopen-btn" class="btn btn-primary text-xs font-mono cursor-pointer" style="min-height:44px;">Изменить выбор</button>
+            </div>
+          </div>
+          <script>
+            (function() {
+              const statusEl = document.getElementById('cookie-settings-status');
+              const revokeBtn = document.getElementById('cookie-revoke-btn');
+              const reopenBtn = document.getElementById('cookie-reopen-btn');
+              function render() {
+                const api = window.cookieConsent;
+                if (!api || !statusEl) return;
+                const s = api.status();
+                statusEl.textContent = s === 'accepted'
+                  ? 'Текущий статус: согласие дано (анонимная аналитика разрешена).'
+                  : s === 'rejected'
+                    ? 'Текущий статус: отказ (только необходимые технические данные).'
+                    : 'Текущий статус: выбор ещё не сделан.';
+                if (revokeBtn) revokeBtn.disabled = s !== 'accepted';
+              }
+              if (revokeBtn) revokeBtn.addEventListener('click', function() {
+                if (window.cookieConsent) { window.cookieConsent.revoke(); render(); }
+              });
+              if (reopenBtn) reopenBtn.addEventListener('click', function() {
+                if (window.cookieConsent) { window.cookieConsent.reopen(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+              });
+              window.addEventListener('storage', render);
+              render();
+            })();
+          </script>
         </div>
       </section>
 

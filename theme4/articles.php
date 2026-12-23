@@ -72,34 +72,36 @@ include __DIR__ . '/includes/header.php';
         <span>БАЗА ЗНАНИЙ // КАТАЛОГ СТАТЕЙ</span>
         <span><span class="portal-dot" aria-hidden="true"></span><?= count($bento_articles) ?> МАТЕРИАЛОВ</span>
       </div>
-      <div class="zine-card__body space-y-4">
+      <div class="zine-card__body">
         <span class="otk-stamp font-mono" style="font-family: var(--font-mono, 'JetBrains Mono', monospace);" aria-label="Штамп ОТК">ОТК</span>
-        <nav aria-label="Хлебные крошки" class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap pr-16">
-          <a class="hover:text-ink underline" href="<?= esc_url($site_root) ?>">Главная</a>
-          <span aria-hidden="true">→</span>
-          <span class="text-ink font-bold" aria-current="location">Статьи и уроки</span>
-        </nav>
+        <div class="articles-hero-grid pr-14">
+          <div class="space-y-3 min-w-0">
+            <nav aria-label="Хлебные крошки" class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap">
+              <a class="hover:text-ink underline" href="<?= esc_url($site_root) ?>">Главная</a>
+              <span aria-hidden="true">→</span>
+              <span class="text-ink font-bold" aria-current="location">Статьи и уроки</span>
+            </nav>
 
-        <h1 id="articles-catalog-title" class="hero-title">Статьи, регламенты и уроки</h1>
-        <p class="hero-lead" style="margin-bottom: 10px;">
-          Все практические руководства по пайке, сплавам, флюсам и разбору реального брака в одном каталоге — с быстрым поиском, фильтрами по теме и сортировкой по времени чтения.
-        </p>
-
-        <div class="tag-row pt-1" aria-label="Быстрый переход к рубрикам">
-          <?php
-          $rubric_pills = [
-              ['slug' => 'start',     'code' => 'SEC.01', 'label' => 'Старт и база'],
-              ['slug' => 'materialy', 'code' => 'SEC.02', 'label' => 'Материалы и сплавы'],
-              ['slug' => 'praktika',  'code' => 'SEC.03', 'label' => 'Практика монтажа'],
-              ['slug' => 'oshibki',   'code' => 'SEC.04', 'label' => 'Брак и дефекты'],
-          ];
-          foreach ($rubric_pills as $rp):
-              $rp_url = function_exists('home_url') ? home_url('/category/' . $rp['slug'] . '/') : ('/category/' . $rp['slug'] . '/');
-          ?>
-            <a href="<?= esc_url($rp_url) ?>" class="tag-btn">
-              [<?= $rp['code'] ?>] <?= e($rp['label']) ?>
-            </a>
-          <?php endforeach; ?>
+            <h1 id="articles-catalog-title" class="hero-title" style="margin-bottom: 6px;">Статьи, регламенты и уроки</h1>
+            <p class="hero-lead" style="margin-bottom: 0;">
+              Все практические руководства по пайке, сплавам, флюсам и разбору реального брака в одном каталоге — с поиском, фильтрами и сортировкой.
+            </p>
+          </div>
+          <div class="articles-sec-grid" aria-label="Быстрый фильтр по разделам">
+            <?php
+            $rubric_pills = [
+                ['tag' => 'basics',    'code' => 'SEC.01', 'label' => 'Старт и база'],
+                ['tag' => 'materials', 'code' => 'SEC.02', 'label' => 'Сплавы и флюс'],
+                ['tag' => 'smd',       'code' => 'SEC.03', 'label' => 'Практика SMD'],
+                ['tag' => 'defect',    'code' => 'SEC.04', 'label' => 'Брак и IPC'],
+            ];
+            foreach ($rubric_pills as $rp):
+            ?>
+              <button type="button" data-sec-filter="<?= e($rp['tag']) ?>" class="tag-btn justify-start text-left" style="width: 100%; min-height: 40px;">
+                [<?= $rp['code'] ?>] <?= e($rp['label']) ?>
+              </button>
+            <?php endforeach; ?>
+          </div>
         </div>
       </div>
     </section>
@@ -140,9 +142,9 @@ include __DIR__ . '/includes/header.php';
               <button type="button" class="tag-btn" data-tag="tools" aria-pressed="false">Инструмент</button>
               <button type="button" class="tag-btn" data-tag="defect" aria-pressed="false">Брак и IPC</button>
             </div>
-            <label for="article-sort" class="sr-only">Сортировка статей</label>
-            <select id="article-sort" class="bg-paper text-ink font-mono text-xs rounded px-2.5 py-1.5 cursor-pointer" style="min-height:38px; border:1.5px solid var(--snyusya-border,#111111);">
-              <option value="default">По умолчанию</option>
+            <label for="article-sort" class="text-xs font-mono text-ink-muted whitespace-nowrap">Сортировка:</label>
+            <select id="article-sort" class="bg-paper text-ink font-mono text-xs rounded px-2.5 py-1.5 cursor-pointer" style="min-height:40px; border:1.5px solid var(--snyusya-border,#111111);">
+              <option value="default">Сначала новые</option>
               <option value="time_asc">Сначала быстрые ↑</option>
               <option value="time_desc">Сначала лонгриды ↓</option>
             </select>
@@ -372,16 +374,20 @@ include __DIR__ . '/includes/header.php';
           imgEl.removeAttribute('data-idx');
         });
 
-        infoEl.textContent = `Показано ${pageItems.length} из ${list.length} · Страница ${currentPage} из ${totalPages}`;
+        const pagNav = btnsEl.closest('.pagination');
         if (totalPages <= 1) {
+          infoEl.textContent = `Показано ${list.length} из ${ARTICLES.length}`;
           btnsEl.innerHTML = '';
+          if (pagNav) pagNav.style.display = 'none';
         } else {
-          let html = `<button type="button" class="page-btn" aria-label="Предыдущая страница" ${currentPage <= 1 ? 'disabled' : ''} data-page="${currentPage - 1}">←</button>`;
+          if (pagNav) pagNav.style.display = '';
+          infoEl.textContent = `Показано ${pageItems.length} из ${list.length} · Страница ${currentPage} из ${totalPages}`;
+          let html = `<button type="button" class="page-btn" aria-label="Предыдущая страница" ${currentPage <= 1 ? 'disabled aria-disabled="true"' : ''} data-page="${currentPage - 1}">←</button>`;
           for (let p = 1; p <= totalPages; p++) {
             const activeAttr = p === currentPage ? 'aria-current="page"' : '';
             html += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" ${activeAttr} data-page="${p}">${p}</button>`;
           }
-          html += `<button type="button" class="page-btn" aria-label="Следующая страница" ${currentPage >= totalPages ? 'disabled' : ''} data-page="${currentPage + 1}">→</button>`;
+          html += `<button type="button" class="page-btn" aria-label="Следующая страница" ${currentPage >= totalPages ? 'disabled aria-disabled="true"' : ''} data-page="${currentPage + 1}">→</button>`;
           btnsEl.innerHTML = html;
 
           btnsEl.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
@@ -426,6 +432,21 @@ include __DIR__ . '/includes/header.php';
           activeTag = btn.dataset.tag;
           currentPage = 1;
           render();
+        });
+      });
+
+      document.querySelectorAll('[data-sec-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetTag = btn.dataset.secFilter;
+          activeTag = targetTag;
+          currentPage = 1;
+          document.querySelectorAll('#tag-filters .tag-btn').forEach((b) => {
+            const isMatch = b.dataset.tag === targetTag;
+            b.classList.toggle('active', isMatch);
+            b.setAttribute('aria-pressed', String(isMatch));
+          });
+          render();
+          document.getElementById('articles').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
 

@@ -39,7 +39,7 @@ $tchp_head_escape = static function ($value) {
   <meta name="twitter:image" content="<?= $tchp_head_escape($page_og_image ?? ($assets_base . '/assets/img/og-cover.png')) ?>"/>
   <?php endif; ?>
 
-  <!-- Immediate Theme Init Script (Zero FOUC, Default Light like headphones_site) -->
+  <!-- Immediate Theme & Cookie Consent Init Script (Zero FOUC) -->
   <script>
     (function() {
       const saved = localStorage.getItem('tp_theme');
@@ -48,6 +48,17 @@ $tchp_head_escape = static function ($value) {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
+      }
+      try {
+        const raw = localStorage.getItem('tp_cookie_consent');
+        let ok = raw === 'accepted';
+        if (!ok && raw) {
+          const data = JSON.parse(raw);
+          ok = Boolean(data && data.v === 1 && (Date.now() - Number(data.at || 0)) < 31536000000);
+        }
+        if (!ok) document.documentElement.classList.add('show-cookie-bar');
+      } catch (e) {
+        document.documentElement.classList.add('show-cookie-bar');
       }
     })();
   </script>
@@ -93,9 +104,6 @@ $tchp_head_escape = static function ($value) {
         <button id="search-modal-trigger" type="button" class="inline-flex w-10 h-10 min-w-[40px] min-h-[40px] bg-paper text-ink font-mono text-xs rounded transition-all cursor-pointer items-center justify-center shrink-0" style="border:1.5px solid var(--snyusya-border,#111111); box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);" title="Поиск по базе знаний (Ctrl+K)" aria-label="Поиск по базе знаний">
           <?= tp_icon('search', 'w-4 h-4') ?>
         </button>
-        <button id="header-drawer-trigger" type="button" onclick="if(window.openLabDrawer)window.openLabDrawer();" class="inline-flex w-10 h-10 min-w-[40px] min-h-[40px] bg-paper text-ink font-mono text-xs rounded transition-all cursor-pointer group items-center justify-center shrink-0" style="border:1.5px solid var(--snyusya-border,#111111); box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);" title="Выдвижной микро-верстак (Сплавы, токи, флюсы)" aria-label="Открыть выдвижной верстак" aria-haspopup="dialog" aria-expanded="false" aria-controls="lab-drawer-backdrop">
-          <?= tp_icon('sliders', 'w-4 h-4') ?>
-        </button>
         <button id="theme-toggle" type="button" class="inline-flex bg-paper text-ink font-mono text-xs rounded h-10 px-2.5 sm:px-3 items-center gap-1.5 transition-all cursor-pointer shrink-0" style="min-height:40px; border:1.5px solid var(--snyusya-border,#111111); box-shadow:0 2px 0 var(--snyusya-shadow-color,#111111);" title="Сменить тему (Светлая / Тёмная)" aria-label="Тема: переключить светлую и тёмную">
           <?= tp_icon('moon', 'w-4 h-4 dark:hidden') ?>
           <?= tp_icon('sun', 'w-4 h-4 hidden dark:inline') ?>
@@ -114,3 +122,4 @@ $tchp_head_escape = static function ($value) {
         <?php endif; ?>
       </div>
     </header>
+    <?php require_once __DIR__ . '/cookie-banner.php'; ?>

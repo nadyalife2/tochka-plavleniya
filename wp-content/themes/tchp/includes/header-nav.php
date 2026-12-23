@@ -51,13 +51,12 @@ $nav_items = [
     ['href' => $site_root,                     'label' => 'Главная',      'page' => 'index'],
     ['href' => $articles_link,                 'label' => 'Статьи',       'page' => 'articles'],
     ['href' => $site_root . 'interactive.php', 'label' => 'Калькуляторы', 'page' => 'interactive'],
-    ['href' => $praktika_link,                 'label' => 'Практика',     'page' => 'praktika'],
-    ['href' => $start_link,                    'label' => 'С чего начать', 'page' => 'start'],
 ];
 
 if (!function_exists('is_tchp_nav_active')) {
     function is_tchp_nav_active($item_page, $current_page) {
         if ($current_page === $item_page) return true;
+        if ($item_page === 'articles' && in_array($current_page, ['articles', 'article', 'category', 'tag', 'archive'], true)) return true;
         if ($item_page === 'start' && in_array($current_page, ['start', 'старт-и-база', '%d1%81%d1%82%d0%b0%d1%80%d1%82-%d0%b8-%d0%b1%d0%b0%d0%b7%d0%b0', 'start-i-baza'], true)) return true;
         if ($item_page === 'praktika' && in_array($current_page, ['praktika', 'практика-и-монтаж'], true)) return true;
         if (($current_page === 'category' || empty($current_page)) && isset($_GET['slug'])) {

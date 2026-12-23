@@ -1826,7 +1826,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const href = link.getAttribute('href');
       if (href === `#${activeId}`) {
         link.classList.add('active');
-        link.setAttribute('aria-current', 'true');
+        link.setAttribute('aria-current', 'location');
       } else {
         link.classList.remove('active');
         link.removeAttribute('aria-current');

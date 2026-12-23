@@ -63,7 +63,7 @@ include __DIR__ . '/includes/header.php';
     <aside class="workbench-toc-rail" aria-label="Инженерный навигатор верстака">
       <div class="workbench-toc-header">
         <span>ВЕРСТАК // ИНДЕКС</span>
-        <span class="text-accent font-bold">8 ПОСТОВ</span>
+        <span class="text-accent font-bold whitespace-nowrap">8 КАЛЬК.</span>
       </div>
       <ul class="workbench-toc-list">
         <li><a href="#temp" class="workbench-toc-link active" data-tool="temp"><span class="font-bold text-accent">01</span> Терморежим</a></li>
@@ -86,7 +86,7 @@ include __DIR__ . '/includes/header.php';
       <section class="zine-card">
         <div class="zine-card__bar">
           <span>ВЕРСТАК // ИНЖЕНЕРНЫЙ СПРАВОЧНИК 2026</span>
-          <span><span class="portal-dot" aria-hidden="true"></span>ГОСТ 21930/21931 &amp; IPC-A-610</span>
+          <span><span class="portal-dot" aria-hidden="true"></span>ГОСТ 21930-76 / 21931-76 &amp; IPC J-STD-006C</span>
         </div>
         <div class="zine-card__body space-y-5">
           <span class="otk-stamp" aria-label="Штамп ОТК">ОТК</span>
@@ -98,15 +98,15 @@ include __DIR__ . '/includes/header.php';
 
           <div class="hero">
             <div class="space-y-3 min-w-0">
-              <span class="hero-eyebrow">8 ИНСТРУМЕНТОВ РАДИОМОНТАЖА</span>
+              <span class="hero-eyebrow">8 КАЛЬКУЛЯТОРОВ РАДИОМОНТАЖА</span>
               <h1 class="hero-title">Интерактивный верстак инженера</h1>
               <p class="hero-lead">
                 Решение конкретных монтажных задач за 1 клик: расчёт безопасного терморежима станции, подбор паяльного оборудования, диагностика причин брака и нормы расхода химии.
               </p>
               <div class="article-meta-row">
-                <span>ГОСТ 21931</span>
+                <span>ГОСТ 21931-76</span>
                 <span>IPC-A-610G</span>
-                <span>8 расчётов</span>
+                <span>8 калькуляторов</span>
                 <span class="pill-pink">Без регистрации</span>
               </div>
             </div>

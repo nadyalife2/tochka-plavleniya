@@ -924,8 +924,8 @@ def run_tier2(
                     ctx = new_browser_context(browser, 1440, 900)
                     try:
                         p = ctx.new_page()
-                        p.goto(f"{base}/", wait_until="load")
-                        p.locator("#header-drawer-trigger").click()
+                        p.goto(f"{base}/smd-0402-vs-0603/", wait_until="load")
+                        p.locator("[onclick*='openLabDrawer']").first.click()
                         p.wait_for_timeout(150)
                         assert p.locator("#lab-drawer-backdrop").get_attribute("aria-hidden") == "false"
                         assert p.evaluate("() => sessionStorage.getItem('tp_drawer_open')") == "1"
@@ -946,11 +946,12 @@ def run_tier2(
                         p.goto(f"{base}/", wait_until="load")
                         banner = p.locator("#cookie-consent-banner")
                         assert banner.is_visible(), "Cookie banner should be visible when tp_cookie_consent unset"
-                        p.locator("#cookie-accept-btn-desk").click()
-                        assert p.evaluate("() => localStorage.getItem('tp_cookie_consent')") == "accepted"
+                        p.locator("#cookie-accept-btn").click()
+                        raw = p.evaluate("() => localStorage.getItem('tp_cookie_consent')")
+                        assert raw and '"accepted":true' in raw, f"Expected accepted JSON consent, got {raw}"
                         p.reload(wait_until="load")
                         assert not banner.is_visible(), "Cookie banner reappeared after accepted reload"
-                        return "Cookie banner accept sets localStorage & hides across reload"
+                        return "Cookie banner accept sets versioned JSON consent & hides across reload"
                     finally:
                         ctx.close()
 
@@ -960,9 +961,9 @@ def run_tier2(
                         p = ctx.new_page()
                         p.goto(f"{base}/", wait_until="load")
                         p.locator("#cookie-close-btn").click()
-                        assert p.evaluate("() => sessionStorage.getItem('tp_cookie_dismissed')") == "1"
-                        assert p.evaluate("() => localStorage.getItem('tp_cookie_consent')") is None
-                        return "Cookie banner close sets sessionStorage without storing persistent consent"
+                        raw = p.evaluate("() => localStorage.getItem('tp_cookie_consent')")
+                        assert raw and '"accepted":false' in raw, f"Expected rejected JSON consent, got {raw}"
+                        return "Cookie banner close records explicit rejection JSON (accepted:false)"
                     finally:
                         ctx.close()
 

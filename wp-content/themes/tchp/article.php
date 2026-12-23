@@ -93,21 +93,6 @@ include __DIR__ . '/includes/header.php';
 <!-- Main Container in Snyusya Notebook Layout -->
 <main class="w-full flex-grow pb-10 space-y-6" id="main-content">
 
-  <!-- Breadcrumbs -->
-  <nav class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap" aria-label="Хлебные крошки">
-    <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>">Главная</a>
-    <span aria-hidden="true">→</span>
-    <?php if (!empty($lesson)): ?>
-      <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>#lessons">Микроуроки</a>
-      <span aria-hidden="true">→</span>
-      <span class="text-ink font-bold truncate max-w-xs sm:max-w-md"><?= e($lesson['title']) ?></span>
-    <?php else: ?>
-      <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>category.php?slug=all">Гайды</a>
-      <span aria-hidden="true">→</span>
-      <span class="text-ink font-bold truncate max-w-xs sm:max-w-md"><?= e($article['title']) ?></span>
-    <?php endif; ?>
-  </nav>
-
   <!-- Center Article + Table of Contents Layout -->
   <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -120,27 +105,61 @@ include __DIR__ . '/includes/header.php';
           <span>СНЮСЯ · ТЕХРЕГЛАМЕНТ // ОТК-2026</span>
           <span><span class="portal-dot" aria-hidden="true"></span>[IPC-A-610G · КЛАСС 2]</span>
         </div>
-        <div class="zine-card__body hero">
+        <div class="px-5 pt-4 pb-0">
+          <nav class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap pr-16" aria-label="Хлебные крошки">
+            <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>">Главная</a>
+            <span aria-hidden="true">→</span>
+            <?php if (!empty($lesson)): ?>
+              <a class="underline hover:text-ink" href="<?= esc_url(tchp_get_articles_url()) ?>">Статьи</a>
+              <span aria-hidden="true">→</span>
+              <span class="text-ink font-bold truncate max-w-xs sm:max-w-md"><?= e($lesson['title']) ?></span>
+            <?php else: ?>
+              <a class="underline hover:text-ink" href="<?= esc_url(tchp_get_articles_url()) ?>">Статьи</a>
+              <span aria-hidden="true">→</span>
+              <span class="text-ink font-bold truncate max-w-xs sm:max-w-md"><?= e($article['title']) ?></span>
+            <?php endif; ?>
+          </nav>
+        </div>
+        <div class="zine-card__body hero" style="padding-top: 14px;">
           <span class="otk-stamp" aria-label="Штамп ОТК">ОТК</span>
           <div>
+            <?php
+            $art_status = $article['status'] ?? 'in_review';
+            $is_verified = ($art_status === 'verified' || (!empty($lesson) && empty($lesson['draft'])));
+            $tag_key = strtolower((string)($article['tag_key'] ?? ''));
+            $snyusya_line = 'Сверяй режим по припою,<br />а не «на глаз»!';
+            if (strpos($slug, '0402') !== false || $tag_key === 'smd') {
+                $snyusya_line = '0603 прощает жало,<br />0402 любит аккуратность!';
+            } elseif ($tag_key === 'materials' || strpos($slug, 'flyus') !== false || strpos($slug, 'roze') !== false) {
+                $snyusya_line = 'Выбирай сплав и флюс<br />до нагрева паяльника!';
+            } elseif ($tag_key === 'tools' || strpos($slug, 'zhal') !== false) {
+                $snyusya_line = 'Клин греет быстрее<br />тонкой иглы!';
+            } elseif ($tag_key === 'defect' || $tag_key === 'oshibki') {
+                $snyusya_line = 'Сначала причина брака,<br />потом правка шва!';
+            }
+            $title_raw = $lesson ? $lesson['title'] : $article['title'];
+            $title_html = preg_replace('/(0402\s+vs\s+0603)/u', '<span class="whitespace-nowrap">$1</span>', e($title_raw));
+            ?>
             <div class="article-meta-row pr-14">
               <span><?= e($lesson ? $lesson['author'] : ($article['author'] ?? 'Инженер Лаборатории ТЧП')) ?></span>
               <span>~<?= e($lesson ? $lesson['read_min'] : ($article['read_min'] ?? 8)) ?> мин</span>
               <span><?= e($lesson ? $lesson['difficulty'] : ($article['difficulty'] ?? 'Инженер')) ?></span>
-              <span>Проверено</span>
+              <?php if ($is_verified): ?>
+                <span>Проверено</span>
+              <?php endif; ?>
             </div>
 
             <h1 class="article-title">
-              <?= e($lesson ? $lesson['title'] : $article['title']) ?>
+              <?= $title_html ?>
             </h1>
 
-            <p class="hero-lead">
+            <p class="hero-lead" style="margin-bottom: 0;">
               <?= e($lesson ? $lesson['subtitle'] : $article['excerpt']) ?><?php if ($slug === 'temperaturnye-profili'): ?> Разбираем, почему стандартная пайка «по цифрам на табло фена» убивает многослойные платы, как выставить 4 фазы термопрофиля по IPC/JEDEC и не допустить коробления текстолита.<?php endif; ?>
             </p>
           </div>
 
           <div class="hero-visual">
-            <div class="speech-bubble">Канифоль в руки,<br />и без косяков!</div>
+            <div class="speech-bubble"><?= $snyusya_line ?></div>
             <img
               src="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
               data-static="<?= esc_url($assets_base) ?>/assets/img/mascot/1.webp"
@@ -156,7 +175,7 @@ include __DIR__ . '/includes/header.php';
           <!-- Quick-Spec Passport Bar -->
           <div class="quick-spec-passport">
             <div class="passport-col">
-              <span class="passport-label">ТЕМПЕРАТУРА ЖАЛА</span>
+              <span class="passport-label">ЖАЛО (ОРИЕНТИР ПОС-61)</span>
               <div class="te-display">
                 <span class="te-ghost" aria-hidden="true">888 °C</span>
                 <span class="te-active"><?= esc_html($article['temp_iron'] ?? '275 °C') ?></span>
@@ -164,7 +183,7 @@ include __DIR__ . '/includes/header.php';
             </div>
             <div class="passport-col">
               <span class="passport-label">СПЛАВ ПРИПОЯ</span>
-              <span class="passport-value text-accent"><?= esc_html($article['solder'] ?? 'ПОС-61 / SAC305') ?></span>
+              <span class="passport-value"><?= esc_html($article['solder'] ?? 'ПОС-61 (SMD)') ?></span>
             </div>
             <div class="passport-col">
               <span class="passport-label">ВРЕМЯ КОНТАКТА (TAL)</span>
@@ -172,11 +191,11 @@ include __DIR__ . '/includes/header.php';
             </div>
             <div class="passport-col">
               <span class="passport-label">КЛАСС ОТМЫВКИ</span>
-              <span class="passport-value text-emerald-700 dark:text-emerald-400"><?= esc_html($article['flux_class'] ?? 'ROL0 / No-Clean') ?></span>
+              <span class="passport-value"><?= esc_html($article['flux_class'] ?? 'ROL0 / No-Clean') ?></span>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-paper-border text-xs font-mono">
             <div class="flex flex-wrap items-center gap-1.5">
               <?php if (!empty($lesson)): ?>
                 <span class="text-ink-muted font-bold">Оснастка:</span>
@@ -190,7 +209,7 @@ include __DIR__ . '/includes/header.php';
                 <?php endforeach; ?>
               <?php endif; ?>
             </div>
-            <button type="button" onclick="window.print()" class="no-print hidden sm:inline-flex btn btn-secondary text-xs font-mono" style="min-height:40px;" title="Распечатать технологическую карту (Ctrl+P)">
+            <button type="button" onclick="window.print()" class="no-print hidden sm:inline-flex btn btn-secondary text-xs font-mono shrink-0" style="min-height:40px;" title="Распечатать технологическую карту (Ctrl+P)">
               <?= tp_icon('printer', 'w-4 h-4') ?>
               <span>Печать техкарты</span>
             </button>

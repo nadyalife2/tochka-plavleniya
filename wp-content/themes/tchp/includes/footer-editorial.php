@@ -8,13 +8,9 @@
     <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>privacy.php">Конфиденциальность</a>
     <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>terms.php">Соглашение</a>
     <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>cookies.php">Cookies</a>
-    <span class="scale-badge">1 клетка = 1 мм</span>
   </nav>
 </footer>
 </div><!-- /.snyusya-shell -->
-
-<!-- Cookie Consent Banner -->
-<?php require_once __DIR__ . '/cookie-banner.php'; ?>
 
 <script>
   (function() {

@@ -102,18 +102,17 @@ include __DIR__ . '/includes/header.php';
         <span class="otk-stamp font-mono" style="font-family: var(--font-mono, 'JetBrains Mono', monospace);" aria-label="Штамп ОТК">ОТК</span>
         <div>
           <span class="hero-eyebrow"><span class="hidden sm:inline">ПРАКТИЧЕСКАЯ ЛАБОРАТОРИЯ · </span>ГОСТ &amp; IPC-A-610G</span>
-          <h1 class="hero-title">Точная температура пайки за 10 секунд</h1>
+          <h1 class="hero-title">Всё о пайке: от первого шва до расчёта температуры</h1>
           <p class="hero-lead">
             Режимы жала, стандарты ГОСТ/IPC, физика 9 сплавов и разбор реального брака без воды. Объясняет чихуахуа Снюся.
           </p>
           <div class="article-meta-row" aria-label="Ключевые показатели портала">
-            <span>0.1 мм SMD</span>
             <span>9 сплавов ГОСТ/IPC</span>
-            <span>8 онлайн-тулзов</span>
-            <span class="pill-pink">0 ₽ open-source</span>
+            <span>8 калькуляторов</span>
+            <span class="pill-pink">0 ₽ без регистрации</span>
           </div>
           <div class="hero-actions">
-            <a href="#calculators" class="btn btn-primary">Открыть калькуляторы</a>
+            <a href="#express-workbench-card" class="btn btn-primary">Рассчитать температуру</a>
             <a href="<?= esc_url($articles_url) ?>" class="btn btn-secondary">Читать статьи</a>
           </div>
         </div>
@@ -153,7 +152,7 @@ include __DIR__ . '/includes/header.php';
               </div>
               <div>
                 <div class="tool-title">Температура жала</div>
-                <div class="tool-desc">ПОС-61 / SAC305 / масса полигона</div>
+                <div class="tool-desc">→ диапазон °C (ПОС-61 / SAC305)</div>
               </div>
             </div>
             <span class="arrow" aria-hidden="true">→</span>
@@ -166,7 +165,7 @@ include __DIR__ . '/includes/header.php';
               </div>
               <div>
                 <div class="tool-title">Припой и флюс</div>
-                <div class="tool-desc">Расчёт расхода и дозировки</div>
+                <div class="tool-desc">→ расход в г и см под плату</div>
               </div>
             </div>
             <span class="arrow" aria-hidden="true">→</span>
@@ -179,7 +178,7 @@ include __DIR__ . '/includes/header.php';
               </div>
               <div>
                 <div class="tool-title">Паяльник T12 / C245</div>
-                <div class="tool-desc">Подбор станции и картриджа</div>
+                <div class="tool-desc">→ выбор станции и картриджа</div>
               </div>
             </div>
             <span class="arrow" aria-hidden="true">→</span>
@@ -192,7 +191,7 @@ include __DIR__ . '/includes/header.php';
               </div>
               <div>
                 <div class="tool-title">Дерево дефектов</div>
-                <div class="tool-desc">Диагностика брака и теплоотвода</div>
+                <div class="tool-desc">→ причины брака по шагам</div>
               </div>
             </div>
             <span class="arrow" aria-hidden="true">→</span>
@@ -213,19 +212,15 @@ include __DIR__ . '/includes/header.php';
                   Стартовый ориентир уставки паяльной станции для защиты дорожек и компонентов от перегрева.
                 </p>
               </div>
-              <button id="drawer-open-trigger" type="button" onclick="if(window.openLabDrawer) window.openLabDrawer();" aria-haspopup="dialog" aria-expanded="false" class="btn btn-secondary text-xs font-mono shrink-0">
-                <?= tp_icon('sliders', 'w-4 h-4') ?>
-                <span>Выдвижная панель</span>
-              </button>
             </div>
 
             <div class="space-y-2">
               <span class="block text-xs font-mono font-bold text-ink uppercase tracking-wide">Что вы паяете? (быстрый выбор):</span>
-              <div class="tag-row" id="exp-task-presets">
-                <button type="button" data-mass="pth" data-solder="pos61" class="exp-preset-btn tag-btn">Провод / разъём</button>
-                <button type="button" data-mass="smd" data-solder="pos61" class="exp-preset-btn tag-btn active">Плата / SMD</button>
-                <button type="button" data-mass="copper" data-solder="pos61" class="exp-preset-btn tag-btn">Массивная медь</button>
-                <button type="button" data-mass="pth" data-solder="sac305" class="exp-preset-btn tag-btn">Без свинца (RoHS)</button>
+              <div class="tag-row" id="exp-task-presets" role="radiogroup" aria-label="Быстрый выбор задачи пайки">
+                <button type="button" data-mass="pth" data-solder="pos61" role="radio" aria-checked="false" class="exp-preset-btn tag-btn">Провод / разъём</button>
+                <button type="button" data-mass="smd" data-solder="pos61" role="radio" aria-checked="true" class="exp-preset-btn tag-btn active">Плата / SMD</button>
+                <button type="button" data-mass="copper" data-solder="pos61" role="radio" aria-checked="false" class="exp-preset-btn tag-btn">Массивная медь</button>
+                <button type="button" data-mass="pth" data-solder="sac305" role="radio" aria-checked="false" class="exp-preset-btn tag-btn">Без свинца (RoHS)</button>
               </div>
             </div>
 
@@ -296,14 +291,13 @@ include __DIR__ . '/includes/header.php';
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-              <a href="<?= esc_url($site_root) ?>interactive.php#temp" class="btn btn-primary text-xs font-mono">
-                <span>Верстак (полный расчёт) →</span>
+              <a href="<?= esc_url($site_root) ?>interactive.php#temp" class="btn btn-secondary text-xs font-mono">
+                <span>Верстак · 8 калькуляторов →</span>
               </a>
-              <a href="<?= esc_url($site_root) ?>interactive.php#table" class="text-xs font-mono text-ink-muted hover:text-ink underline">
+              <a href="<?= esc_url($site_root) ?>interactive.php#table" class="tag-btn text-xs font-mono">
                 Реестр 9 сплавов ГОСТ
               </a>
-              <span class="text-ink-faint text-xs">·</span>
-              <a id="exp-article-link" href="<?= esc_url(tchp_get_article_url('temperaturnye-profili', 1)) ?>" class="text-xs font-mono text-ink font-bold underline">
+              <a id="exp-article-link" href="<?= esc_url(tchp_get_article_url('temperaturnye-profili', 1)) ?>" class="tag-btn text-xs font-mono">
                 Гид по термопрофилям ПОС-61 ↗
               </a>
             </div>
@@ -396,6 +390,12 @@ include __DIR__ . '/includes/header.php';
       <!-- LEFT COLUMN (8 cols) -->
       <div class="lg:col-span-8 space-y-6 min-w-0">
 
+        <?php
+        // Режим запуска (MVP): временно скрываем дублирующие блоки журнала до наполнения 12–15 статьями.
+        // Чтобы вернуть их позже, достаточно поменять false на true.
+        $show_full_journal = false;
+        if ($show_full_journal):
+        ?>
         <!-- FEATURED FLAGSHIP ARTICLE -->
         <?php if ($featured_article): ?>
           <article class="zine-card">
@@ -482,6 +482,7 @@ include __DIR__ . '/includes/header.php';
             </div>
           </div>
         </section>
+        <?php endif; // $show_full_journal ?>
 
         <!-- FAQ (Visible answers matching JSON-LD FAQPage) -->
         <section id="faq" class="zine-card scroll-mt-24" aria-labelledby="faq-heading">
@@ -608,7 +609,7 @@ include __DIR__ . '/includes/header.php';
             <span>СХЕМА</span>
           </div>
           <div class="zine-card__body space-y-3">
-            <div class="rounded bg-paper p-2 flex items-center justify-center" style="border:1.5px solid var(--snyusya-border,#111111);">
+            <button type="button" id="tip-schematic-open" class="w-full rounded p-2 flex items-center justify-center cursor-pointer" style="background:#f7f5ee; border:1.5px solid var(--snyusya-border,#111111); box-shadow:2px 2px 0 #ffc700;" aria-label="Увеличить чертёж паяльного жала">
               <img
                 src="<?= esc_url($assets_base) ?>/assets/schematics/tip-cutaway.svg"
                 alt="Разрез паяльного жала: медный сердечник, защитный слой железа и рабочая поверхность"
@@ -616,10 +617,22 @@ include __DIR__ . '/includes/header.php';
                 height="150"
                 class="max-w-full h-auto object-contain"
               />
+            </button>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-mono text-ink-muted leading-relaxed m-0">
+                Медный сердечник передаёт тепло, слой железа защищает медь от растворения.
+              </p>
+              <button type="button" class="text-xs font-mono font-bold underline text-ink whitespace-nowrap shrink-0 cursor-pointer" style="min-height: 40px; padding: 6px 8px;" onclick="document.getElementById('tip-schematic-open').click()">увеличить ↗</button>
             </div>
-            <p class="text-xs font-mono text-ink-muted leading-relaxed">
-              Медный сердечник передаёт тепло, слой железа защищает медь от растворения в расплавленном олове.
-            </p>
+          </div>
+        </div>
+        <div id="tip-schematic-lightbox" class="schematic-lightbox" role="dialog" aria-modal="true" aria-label="Увеличенный чертёж паяльного жала">
+          <div class="schematic-lightbox__card space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-paper-border pb-2">
+              <span class="font-mono text-xs font-bold uppercase">ЧЕРТЁЖ № 01-Ж // РАЗРЕЗ ПАЯЛЬНОГО ЖАЛА (2×)</span>
+              <button type="button" id="tip-schematic-close" class="btn btn-secondary text-xs font-mono" style="min-height:40px;" aria-label="Закрыть чертёж">Закрыть ×</button>
+            </div>
+            <img src="<?= esc_url($assets_base) ?>/assets/schematics/tip-cutaway.svg" alt="Увеличенный разрез паяльного жала" />
           </div>
         </div>
 
@@ -790,13 +803,30 @@ include __DIR__ . '/includes/header.php';
           if (s && solderEl) solderEl.value = s;
           presetButtons.forEach(b => {
             b.classList.remove('active');
-            b.setAttribute('aria-pressed', 'false');
+            b.setAttribute('aria-checked', 'false');
           });
           btn.classList.add('active');
-          btn.setAttribute('aria-pressed', 'true');
+          btn.setAttribute('aria-checked', 'true');
           updateCalc();
         });
       });
+
+      // Лайтбокс 2x для чертежа паяльного жала № 01-Ж
+      const schOpen = document.getElementById('tip-schematic-open');
+      const schBox = document.getElementById('tip-schematic-lightbox');
+      const schClose = document.getElementById('tip-schematic-close');
+      if (schOpen && schBox) {
+        schOpen.addEventListener('click', () => {
+          schBox.classList.add('is-open');
+          if (schClose) schClose.focus();
+        });
+        const closeSch = () => { schBox.classList.remove('is-open'); schOpen.focus(); };
+        if (schClose) schClose.addEventListener('click', closeSch);
+        schBox.addEventListener('click', (e) => { if (e.target === schBox) closeSch(); });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && schBox.classList.contains('is-open')) closeSch();
+        });
+      }
 
       // Восстановление сохранённого профиля мастера (LocalStorage Retention)
       try {
