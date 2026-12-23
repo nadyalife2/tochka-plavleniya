@@ -426,6 +426,13 @@ add_action('template_redirect', function () {
             exit;
         }
 
+        // 4.2.1. Articles Catalog
+        if ($path === 'articles' || $path === 'articles.php' || $path === 'stati') {
+            status_header(200);
+            require __DIR__ . '/page-articles.php';
+            exit;
+        }
+
         // 4.3. Legal Pages
         if ($path === 'privacy' || $path === 'privacy.php') {
             status_header(200);

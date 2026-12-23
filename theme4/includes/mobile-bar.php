@@ -20,7 +20,7 @@ $site_root = function_exists('home_url') ? home_url('/') : '/';
   </a>
 
   <!-- 3. Статьи -->
-  <a href="<?= esc_url($site_root) ?>#articles" class="flex flex-col items-center justify-center min-w-[72px] min-h-[48px] text-ink-muted hover:text-ink active:scale-95 transition-all text-xs font-mono" style="min-height:48px;">
+  <a href="<?= esc_url(function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/')) ?>" class="flex flex-col items-center justify-center min-w-[72px] min-h-[48px] text-ink-muted hover:text-ink active:scale-95 transition-all text-xs font-mono" style="min-height:48px;">
     <?= tp_icon('book-open', 'w-5 h-5') ?>
     <span class="mt-0.5 font-medium">Статьи</span>
   </a>

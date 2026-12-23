@@ -361,12 +361,12 @@ include __DIR__ . '/includes/header.php';
           <div>
             <div id="temp-result-board" class="p-5 rounded-lg border border-paper-border bg-paper-subtle space-y-4 shadow-xs transition-all">
               <!-- Header -->
-              <div class="flex items-center justify-between pb-3 border-b border-paper-border">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-accent inline-block"></span>
-                  <span class="font-mono text-xs font-bold uppercase tracking-wider text-ink">ПРОТОКОЛ ТЕРМОРЕЖИМА // СТАНЦИЯ</span>
+              <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-paper-border">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-accent inline-block shrink-0"></span>
+                  <span class="font-mono text-xs font-bold uppercase tracking-wider text-ink whitespace-nowrap">ПРОТОКОЛ // СТАНЦИЯ</span>
                 </div>
-                <span id="temp-status-badge" class="font-mono text-xs px-2 py-0.5 rounded font-bold uppercase bg-accent text-ink">ОРИЕНТИР</span>
+                <span id="temp-status-badge" class="font-mono text-[11px] px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap shrink-0" style="background:#ffc700; color:#0c0c0c; border:1.5px solid #111111;">ОРИЕНТИР</span>
               </div>
 
               <!-- State 1: Empty state (in flow, no overlapping absolute elements) -->
@@ -480,7 +480,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="w-full rounded bg-paper border border-paper-border overflow-hidden" style="height: 10px;">
                       <div id="sim-progress-fill" class="transition-all" style="height: 100%; width: 0%; background-color: #42cad1;"></div>
                     </div>
-                    <div class="flex justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
+                    <div class="flex justify-between gap-2 font-mono text-ink-muted" style="font-size: 11px;">
                       <span class="whitespace-nowrap">Твёрдый</span>
                       <span class="whitespace-nowrap text-center">Норма<span class="hidden sm:inline"> — снимай!</span></span>
                       <span class="whitespace-nowrap text-right">&gt;3 с<span class="hidden sm:inline"> перегрев</span></span>
@@ -495,26 +495,26 @@ include __DIR__ . '/includes/header.php';
                     </div>
                   </div>
 
-                  <div class="font-mono text-center" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
+                  <div class="font-mono text-center" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
                     <div id="sim-step-1" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink font-bold whitespace-nowrap" style="flex: 1 1 82px;">1. Приложи</div>
                     <div id="sim-step-2" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">2. Жди блеска</div>
                     <div id="sim-step-3" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">3. Убери ≤3 с</div>
                   </div>
 
-                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-ink-muted" style="font-size: 11px;">
                     <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#8b9299;border:1px solid #111;"></span>Холодный</span>
                     <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#78d624;border:1px solid #111;"></span>Блестит (норма)</span>
-                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#ed609b;border:1px solid #111;"></span>Перегрев</span>
+                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#f57ab0;border:1px solid #111;"></span>Перегрев</span>
                   </div>
 
                   <div class="flex flex-wrap items-stretch gap-2 pt-0.5">
-                    <button type="button" id="sim-heat-btn" class="w-full sm:w-auto sm:flex-1 min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none whitespace-nowrap" aria-pressed="false" title="Приложить жало к площадке или убрать его">
+                    <button type="button" id="sim-heat-btn" class="sim-btn w-full sm:w-auto sm:flex-1 py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none whitespace-nowrap" aria-pressed="false" title="Приложить жало к площадке или убрать его">
                       <span id="sim-heat-label">● Приложить жало</span>
                     </button>
-                    <button type="button" id="sim-release-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none whitespace-nowrap" title="Убрать жало и получить разбор результата">
+                    <button type="button" id="sim-release-btn" class="sim-btn flex-1 sm:flex-none py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none whitespace-nowrap" title="Убрать жало и получить разбор результата">
                       Убрать жало
                     </button>
-                    <button type="button" id="sim-reset-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none whitespace-nowrap" title="Остудить плату и начать заново">
+                    <button type="button" id="sim-reset-btn" class="sim-btn flex-1 sm:flex-none py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none whitespace-nowrap" title="Остудить плату и начать заново">
                       Остудить
                     </button>
                   </div>
@@ -524,10 +524,10 @@ include __DIR__ . '/includes/header.php';
                 <div class="space-y-3">
                   <div class="space-y-1">
                     <div class="text-stamp font-mono font-bold text-ink uppercase">Выберите готовый опыт или крутите сами:</div>
-                    <div class="font-mono" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
-                      <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_small" data-temp="270">SMD · 270°</button>
-                      <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_medium" data-temp="290">Плата · 290°</button>
-                      <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_large" data-temp="260">GND · 260°</button>
+                    <div class="font-mono" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
+                      <button type="button" class="sim-preset-btn sim-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_small" data-temp="270">SMD · 270°</button>
+                      <button type="button" class="sim-preset-btn sim-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_medium" data-temp="290">Плата · 290°</button>
+                      <button type="button" class="sim-preset-btn sim-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_large" data-temp="260">GND · 260°</button>
                     </div>
                   </div>
 
@@ -617,11 +617,11 @@ include __DIR__ . '/includes/header.php';
             </div>
 
             <!-- Avoid Alert -->
-            <div id="iron-avoid-box" class="p-3 rounded bg-red-50 dark:bg-red-950/30 border border-red-300 dark:border-red-800 flex items-start gap-2" style="display:none;">
-              <svg class="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div id="iron-avoid-box" class="p-3 rounded border wash-rose flex items-start gap-2" style="display:none; border-color:#111111;">
+              <svg class="w-4 h-4 text-ink shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               <div>
-                <div class="text-xs font-mono uppercase font-bold text-red-700 dark:text-red-400">Чего избегать:</div>
-                <div id="iron-avoid-display" class="text-xs font-mono text-red-800 dark:text-red-300"></div>
+                <div class="text-xs font-mono uppercase font-bold text-ink">Чего избегать:</div>
+                <div id="iron-avoid-display" class="text-xs font-mono text-ink"></div>
               </div>
             </div>
           </div>
@@ -688,6 +688,10 @@ include __DIR__ . '/includes/header.php';
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-ink mt-2 font-serif">Чек-лист подготовки рабочего места и жала</h2>
             <p class="text-sm text-ink-muted mt-1.5 leading-relaxed">Пройдите шаги безопасности до старта и обязательно залудите жало сразу в момент первого разогрева.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 font-mono text-xs">
+            <span id="checklist-progress" class="px-2.5 py-1 rounded font-bold whitespace-nowrap" style="background:#78d624; color:#0c0c0c; border:1.5px solid #111111;" aria-live="polite">0 / 5 выполнено</span>
+            <button type="button" id="checklist-reset-btn" class="btn btn-secondary text-xs px-2.5 py-1 cursor-pointer whitespace-nowrap" style="min-height:36px;">Сбросить</button>
           </div>
         </div>
 
@@ -800,7 +804,7 @@ include __DIR__ . '/includes/header.php';
                   <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
                     <label for="flux-area-slider" style="font-size:var(--text-xs); font-family:monospace; font-weight:700; text-transform:uppercase; color:var(--color-ink); letter-spacing:0.05em;">Площадь монтажной зоны:</label>
                     <div style="display:flex; align-items:center; gap:6px;">
-                      <input type="number" id="flux-area" value="35" min="1" max="500" style="width:72px; padding:4px 8px; text-align:right; border-radius:var(--radius-md); background:var(--color-paper); border:1px solid var(--color-paper-border-dark); color:var(--color-ink); font-family:monospace; font-size:14px; font-weight:700; outline:none;"/>
+                      <input type="number" id="flux-area" aria-label="Площадь монтажной зоны, см²" value="35" min="1" max="500" style="width:72px; padding:4px 8px; text-align:right; border-radius:var(--radius-md); background:var(--color-paper); border:1px solid var(--color-paper-border-dark); color:var(--color-ink); font-family:monospace; font-size:14px; font-weight:700; outline:none;"/>
                       <span style="font-size:var(--text-xs); font-family:monospace; font-weight:700; color:var(--color-ink-muted);">см²</span>
                     </div>
                   </div>
@@ -970,6 +974,7 @@ include __DIR__ . '/includes/header.php';
       <!-- P1 ИНСТРУМЕНТ 6: СЕЛЕКТОР ФЛЮСА (#flux-selector)                       -->
       <!-- ═══════════════════════════════════════════════════════════════════════ -->
       <section id="flux-selector" class="card-tool space-y-6 mt-8 relative bg-paper border border-paper-border rounded-lg p-5 sm:p-7 shadow-xs">
+        <span id="flux" class="sr-only" aria-hidden="true"></span>
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-paper-border">
           <div>
             <div class="flex items-center gap-3">
@@ -1042,9 +1047,9 @@ include __DIR__ . '/includes/header.php';
               </p>
             </div>
 
-            <div id="flux-warn-box" class="p-3 rounded bg-amber-50 border border-amber-300 dark:border-amber-800 dark:bg-amber-950/30 flex items-start gap-2" style="display:none;">
-              <svg class="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              <span id="flux-warn-display" class="text-xs font-mono text-amber-800 dark:text-amber-300 leading-normal"></span>
+            <div id="flux-warn-box" class="p-3 rounded border wash-amber flex items-start gap-2" style="display:none; border-color:#111111;">
+              <svg class="w-4 h-4 text-ink shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="flux-warn-display" class="text-xs font-mono text-ink leading-normal"></span>
             </div>
 
             <div id="flux-article-link" class="pt-3 border-t border-paper-border">
@@ -1180,7 +1185,7 @@ include __DIR__ . '/includes/header.php';
                     <?php if ($solder['type'] === 'leadfree'): ?>
                       <span class="rohs-tag rohs-yes ml-1">RoHS</span>
                     <?php elseif ($solder['type'] === 'lowtemp'): ?>
-                      <span class="ml-1 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 text-xs font-mono font-bold">Низкотемп.</span>
+                      <span class="ml-1 px-1.5 py-0.5 rounded text-xs font-mono font-bold" style="background:#ffc700; color:#0c0c0c; border:1px solid #111111;">Низкотемп.</span>
                     <?php else: ?>
                       <span class="rohs-tag rohs-no ml-1">Pb</span>
                     <?php endif; ?>
@@ -1262,7 +1267,7 @@ include __DIR__ . '/includes/header.php';
             <h2 class="text-xl sm:text-2xl font-bold text-ink font-sans m-0">
               Теоретическая база к расчётам верстака
             </h2>
-            <a href="<?= esc_url($site_root) ?>#articles" class="text-xs font-mono text-ink underline font-bold">
+            <a href="<?= esc_url(tchp_get_articles_url()) ?>" class="text-xs font-mono text-ink underline font-bold">
               Все статьи журнала →
             </a>
           </div>

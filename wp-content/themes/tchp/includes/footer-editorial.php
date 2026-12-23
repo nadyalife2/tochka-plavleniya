@@ -3,7 +3,7 @@
 <footer class="site-footer">
   <span>ТОЧКА.ПЛАВЛЕНИЯ · Блог ведёт Снюся · © <?= date('Y') ?></span>
   <nav aria-label="Навигация в подвале">
-    <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>#articles">Статьи</a>
+    <a href="<?= htmlspecialchars(function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/'), ENT_QUOTES, 'UTF-8') ?>">Статьи</a>
     <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>interactive.php">Верстак</a>
     <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>privacy.php">Конфиденциальность</a>
     <a href="<?= htmlspecialchars($site_root, ENT_QUOTES, 'UTF-8') ?>terms.php">Соглашение</a>

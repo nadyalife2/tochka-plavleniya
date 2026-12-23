@@ -992,9 +992,9 @@ def run_tier2(
                         p = ctx.new_page()
                         errs: list[str] = []
                         p.on("pageerror", lambda e: errs.append(str(e)))
-                        p.goto(f"{base}/", wait_until="load")
+                        p.goto(f"{base}/articles/", wait_until="load")
                         inp = p.locator("#articles input[type='search'], #articles input[type='text'], #article-search").first
-                        assert inp.count() > 0, "Missing homepage Bento article search input"
+                        assert inp.count() > 0, "Missing /articles/ Bento article search input"
                         inp.fill("несуществующий_термин_xyz_999")
                         p.wait_for_timeout(120)
                         empty_vis = p.evaluate(
@@ -1003,8 +1003,8 @@ def run_tier2(
                                 return e && getComputedStyle(e).display !== 'none';
                             }"""
                         )
-                        assert empty_vis and not errs, f"Empty state failed on homepage filter (errs={errs})"
-                        return "Homepage Bento filter shows empty-state without errors"
+                        assert empty_vis and not errs, f"Empty state failed on /articles/ filter (errs={errs})"
+                        return "/articles/ Bento filter shows empty-state without errors"
                     finally:
                         ctx.close()
 

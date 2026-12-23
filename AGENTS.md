@@ -25,7 +25,7 @@ Never:
 - Keep the **Rick & Morty matte print palette** IDENTICAL on pills, badges, bars, and `.wash-*` accent strips in BOTH Light Mode and Dark Mode (`html.dark`) — solid hex inks with `#0c0c0c` dark text on colored badges/washes, zero muddy dark-brown/plum/olive halftones, zero neon glow, and zero translucent AI boxes:
   - Portal green: `#6fc81f` / `#78d624` (wash `#e9f8da → #cef0b0`)
   - Rick lab cyan: `#2fb7be` / `#42cad1` (wash `#e0f6f7 → #bcebee`)
-  - Portal pink: `#e85492` / `#f26ca4` (wash `#fce6f0 → #f6c4da`, pink bar `#f6c4da`)
+  - Portal pink: `#e85492` / `#f57ab0` (wash `#fce6f0 → #f6c4da`, pink bar `#f6c4da`, `7.73:1` AAA с `#0c0c0c`)
   - Morty amber: `#ffc700` (wash `#fff4cc → #f8df88`)
 - Always inspect live pages in BOTH Light Mode and Dark Mode (`html.dark`) plus mobile `375 px`, checking `.otk-stamp` vs `.speech-bubble`, `.te-display` contrast, and interactive calculators.
 

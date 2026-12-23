@@ -13,7 +13,7 @@
       <div class="flex items-center gap-2">
         <span class="portal-dot" aria-hidden="true"></span>
         <div>
-          <span class="text-[10px] font-mono uppercase tracking-widest text-ink-muted block">[ЛАБОРАТОРНЫЙ ИНСТРУМЕНТ]</span>
+          <span class="text-[11px] font-mono uppercase tracking-widest text-ink-muted block">[ЛАБОРАТОРНЫЙ ИНСТРУМЕНТ]</span>
           <h3 id="lab-drawer-title" class="text-sm font-bold text-ink font-mono uppercase tracking-wider">
             ЭКСПРЕСС-ВЕРСТАК // ТЧП
           </h3>
@@ -66,16 +66,16 @@
       <div class="framework-card p-3.5 space-y-3 bg-card rounded" style="border: 1.5px solid var(--snyusya-border, #111111); box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);">
         <div class="flex items-center justify-between text-xs font-mono">
           <span class="module-tag">[MOD.02 // ПРОВОД]</span>
-          <span class="text-[11px] font-bold text-accent font-mono" id="drawer-wire-drop">ΔU = 0.09 В</span>
+          <span class="text-[11px] font-bold font-mono px-2 py-0.5 rounded" id="drawer-wire-drop" style="background:#42cad1; color:#0c0c0c; border:1.5px solid #111111;">ΔU = 0.09 В</span>
         </div>
         <p class="text-xs text-ink-muted">Быстрый расчет сечения медного провода:</p>
         <div class="grid grid-cols-2 gap-2 text-xs font-mono">
           <div>
-            <label for="drawer-current" class="block text-[10px] uppercase text-ink-faint mb-1">Ток (Ампер):</label>
+            <label for="drawer-current" class="block text-[11px] uppercase text-ink-muted mb-1">Ток (Ампер):</label>
             <input type="number" id="drawer-current" value="2.5" step="0.5" min="0.1" max="100" class="field py-1 text-xs">
           </div>
           <div>
-            <label for="drawer-section" class="block text-[10px] uppercase text-ink-faint mb-1">Сечение (мм²):</label>
+            <label for="drawer-section" class="block text-[11px] uppercase text-ink-muted mb-1">Сечение (мм²):</label>
             <select id="drawer-section" class="field py-1 text-xs">
               <option value="0.2">0.20 мм² (AWG 24)</option>
               <option value="0.35">0.35 мм² (AWG 22)</option>
@@ -88,7 +88,7 @@
         </div>
         <div class="text-[11px] font-mono text-ink-muted bg-paper-subtle p-2 rounded border border-paper-border">
           <span>Плотность тока: </span><strong id="drawer-density" class="text-ink">5.0 А/мм²</strong> 
-          <span class="text-emerald-700 dark:text-emerald-400 font-bold ml-1" id="drawer-status">✓ НОРМА</span>
+          <span class="font-bold ml-1 px-1.5 py-0.5 rounded" id="drawer-status" style="background:#78d624; color:#0c0c0c; border:1px solid #111111;">✓ НОРМА</span>
         </div>
       </div>
 
@@ -96,20 +96,20 @@
       <div class="framework-card p-3.5 space-y-2 bg-card rounded" style="border: 1.5px solid var(--snyusya-border, #111111); box-shadow: 0 2px 0 var(--snyusya-shadow-color, #111111);">
         <div class="flex items-center justify-between text-xs font-mono">
           <span class="module-tag">[MOD.03 // ХИМИЯ]</span>
-          <span class="text-[10px] text-ink-faint">IPC J-STD-004</span>
+          <span class="text-[11px] text-ink-muted">IPC J-STD-004</span>
         </div>
         <div class="space-y-1.5 text-xs font-mono">
           <div class="p-1.5 rounded bg-paper-subtle border border-paper-border flex items-center justify-between">
             <span class="font-bold text-ink">ROL0 (No-Clean)</span>
-            <span class="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">БЕЗОПАСЕН</span>
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background:#78d624; color:#0c0c0c; border:1px solid #111111;">БЕЗОПАСЕН</span>
           </div>
           <div class="p-1.5 rounded bg-paper-subtle border border-paper-border flex items-center justify-between">
             <span class="font-bold text-ink">REL0 / RMA</span>
-            <span class="text-[10px] text-amber-700 dark:text-amber-400 font-bold">СМЫВКА ЖЕЛАТЕЛЬНА</span>
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background:#ffc700; color:#0c0c0c; border:1px solid #111111;">СМЫВКА ЖЕЛАТЕЛЬНА</span>
           </div>
           <div class="p-1.5 rounded bg-paper-subtle border border-paper-border flex items-center justify-between">
             <span class="font-bold text-ink">ORM0 / Кислотный</span>
-            <span class="text-[10px] text-red-700 dark:text-red-400 font-bold">ОПАСЕН ДЛЯ ПЛАТ</span>
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded" style="background:#f57ab0; color:#0c0c0c; border:1px solid #111111;">ОПАСЕН ДЛЯ ПЛАТ</span>
           </div>
         </div>
       </div>
@@ -122,7 +122,7 @@
         <span>Полный верстак (8 тулзов)</span>
         <span>→</span>
       </a>
-      <span class="text-[10px] text-ink-faint">ESC ДЛЯ ЗАКРЫТИЯ</span>
+      <span class="text-[11px] text-ink-muted">ESC ДЛЯ ЗАКРЫТИЯ</span>
     </div>
 
   </div>
@@ -252,13 +252,16 @@
       if (statOut) {
         if (density <= 6.0) {
           statOut.textContent = '✓ НОРМА';
-          statOut.className = 'text-emerald-600 dark:text-emerald-400 font-bold ml-1';
+          statOut.style.background = '#78d624';
+          statOut.style.color = '#0c0c0c';
         } else if (density <= 10.0) {
           statOut.textContent = '▲ ПРЕДЕЛ';
-          statOut.className = 'text-amber-600 font-bold ml-1';
+          statOut.style.background = '#ffc700';
+          statOut.style.color = '#0c0c0c';
         } else {
           statOut.textContent = '✖ ПЕРЕГРЕВ';
-          statOut.className = 'text-red-600 font-bold ml-1';
+          statOut.style.background = '#f57ab0';
+          statOut.style.color = '#0c0c0c';
         }
       }
     }

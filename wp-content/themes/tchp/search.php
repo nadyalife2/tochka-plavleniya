@@ -101,7 +101,7 @@ $tchp_found = function_exists('have_posts') ? (int) $GLOBALS['wp_query']->found_
           <div class="empty-state__actions flex flex-wrap justify-center gap-2">
             <a href="<?= esc_url($site_root) ?>interactive.php#table" class="btn btn-secondary">Реестр сплавов</a>
             <a href="<?= esc_url($site_root) ?>interactive.php#defect" class="btn btn-secondary">Дерево дефектов</a>
-            <a href="<?= esc_url($site_root) ?>#articles" class="btn btn-primary">Все статьи</a>
+            <a href="<?= esc_url(function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/')) ?>" class="btn btn-primary">Все статьи</a>
           </div>
         </div>
       <?php endif; ?>

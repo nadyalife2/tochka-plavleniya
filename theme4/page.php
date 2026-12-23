@@ -66,7 +66,7 @@ require_once __DIR__ . '/includes/header.php';
     <span>Полезные разделы портала</span>
     <div class="flex flex-wrap gap-2">
       <a href="<?= esc_url($site_root) ?>interactive.php" class="btn btn-primary">Интерактивный верстак</a>
-      <a href="<?= esc_url($site_root) ?>#articles" class="btn btn-secondary">Статьи и регламенты</a>
+      <a href="<?= esc_url(function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/')) ?>" class="btn btn-secondary">Статьи и регламенты</a>
     </div>
   </div>
 

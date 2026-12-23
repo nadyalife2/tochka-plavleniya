@@ -55,6 +55,11 @@ if ($uri === '/interactive.php') {
     exit;
 }
 
+if ($uri === '/articles.php') {
+    require __DIR__ . '/articles.php';
+    exit;
+}
+
 if ($uri === '/article.php' || $uri === '/single.php') {
     require __DIR__ . '/article.php';
     exit;
@@ -69,6 +74,10 @@ if ($uri === '/cookies.php' || $uri === '/privacy.php' || $uri === '/terms.php' 
 $clean_uri = rtrim($uri, '/');
 if ($clean_uri === '/interactive') {
     require __DIR__ . '/interactive.php';
+    exit;
+}
+if ($clean_uri === '/articles' || $clean_uri === '/stati') {
+    require __DIR__ . '/articles.php';
     exit;
 }
 if ($clean_uri === '/privacy') {

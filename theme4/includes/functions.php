@@ -196,7 +196,7 @@ if (!function_exists('render_article_schema')) {
                         "@type" => "ListItem",
                         "position" => 2,
                         "name" => "Статьи",
-                        "item" => "https://tochka-plavleniya.ru/#articles"
+                        "item" => "https://tochka-plavleniya.ru/articles/"
                     ],
                     [
                         "@type" => "ListItem",
@@ -1002,6 +1002,118 @@ if (!function_exists('tchp_assign_bento_breakouts')) {
         }
         unset($item);
         return $items;
+    }
+}
+
+if (!function_exists('tchp_get_articles_url')) {
+    /**
+     * Канонический URL отдельного каталога всех статей и уроков.
+     */
+    function tchp_get_articles_url(): string {
+        if (function_exists('home_url')) {
+            return home_url('/articles/');
+        }
+        return '/articles/';
+    }
+}
+
+if (!function_exists('tchp_collect_bento_articles')) {
+    /**
+     * Единая сборка карточек для каталога /articles/ и компактного превью на главной.
+     */
+    function tchp_collect_bento_articles(array $static_articles, string $assets_base, int $wp_limit = 50): array {
+        $items = [];
+        $seen = [];
+
+        if (function_exists('get_posts')) {
+            $wp_posts = get_posts([
+                'numberposts' => $wp_limit,
+                'post_status' => 'publish',
+                'post_type'   => 'post',
+                'orderby'     => 'date',
+                'order'       => 'DESC',
+            ]);
+            foreach ($wp_posts as $p) {
+                $slug = $p->post_name ?? '';
+                if (!$slug || isset($seen[$slug])) continue;
+                $seen[$slug] = true;
+
+                $cats = get_the_category($p->ID);
+                $primary_cat = !empty($cats) ? $cats[0]->name : 'Инженерия';
+                $cat_slug = !empty($cats) ? $cats[0]->slug : 'materials';
+                $content_text = strip_tags($p->post_content);
+                $char_count = function_exists('mb_strlen') ? mb_strlen($content_text, 'UTF-8') : strlen($content_text);
+                $read_min = max(2, min(15, (int)round($char_count / 1100)));
+                $excerpt = !empty($p->post_excerpt)
+                    ? $p->post_excerpt
+                    : (function_exists('wp_trim_words') ? wp_trim_words($content_text, 22, '...') : mb_substr($content_text, 0, 140) . '...');
+                $img = (function_exists('get_the_post_thumbnail_url') ? get_the_post_thumbnail_url($p->ID, 'large') : '') ?: ($assets_base . '/assets/img/og-cover.png');
+                $meta = tchp_classify_preview_image($img);
+
+                $items[] = [
+                    'id'             => $p->ID,
+                    'slug'           => $slug,
+                    'title'          => get_the_title($p->ID),
+                    'tag'            => $cat_slug,
+                    'badge'          => '[' . safe_strtoupper($primary_cat) . ']',
+                    'time'           => $read_min . ' мин',
+                    'read_min'       => $read_min,
+                    'img'            => $img,
+                    'img_kind'       => $meta['kind'],
+                    'allow_breakout' => $meta['allow_breakout'],
+                    'gif'            => '',
+                    'excerpt'        => $excerpt,
+                    'href'           => get_permalink($p->ID),
+                    'is_wp'          => true,
+                ];
+            }
+        }
+
+        $mascot_cycle = ['1', '4', '2', '3'];
+        $m_idx = 0;
+        foreach ($static_articles as $sa) {
+            if (!empty($sa['draft'])) continue;
+            $sslug = $sa['slug'] ?? '';
+            if (!$sslug || isset($seen[$sslug])) continue;
+            $seen[$sslug] = true;
+
+            $raw_img = $sa['image'] ?? '';
+            $gif_img = '';
+            if (empty($raw_img)) {
+                $m_num = $mascot_cycle[$m_idx % count($mascot_cycle)];
+                $m_idx++;
+                $raw_img = $assets_base . '/assets/img/mascot/' . $m_num . '.webp';
+                $gif_img = $assets_base . '/assets/img/mascot/' . $m_num . '-anim.webp';
+            } else {
+                if (str_starts_with($raw_img, '/') && !empty($assets_base)) {
+                    $raw_img = rtrim($assets_base, '/') . $raw_img;
+                }
+                if (preg_match('#/assets/img/mascot/([1-4])\.webp$#', $raw_img, $mm)) {
+                    $gif_img = $assets_base . '/assets/img/mascot/' . $mm[1] . '-anim.webp';
+                }
+            }
+            $meta = tchp_classify_preview_image($raw_img);
+            $rmin = (int)($sa['read_min'] ?? 3);
+
+            $items[] = [
+                'id'             => $sa['id'] ?? 0,
+                'slug'           => $sslug,
+                'title'          => $sa['title'] ?? '',
+                'tag'            => $sa['tag_key'] ?? 'basics',
+                'badge'          => '[' . safe_strtoupper($sa['tag'] ?? 'Регламент') . ']',
+                'time'           => $rmin . ' мин',
+                'read_min'       => $rmin,
+                'img'            => $raw_img,
+                'img_kind'       => $meta['kind'],
+                'allow_breakout' => $meta['allow_breakout'],
+                'gif'            => $gif_img,
+                'excerpt'        => $sa['excerpt'] ?? '',
+                'href'           => tchp_get_article_url($sslug, $sa['id'] ?? 0),
+                'is_wp'          => false,
+            ];
+        }
+
+        return tchp_assign_bento_breakouts($items, 2);
     }
 }
 

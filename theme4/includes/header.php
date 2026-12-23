@@ -102,7 +102,7 @@ $tchp_head_escape = static function ($value) {
           <span class="text-xs text-ink-muted dark:text-ink font-mono">Тема</span>
         </button>
         <?php if ($current_page === 'interactive'): ?>
-          <a class="hidden sm:flex btn btn-secondary" href="<?= $tchp_head_escape($site_root) ?>#articles" aria-label="Читать статьи журнала">
+          <a class="hidden sm:flex btn btn-secondary" href="<?= $tchp_head_escape(function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/')) ?>" aria-label="Открыть каталог статей журнала">
             <span>База знаний</span>
             <?= tp_icon('book-open', 'w-4 h-4') ?>
           </a>

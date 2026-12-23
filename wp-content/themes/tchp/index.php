@@ -10,146 +10,15 @@ $current_page = 'index';
 $assets_base = function_exists('get_template_directory_uri') ? get_template_directory_uri() : '';
 $site_root = function_exists('home_url') ? home_url('/') : '/';
 $tchp_home = $site_root;
+$articles_url = tchp_get_articles_url();
 
-// Динамическая выборка опубликованных статей из WordPress с fallback на справочник
-$recent_articles = [];
-
-if (function_exists('get_posts')) {
-    $wp_recent = get_posts([
-        'numberposts' => 4,
-        'post_status' => 'publish',
-        'post_type'   => 'post',
-        'orderby'     => 'date',
-        'order'       => 'DESC',
-    ]);
-
-    if (!empty($wp_recent)) {
-        foreach ($wp_recent as $p) {
-            $cats = get_the_category($p->ID);
-            $primary_cat = !empty($cats) ? $cats[0]->name : 'Инженерия';
-            $cat_slug = !empty($cats) ? $cats[0]->slug : 'materialy';
-            
-            $content_text = strip_tags($p->post_content);
-            $char_count = function_exists('mb_strlen') ? mb_strlen($content_text, 'UTF-8') : strlen($content_text);
-            $read_min = max(2, min(15, (int)round($char_count / 1100)));
-            if ($read_min < 2) $read_min = 3;
-
-            $excerpt = !empty($p->post_excerpt) 
-                ? $p->post_excerpt 
-                : (function_exists('wp_trim_words') ? wp_trim_words($content_text, 22, '...') : mb_substr($content_text, 0, 140) . '...');
-
-            $author = get_the_author_meta('display_name', $p->post_author) ?: 'Инженер ОТК';
-
-            $recent_articles[] = [
-                'id'       => $p->ID,
-                'slug'     => $p->post_name,
-                'title'    => get_the_title($p->ID),
-                'url'      => get_permalink($p->ID),
-                'tag'      => $primary_cat,
-                'tag_key'  => $cat_slug,
-                'read_min' => $read_min,
-                'excerpt'  => $excerpt,
-                'author'   => $author,
-                'image'    => (function_exists('get_the_post_thumbnail_url') ? get_the_post_thumbnail_url($p->ID, 'large') : '') ?: ($assets_base . '/assets/img/og-cover.png'),
-                'is_wp'    => true
-            ];
-        }
-    }
-}
-
-// Если в WP меньше 4 статей или запуск автономный — добираем из базы знаний articles-data.php
-if (count($recent_articles) < 4) {
-    $needed = 4 - count($recent_articles);
-    $static_candidates = array_slice($articles, 0, $needed);
-    foreach ($static_candidates as $sa) {
-        $link = tchp_get_article_url($sa['slug'], $sa['id'] ?? 0);
-        $sa_img = $sa['image'] ?? ($assets_base . '/assets/img/og-cover.png');
-        if (str_starts_with($sa_img, '/') && !empty($assets_base)) {
-            $sa_img = rtrim($assets_base, '/') . $sa_img;
-        }
-        $recent_articles[] = [
-            'id'       => $sa['id'] ?? 0,
-            'slug'     => $sa['slug'],
-            'title'    => $sa['title'],
-            'url'      => $link,
-            'tag'      => $sa['tag'],
-            'tag_key'  => $sa['tag_key'] ?? '',
-            'read_min' => $sa['read_min'] ?? 4,
-            'excerpt'  => $sa['excerpt'] ?? '',
-            'author'   => $sa['author'] ?? 'Инженер ОТК',
-            'image'    => $sa_img,
-            'is_wp'    => false
-        ];
-    }
-}
+// Единая сборка опубликованных статей + микроуроков (полный каталог живёт на /articles/)
+$bento_articles = tchp_collect_bento_articles($articles, $assets_base, 50);
 
 // Флагманский материал для главной страницы
 $featured_article = $articles[3] ?? $articles[0]; // Жало T12 vs C245 на верстаке
 $f_url = tchp_get_article_url($featured_article['slug'], $featured_article['id'] ?? 0);
 $f_tag_pill = get_semantic_tag_pill($featured_article['tag_key'] ?? 'tools');
-
-// Полный каталог опубликованных статей + микроуроков для интерактивной Bento-сетки
-$bento_articles = [];
-$seen_bento_slugs = [];
-foreach ($recent_articles as $ra) {
-    $rslug = $ra['slug'] ?? '';
-    if ($rslug && !isset($seen_bento_slugs[$rslug])) {
-        $seen_bento_slugs[$rslug] = true;
-        $ra_img = $ra['image'] ?? ($assets_base . '/assets/img/mascot/1.webp');
-        $ra_meta = tchp_classify_preview_image($ra_img);
-        $bento_articles[] = [
-            'id'             => $ra['id'] ?? 0,
-            'title'          => $ra['title'] ?? '',
-            'tag'            => $ra['tag_key'] ?? 'basics',
-            'badge'          => '[' . safe_strtoupper($ra['tag'] ?? 'Статья') . ']',
-            'time'           => ($ra['read_min'] ?? 4) . ' мин',
-            'img'            => $ra_img,
-            'img_kind'       => $ra_meta['kind'],
-            'allow_breakout' => $ra_meta['allow_breakout'],
-            'gif'            => '',
-            'excerpt'        => $ra['excerpt'] ?? '',
-            'href'           => $ra['url'] ?? tchp_get_article_url($rslug, $ra['id'] ?? 0),
-        ];
-    }
-}
-$mascot_cycle = ['1', '4', '2', '3'];
-$m_idx = 0;
-foreach ($articles as $sa) {
-    if (!empty($sa['draft'])) continue;
-    $sslug = $sa['slug'] ?? '';
-    if (!$sslug || isset($seen_bento_slugs[$sslug])) continue;
-    $seen_bento_slugs[$sslug] = true;
-    $raw_img = $sa['image'] ?? '';
-    $gif_img = '';
-    if (empty($raw_img)) {
-        $m_num = $mascot_cycle[$m_idx % count($mascot_cycle)];
-        $m_idx++;
-        $raw_img = $assets_base . '/assets/img/mascot/' . $m_num . '.webp';
-        $gif_img = $assets_base . '/assets/img/mascot/' . $m_num . '-anim.webp';
-    } else {
-        if (str_starts_with($raw_img, '/') && !empty($assets_base)) {
-            $raw_img = rtrim($assets_base, '/') . $raw_img;
-        }
-        if (preg_match('#/assets/img/mascot/([1-4])\.webp$#', $raw_img, $mm)) {
-            $gif_img = $assets_base . '/assets/img/mascot/' . $mm[1] . '-anim.webp';
-        }
-    }
-    $sa_meta = tchp_classify_preview_image($raw_img);
-    $bento_articles[] = [
-        'id'             => $sa['id'] ?? 0,
-        'title'          => $sa['title'] ?? '',
-        'tag'            => $sa['tag_key'] ?? 'basics',
-        'badge'          => '[' . safe_strtoupper($sa['tag'] ?? 'Регламент') . ']',
-        'time'           => ($sa['read_min'] ?? 3) . ' мин',
-        'img'            => $raw_img,
-        'img_kind'       => $sa_meta['kind'],
-        'allow_breakout' => $sa_meta['allow_breakout'],
-        'gif'            => $gif_img,
-        'excerpt'        => $sa['excerpt'] ?? '',
-        'href'           => tchp_get_article_url($sslug, $sa['id'] ?? 0),
-    ];
-}
-$bento_articles = tchp_assign_bento_breakouts($bento_articles, 2);
 
 // Инженерный FAQ главной страницы (источник правды для видимого блока и JSON-LD)
 $index_faq = [
@@ -232,7 +101,7 @@ include __DIR__ . '/includes/header.php';
       <div class="zine-card__body hero">
         <span class="otk-stamp font-mono" style="font-family: var(--font-mono, 'JetBrains Mono', monospace);" aria-label="Штамп ОТК">ОТК</span>
         <div>
-          <span class="hero-eyebrow">ПРАКТИЧЕСКАЯ ЛАБОРАТОРИЯ · ГОСТ &amp; IPC-A-610G</span>
+          <span class="hero-eyebrow"><span class="hidden sm:inline">ПРАКТИЧЕСКАЯ ЛАБОРАТОРИЯ · </span>ГОСТ &amp; IPC-A-610G</span>
           <h1 class="hero-title">Точная температура пайки за 10 секунд</h1>
           <p class="hero-lead">
             Режимы жала, стандарты ГОСТ/IPC, физика 9 сплавов и разбор реального брака без воды. Объясняет чихуахуа Снюся.
@@ -245,7 +114,7 @@ include __DIR__ . '/includes/header.php';
           </div>
           <div class="hero-actions">
             <a href="#calculators" class="btn btn-primary">Открыть калькуляторы</a>
-            <a href="#articles" class="btn btn-secondary">Читать статьи</a>
+            <a href="<?= esc_url($articles_url) ?>" class="btn btn-secondary">Читать статьи</a>
           </div>
         </div>
         <div class="hero-visual">
@@ -463,30 +332,28 @@ include __DIR__ . '/includes/header.php';
         decoding="async"
         tabindex="0"
       />
-      <h2 id="articles-heading" class="section-tab section-tab--articles">Статьи и уроки (<?= count($bento_articles) ?>)</h2>
-      <div class="section-box section-box--articles">
+      <h2 id="articles-heading" class="section-tab section-tab--articles">Свежие статьи и уроки</h2>
+      <div class="section-box section-box--articles space-y-4">
         <div class="folder-toolbar">
-          <div class="search-box">
-            <?= tp_icon('search', 'w-4 h-4 shrink-0') ?>
-            <input id="article-search" type="search" aria-label="Поиск по статьям, сплавам, ГОСТ" placeholder="Поиск по статьям, сплавам, ГОСТ..." />
+          <div class="tag-row" aria-label="Переход к каталогу по темам">
+            <a href="<?= esc_url($articles_url) ?>?tag=basics" class="tag-btn">Новичкам</a>
+            <a href="<?= esc_url($articles_url) ?>?tag=smd" class="tag-btn">SMD</a>
+            <a href="<?= esc_url($articles_url) ?>?tag=materials" class="tag-btn">Сплавы и флюс</a>
+            <a href="<?= esc_url($articles_url) ?>?tag=tools" class="tag-btn">Инструмент</a>
+            <a href="<?= esc_url($articles_url) ?>?tag=defect" class="tag-btn" data-tag="defect">Брак и IPC</a>
           </div>
-          <div class="tag-row" id="tag-filters" role="group" aria-label="Фильтр по тегам">
-            <button type="button" class="tag-btn active" data-tag="all" aria-pressed="true">Все</button>
-            <button type="button" class="tag-btn" data-tag="basics" aria-pressed="false">Новичкам</button>
-            <button type="button" class="tag-btn" data-tag="smd" aria-pressed="false">SMD</button>
-            <button type="button" class="tag-btn" data-tag="materials" aria-pressed="false">Сплавы и флюс</button>
-            <button type="button" class="tag-btn" data-tag="tools" aria-pressed="false">Инструмент</button>
-            <button type="button" class="tag-btn" data-tag="defect" aria-pressed="false">Брак и IPC</button>
-          </div>
+          <a href="<?= esc_url($articles_url) ?>" class="btn btn-primary text-xs font-mono shrink-0">
+            <span>Все статьи (<?= count($bento_articles) ?>) →</span>
+          </a>
         </div>
 
         <div id="articles-grid" class="articles-bento">
           <?php
-          $ssr_items = tchp_assign_bento_breakouts(array_slice($bento_articles, 0, 6), 2);
+          $ssr_items = tchp_assign_bento_breakouts(array_slice($bento_articles, 0, 4), 2);
           foreach ($ssr_items as $idx => $ba):
             $layout_cls = $idx === 0 ? 'article-card--wide article-card--img-left'
               : (($idx === 1 || $idx === 2) ? 'article-card--img-right'
-              : ($idx === 3 ? 'article-card--wide article-card--img-right' : 'article-card--half article-card--img-right'));
+              : 'article-card--wide article-card--img-right');
             $has_gif = !empty($ba['gif']);
             $img_kind = $ba['img_kind'] ?? 'photo';
             $is_breakout = !empty($ba['breakout']) && $img_kind === 'mascot';
@@ -511,10 +378,10 @@ include __DIR__ . '/includes/header.php';
           <?php endforeach; ?>
         </div>
 
-        <nav class="pagination" aria-label="Пагинация статей">
-          <div id="pagination-info" class="pagination__info" aria-live="polite"></div>
-          <div id="pagination-btns" class="pagination__btns"></div>
-        </nav>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-paper-border font-mono text-xs text-ink-muted">
+          <span>Показаны 4 ключевых материала из <?= count($bento_articles) ?>. Полный поиск, фильтры и сортировка — в отдельном каталоге.</span>
+          <a href="<?= esc_url($articles_url) ?>" class="btn btn-secondary text-xs font-mono">Открыть весь каталог →</a>
+        </div>
       </div>
     </section>
 
@@ -665,7 +532,7 @@ include __DIR__ . '/includes/header.php';
                   <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">59–61% Sn, ост. Pb</span></div>
                   <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">260–295 °C</span></div>
                   <div class="pt-1 text-right">
-                    <button type="button" class="copy-solder-temp tag-btn" data-temp="183–190 °C">Скопировать 183–190 °C</button>
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="183–190 °C" aria-label="Скопировать температуру плавления ПОС-61: 183–190 °C">Скопировать 183–190 °C</button>
                   </div>
                 </div>
               </details>
@@ -679,7 +546,7 @@ include __DIR__ . '/includes/header.php';
                   <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">63% Sn, 37% Pb</span></div>
                   <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">260–290 °C</span></div>
                   <div class="pt-1 text-right">
-                    <button type="button" class="copy-solder-temp tag-btn" data-temp="183 °C">Скопировать 183 °C</button>
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="183 °C" aria-label="Скопировать температуру плавления Sn63Pb37: 183 °C">Скопировать 183 °C</button>
                   </div>
                 </div>
               </details>
@@ -693,7 +560,7 @@ include __DIR__ . '/includes/header.php';
                   <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">96.5% Sn, 3.0% Ag, 0.5% Cu</span></div>
                   <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">310–335 °C</span></div>
                   <div class="pt-1 text-right">
-                    <button type="button" class="copy-solder-temp tag-btn" data-temp="217 °C">Скопировать 217 °C</button>
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="217 °C" aria-label="Скопировать температуру плавления SAC305: 217 °C">Скопировать 217 °C</button>
                   </div>
                 </div>
               </details>
@@ -707,7 +574,7 @@ include __DIR__ . '/includes/header.php';
                   <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">42% Sn, 58% Bi</span></div>
                   <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">200–230 °C</span></div>
                   <div class="pt-1 text-right">
-                    <button type="button" class="copy-solder-temp tag-btn" data-temp="138 °C">Скопировать 138 °C</button>
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="138 °C" aria-label="Скопировать температуру плавления Sn42Bi58: 138 °C">Скопировать 138 °C</button>
                   </div>
                 </div>
               </details>
@@ -721,7 +588,7 @@ include __DIR__ . '/includes/header.php';
                   <div class="flex justify-between"><span>Состав:</span><span class="font-bold text-ink">50% Bi, 32% Pb, 18% Sn</span></div>
                   <div class="flex justify-between"><span>Окно жала:</span><span class="font-bold text-ink">140–180 °C</span></div>
                   <div class="pt-1 text-right">
-                    <button type="button" class="copy-solder-temp tag-btn" data-temp="94 °C">Скопировать 94 °C</button>
+                    <button type="button" class="copy-solder-temp tag-btn" data-temp="94 °C" aria-label="Скопировать температуру плавления сплава Розе: 94 °C">Скопировать 94 °C</button>
                   </div>
                 </div>
               </details>
@@ -806,187 +673,6 @@ include __DIR__ . '/includes/header.php';
     </section>
 
   </main>
-
-  <script>
-    // Интерактивная Bento-сетка статей с поиском, фильтрацией, пагинацией и hover-GIF
-    (function initSnyusyaArticlesBento() {
-      const ARTICLES = <?= json_encode($bento_articles, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
-      const PAGE_SIZE = 6;
-      let currentPage = 1;
-      let activeTag = 'all';
-      let searchQuery = '';
-
-      const gridEl = document.getElementById('articles-grid');
-      const infoEl = document.getElementById('pagination-info');
-      const btnsEl = document.getElementById('pagination-btns');
-      const tabEl = document.getElementById('articles-heading');
-      const searchEl = document.getElementById('article-search');
-      if (!gridEl || !infoEl || !btnsEl || !tabEl || !searchEl) return;
-
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
-      }
-
-      function matchesTag(a, tag) {
-        if (tag === 'all') return true;
-        if (a.tag === tag) return true;
-        if (tag === 'defect') {
-          const hay = (a.title + ' ' + a.excerpt + ' ' + a.badge).toLowerCase();
-          return a.tag === 'defects' || a.tag === 'oshibki' || /брак|дефект|перегрев|оплёт|ipc|смыв|разруш/.test(hay);
-        }
-        return false;
-      }
-
-      function getFiltered() {
-        const q = searchQuery.trim().toLowerCase();
-        return ARTICLES.filter((a) => {
-          const matchTag = matchesTag(a, activeTag);
-          const matchQ = !q ||
-            a.title.toLowerCase().includes(q) ||
-            a.badge.toLowerCase().includes(q) ||
-            a.tag.toLowerCase().includes(q) ||
-            a.excerpt.toLowerCase().includes(q);
-          return matchTag && matchQ;
-        });
-      }
-
-      function getCardLayoutClass(idx) {
-        if (idx === 0) return 'article-card--wide article-card--img-left';
-        if (idx === 1 || idx === 2) return 'article-card--img-right';
-        if (idx === 3) return 'article-card--wide article-card--img-right';
-        return 'article-card--half article-card--img-right';
-      }
-
-      function resetFilters() {
-        activeTag = 'all';
-        searchQuery = '';
-        searchEl.value = '';
-        currentPage = 1;
-        document.querySelectorAll('#tag-filters .tag-btn').forEach((b) => {
-          const isAll = b.dataset.tag === 'all';
-          b.classList.toggle('active', isAll);
-          b.setAttribute('aria-pressed', String(isAll));
-        });
-        render();
-        searchEl.focus();
-      }
-
-      function render() {
-        const list = getFiltered();
-        const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-        if (currentPage > totalPages) currentPage = totalPages;
-        const start = (currentPage - 1) * PAGE_SIZE;
-        const pageItems = list.slice(start, start + PAGE_SIZE);
-
-        tabEl.textContent = list.length === ARTICLES.length
-          ? `Статьи и уроки (${ARTICLES.length})`
-          : `Статьи и уроки (${list.length} из ${ARTICLES.length})`;
-
-        if (!pageItems.length) {
-          gridEl.innerHTML = `
-            <div class="empty-state" role="status">
-              <div>По запросу ничего не найдено. Снюся проверил всё.</div>
-              <div class="empty-state__actions">
-                <button type="button" class="btn btn-secondary" id="reset-filters-btn">Сбросить фильтры</button>
-              </div>
-            </div>`;
-          const resetBtn = document.getElementById('reset-filters-btn');
-          if (resetBtn) resetBtn.addEventListener('click', resetFilters);
-          infoEl.textContent = '0 результатов';
-          btnsEl.innerHTML = '';
-          return;
-        }
-
-        let breakoutCount = 0;
-        let prevBreakout = false;
-        gridEl.innerHTML = pageItems.map((a, idx) => {
-          const gifClass = a.gif ? 'snyusya-hover-gif' : '';
-          const kind = a.img_kind || 'photo';
-          const canBreakout = Boolean(a.allow_breakout) && kind === 'mascot';
-          const isBreakout = canBreakout && breakoutCount < 2 && !prevBreakout;
-          if (isBreakout) breakoutCount++;
-          prevBreakout = isBreakout;
-          let imgCls = 'article-card__img';
-          if (kind === 'mascot') {
-            imgCls += ' article-card__img--mascot' + (isBreakout ? ' article-card__img--breakout' : '');
-          } else if (kind === 'schematic') {
-            imgCls += ' article-card__img--contained article-card__img--schematic';
-          } else {
-            imgCls += ' article-card__img--contained article-card__img--photo';
-          }
-          return `
-            <a href="${escapeHtml(a.href)}" class="article-card ${getCardLayoutClass(idx)}">
-              <img src="${escapeHtml(a.img)}" data-idx="${idx}" data-img-kind="${escapeHtml(kind)}" data-breakout="${isBreakout ? '1' : '0'}" alt="" class="${imgCls} ${gifClass}" />
-              <div class="article-card__body">
-                <div class="article-card__meta">${escapeHtml(a.badge)} · ${escapeHtml(a.time)}</div>
-                <h3 class="article-card__title">${escapeHtml(a.title)}</h3>
-                <p class="article-card__excerpt">${escapeHtml(a.excerpt)}</p>
-              </div>
-              ${idx === 0 ? '<span class="arrow" aria-hidden="true">→</span>' : ''}
-            </a>
-          `;
-        }).join('');
-
-        gridEl.querySelectorAll('img.article-card__img[data-idx]').forEach((imgEl) => {
-          const item = pageItems[Number(imgEl.dataset.idx)];
-          if (item && item.gif) {
-            imgEl.dataset.static = item.img;
-            imgEl.dataset.gif = item.gif;
-          }
-          imgEl.removeAttribute('data-idx');
-        });
-
-        infoEl.textContent = `Показано ${pageItems.length} из ${list.length} · Страница ${currentPage} из ${totalPages}`;
-        if (totalPages <= 1) {
-          btnsEl.innerHTML = '';
-        } else {
-          let html = `<button type="button" class="page-btn" aria-label="Предыдущая страница" ${currentPage <= 1 ? 'disabled' : ''} data-page="${currentPage - 1}">←</button>`;
-          for (let p = 1; p <= totalPages; p++) {
-            const activeAttr = p === currentPage ? 'aria-current="page"' : '';
-            html += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" ${activeAttr} data-page="${p}">${p}</button>`;
-          }
-          html += `<button type="button" class="page-btn" aria-label="Следующая страница" ${currentPage >= totalPages ? 'disabled' : ''} data-page="${currentPage + 1}">→</button>`;
-          btnsEl.innerHTML = html;
-
-          btnsEl.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const p = Number(btn.dataset.page);
-              if (p >= 1 && p <= totalPages) {
-                currentPage = p;
-                render();
-              }
-            });
-          });
-        }
-
-        if (window.TCHP_UI && typeof window.TCHP_UI.initSnyusyaHoverGifs === 'function') {
-          window.TCHP_UI.initSnyusyaHoverGifs(gridEl);
-        }
-      }
-
-      searchEl.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        currentPage = 1;
-        render();
-      });
-
-      document.querySelectorAll('#tag-filters .tag-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#tag-filters .tag-btn').forEach((b) => {
-            b.classList.remove('active');
-            b.setAttribute('aria-pressed', 'false');
-          });
-          btn.classList.add('active');
-          btn.setAttribute('aria-pressed', 'true');
-          activeTag = btn.dataset.tag;
-          currentPage = 1;
-          render();
-        });
-      });
-
-      render();
-    })();
-  </script>
 
   <script>
     // Живой интерактивный калькулятор ориентировочной температуры жала на главной странице

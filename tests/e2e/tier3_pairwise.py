@@ -202,10 +202,11 @@ def run_tier3(
                         p.select_option("#exp-mass-select", "pth")
                         temp_text = p.locator("#exp-temp-out").inner_text()
                         assert "300" in temp_text or "310" in temp_text or "290" in temp_text or "320" in temp_text
+                        p.goto(f"{base}/articles/", wait_until="load")
                         tag_btn = p.locator("#articles .tag-btn").nth(1)
                         if tag_btn.count() > 0:
                             tag_btn.click()
-                        return f"Express workbench pos40/pth ({temp_text}) + Bento tag filter work together"
+                        return f"Express workbench pos40/pth ({temp_text}) + /articles/ Bento tag filter work together"
                     finally:
                         ctx.close()
 

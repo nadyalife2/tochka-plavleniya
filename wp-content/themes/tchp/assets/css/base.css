@@ -670,17 +670,26 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
   box-sizing: border-box;
 }
 
+body.cookie-banner-open {
+  padding-bottom: 72px;
+}
+
 @media (max-width: 639px) {
+  body.cookie-banner-open {
+    padding-bottom: 124px;
+  }
   .cookie-banner-container {
-    bottom: 58px;
-    left: 12px;
-    right: 12px;
-    max-width: calc(100vw - 24px);
+    bottom: 62px;
+    left: 8px;
+    right: 8px;
+    max-width: calc(100vw - 16px);
     width: auto;
   }
   .cookie-banner-mobile {
     display: flex !important;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
   .cookie-banner-desktop {
@@ -690,17 +699,20 @@ input[type="range"].range-slider::-webkit-slider-thumb:hover {
 
 @media (min-width: 640px) {
   .cookie-banner-container {
-    bottom: 14px;
-    left: 16px;
-    right: auto;
-    width: 316px;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(920px, calc(100vw - 32px));
     max-width: calc(100vw - 32px);
   }
   .cookie-banner-mobile {
     display: none !important;
   }
   .cookie-banner-desktop {
-    display: block !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
   }
 }
 
@@ -1204,7 +1216,7 @@ html.dark .tape-yellow {
 }
 .framework-card .module-tag {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1228,7 +1240,7 @@ html.dark .tape-yellow {
 }
 .quick-spec-label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   color: var(--color-ink-faint);
   font-weight: 700;
@@ -1250,7 +1262,7 @@ html.dark .tape-yellow {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s ease;
+  transition: opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.14s ease;
 }
 .lab-drawer-backdrop.active {
   opacity: 1;

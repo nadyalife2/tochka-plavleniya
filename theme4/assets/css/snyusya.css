@@ -1153,7 +1153,7 @@ html.dark .article-card:hover {
 
 .article-card__meta {
   font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   color: var(--snyusya-ink-muted, #4a4a4a);
   text-transform: uppercase;
   margin-bottom: 5px;
@@ -1335,7 +1335,7 @@ html.dark .article-card:hover {
 .article-meta-row span.pill-pink,
 .snyusya-shell .pill-pink,
 .snyusya-shell span.pill-pink {
-  background: var(--snyusya-pink-vivid, #f26ca4) !important;
+  background: var(--snyusya-pink-vivid, #f57ab0) !important;
   border: 1.5px solid #111111 !important;
   color: #0c0c0c !important;
   font-weight: 700;
@@ -1345,7 +1345,7 @@ html.dark .article-card:hover {
 html.dark .article-meta-row span.pill-pink,
 html.dark .snyusya-shell .pill-pink,
 html.dark .snyusya-shell span.pill-pink {
-  background: #f26ca4 !important;
+  background: #f57ab0 !important;
   color: #0c0c0c !important;
   border: 1.5px solid #111111 !important;
   font-weight: 700;
@@ -1395,7 +1395,7 @@ html.dark .zine-card__bar--pink span {
 }
 
 html.dark .tag-btn[data-tag="defect"]:not(.active) {
-  background: #f26ca4;
+  background: #f57ab0;
   border-color: #111111;
   color: #0c0c0c;
 }
@@ -1736,22 +1736,28 @@ html.dark .wash-sage .input-base {
 }
 
 html.dark .wash-cyan .bg-paper.text-ink-muted,
-html.dark .wash-cyan .bg-paper .text-ink-muted,
-html.dark .wash-sage .bg-paper .text-ink-muted {
+html.dark .wash-cyan .bg-paper .text-ink-muted:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber),
+html.dark .wash-sage .bg-paper.text-ink-muted,
+html.dark .wash-sage .bg-paper .text-ink-muted:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber),
+html.dark .wash-amber .bg-paper .text-ink-muted:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber),
+html.dark .wash-rose .bg-paper .text-ink-muted:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber) {
   color: #b8b8be !important;
 }
 
 html.dark .wash-cyan .bg-paper.text-ink,
-html.dark .wash-cyan .bg-paper .text-ink,
+html.dark .wash-cyan .bg-paper .text-ink:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber):not(.metrology-row),
 html.dark .wash-cyan label.bg-paper span,
 html.dark .wash-cyan .bg-paper span.text-ink,
 html.dark .wash-cyan .bg-paper span.text-ink:not(.btn):not(.metrology-row),
 html.dark .wash-cyan .metrology-row span,
 html.dark .wash-sage .bg-paper.text-ink,
-html.dark .wash-sage .bg-paper .text-ink,
+html.dark .wash-sage .bg-paper .text-ink:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber):not(.metrology-row),
+html.dark .wash-sage .bg-paper div:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber),
 html.dark .wash-sage .bg-paper span.text-ink:not(.btn):not(.metrology-row),
-html.dark .wash-amber .bg-paper .text-ink,
-html.dark .wash-rose .bg-paper .text-ink {
+html.dark .wash-amber .bg-paper .text-ink:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber),
+html.dark .wash-rose .bg-paper .text-ink:not(.btn):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber),
+html.dark #alloy-compare-result .bg-paper,
+html.dark #alloy-compare-result .bg-paper .text-ink {
   color: #f5f5f7 !important;
 }
 
@@ -1970,7 +1976,24 @@ html.dark .wash-rose .text-accent {
     min-width: 0;
     width: 100%;
     max-width: 100%;
+    min-height: 44px;
     flex: 1 1 100%;
+  }
+  .search-box input {
+    min-height: 30px;
+    font-size: 16px;
+  }
+  .site-footer nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 4px;
+  }
+  nav[aria-label="Хлебные крошки"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 2px;
   }
   .pcb-connector {
     height: 22px;
@@ -2146,14 +2169,27 @@ html.dark .interactive .workbench-toc-rail {
   border: 1.5px solid var(--snyusya-border, #111111) !important;
 }
 
+.interactive .workbench-toc-link.active span,
+html.dark .interactive .workbench-toc-link.active span {
+  color: #0c0c0c !important;
+}
+
+/* Явные тап-таргеты для тренажёра (min-h-[40px] отсутствует в статическом build.css) */
+.sim-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .interactive .fig-badge {
-  background: #f26ca4 !important;
+  background: #f57ab0 !important;
   color: #0c0c0c !important;
   border: 1.5px solid #111111 !important;
 }
 
 html.dark .interactive .fig-badge {
-  background: #f26ca4 !important;
+  background: #f57ab0 !important;
   color: #0c0c0c !important;
   border: 1.5px solid #111111 !important;
 }

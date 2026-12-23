@@ -132,7 +132,7 @@ if (function_exists('have_posts') && have_posts()) {
               <a class="underline hover:text-ink" href="<?= esc_url(get_category_link($primary_cat->term_id)) ?>"><?= esc_html($primary_cat->name) ?></a>
               <span aria-hidden="true">→</span>
             <?php else: ?>
-              <a class="underline hover:text-ink" href="<?= esc_url($site_root) ?>#articles">Гайды</a>
+              <a class="underline hover:text-ink" href="<?= esc_url(function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/')) ?>">Статьи</a>
               <span aria-hidden="true">→</span>
             <?php endif; ?>
             <span class="text-ink font-bold truncate max-w-xs sm:max-w-md"><?= esc_html(get_the_title()) ?></span>

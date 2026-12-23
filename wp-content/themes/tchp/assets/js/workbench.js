@@ -1455,6 +1455,10 @@ document.addEventListener('DOMContentLoaded', () => {
           `;
           btn.addEventListener('click', () => {
             renderDefectNode(opt.next);
+            if (window.innerWidth < 768) {
+              const resEl = document.getElementById('defect-diagnosis-result') || defectContainer;
+              resEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
           });
           optionsGrid.appendChild(btn);
         });
@@ -1466,6 +1470,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // If node is final diagnosis result
     else if (node.type === 'result') {
       const card = document.createElement('div');
+      card.id = 'defect-diagnosis-result';
       card.className = 'p-5 sm:p-6 rounded-lg border border-paper-border bg-paper-subtle space-y-4';
 
       // Header with Severity badge
@@ -1476,11 +1481,11 @@ document.addEventListener('DOMContentLoaded', () => {
       title.className = 'text-lg font-bold text-ink font-sans';
       title.textContent = node.label || 'Результат диагностики';
 
-      let sevBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-300">Средняя критичность</span>';
+      let sevBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold" style="background:#ffc700; color:#0c0c0c; border:1px solid #111111;">Средняя критичность</span>';
       if (node.severity === 'high') {
-        sevBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-300">Критический дефект</span>';
+        sevBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold" style="background:#f57ab0; color:#0c0c0c; border:1px solid #111111;">Критический дефект</span>';
       } else if (node.severity === 'low') {
-        sevBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-300">Легко устранимо</span>';
+        sevBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold" style="background:#78d624; color:#0c0c0c; border:1px solid #111111;">Легко устранимо</span>';
       }
 
       header.appendChild(title);
@@ -1788,10 +1793,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if ((aHasBi && bHasPb) || (bHasBi && aHasPb)) {
         cmpWarn.textContent = 'ОПАСНОСТЬ СМЕШИВАНИЯ: висмут + свинец образуют хрупкую тройную эвтектику (~95 °C). Не смешивайте в одном паяном шве — полностью удалите остатки оплёткой.';
-        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono bg-danger-bg border-danger-border text-ink';
+        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono wash-rose text-ink';
       } else if (aHasCd || bHasCd) {
         cmpWarn.textContent = 'ТОКСИЧНОСТЬ (Cd): сплав Вуда содержит 12.5% кадмия (канцероген 1-й категории). Только с вытяжкой и полным удалением.';
-        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono bg-danger-bg border-danger-border text-ink';
+        cmpWarn.className = 'p-2.5 rounded border text-xs font-mono wash-rose text-ink';
       } else if (a.id === b.id) {
         cmpWarn.textContent = 'Выбран один и тот же сплав — выберите разные марки для сравнения.';
         cmpWarn.className = 'p-2.5 rounded border text-xs font-mono bg-paper border-paper-border text-ink-muted';
@@ -1882,6 +1887,55 @@ document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 7. СОХРАНЕНИЕ ПРОГРЕССА ЧЕК-ЛИСТА (#checklist) В LOCALSTORAGE
+  // ───────────────────────────────────────────────────────────────────────────
+  const checklistWrap = document.getElementById('checklist-items');
+  const checklistCounter = document.getElementById('checklist-progress');
+  const checklistResetBtn = document.getElementById('checklist-reset-btn');
+  if (checklistWrap) {
+    const boxes = Array.from(checklistWrap.querySelectorAll('input[type="checkbox"]'));
+    const STORAGE_KEY = 'tp_checklist_state';
+
+    function updateChecklistUI() {
+      const done = boxes.filter(b => b.checked).length;
+      if (checklistCounter) {
+        checklistCounter.textContent = `${done} / ${boxes.length} выполнено`;
+      }
+      if (checklistResetBtn) {
+        checklistResetBtn.disabled = done === 0;
+        checklistResetBtn.style.opacity = done === 0 ? '0.5' : '1';
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        boxes.forEach((box, idx) => {
+          box.checked = Boolean(saved[idx]);
+        });
+      }
+    } catch (e) {}
+    updateChecklistUI();
+
+    boxes.forEach(box => {
+      box.addEventListener('change', () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(boxes.map(b => b.checked)));
+        } catch (e) {}
+        updateChecklistUI();
+      });
+    });
+
+    if (checklistResetBtn) {
+      checklistResetBtn.addEventListener('click', () => {
+        boxes.forEach(b => { b.checked = false; });
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        updateChecklistUI();
+      });
+    }
   }
 
 });

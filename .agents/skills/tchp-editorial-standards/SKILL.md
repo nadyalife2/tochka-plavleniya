@@ -146,6 +146,6 @@ python seo/scripts/standards_lookup.py pos61 --json
    ```
    Обязательно `>=3` уникальных маскота, минимум `1` анимированный, максимум `1` breakout в теле статьи. На смартфонах обязателен tap-to-animate (`4 с`) с учётом `prefers-reduced-motion`.
 3. **Палитра в стиле «Рик и Морти» (одинаковые матовые чернила Light = Dark, без грязных полутонов):**
-   * Portal Green `#6fc81f` / `#78d624`, Rick Cyan `#2fb7be` / `#42cad1`, Portal Pink `#e85492` / `#f26ca4`, Morty Amber `#ffc700`. Плашки `.wash-*` (`#e9f8da→#cef0b0`, `#e0f6f7→#bcebee`, `#fce6f0→#f6c4da`, `#fff4cc→#f8df88`) и бейджи сохраняют те же чистые цвета в Dark Mode с текстом `#0c0c0c`. Без светящегося неона и без полупрозрачных `rgba`-плашек.
+   * Portal Green `#6fc81f` / `#78d624`, Rick Cyan `#2fb7be` / `#42cad1`, Portal Pink `#e85492` / `#f57ab0` (`7.73:1` AAA), Morty Amber `#ffc700`. Плашки `.wash-*` (`#e9f8da→#cef0b0`, `#e0f6f7→#bcebee`, `#fce6f0→#f6c4da`, `#fff4cc→#f8df88`) и бейджи сохраняют те же чистые цвета в Dark Mode с текстом `#0c0c0c`. Без светящегося неона и без полупрозрачных `rgba`-плашек.
 4. **Полный pre-flight конвейер (пока `run_pipeline.py` вызывает только `score_article.py`):**
    `generate_brief.py` → `standards_lookup.py` → `writer_practico.py` → `humanizer_reviewer.py` → `snyusya_director.py` → `tools/content_integrity_check.py` → `score_article.py` → `package_contract.py` → `delivery_cli.py --dry-run` → `tests/run-all-tests.py` + `tests/e2e/run_e2e.py --tier 2`.

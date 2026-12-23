@@ -158,7 +158,7 @@ include __DIR__ . '/includes/header.php';
             <div class="passport-col">
               <span class="passport-label">ТЕМПЕРАТУРА ЖАЛА</span>
               <div class="te-display">
-                <span class="te-ghost">888 °C</span>
+                <span class="te-ghost" aria-hidden="true">888 °C</span>
                 <span class="te-active"><?= esc_html($article['temp_iron'] ?? '275 °C') ?></span>
               </div>
             </div>

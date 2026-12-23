@@ -45,9 +45,11 @@ $praktika_link = tchp_get_category_url(
     'Практика и монтаж'
 );
 
+$articles_link = function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/');
+
 $nav_items = [
     ['href' => $site_root,                     'label' => 'Главная',      'page' => 'index'],
-    ['href' => $site_root . '#articles',       'label' => 'Статьи',       'page' => 'articles'],
+    ['href' => $articles_link,                 'label' => 'Статьи',       'page' => 'articles'],
     ['href' => $site_root . 'interactive.php', 'label' => 'Калькуляторы', 'page' => 'interactive'],
     ['href' => $praktika_link,                 'label' => 'Практика',     'page' => 'praktika'],
     ['href' => $start_link,                    'label' => 'С чего начать', 'page' => 'start'],

@@ -300,7 +300,7 @@ $tchp_prefix_rel = static function (string $href) use ($site_root): string {
         <nav aria-label="Хлебные крошки" class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap pr-16">
           <a class="hover:text-ink underline" href="<?= esc_url($site_root) ?>">Главная</a>
           <span aria-hidden="true">→</span>
-          <a class="hover:text-ink underline" href="<?= esc_url($site_root) ?>#articles">Рубрики журнала</a>
+          <a class="hover:text-ink underline" href="<?= esc_url(function_exists('tchp_get_articles_url') ? tchp_get_articles_url() : ($site_root . 'articles/')) ?>">Статьи и рубрики</a>
           <span aria-hidden="true">→</span>
           <span class="text-ink font-bold" aria-current="location"><?= e($current_rubric['title']) ?></span>
         </nav>
