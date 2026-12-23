@@ -422,127 +422,12 @@ include __DIR__ . '/includes/header.php';
                     </div>
                   </div>
 
-                  <!-- Интерактивный тренажёр прогрева и риска отслоения дорожки -->
-                  <div id="temp-heatmap-container" class="mt-3 pt-3 border-t border-paper-border space-y-2.5" style="display:none;">
-                    <button type="button" id="toggle-sim-btn" class="w-full text-xs font-mono font-bold flex items-center justify-between p-2.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle transition-all cursor-pointer" aria-expanded="false" aria-controls="temp-heatmap-body">
-                      <span class="flex items-center gap-2 uppercase text-ink">
-                        <span class="w-2 h-2 rounded-full bg-accent inline-block shrink-0"></span>
-                        Тренажёр: успеете ли расплавить припой за 3 сек?
-                      </span>
-                      <span id="toggle-sim-status" class="text-accent font-mono text-[11px] shrink-0">Открыть ↓</span>
-                    </button>
-
-                    <div id="temp-heatmap-body" class="space-y-3 p-3 rounded border border-paper-border wash-cyan hidden">
-                      <!-- Быстрые сценарии в 1 клик (сразу видно разницу на плате) -->
-                      <div class="space-y-1">
-                        <div class="text-stamp font-mono font-bold text-ink uppercase">Выберите готовый опыт или крутите сами:</div>
-                        <div class="font-mono" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
-                          <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_small" data-temp="270">SMD · 270°</button>
-                          <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_medium" data-temp="290">Плата · 290°</button>
-                          <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_large" data-temp="260">GND · 260°</button>
-                        </div>
-                      </div>
-
-                      <!-- Понятные ручные регуляторы для эксперимента -->
-                      <div class="grid grid-cols-1 gap-3 text-xs font-mono">
-                        <div>
-                          <div class="flex items-center justify-between gap-2 mb-1">
-                            <label for="sim-tip-slider" class="font-bold text-ink">Температура паяльника</label>
-                            <span id="sim-tip-val" class="font-bold text-ink px-1.5 py-0.5 rounded bg-paper border border-paper-border whitespace-nowrap shrink-0">290 °C</span>
-                          </div>
-                          <input type="range" id="sim-tip-slider" min="150" max="420" step="5" value="290" class="w-full cursor-pointer" />
-                        </div>
-                        <div>
-                          <label for="sim-load-select" class="block font-bold text-ink mb-1">Тип платы (теплоотвод)</label>
-                          <select id="sim-load-select" class="input-base font-mono text-xs py-1.5 w-full">
-                            <option value="smd_small">Тонкая SMD-площадка (быстро)</option>
-                            <option value="smd_medium" selected>Обычная плата / вывод (средне)</option>
-                            <option value="smd_large">Толстый GND-полигон (медленно)</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label for="sim-tip-shape" class="block font-bold text-ink mb-1">Форма жала паяльника</label>
-                          <select id="sim-tip-shape" class="input-base font-mono text-xs py-1.5 w-full">
-                            <option value="needle">Игла / конус 0.5 мм (узкий контакт)</option>
-                            <option value="chisel" selected>Клин 2.4 мм (универсальное)</option>
-                            <option value="knife">Широкий нож 4.0 мм (для GND)</option>
-                          </select>
-                        </div>
-                        <label for="sim-preheat" class="flex items-center gap-2 p-2 rounded border border-paper-border bg-paper cursor-pointer select-none">
-                          <input type="checkbox" id="sim-preheat" class="w-4 h-4 cursor-pointer shrink-0" />
-                          <span class="font-bold text-ink leading-tight">Нижний подогрев платы (100 °C)</span>
-                        </label>
-                      </div>
-
-                      <!-- Понятный живой вердикт -->
-                      <div id="sim-verdict" class="p-2 rounded border border-paper-border bg-paper font-mono text-xs font-bold text-ink" aria-live="polite">
-                        Нажмите «Приложить жало» — посмотрим, успеет ли припой расплавиться до перегрева платы (3.0 с).
-                      </div>
-
-                      <!-- Показатели простым языком + шкала прогресса -->
-                      <div class="space-y-1">
-                        <div class="flex flex-wrap items-center justify-between gap-1 text-stamp font-mono">
-                          <span id="heatmap-tal-display" class="text-ink font-bold">Касание: 0.0 с (норма до 3.0 с)</span>
-                          <span id="heatmap-joint-temp" class="text-ink font-bold">Площадка: 24 °C (плавление от 190 °C)</span>
-                        </div>
-                        <div class="w-full rounded bg-paper border border-paper-border overflow-hidden" style="height: 10px;">
-                          <div id="sim-progress-fill" class="transition-all" style="height: 100%; width: 0%; background-color: #42cad1;"></div>
-                        </div>
-                        <div class="flex justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
-                          <span class="whitespace-nowrap">Твёрдый</span>
-                          <span class="whitespace-nowrap text-center">Норма<span class="hidden sm:inline"> — снимай!</span></span>
-                          <span class="whitespace-nowrap text-right">&gt;3 с<span class="hidden sm:inline"> перегрев</span></span>
-                        </div>
-                      </div>
-
-                      <div class="relative rounded overflow-hidden border border-paper-border bg-[#14161a]">
-                        <canvas id="thermal-canvas" width="480" height="190" class="w-full block cursor-crosshair touch-none" style="width: 100%; height: auto; aspect-ratio: 480 / 190;" aria-label="Интерактивный тренажёр прогрева паяльной площадки"></canvas>
-                        <div class="sr-only">
-                          <span>Жало: <strong id="heatmap-tip-temp">290 °C</strong></span>
-                          <span id="heatmap-pad-badge">Точка: холодная</span>
-                        </div>
-                      </div>
-
-                      <!-- Подсказка 3 шагов (активный шаг подсвечивается) + легенда цветов -->
-                      <div class="font-mono text-center" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
-                        <div id="sim-step-1" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink font-bold whitespace-nowrap" style="flex: 1 1 82px;">1. Приложи</div>
-                        <div id="sim-step-2" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">2. Жди блеска</div>
-                        <div id="sim-step-3" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">3. Убери ≤3 с</div>
-                      </div>
-                      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
-                        <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#8b9299;border:1px solid #111;"></span>Холодный</span>
-                        <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#78d624;border:1px solid #111;"></span>Блестит (норма)</span>
-                        <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#ed609b;border:1px solid #111;"></span>Перегрев</span>
-                      </div>
-
-                      <!-- Кнопки управления (ровные на 375px и десктопе) -->
-                      <div class="flex flex-wrap items-stretch gap-2 pt-0.5">
-                        <button type="button" id="sim-heat-btn" class="w-full sm:w-auto sm:flex-1 min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none whitespace-nowrap" aria-pressed="false" title="Приложить жало к площадке или убрать его">
-                          <span id="sim-heat-label">● Приложить жало</span>
-                        </button>
-                        <button type="button" id="sim-release-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none whitespace-nowrap" title="Убрать жало и получить разбор результата">
-                          Убрать жало
-                        </button>
-                        <button type="button" id="sim-reset-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none whitespace-nowrap" title="Остудить плату и начать заново">
-                          Остудить
-                        </button>
-                      </div>
-
-                      <!-- Итоговый разбор после снятия жала: что исправить -->
-                      <div id="sim-result-note" class="hidden p-2.5 rounded border border-paper-border bg-paper font-mono text-xs text-ink leading-relaxed" aria-live="polite"></div>
-
-                      <p class="text-stamp font-mono text-ink-muted leading-tight">
-                        Сравните дорожку SMD и широкий GND-полигон: медь прямо на экране уводит тепло в стороны — поэтому вместо 400 °C нужно широкое жало или подогрев.
-                      </p>
-                    </div>
-                  </div>
-
                   <div id="temp-advice-display" class="text-xs font-mono text-ink-muted pt-1"></div>
                 </div>
 
                 <!-- Строка 2: «НЕЛЬЗЯ» (категорический запрет и опасный фактор) -->
-                <div id="temp-warn-box" class="p-3.5 rounded border border-danger-border bg-danger-bg space-y-1">
-                  <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-danger">
+                <div id="temp-warn-box" class="p-3.5 rounded border border-paper-border wash-rose space-y-1">
+                  <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-ink">
                     <svg class="w-4 h-4 shrink-0 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     <span>2. ТЕХНОЛОГИЧЕСКИЙ ЗАПРЕТ:</span>
                   </div>
@@ -567,8 +452,124 @@ include __DIR__ . '/includes/header.php';
               </div>
             </div>
           </div>
-
         </div>
+
+          <!-- Полноширинный интерактивный тренажёр (не растягивает правую колонку калькулятора!) -->
+          <div id="temp-heatmap-container" class="mt-4 pt-4 border-t border-paper-border space-y-2.5" style="display:none;">
+            <button type="button" id="toggle-sim-btn" class="w-full text-xs font-mono font-bold flex items-center justify-between p-2.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle transition-all cursor-pointer" aria-expanded="false" aria-controls="temp-heatmap-body">
+              <span class="flex items-center gap-2 uppercase text-ink">
+                <span class="w-2 h-2 rounded-full bg-accent inline-block shrink-0"></span>
+                Тренажёр: успеете ли расплавить припой за 3 сек?
+              </span>
+              <span id="toggle-sim-status" class="text-accent font-mono text-[11px] shrink-0">Открыть ↓</span>
+            </button>
+
+            <div id="temp-heatmap-body" class="p-4 rounded border border-paper-border wash-cyan hidden">
+              <div class="tool-two-col items-start">
+                <!-- Левая колонка: живая плата, шкала, 3 шага, кнопки -->
+                <div class="space-y-2.5">
+                  <div id="sim-verdict" class="p-2 rounded border border-paper-border bg-paper font-mono text-xs font-bold text-ink" aria-live="polite">
+                    Нажмите «Приложить жало» — посмотрим, успеет ли припой расплавиться до перегрева платы (3.0 с).
+                  </div>
+
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-stamp font-mono">
+                      <span id="heatmap-tal-display" class="text-ink font-bold">Касание: 0.0 с (норма до 3.0 с)</span>
+                      <span id="heatmap-joint-temp" class="text-ink font-bold">Площадка: 24 °C (плавление от 190 °C)</span>
+                    </div>
+                    <div class="w-full rounded bg-paper border border-paper-border overflow-hidden" style="height: 10px;">
+                      <div id="sim-progress-fill" class="transition-all" style="height: 100%; width: 0%; background-color: #42cad1;"></div>
+                    </div>
+                    <div class="flex justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
+                      <span class="whitespace-nowrap">Твёрдый</span>
+                      <span class="whitespace-nowrap text-center">Норма<span class="hidden sm:inline"> — снимай!</span></span>
+                      <span class="whitespace-nowrap text-right">&gt;3 с<span class="hidden sm:inline"> перегрев</span></span>
+                    </div>
+                  </div>
+
+                  <div class="relative rounded overflow-hidden border border-paper-border bg-[#14161a]">
+                    <canvas id="thermal-canvas" width="480" height="190" class="w-full block cursor-crosshair touch-none" style="width: 100%; height: auto; aspect-ratio: 480 / 190;" aria-label="Интерактивный тренажёр прогрева паяльной площадки"></canvas>
+                    <div class="sr-only">
+                      <span>Жало: <strong id="heatmap-tip-temp">290 °C</strong></span>
+                      <span id="heatmap-pad-badge">Точка: холодная</span>
+                    </div>
+                  </div>
+
+                  <div class="font-mono text-center" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
+                    <div id="sim-step-1" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink font-bold whitespace-nowrap" style="flex: 1 1 82px;">1. Приложи</div>
+                    <div id="sim-step-2" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">2. Жди блеска</div>
+                    <div id="sim-step-3" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">3. Убери ≤3 с</div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-ink-muted" style="font-size: 10px;">
+                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#8b9299;border:1px solid #111;"></span>Холодный</span>
+                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#78d624;border:1px solid #111;"></span>Блестит (норма)</span>
+                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#ed609b;border:1px solid #111;"></span>Перегрев</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-stretch gap-2 pt-0.5">
+                    <button type="button" id="sim-heat-btn" class="w-full sm:w-auto sm:flex-1 min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-accent text-ink font-mono text-xs font-bold hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-xs select-none whitespace-nowrap" aria-pressed="false" title="Приложить жало к площадке или убрать его">
+                      <span id="sim-heat-label">● Приложить жало</span>
+                    </button>
+                    <button type="button" id="sim-release-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-mono text-xs font-bold transition-all cursor-pointer select-none whitespace-nowrap" title="Убрать жало и получить разбор результата">
+                      Убрать жало
+                    </button>
+                    <button type="button" id="sim-reset-btn" class="flex-1 sm:flex-none min-h-[40px] py-1.5 px-3 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink-muted font-mono text-xs transition-all cursor-pointer select-none whitespace-nowrap" title="Остудить плату и начать заново">
+                      Остудить
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Правая колонка: готовые опыты, температура, тип платы, форма жала, подогрев, вывод -->
+                <div class="space-y-3">
+                  <div class="space-y-1">
+                    <div class="text-stamp font-mono font-bold text-ink uppercase">Выберите готовый опыт или крутите сами:</div>
+                    <div class="font-mono" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px;">
+                      <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_small" data-temp="270">SMD · 270°</button>
+                      <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_medium" data-temp="290">Плата · 290°</button>
+                      <button type="button" class="sim-preset-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_large" data-temp="260">GND · 260°</button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-3 text-xs font-mono">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="sim-tip-slider" class="font-bold text-ink">Температура паяльника</label>
+                        <span id="sim-tip-val" class="font-bold text-ink px-1.5 py-0.5 rounded bg-paper border border-paper-border whitespace-nowrap shrink-0">290 °C</span>
+                      </div>
+                      <input type="range" id="sim-tip-slider" min="150" max="420" step="5" value="290" class="w-full cursor-pointer" />
+                    </div>
+                    <div>
+                      <label for="sim-load-select" class="block font-bold text-ink mb-1">Тип платы (теплоотвод)</label>
+                      <select id="sim-load-select" class="input-base font-mono text-xs py-1.5 w-full">
+                        <option value="smd_small">Тонкая SMD-площадка (быстро)</option>
+                        <option value="smd_medium" selected>Обычная плата / вывод (средне)</option>
+                        <option value="smd_large">Толстый GND-полигон (медленно)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="sim-tip-shape" class="block font-bold text-ink mb-1">Форма жала паяльника</label>
+                      <select id="sim-tip-shape" class="input-base font-mono text-xs py-1.5 w-full">
+                        <option value="needle">Игла / конус 0.5 мм (узкий контакт)</option>
+                        <option value="chisel" selected>Клин 2.4 мм (универсальное)</option>
+                        <option value="knife">Широкий нож 4.0 мм (для GND)</option>
+                      </select>
+                    </div>
+                    <label for="sim-preheat" class="flex items-center gap-2 p-2 rounded border border-paper-border bg-paper cursor-pointer select-none">
+                      <input type="checkbox" id="sim-preheat" class="w-4 h-4 cursor-pointer shrink-0" />
+                      <span class="font-bold text-ink leading-tight">Нижний подогрев платы (100 °C)</span>
+                    </label>
+                  </div>
+
+                  <div id="sim-result-note" class="hidden p-2.5 rounded border border-paper-border bg-paper font-mono text-xs text-ink leading-relaxed" aria-live="polite"></div>
+
+                  <p class="text-stamp font-mono text-ink-muted leading-tight">
+                    Сравните дорожку SMD и широкий GND-полигон: медь прямо на экране уводит тепло в стороны — поэтому вместо 400 °C нужно широкое жало или подогрев.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
       </section>
 
       <!-- ═══════════════════════════════════════════════════════════════════════ -->
