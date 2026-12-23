@@ -127,10 +127,14 @@ document.addEventListener('DOMContentLoaded', () => {
       this.tipSlider = document.getElementById('sim-tip-slider');
       this.tipValEl = document.getElementById('sim-tip-val');
       this.loadSelect = document.getElementById('sim-load-select');
+      this.tipShapeSelect = document.getElementById('sim-tip-shape');
+      this.preheatCheckbox = document.getElementById('sim-preheat');
       this.step1El = document.getElementById('sim-step-1');
       this.step2El = document.getElementById('sim-step-2');
       this.step3El = document.getElementById('sim-step-3');
       this.loadType = 'smd_medium';
+      this.tipShape = 'chisel';
+      this.preheatEnabled = false;
       this.animTime = 0;
       this.tipLift = 1.0; // 1 = поднято над площадкой, 0 = касается площадки
       this.smokeParticles = [];
@@ -431,11 +435,38 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
+      if (this.tipShapeSelect) {
+        this.tipShapeSelect.addEventListener('change', () => {
+          this.tipShape = this.tipShapeSelect.value || 'chisel';
+          this.reset();
+          this.render();
+        });
+      }
+
+      if (this.preheatCheckbox) {
+        this.preheatCheckbox.addEventListener('change', () => {
+          this.preheatEnabled = !!this.preheatCheckbox.checked;
+          this.ambientTemp = this.preheatEnabled ? 100.0 : 24.0;
+          this.reset();
+          this.render();
+          if (heatmapJointTemp) {
+            heatmapJointTemp.textContent = `Площадка: ${Math.round(this.ambientTemp)} °C (плавление от ${this.liquidusTemp || 190} °C)`;
+          }
+        });
+      }
+
       document.querySelectorAll('.sim-preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const load = btn.dataset.load || 'smd_medium';
           const temp = parseInt(btn.dataset.temp, 10) || 290;
           this.tipTemp = temp;
+          this.tipShape = load === 'smd_small' ? 'needle' : 'chisel';
+          if (this.tipShapeSelect) this.tipShapeSelect.value = this.tipShape;
+          if (this.preheatCheckbox) {
+            this.preheatEnabled = false;
+            this.preheatCheckbox.checked = false;
+            this.ambientTemp = 24.0;
+          }
           if (this.tipSlider) this.tipSlider.value = String(temp);
           if (this.tipValEl) this.tipValEl.textContent = `${temp} °C`;
           if (heatmapTipTemp) heatmapTipTemp.textContent = `${temp} °C`;
@@ -589,10 +620,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const tx = Math.max(1, Math.min(cols - 2, Math.floor(this.tipX)));
       const ty = Math.max(1, Math.min(rows - 2, Math.floor(this.tipY)));
 
-      // Теплопередача от картриджного жала (T12/C245): smd_small ~0.9 с, smd_medium ~1.1 с, GND ~2.5 с при 290 °C
+      // Теплопередача зависит от реальной площади контакта выбранной формы жала
       if (this.isContactActive) {
-        const contactCoeff = 0.55 * dtScale;
-        const contactCoeffEdge = 0.30 * dtScale;
+        const tipFactor = this.tipShape === 'needle' ? 0.55 : (this.tipShape === 'knife' ? 1.75 : 1.0);
+        const contactCoeff = Math.min(0.95, 0.55 * tipFactor) * dtScale;
+        const contactCoeffEdge = Math.min(0.75, 0.30 * tipFactor) * dtScale;
         prev[ty * cols + tx] += (this.tipTemp - prev[ty * cols + tx]) * contactCoeff;
         if (tx > 0) prev[ty * cols + (tx - 1)] += (this.tipTemp * 0.95 - prev[ty * cols + (tx - 1)]) * contactCoeffEdge;
         if (tx < cols - 1) prev[ty * cols + (tx + 1)] += (this.tipTemp * 0.95 - prev[ty * cols + (tx + 1)]) * contactCoeffEdge;
@@ -857,47 +889,60 @@ document.addEventListener('DOMContentLoaded', () => {
       const coneColor = this.isContactActive
         ? `rgb(${Math.round(170 + 85 * hotRatio)}, ${Math.round(140 + 40 * hotRatio)}, ${Math.round(90 - 40 * hotRatio)})`
         : '#9ea7b0';
-      // Кончик-клин
+      // Кончик паяльника (реально меняет геометрию: игла 0.5 / клин 2.4 / широкий нож 4.0)
       ctx.fillStyle = coneColor;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(18, -7);
-      ctx.lineTo(18, 7);
+      if (this.tipShape === 'needle') {
+        ctx.moveTo(-2, 0);
+        ctx.lineTo(22, -4.5);
+        ctx.lineTo(22, 4.5);
+      } else if (this.tipShape === 'knife') {
+        ctx.moveTo(0, -11);
+        ctx.lineTo(2, 11);
+        ctx.lineTo(20, 10);
+        ctx.lineTo(20, -10);
+      } else {
+        ctx.moveTo(0, -3);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(18, 7.5);
+        ctx.lineTo(18, -7.5);
+      }
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#111111';
       ctx.lineWidth = 1.4;
       ctx.stroke();
       // Стальной ствол картриджа
+      const barrelX = this.tipShape === 'needle' ? 22 : (this.tipShape === 'knife' ? 20 : 18);
       ctx.fillStyle = '#cfd6de';
-      ctx.fillRect(18, -8.5, 92, 17);
-      ctx.strokeRect(18, -8.5, 92, 17);
+      ctx.fillRect(barrelX, -8.5, 92, 17);
+      ctx.strokeRect(barrelX, -8.5, 92, 17);
       // Жёлтая термокольцевая риска (Морти-янтарь)
       ctx.fillStyle = '#ffc700';
-      ctx.fillRect(36, -8.5, 8, 17);
-      ctx.strokeRect(36, -8.5, 8, 17);
+      ctx.fillRect(barrelX + 18, -8.5, 8, 17);
+      ctx.strokeRect(barrelX + 18, -8.5, 8, 17);
       ctx.restore();
 
-      // Контрастная матовая плашка состояния (верхний левый угол — без полупрозрачности)
+      // Контрастная матовая плашка состояния (яркий принт «Рик и Морти», без полутонов)
       let statusText = `ТВЁРДЫЙ · ${Math.round(padTemp)} °C`;
-      let statusBg = '#122d32';
-      let statusBorder = '#42cad1';
-      let statusFg = '#dcf7f8';
+      let statusBg = '#42cad1';
+      let statusBorder = '#111111';
+      let statusFg = '#0c0c0c';
       if (isOverheat) {
         statusText = `ПЕРЕГРЕВ · ОТСЛОЕНИЕ!`;
-        statusBg = '#381727';
-        statusBorder = '#ed609b';
-        statusFg = '#ffc8e0';
+        statusBg = '#f26ca4';
+        statusBorder = '#111111';
+        statusFg = '#0c0c0c';
       } else if (isMolten) {
         statusText = `РАСПЛАВ · БЛЕСТИТ (снимай!)`;
-        statusBg = '#1c2f10';
-        statusBorder = '#78d624';
-        statusFg = '#d9f9b8';
+        statusBg = '#78d624';
+        statusBorder = '#111111';
+        statusFg = '#0c0c0c';
       } else if (isSoftening) {
         statusText = `ПЛАВИТСЯ · ${Math.round(padTemp)} °C`;
-        statusBg = '#332910';
-        statusBorder = '#f5c11a';
-        statusFg = '#ffeca1';
+        statusBg = '#ffc700';
+        statusBorder = '#111111';
+        statusFg = '#0c0c0c';
       }
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       const padW = ctx.measureText(statusText).width + 20;
@@ -910,10 +955,11 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textBaseline = 'middle';
       ctx.fillText(statusText, 20, 24);
 
-      // Подпись типа меди справа внизу (solid badge)
-      const copperLabel = this.loadType === 'smd_large'
+      // Подпись типа меди (+ подогрев) справа внизу (solid badge)
+      const baseCopper = this.loadType === 'smd_large'
         ? 'GND-полигон: уводит тепло!'
         : (this.loadType === 'smd_small' ? 'Тонкая SMD-дорожка' : 'Обычная дорожка');
+      const copperLabel = this.preheatEnabled ? `${baseCopper} · подогрев 100°` : baseCopper;
       ctx.font = 'bold 12px "JetBrains Mono", monospace';
       const cw = ctx.measureText(copperLabel).width + 16;
       ctx.fillStyle = '#14161a';

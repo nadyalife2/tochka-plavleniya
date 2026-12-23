@@ -22,11 +22,11 @@ Never:
 
 ## Local Environment, Palette & Verification
 - Always bypass `HTTP_PROXY` for LAN smartphone calls (`192.168.31.*`) in Python via `urllib.request.build_opener(urllib.request.ProxyHandler({}))`.
-- Keep the **Rick & Morty matte print palette** in BOTH Light Mode and Dark Mode (`html.dark`) — solid hex inks with zero neon glow and zero translucent AI boxes:
-  - Portal green: Light `#6fc81f` / Dark `#78d624` (wash dark `#1c2f10 → #264215`, border `#63b021`)
-  - Rick lab cyan: Light `#2fb7be` / Dark `#42cad1` (wash dark `#122d32 → #1a3f46`, border `#3aaeb4`)
-  - Portal pink: Light `#e85492` / Dark `#ed609b` (wash dark `#381727 → #4c1f35`, border `#d44e87`)
-  - Morty amber: Light `#ffc700` / Dark `#f5c11a` (wash dark `#332910 → #473815`, border `#cfa319`)
+- Keep the **Rick & Morty matte print palette** IDENTICAL on pills, badges, bars, and `.wash-*` accent strips in BOTH Light Mode and Dark Mode (`html.dark`) — solid hex inks with `#0c0c0c` dark text on colored badges/washes, zero muddy dark-brown/plum/olive halftones, zero neon glow, and zero translucent AI boxes:
+  - Portal green: `#6fc81f` / `#78d624` (wash `#e9f8da → #cef0b0`)
+  - Rick lab cyan: `#2fb7be` / `#42cad1` (wash `#e0f6f7 → #bcebee`)
+  - Portal pink: `#e85492` / `#f26ca4` (wash `#fce6f0 → #f6c4da`, pink bar `#f6c4da`)
+  - Morty amber: `#ffc700` (wash `#fff4cc → #f8df88`)
 - Always inspect live pages in BOTH Light Mode and Dark Mode (`html.dark`) plus mobile `375 px`, checking `.otk-stamp` vs `.speech-bubble`, `.te-display` contrast, and interactive calculators.
 
 ## Git workflow

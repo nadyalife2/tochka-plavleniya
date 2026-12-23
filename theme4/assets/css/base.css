@@ -932,8 +932,9 @@ html.dark .sketch-corner-crease {
 
 html.dark .sketch-pencil-orange,
 html.dark .box-caution-orange {
-  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%);
-  border: 1.5px solid #d44e87;
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%);
+  border: 1.5px solid #111111;
+  color: #0c0c0c;
 }
 
 /* Круглый скетч-бейдж для иконок (лабораторный поверочный штамп) */

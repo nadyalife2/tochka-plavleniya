@@ -460,6 +460,18 @@ include __DIR__ . '/includes/header.php';
                             <option value="smd_large">Толстый GND-полигон (медленно)</option>
                           </select>
                         </div>
+                        <div>
+                          <label for="sim-tip-shape" class="block font-bold text-ink mb-1">Форма жала паяльника</label>
+                          <select id="sim-tip-shape" class="input-base font-mono text-xs py-1.5 w-full">
+                            <option value="needle">Игла / конус 0.5 мм (узкий контакт)</option>
+                            <option value="chisel" selected>Клин 2.4 мм (универсальное)</option>
+                            <option value="knife">Широкий нож 4.0 мм (для GND)</option>
+                          </select>
+                        </div>
+                        <label for="sim-preheat" class="flex items-center gap-2 p-2 rounded border border-paper-border bg-paper cursor-pointer select-none">
+                          <input type="checkbox" id="sim-preheat" class="w-4 h-4 cursor-pointer shrink-0" />
+                          <span class="font-bold text-ink leading-tight">Нижний подогрев платы (100 °C)</span>
+                        </label>
                       </div>
 
                       <!-- Понятный живой вердикт -->

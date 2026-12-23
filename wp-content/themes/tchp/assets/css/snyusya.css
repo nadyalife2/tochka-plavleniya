@@ -1331,13 +1331,13 @@ html.dark .article-card:hover {
   white-space: nowrap;
 }
 
-/* Портальный розовый (Rick & Morty pink — матовые чернила без неона, AAA в тёмной и светлой темах) */
+/* Портальный розовый (Rick & Morty — одинаково яркий матовый принт в Light и Dark Mode, без полутонов и неона) */
 .article-meta-row span.pill-pink,
 .snyusya-shell .pill-pink,
 .snyusya-shell span.pill-pink {
   background: var(--snyusya-pink-vivid, #f26ca4) !important;
   border: 1.5px solid #111111 !important;
-  color: #14090e !important;
+  color: #0c0c0c !important;
   font-weight: 700;
   box-shadow: none;
 }
@@ -1345,16 +1345,17 @@ html.dark .article-card:hover {
 html.dark .article-meta-row span.pill-pink,
 html.dark .snyusya-shell .pill-pink,
 html.dark .snyusya-shell span.pill-pink {
-  background: var(--snyusya-pink-soft, #381727) !important;
-  color: #ffc8e0 !important;
-  border: 1.5px solid #ed609b !important;
+  background: #f26ca4 !important;
+  color: #0c0c0c !important;
+  border: 1.5px solid #111111 !important;
   font-weight: 700;
   box-shadow: none;
 }
 
 .postit-note--pink {
-  background: var(--snyusya-pink-soft, #fce6f0);
-  border-color: var(--snyusya-border, #111111);
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%);
+  border-color: #111111;
+  color: #0c0c0c;
 }
 
 .postit-note--pink::before {
@@ -1362,18 +1363,24 @@ html.dark .snyusya-shell span.pill-pink {
 }
 
 html.dark .postit-note--pink {
-  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%);
-  border-color: #d44e87;
-  color: #ffe3f0;
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%);
+  border-color: #111111;
+  color: #0c0c0c;
 }
 
 .zine-card__bar--pink {
-  background: var(--snyusya-pink-soft, #fce6f0);
+  background: #f6c4da;
+  color: #0c0c0c;
 }
 
 html.dark .zine-card__bar--pink {
-  background: #421b2e;
-  border-bottom-color: #d44e87;
+  background: #f6c4da;
+  color: #0c0c0c !important;
+  border-bottom-color: #111111;
+}
+
+html.dark .zine-card__bar--pink span {
+  color: #0c0c0c !important;
 }
 
 .portal-dot--pink {
@@ -1381,16 +1388,16 @@ html.dark .zine-card__bar--pink {
 }
 
 .tag-btn[data-tag="defect"]:not(.active) {
-  background: var(--snyusya-pink-soft, #fce6f0);
-  border: 1.5px solid var(--snyusya-border, #111111);
+  background: #f6c4da;
+  border: 1.5px solid #111111;
   color: #0c0c0c;
   box-shadow: none;
 }
 
 html.dark .tag-btn[data-tag="defect"]:not(.active) {
-  background: #381727;
-  border-color: var(--snyusya-pink, #ed609b);
-  color: #ffc8e0;
+  background: #f26ca4;
+  border-color: #111111;
+  color: #0c0c0c;
 }
 
 .metrology-row {
@@ -1569,6 +1576,14 @@ html.dark .postit-note .checklist li {
   color: #fef3c7;
 }
 
+html.dark .postit-note.postit-note--pink,
+html.dark .postit-note--pink .postit-note__title,
+html.dark .postit-note--pink p,
+html.dark .postit-note--pink .checklist li,
+html.dark .postit-note--pink span {
+  color: #0c0c0c !important;
+}
+
 .postit-note::before {
   content: "";
   position: absolute;
@@ -1623,48 +1638,142 @@ html.dark .postit-note .checklist li {
   margin-top: 0 !important;
   border-color: #111111;
   background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%);
+  color: #0c0c0c;
 }
 
 html.dark .result-strip--breakout {
-  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%);
-  border-color: #d44e87;
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%);
+  border-color: #111111;
+  color: #0c0c0c;
 }
 
-/* Непрозрачные матовые 2-ступенчатые градиенты в палитре «Рик и Морти» (без прозрачности и неона) */
+/* Непрозрачные матовые 2-ступенчатые градиенты «Рик и Морти» — одинаковые на светлой и тёмной темах (без грязных полутонов) */
 .wash-rose {
   background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%) !important;
   border-color: #111111 !important;
+  color: #0c0c0c !important;
 }
 html.dark .wash-rose {
-  background: linear-gradient(180deg, #381727 0%, #4c1f35 100%) !important;
-  border-color: #d44e87 !important;
+  background: linear-gradient(180deg, #fce6f0 0%, #f6c4da 100%) !important;
+  border-color: #111111 !important;
+  color: #0c0c0c !important;
 }
 
 .wash-sage {
   background: linear-gradient(180deg, #e9f8da 0%, #cef0b0 100%) !important;
   border-color: #111111 !important;
+  color: #0c0c0c !important;
 }
 html.dark .wash-sage {
-  background: linear-gradient(180deg, #1c2f10 0%, #264215 100%) !important;
-  border-color: #63b021 !important;
+  background: linear-gradient(180deg, #e9f8da 0%, #cef0b0 100%) !important;
+  border-color: #111111 !important;
+  color: #0c0c0c !important;
 }
 
 .wash-cyan {
   background: linear-gradient(180deg, #e0f6f7 0%, #bcebee 100%) !important;
   border-color: #111111 !important;
+  color: #0c0c0c !important;
 }
 html.dark .wash-cyan {
-  background: linear-gradient(180deg, #122d32 0%, #1a3f46 100%) !important;
-  border-color: #3aaeb4 !important;
+  background: linear-gradient(180deg, #e0f6f7 0%, #bcebee 100%) !important;
+  border-color: #111111 !important;
+  color: #0c0c0c !important;
 }
 
 .wash-amber {
   background: linear-gradient(180deg, #fff4cc 0%, #f8df88 100%) !important;
   border-color: #111111 !important;
+  color: #0c0c0c !important;
 }
 html.dark .wash-amber {
-  background: linear-gradient(180deg, #332910 0%, #473815 100%) !important;
-  border-color: #cfa319 !important;
+  background: linear-gradient(180deg, #fff4cc 0%, #f8df88 100%) !important;
+  border-color: #111111 !important;
+  color: #0c0c0c !important;
+}
+
+/* Тёмные чернила на ярких бумажных плашках .wash-* в Dark Mode (вложенные тёмные кнопки/поля/ряды сохраняют светлый текст) */
+html.dark .wash-rose :where(h1, h2, h3, h4, p, label, strong, span, div, a):not(.btn):not(.btn *):not(.bg-paper):not(.bg-paper *):not(.metrology-row):not(.metrology-row *):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber):not(canvas),
+html.dark .wash-sage :where(h1, h2, h3, h4, p, label, strong, span, div, a):not(.btn):not(.btn *):not(.bg-paper):not(.bg-paper *):not(.metrology-row):not(.metrology-row *):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber):not(canvas),
+html.dark .wash-cyan :where(h1, h2, h3, h4, p, label, strong, span, div, a):not(.btn):not(.btn *):not(.bg-paper):not(.bg-paper *):not(.metrology-row):not(.metrology-row *):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber):not(canvas),
+html.dark .wash-amber :where(h1, h2, h3, h4, p, label, strong, span, div, a):not(.btn):not(.btn *):not(.bg-paper):not(.bg-paper *):not(.metrology-row):not(.metrology-row *):not(.wash-rose):not(.wash-sage):not(.wash-cyan):not(.wash-amber):not(canvas) {
+  color: #0c0c0c !important;
+}
+
+html.dark .wash-rose .text-ink:not(.bg-paper):not(.btn):not(.metrology-row),
+html.dark .wash-sage .text-ink:not(.bg-paper):not(.btn):not(.metrology-row),
+html.dark .wash-cyan .text-ink:not(.bg-paper):not(.btn):not(.metrology-row),
+html.dark .wash-amber .text-ink:not(.bg-paper):not(.btn):not(.metrology-row),
+html.dark .wash-rose .text-ink-muted:not(.bg-paper),
+html.dark .wash-sage .text-ink-muted:not(.bg-paper),
+html.dark .wash-cyan .text-ink-muted:not(.bg-paper),
+html.dark .wash-amber .text-ink-muted:not(.bg-paper),
+html.dark .wash-rose .text-ink-faint:not(.bg-paper),
+html.dark .wash-sage .text-ink-faint:not(.bg-paper),
+html.dark .wash-cyan .text-ink-faint:not(.bg-paper),
+html.dark .wash-amber .text-ink-faint:not(.bg-paper) {
+  color: #0c0c0c !important;
+}
+
+html.dark .wash-rose .border-paper-border,
+html.dark .wash-sage .border-paper-border,
+html.dark .wash-cyan .border-paper-border,
+html.dark .wash-amber .border-paper-border {
+  border-color: #111111 !important;
+}
+
+/* Вложенные тёмные карточки/инпуты внутри ярких плашек .wash-* сохраняют читаемый белый текст */
+html.dark .wash-cyan .bg-paper,
+html.dark .wash-sage .bg-paper,
+html.dark .wash-amber .bg-paper,
+html.dark .wash-rose .bg-paper,
+html.dark .wash-cyan .metrology-row,
+html.dark .wash-cyan .input-base,
+html.dark .wash-sage .input-base {
+  background-color: #1c1c1e !important;
+  color: #f5f5f7 !important;
+  border-color: #111111 !important;
+}
+
+html.dark .wash-cyan .bg-paper.text-ink-muted,
+html.dark .wash-cyan .bg-paper .text-ink-muted,
+html.dark .wash-sage .bg-paper .text-ink-muted {
+  color: #b8b8be !important;
+}
+
+html.dark .wash-cyan .bg-paper.text-ink,
+html.dark .wash-cyan .bg-paper .text-ink,
+html.dark .wash-cyan label.bg-paper span,
+html.dark .wash-cyan .bg-paper span.text-ink,
+html.dark .wash-cyan .bg-paper span.text-ink:not(.btn):not(.metrology-row),
+html.dark .wash-cyan .metrology-row span,
+html.dark .wash-sage .bg-paper.text-ink,
+html.dark .wash-sage .bg-paper .text-ink,
+html.dark .wash-sage .bg-paper span.text-ink:not(.btn):not(.metrology-row),
+html.dark .wash-amber .bg-paper .text-ink,
+html.dark .wash-rose .bg-paper .text-ink {
+  color: #f5f5f7 !important;
+}
+
+html.dark .wash-amber a:not(.btn) {
+  color: #0c0c0c !important;
+  text-decoration: underline;
+}
+
+html.dark .wash-rose .article-meta-row span:not(.pill-pink),
+html.dark .wash-sage .article-meta-row span:not(.pill-pink),
+html.dark .wash-cyan .article-meta-row span:not(.pill-pink),
+html.dark .wash-amber .article-meta-row span:not(.pill-pink) {
+  background: #ffffff !important;
+  color: #0c0c0c !important;
+  border: 1.5px solid #111111 !important;
+}
+
+html.dark .wash-cyan .text-accent,
+html.dark .wash-amber .text-accent,
+html.dark .wash-sage .text-accent,
+html.dark .wash-rose .text-accent {
+  color: #0c0c0c !important;
 }
 
 .result-strip__mascot {
@@ -1977,9 +2086,9 @@ html.dark .interactive .card-tool {
 }
 
 html.dark .interactive .sketch-pill-gray {
-  background: #122d32 !important;
-  color: #dcf7f8 !important;
-  border-color: #42cad1 !important;
+  background: #42cad1 !important;
+  color: #0c0c0c !important;
+  border-color: #111111 !important;
 }
 
 .interactive .card-btn,
@@ -2038,15 +2147,15 @@ html.dark .interactive .workbench-toc-rail {
 }
 
 .interactive .fig-badge {
-  background: var(--snyusya-pink-vivid, #f26ca4) !important;
-  color: #14090e !important;
+  background: #f26ca4 !important;
+  color: #0c0c0c !important;
   border: 1.5px solid #111111 !important;
 }
 
 html.dark .interactive .fig-badge {
-  background: var(--snyusya-pink-soft, #381727) !important;
-  color: #ffc8e0 !important;
-  border: 1.5px solid #ed609b !important;
+  background: #f26ca4 !important;
+  color: #0c0c0c !important;
+  border: 1.5px solid #111111 !important;
 }
 
 /* Убираем некрасивые полосы/левые бордеры у callout-ов */
