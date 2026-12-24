@@ -733,13 +733,13 @@ include __DIR__ . '/includes/header.php';
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-paper-border">
           <div>
             <div class="flex items-center gap-3">
-              <span class="sketch-pill-yellow text-ink font-mono text-xs font-bold">04 // ДИАГНОСТИКА БРАКА</span>
-              <span class="text-xs font-mono text-ink-muted hidden sm:inline-block">Дерево инженерных решений</span>
+              <span class="sketch-pill-yellow text-ink font-mono text-xs font-bold">04 // ДИАГНОСТИКА ДЕФЕКТОВ</span>
+              <span class="text-xs font-mono text-ink-muted hidden sm:inline-block">IPC-A-610J · J-STD-001J · IPC-7711/7721</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-ink mt-2 font-serif">Пайка не получилась. Что делать?</h2>
-            <p class="text-sm text-ink-muted mt-1.5 leading-relaxed">Укажите симптом брака, и мы шаг за шагом найдем причину и подскажем, как исправить ошибку без вреда для платы.</p>
+            <p class="text-sm text-ink-muted mt-1.5 leading-relaxed">Сначала одна проверка безопасности, затем выбор симптома — и мы по шагам найдём причину дефекта и способ исправления.</p>
             <div class="mt-3 flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded text-xs font-mono bg-paper-subtle border border-paper-border text-ink-muted">Продвинутый</span>
+              <span class="px-2 py-0.5 rounded text-xs font-mono bg-paper-subtle border border-paper-border text-ink-muted">Средний</span>
               <span class="px-2 py-0.5 rounded text-xs font-mono bg-paper-subtle border border-paper-border text-ink-muted">~ 3 мин</span>
             </div>
           </div>

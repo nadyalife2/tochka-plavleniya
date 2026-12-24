@@ -1443,15 +1443,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const optionsGrid = document.createElement('div');
       optionsGrid.className = 'defect-grid pt-1';
+      optionsGrid.style.display = 'flex';
+      optionsGrid.style.flexDirection = 'column';
+      optionsGrid.style.gap = '12px';
 
       if (node.options && node.options.length > 0) {
         node.options.forEach(opt => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'defect-option-btn text-left p-3.5 rounded-lg border border-paper-border bg-paper hover:border-accent hover:bg-paper-subtle transition-all cursor-pointer font-mono text-xs text-ink flex items-center justify-between group shadow-sm';
+          btn.style.width = '100%';
+          btn.style.maxWidth = '680px';
+          btn.style.minHeight = '48px';
+          btn.style.gap = '16px';
           btn.innerHTML = `
             <span>${opt.label}</span>
-            <span class="text-accent group-hover:translate-x-0.5 transition-transform font-bold ml-2">→</span>
+            <span class="text-ink group-hover:translate-x-0.5 transition-transform font-bold shrink-0" aria-hidden="true">→</span>
           `;
           btn.addEventListener('click', () => {
             renderDefectNode(opt.next);
