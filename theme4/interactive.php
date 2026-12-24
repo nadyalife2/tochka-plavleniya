@@ -105,7 +105,7 @@ include __DIR__ . '/includes/header.php';
               </p>
               <div class="article-meta-row">
                 <span>ГОСТ 21931-76</span>
-                <span>IPC-A-610G</span>
+                <span>IPC-A-610J</span>
                 <span>8 калькуляторов</span>
                 <span class="pill-pink">Без регистрации</span>
               </div>

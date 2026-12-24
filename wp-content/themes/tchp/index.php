@@ -101,7 +101,7 @@ include __DIR__ . '/includes/header.php';
       <div class="zine-card__body hero">
         <span class="otk-stamp font-mono" style="font-family: var(--font-mono, 'JetBrains Mono', monospace);" aria-label="Штамп ОТК">ОТК</span>
         <div>
-          <span class="hero-eyebrow"><span class="hidden sm:inline">ПРАКТИЧЕСКАЯ ЛАБОРАТОРИЯ · </span>ГОСТ &amp; IPC-A-610G</span>
+          <span class="hero-eyebrow"><span class="hidden sm:inline">ПРАКТИЧЕСКАЯ ЛАБОРАТОРИЯ · </span>ГОСТ &amp; IPC-A-610J</span>
           <h1 class="hero-title">Всё о пайке: от первого шва до расчёта температуры</h1>
           <p class="hero-lead">
             Режимы жала, стандарты ГОСТ/IPC, физика 9 сплавов и разбор реального брака без воды. Объясняет чихуахуа Снюся.
@@ -646,7 +646,7 @@ include __DIR__ . '/includes/header.php';
             <div class="metrology-row"><span class="metrology-row__code">ГОСТ 21931</span><span>ПОС-61 · 183–190 °C</span></div>
             <div class="metrology-row"><span class="metrology-row__code">J-STD-006</span><span>Sn63Pb37 · 183 °C</span></div>
             <div class="metrology-row"><span class="metrology-row__code">ISO 9453</span><span>SAC305 · 217 °C</span></div>
-            <div class="metrology-row"><span class="metrology-row__code">IPC-A-610G</span><span>Приёмка РЭА, кл. 2/3</span></div>
+            <div class="metrology-row"><span class="metrology-row__code">IPC-A-610J</span><span>Приёмка РЭА, кл. 2/3</span></div>
             <div class="metrology-row"><span class="metrology-row__code">IEC 61340</span><span>Защита от статики ESD</span></div>
           </div>
         </div>
@@ -665,7 +665,7 @@ include __DIR__ . '/includes/header.php';
       <div class="space-y-2">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="pill-pink font-mono text-[11px] font-bold px-2 py-0.5 rounded uppercase">Контроль перед пайкой</span>
-          <span class="font-mono text-xs text-ink-muted">ГОСТ / IPC-A-610G</span>
+          <span class="font-mono text-xs text-ink-muted">ГОСТ / IPC-A-610J</span>
         </div>
         <div class="text-base sm:text-lg font-sans font-bold text-ink leading-snug" style="max-width: 58ch;">
           Проверьте угол смачивания и время контакта на старой донорской плате перед работой с рабочей электроникой.

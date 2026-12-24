@@ -103,7 +103,7 @@ include __DIR__ . '/includes/header.php';
       <section class="zine-card">
         <div class="zine-card__bar">
           <span>СНЮСЯ · ТЕХРЕГЛАМЕНТ // ОТК-2026</span>
-          <span><span class="portal-dot" aria-hidden="true"></span>[IPC-A-610G · КЛАСС 2]</span>
+          <span><span class="portal-dot" aria-hidden="true"></span>[IPC-A-610J · КЛАСС 2]</span>
         </div>
         <div class="px-5 pt-4 pb-0">
           <nav class="text-xs font-mono text-ink-muted flex items-center gap-1.5 flex-wrap pr-16" aria-label="Хлебные крошки">
@@ -800,7 +800,7 @@ include __DIR__ . '/includes/header.php';
       <!-- Result Strip + Copy Article Link + Mascot Breakout -->
       <div class="result-strip result-strip--breakout wash-sage">
         <div>
-          <div>ИТОГ: Регламент сверен с IPC-A-610G / ГОСТ 21931.</div>
+          <div>СТАТУС: Черновик на верификации (ориентиры по ГОСТ 21931-76 / IPC-A-610J).</div>
           <div class="result-strip__cta flex flex-wrap gap-2.5">
             <button type="button" id="copy-article-link-btn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>{var t=this.querySelector('.btn-label');if(t){t.textContent='Скопировано!';setTimeout(()=>{t.textContent='Скопировать ссылку';},2500);}});" class="btn btn-secondary text-xs font-mono">
               <?= tp_icon('link', 'w-4 h-4') ?>

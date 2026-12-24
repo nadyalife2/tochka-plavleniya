@@ -178,7 +178,7 @@ if (function_exists('have_posts') && have_posts()) {
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <div><span class="text-ink-muted block">Время:</span><strong>~<?= esc_html($reading_time) ?> мин</strong></div>
-                      <div><span class="text-ink-muted block">Стандарт:</span><strong><?= esc_html($standard ?: 'IPC-A-610G') ?></strong></div>
+                      <div><span class="text-ink-muted block">Стандарт:</span><strong><?= esc_html($standard ?: 'IPC-A-610J') ?></strong></div>
                       <div><span class="text-ink-muted block">Сплав:</span><strong><?= esc_html($solder_alloy && $solder_alloy !== 'universal' ? safe_strtoupper($solder_alloy) : 'Универсальный') ?></strong></div>
                       <div><span class="text-ink-muted block">Режим жала:</span><strong><?= esc_html($temp_range ?: ($temp_peak ?: 'По паспорту')) ?></strong></div>
                     </div>
@@ -348,7 +348,7 @@ if (function_exists('have_posts') && have_posts()) {
                       </ul>
                     <?php else: ?>
                       <p class="text-xs font-mono text-ink-muted m-0">
-                        Технические данные сверены с ГОСТ 21930-76, ГОСТ 21931-76 и стандартом IPC-A-610G.
+                        Технические данные сверены с ГОСТ 21930-76, ГОСТ 21931-76 и стандартом IPC-A-610J.
                       </p>
                     <?php endif; ?>
                   </div>
@@ -493,7 +493,7 @@ if (function_exists('have_posts') && have_posts()) {
                     </div>
                     <div class="flex items-center justify-between pt-1">
                       <span class="text-ink-muted">Стандарт:</span>
-                      <span class="font-bold text-ink font-mono"><?= esc_html($standard ?: 'IPC-A-610G') ?></span>
+                      <span class="font-bold text-ink font-mono"><?= esc_html($standard ?: 'IPC-A-610J') ?></span>
                     </div>
                   </div>
                 </div>
