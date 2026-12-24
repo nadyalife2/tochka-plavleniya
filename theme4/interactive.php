@@ -632,7 +632,7 @@ include __DIR__ . '/includes/header.php';
           <!-- Recommendation Spec Card -->
           <div class="p-5 rounded-lg border border-paper-border wash-cyan space-y-4 shadow-xs" aria-live="polite" role="status">
             <div>
-              <span class="text-xs font-mono uppercase tracking-wider text-accent font-bold">Рекомендуемый класс станции:</span>
+              <span class="text-xs font-mono uppercase tracking-wider font-bold" style="color: #0b6b74;">Рекомендуемый класс оборудования:</span>
               <div id="iron-class-display" class="text-lg font-bold font-sans text-ink mt-0.5">
                 Паяльная станция + термофен
               </div>
@@ -640,22 +640,21 @@ include __DIR__ . '/includes/header.php';
 
             <div class="grid grid-cols-2 gap-3 pt-2 border-t border-paper-border text-xs font-mono">
               <div>
-                <span class="text-ink-muted block text-xs uppercase">Термоконтроль:</span>
-                <span id="iron-control-display" class="font-bold text-ink">Цифровой термостат</span>
+                <span class="block text-xs uppercase font-bold" style="color: #0c0c0c;">Термоконтроль:</span>
+                <span id="iron-control-display" class="font-bold text-ink">Цифровой термостат (T12 / C245)</span>
               </div>
               <div>
-                <span class="text-ink-muted block text-xs uppercase">Тип жал / картриджей:</span>
-                <span id="iron-tip-display" class="font-bold text-ink">Конус 0.2–0.5 мм, скос 45°</span>
+                <span class="block text-xs uppercase font-bold" style="color: #0c0c0c;">Базовая форма жала:</span>
+                <span id="iron-tip-display" class="font-bold text-ink">Скошенное 2,0&nbsp;мм / 45° (BC2); конус 0,2–0,5&nbsp;мм — для мелочи</span>
               </div>
             </div>
 
             <div class="pt-2 border-t border-paper-border text-xs font-mono">
-              <span class="text-ink-muted block text-xs uppercase mb-1">Проверенные эталонные станции (Пресеты):</span>
+              <span class="block text-xs uppercase font-bold mb-1" style="color: #0c0c0c;">Примеры оборудования (роль · мощность):</span>
               <div id="iron-presets-display" class="flex flex-wrap gap-1.5">
-                <span class="px-2 py-0.5 rounded border border-paper-border bg-paper text-ink font-bold">KSGER T12</span>
-                <span class="px-2 py-0.5 rounded border border-paper-border bg-paper text-ink font-bold">Aixun T3A</span>
-                <span class="px-2 py-0.5 rounded border border-paper-border bg-paper text-ink font-bold">Quick 861DW (1000W)</span>
-                <span class="px-2 py-0.5 rounded border border-paper-border bg-paper text-ink font-bold">JBC CD-2BQF</span>
+                <span class="px-2 py-0.5 rounded border font-bold" style="background: #ffffff; color: #0c0c0c; border-color: #0c0c0c;">[Паяльник] KSGER T12, БП 220&nbsp;В (~72&nbsp;Вт)</span>
+                <span class="px-2 py-0.5 rounded border font-bold" style="background: #ffffff; color: #0c0c0c; border-color: #0c0c0c;">[Паяльник PRO] AiXun T3A, C245 (~200&nbsp;Вт)</span>
+                <span class="px-2 py-0.5 rounded border font-bold" style="background: #ffffff; color: #0c0c0c; border-color: #0c0c0c;">[Фен] Quick 957D (~580&nbsp;Вт)</span>
               </div>
             </div>
 
@@ -666,13 +665,14 @@ include __DIR__ . '/includes/header.php';
             </div>
 
             <div class="pt-2 border-t border-paper-border space-y-1">
-              <div class="text-xs font-mono uppercase font-bold text-ink-muted">Рекомендуемые расширения:</div>
+              <div class="text-xs font-mono uppercase font-bold" style="color: #0c0c0c;">Рекомендуемые расширения:</div>
               <ul id="iron-nice-display" class="space-y-1"></ul>
             </div>
 
-            <p id="iron-note-display" class="text-xs font-mono text-ink-faint italic pt-1"></p>
-            <div class="font-hand text-sm text-ink-muted/80 italic pt-1 border-t border-paper-border/60">
-              «Для массивных земляных полигонов выбирайте картриджи с быстрым термопрофилем (JBC C245 / T12)»
+            <p id="iron-note-display" class="text-xs font-mono italic pt-1" style="color: #0c0c0c;"></p>
+            <div class="font-mono text-xs pt-2 border-t border-paper-border/60 space-y-1" style="color: #0c0c0c;">
+              <p><strong>Ватты ≠ температура:</strong> мощность отвечает за скорость восстановления температуры под нагрузкой. Для массивных GND-полигонов нужны C245, широкое жало и нижний подогрев; T12 подходит для средних плат.</p>
+              <a href="#temp" class="inline-block font-bold underline">Дальше: выставьте температуру в калькуляторе 01 →</a>
             </div>
           </div>
 

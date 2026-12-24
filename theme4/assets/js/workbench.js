@@ -1338,16 +1338,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const presetsDisplay = document.getElementById('iron-presets-display');
     if (presetsDisplay) {
       const presetsMap = {
-        wire: ['Pinecil V2 (USB-PD)', 'TS101', 'T12 Mini'],
-        boards_tht: ['KSGER T12', 'Quick 957D', 'Hakko FX-888D'],
-        smd: ['KSGER T12 (T12-BC2)', 'Aixun T3A (C245)', 'Quick 957D'],
-        smd_fine: ['Sugon T26D (JBC C210)', 'Aixun T3B', 'JBC CD-2BQF'],
-        connectors: ['Aixun T3A (C245-784)', 'JBC Heavy Duty C245', 'T12 Топорик'],
-        bga_rework: ['Quick 861DW (1000W)', 'Atten ST-862D', 'JBC CD-2BQF'],
-        pipes: ['Горелка MAPP Gas', 'Мощный паяльник 150-200W']
+        wire: ['[USB-PD] Pinecil V2 (PD ≥65 Вт)', '[USB-PD] TS101 (PD/DC)', '[Паяльник] T12 Mini (~72 Вт)'],
+        boards_tht: ['[Паяльник] KSGER T12, БП 220 В (~72 Вт)', '[Паяльник] Hakko FX-888D', '[Фен] Quick 957D (~580 Вт)'],
+        smd: ['[Паяльник] KSGER T12, БП 220 В (~72 Вт)', '[Паяльник PRO] AiXun T3A, C245 (~200 Вт)', '[Фен] Quick 957D (~580 Вт)'],
+        smd_fine: ['[Паяльник C210] Sugon T26D', '[Паяльник PRO] AiXun T3B', 'JBC CD-2BQF'],
+        connectors: ['[Паяльник PRO] AiXun T3A, C245 (~200 Вт)', 'JBC Heavy Duty C245', '[Жало] T12-K / топорик'],
+        bga_rework: ['[Фен] Quick 861DW (~1000 Вт)', '[Фен] Atten ST-862D', 'JBC CD-2BQF'],
+        pipes: ['Горелка MAPP Gas', 'Мощный паяльник 150–200 Вт']
       };
-      const list = presetsMap[tVal] || ['KSGER T12', 'Aixun T3A', 'Quick 861DW', 'JBC CD-2BQF'];
-      presetsDisplay.innerHTML = list.map(name => `<span class="px-2 py-0.5 rounded border border-paper-border bg-paper text-ink font-bold">${name}</span>`).join('');
+      const list = presetsMap[tVal] || ['[Паяльник] KSGER T12 (~72 Вт)', '[Паяльник PRO] AiXun T3A (~200 Вт)', '[Фен] Quick 957D (~580 Вт)'];
+      presetsDisplay.innerHTML = list.map(name => `<span class="px-2 py-0.5 rounded border font-bold" style="background: #ffffff; color: #0c0c0c; border-color: #0c0c0c;">${name}</span>`).join('');
     }
 
 
