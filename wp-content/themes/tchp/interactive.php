@@ -398,15 +398,15 @@ include __DIR__ . '/includes/header.php';
                 
                 <!-- Строка 1: Ориентир температуры -->
                 <div class="p-3.5 rounded border border-paper-border bg-paper space-y-2">
-                  <div class="flex items-center justify-between font-mono text-xs">
-                    <span class="text-ink-muted uppercase font-bold">ТЕМПЕРАТУРА НА СТАНЦИИ:</span>
-                    <span id="temp-mode-label" class="text-xs font-mono text-ink-faint">ПО ТЕРМОПАРЕ // ±5°C</span>
+                  <div class="flex items-center justify-between gap-2 font-mono text-xs flex-wrap">
+                    <span class="text-ink-muted uppercase font-bold">1. УСТАВКА НА СТАНЦИИ:</span>
+                    <span id="temp-mode-label" class="text-xs font-mono text-ink-faint">Индикация станции · жало ±10–15&nbsp;°C</span>
                   </div>
                   <div class="flex items-baseline gap-2 flex-wrap pt-0.5">
-                    <div id="temp-range-display" class="text-2xl sm:text-3xl font-bold font-mono text-ink leading-none">
+                    <div id="temp-range-display" class="text-2xl sm:text-3xl font-bold font-mono text-ink leading-none" style="font-variant-numeric: tabular-nums;">
                       260 – 310 <span class="text-amber-500 dark:text-amber-400 font-bold ml-1">°C</span>
                     </div>
-                    <span id="temp-tip-display" class="text-xs font-mono text-ink-muted">Стартовый ориентир для выбранной задачи</span>
+                    <span id="temp-tip-display" class="text-xs font-mono text-ink-muted">Стартовый ориентир (с запасом на отвод тепла; не норма стандарта)</span>
                   </div>
 
                   <!-- Встроенная шкала температуры станции с физикой нагрева -->
@@ -429,10 +429,13 @@ include __DIR__ . '/includes/header.php';
                 <div id="temp-warn-box" class="p-3.5 rounded border border-paper-border wash-rose space-y-1">
                   <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-ink">
                     <svg class="w-4 h-4 shrink-0 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    <span>2. ТЕХНОЛОГИЧЕСКИЙ ЗАПРЕТ:</span>
+                    <span>2. ОСТОРОЖНО (РИСК ПЕРЕГРЕВА):</span>
                   </div>
                   <p id="temp-warn-display" class="font-mono text-xs text-ink leading-relaxed">
-                    Не греть полигон дольше 3 секунд и не давить жалом на контактную площадку.
+                    Не греть полигон дольше 3&nbsp;с и не давить жалом на контактную площадку.
+                  </p>
+                  <p class="font-mono text-[11px] text-ink/80 leading-snug pt-0.5">
+                    Для ПОС-61 (свинец): работайте при вентиляции и мойте руки после пайки.
                   </p>
                 </div>
 
@@ -469,21 +472,21 @@ include __DIR__ . '/includes/header.php';
                 <!-- Левая колонка: живая плата, шкала, 3 шага, кнопки -->
                 <div class="space-y-2.5">
                   <div id="sim-verdict" class="p-2 rounded border border-paper-border bg-paper font-mono text-xs font-bold text-ink" aria-live="polite">
-                    Нажмите «Приложить жало» — посмотрим, успеет ли припой расплавиться до перегрева платы (3.0 с).
+                    Отдельный опыт (обычная плата): нажмите «Приложить жало» и проверьте, успеет ли припой расплавиться за <span style="white-space: nowrap;">3,0&nbsp;с</span>.
                   </div>
 
                   <div class="space-y-1">
-                    <div class="flex flex-wrap items-center justify-between gap-1 text-stamp font-mono">
-                      <span id="heatmap-tal-display" class="text-ink font-bold">Касание: 0.0 с (норма до 3.0 с)</span>
-                      <span id="heatmap-joint-temp" class="text-ink font-bold">Площадка: 24 °C (плавление от 190 °C)</span>
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-stamp font-mono" style="font-variant-numeric: tabular-nums;">
+                      <span id="heatmap-tal-display" class="text-ink font-bold">Касание:&nbsp;<span style="white-space: nowrap;">0,0&nbsp;с</span> (учебный лимит&nbsp;<span style="white-space: nowrap;">≤3,0&nbsp;с</span>)</span>
+                      <span id="heatmap-joint-temp" class="text-ink font-bold">Площадка:&nbsp;24&nbsp;°C (солидус&nbsp;183&nbsp;°C / ликвидус&nbsp;190&nbsp;°C)</span>
                     </div>
                     <div class="w-full rounded bg-paper border border-paper-border overflow-hidden" style="height: 10px;">
                       <div id="sim-progress-fill" class="transition-all" style="height: 100%; width: 0%; background-color: #42cad1;"></div>
                     </div>
                     <div class="flex justify-between gap-2 font-mono text-ink-muted" style="font-size: 11px;">
                       <span class="whitespace-nowrap">Твёрдый</span>
-                      <span class="whitespace-nowrap text-center">Норма<span class="hidden sm:inline"> — снимай!</span></span>
-                      <span class="whitespace-nowrap text-right">&gt;3 с<span class="hidden sm:inline"> перегрев</span></span>
+                      <span class="whitespace-nowrap text-center">Смочен<span class="hidden sm:inline"> — снимай!</span></span>
+                      <span class="whitespace-nowrap text-right">&gt;3&nbsp;с<span class="hidden sm:inline"> лимит</span></span>
                     </div>
                   </div>
 
@@ -496,15 +499,15 @@ include __DIR__ . '/includes/header.php';
                   </div>
 
                   <div class="font-mono text-center" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
-                    <div id="sim-step-1" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink font-bold whitespace-nowrap" style="flex: 1 1 82px;">1. Приложи</div>
-                    <div id="sim-step-2" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">2. Жди блеска</div>
-                    <div id="sim-step-3" class="py-1 px-1.5 rounded border border-paper-border bg-paper text-ink-muted whitespace-nowrap" style="flex: 1 1 82px;">3. Убери ≤3 с</div>
+                    <div id="sim-step-1" class="py-1 px-1.5 rounded border whitespace-nowrap font-bold" style="flex: 1 1 82px; background: #ffffff; color: #0c0c0c; border-color: #0c0c0c;">1. Приложи</div>
+                    <div id="sim-step-2" class="py-1 px-1.5 rounded border whitespace-nowrap" style="flex: 1 1 82px; background: #ffffff; color: #0c0c0c; border-color: #0c0c0c;">2. Жди смачивания</div>
+                    <div id="sim-step-3" class="py-1 px-1.5 rounded border whitespace-nowrap" style="flex: 1 1 82px; background: #ffffff; color: #0c0c0c; border-color: #0c0c0c;">3. Убери ≤3&nbsp;с</div>
                   </div>
 
-                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-ink-muted" style="font-size: 11px;">
+                  <div class="flex flex-wrap items-center justify-between gap-2 font-mono" style="font-size: 11px; color: #0c0c0c;">
                     <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#8b9299;border:1px solid #111;"></span>Холодный</span>
-                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#78d624;border:1px solid #111;"></span>Блестит (норма)</span>
-                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#f57ab0;border:1px solid #111;"></span>Перегрев</span>
+                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#78d624;border:1px solid #111;"></span>Смочен (для SAC допустима матовость)</span>
+                    <span class="inline-flex items-center gap-1"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:#f57ab0;border:1px solid #111;"></span>&gt;3&nbsp;с (лимит)</span>
                   </div>
 
                   <div class="flex flex-wrap items-stretch gap-2 pt-0.5">
@@ -527,7 +530,7 @@ include __DIR__ . '/includes/header.php';
                     <div class="font-mono" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
                       <button type="button" class="sim-preset-btn sim-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_small" data-temp="270">SMD · 270°</button>
                       <button type="button" class="sim-preset-btn sim-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_medium" data-temp="290">Плата · 290°</button>
-                      <button type="button" class="sim-preset-btn sim-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_large" data-temp="260">GND · 260°</button>
+                      <button type="button" class="sim-preset-btn sim-btn py-1.5 px-1.5 rounded border border-paper-border bg-paper hover:bg-paper-subtle text-ink font-bold cursor-pointer transition-all whitespace-nowrap" style="flex: 1 1 82px;" data-load="smd_large" data-temp="260">GND · 260° (холодный)</button>
                     </div>
                   </div>
 
