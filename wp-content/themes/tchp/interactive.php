@@ -986,12 +986,12 @@ include __DIR__ . '/includes/header.php';
           <div>
             <div class="flex items-center gap-3">
               <span class="text-xs font-mono font-bold text-accent uppercase tracking-wider">06 // ПОДБОР ФЛЮСА</span>
-              <span class="sketch-pill-yellow">ГОСТ Р МЭК 61190</span>
+              <span class="sketch-pill-yellow">ГОСТ Р МЭК 61190-1-1</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-ink mt-1 font-serif">Какой флюс выбрать для работы?</h2>
-            <p class="text-sm text-ink-muted mt-2">Ответьте на три вопроса, и мы подберем правильный класс флюса по стандартам ГОСТ и IPC, который справится с задачей и не вызовет коррозию.</p>
+            <p class="text-sm text-ink-muted mt-2">Ответьте на три вопроса, чтобы подобрать подходящий класс флюса и узнать требования к очистке платы.</p>
             <div class="mt-3 flex items-center gap-2 flex-wrap">
-              <span class="sketch-pill-gray">J-STD-004B</span>
+              <span class="sketch-pill-gray">J-STD-004D</span>
               <span class="sketch-pill-gray">~ 1 мин</span>
               <span class="font-hand text-base text-amber-800 dark:text-amber-400 font-semibold tracking-wide ml-2">«Флюс активируется теплом, смывается дисциплиной»</span>
             </div>
@@ -1014,27 +1014,27 @@ include __DIR__ . '/includes/header.php';
             <div>
               <label for="flux-metal" class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">1. В каком состоянии плата и детали?</label>
               <select id="flux-metal" class="input-base font-mono">
-                <option value="enig_cu">Новые чистые детали и заводская плата (золото ENIG, HASL)</option>
-                <option value="osp_oxidized">Старая, окисленная медь или плата после долгого хранения</option>
-                <option value="steel_nickel">Сталь, нержавейка, никелированные клеммы или экраны</option>
+                <option value="enig_cu">Новая плата, чистые контакты (ENIG / HASL)</option>
+                <option value="osp_oxidized">Окисленная медь / плата после хранения</option>
+                <option value="steel_nickel">Сталь, нержавейка, никель, экраны</option>
                 <option value="aluminum">Алюминиевые провода или радиаторы</option>
               </select>
             </div>
             <div>
               <label for="flux-process" class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">2. Как именно вы будете паять?</label>
               <select id="flux-process" class="input-base font-mono">
-                <option value="manual_smd">Ручной ремонт SMD, замена чипов, пайка феном или паяльником</option>
-                <option value="tht_wire">Пайка обычных проводов, разъемов и деталей с ножками (THT)</option>
-                <option value="stencil">Нанесение пасты через трафарет (для печи)</option>
-                <option value="heavy">Пайка толстых проводов, массивных клемм, где нужен сильный прогрев</option>
+                <option value="manual_smd">Ручной ремонт SMD / пайка феном</option>
+                <option value="tht_wire">Провода, разъёмы и выводные детали (THT)</option>
+                <option value="stencil">Паста через трафарет (для печи)</option>
+                <option value="heavy">Толстые провода и массивные клеммы</option>
               </select>
             </div>
             <div>
               <label for="flux-wash" class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">3. Будете ли вы отмывать плату после пайки?</label>
               <select id="flux-wash" class="input-base font-mono">
-                <option value="noclean">Нет, хочу оставить как есть (нужен безотмывочный No-Clean)</option>
-                <option value="alcohol">Да, протру изопропиловым спиртом или специальной смывкой</option>
-                <option value="diwater">Да, буду мыть в ультразвуковой ванне с водой</option>
+                <option value="noclean">Нет — оставить как есть (No-Clean)</option>
+                <option value="alcohol">Да — смывка или ИПС</option>
+                <option value="diwater">Да — УЗ-ванна с водой</option>
               </select>
             </div>
           </div>
@@ -1042,15 +1042,15 @@ include __DIR__ . '/includes/header.php';
           <div class="p-5 rounded-lg border border-paper-border bg-paper-subtle space-y-4 flex flex-col justify-center shadow-xs" aria-live="polite" role="status">
 
             <div>
-              <span class="text-xs font-mono uppercase tracking-wider text-accent font-bold">Класс по ГОСТ Р МЭК 61190 / J-STD-004B:</span>
-              <div id="flux-code-display" class="text-2xl font-bold font-mono text-ink mt-0.5">ROL0</div>
-              <div id="flux-title-display" class="text-xs font-mono font-bold text-ink mt-1">Безотмывочный канифольный гель (NC-559-V2-TF, Kester 959T)</div>
+              <span class="text-xs font-mono uppercase tracking-wider font-bold" style="color: #0b6b74;">Рекомендуемый класс (ГОСТ Р МЭК 61190-1-1 / J-STD-004D):</span>
+              <div id="flux-code-display" class="text-2xl font-bold font-mono text-ink mt-0.5" style="font-variant-numeric: slashed-zero;">ROL0</div>
+              <div id="flux-title-display" class="text-xs font-mono font-bold text-ink mt-1">Гель ROL0: Amtech NC-559-V2-TF (жидкий ORL0: Kester 959T)</div>
             </div>
 
             <div class="space-y-1.5 pt-2 border-t border-paper-border">
-              <span class="text-xs font-mono uppercase tracking-wider text-ink-muted font-bold">Регламент отмывки (IPC-A-610H):</span>
+              <span class="text-xs font-mono uppercase tracking-wider text-ink-muted font-bold">Регламент очистки (J-STD-001J / IPC-A-610J):</span>
               <p id="flux-wash-display" class="text-xs font-mono text-ink leading-relaxed">
-                Отмывка опциональна: остатки химически инертны. Для Class 3 и под лакирование смывается IPA 99.7%.
+                <strong>RO</strong> — канифоль · <strong>L</strong> — низкая активность · <strong>0</strong> — &lt;0,05% галоген-ионов (не гарантия halogen-free). Остатки <em>No-Clean</em> допустимы только по TDS продукта; для ВЧ, высокоомных цепей и перед лаком нужна совместимая смывка. <strong>Кислотные (IN) флюсы для электроники запрещены.</strong>
               </p>
             </div>
 
