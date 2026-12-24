@@ -1240,7 +1240,7 @@ include __DIR__ . '/includes/header.php';
           <div class="p-4 rounded-lg border border-paper-border wash-sage space-y-3" id="alloy-compare-box">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-mono font-bold uppercase text-ink m-0">Сравнение двух сплавов и совместимость</h3>
-              <span class="text-xs font-mono text-ink-muted">SSOT: materials-registry.php</span>
+              <span class="text-xs font-mono text-ink-muted">Источник: реестр материалов</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>

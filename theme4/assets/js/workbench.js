@@ -1776,12 +1776,12 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="p-2.5 rounded bg-paper border border-paper-border">
         <div class="text-ink-muted">${a.name}</div>
         <div class="font-bold text-ink">Плавление: ${meltStr(a)}</div>
-        <div>Жало (SSOT): ${a.t_work_min}–${a.t_work_max} °C</div>
+        <div>Температура жала: ${a.t_work_min}–${a.t_work_max} °C</div>
       </div>
       <div class="p-2.5 rounded bg-paper border border-paper-border">
         <div class="text-ink-muted">${b.name}</div>
         <div class="font-bold text-ink">Плавление: ${meltStr(b)}</div>
-        <div>Жало (SSOT): ${b.t_work_min}–${b.t_work_max} °C</div>
+        <div>Температура жала: ${b.t_work_min}–${b.t_work_max} °C</div>
       </div>
       <div class="p-2.5 rounded bg-paper border border-paper-border flex flex-col justify-center">
         <div class="text-ink-muted">Разница ликвидуса</div>
