@@ -8711,3 +8711,206 @@ async function duoChatSend() {
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => { if (typeof duoChatLoadList === 'function') duoChatLoadList(); }, 1200);
 });
+
+// ── Снюся в статье: локальный агент + ручной выбор и вставка шорткода ──
+let _snyusyaCatalog = [];
+let _snyusyaLastPlacements = [];
+
+function _snyusyaEsc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function toggleDrawerSnyusyaBox() {
+  const box = document.getElementById('drawerSnyusyaBox');
+  if (!box) return;
+  const open = box.style.display === 'none' || !box.style.display;
+  box.style.display = open ? 'block' : 'none';
+  if (open && _snyusyaCatalog.length === 0) {
+    await loadSnyusyaCatalog();
+  }
+}
+
+async function loadSnyusyaCatalog() {
+  const statusEl = document.getElementById('drawerSnyusyaStatus');
+  const sel = document.getElementById('snyusyaManualSelect');
+  try {
+    const res = await fetch(API_BASE + '/api/snyusya/catalog').then(r => r.json());
+    if (res.status !== 'ok' || !Array.isArray(res.catalog)) {
+      throw new Error(res.message || 'Не удалось загрузить каталог');
+    }
+    _snyusyaCatalog = res.catalog.filter(m => m.available);
+    if (sel) {
+      sel.innerHTML = _snyusyaCatalog.map(m =>
+        `<option value="${_snyusyaEsc(m.id)}">${_snyusyaEsc(m.id)} — ${_snyusyaEsc(m.mood.split('/')[0].trim())}${m.anim ? ' [аним.]' : ''}</option>`
+      ).join('');
+    }
+    renderSnyusyaManualPreview();
+  } catch (e) {
+    if (statusEl) {
+      statusEl.style.background = '#FCE6F0';
+      statusEl.textContent = 'Ошибка загрузки каталога Снюси: ' + (e.message || e);
+    }
+  }
+}
+
+function _snyusyaSelectedMeta() {
+  const id = (document.getElementById('snyusyaManualSelect') || {}).value || '1';
+  return _snyusyaCatalog.find(m => m.id === id) || _snyusyaCatalog[0] || { id: '1', file: '1.webp', url: '/assets/img/mascot/1.webp', anim: '', anim_url: '' };
+}
+
+function buildSnyusyaShortcode(opts) {
+  const file = opts.file || '1.webp';
+  const animFile = (opts.animate && opts.anim) ? opts.anim : '';
+  const bubble = String(opts.bubble || 'Проверь перед пайкой!').replace(/"/g, "'").trim();
+  const heading = String(opts.heading || 'Итоговая проверка').replace(/"/g, "'").trim().slice(0, 60);
+  const br = opts.breakout ? '1' : '0';
+  if (opts.format === 'result_strip') {
+    return `[tchp_result_strip title="${heading}" mascot="${file}"${animFile ? ` anim_mascot="${animFile}"` : ''} cta_text="Открыть верстак" cta_url="/interactive.php" breakout="${br}"]${bubble}[/tchp_result_strip]`;
+  }
+  return `[tchp_step_split title="${heading}" image="${file}"${animFile ? ` anim_image="${animFile}"` : ''} bubble="${bubble}" media_position="right"]...[/tchp_step_split]`;
+}
+
+function renderSnyusyaManualPreview() {
+  const meta = _snyusyaSelectedMeta();
+  const animCb = document.getElementById('snyusyaManualAnim');
+  const brCb = document.getElementById('snyusyaManualBreakout');
+  const fmtSel = document.getElementById('snyusyaManualFormat');
+  const bubbleInp = document.getElementById('snyusyaManualBubble');
+  const img = document.getElementById('snyusyaManualPreviewImg');
+  const lbl = document.getElementById('snyusyaManualFileLabel');
+  const out = document.getElementById('snyusyaManualShortcode');
+
+  if (animCb) {
+    animCb.disabled = !meta.anim;
+    if (!meta.anim) animCb.checked = false;
+  }
+  const useAnim = Boolean(animCb && animCb.checked && meta.anim);
+  const activeFile = useAnim ? meta.anim : meta.file;
+  const activeUrl = useAnim ? (meta.anim_url || meta.url) : meta.url;
+  if (img && activeUrl) img.src = API_BASE + activeUrl;
+  if (lbl) lbl.textContent = activeFile;
+  if (out) {
+    out.value = buildSnyusyaShortcode({
+      file: meta.file,
+      anim: meta.anim,
+      animate: useAnim,
+      breakout: Boolean(brCb && brCb.checked),
+      format: fmtSel ? fmtSel.value : 'step_split',
+      bubble: bubbleInp ? bubbleInp.value : '',
+      heading: meta.mood ? meta.mood.split('/')[0].trim() : 'Проверка',
+    });
+  }
+}
+
+async function suggestSnyusyaViaAI(useLocalAI) {
+  const statusEl = document.getElementById('drawerSnyusyaStatus');
+  const listEl = document.getElementById('drawerSnyusyaSuggestions');
+  const btn = document.getElementById('btnSnyusyaSuggestAI');
+  const ta = document.getElementById('drawerArticleText');
+  const tid = (typeof CURRENT_DRAWER_TOPIC_ID !== 'undefined' && CURRENT_DRAWER_TOPIC_ID) || (typeof CURRENT_TOPIC_ID !== 'undefined' && CURRENT_TOPIC_ID) || 0;
+  const markdown = ta ? ta.value : '';
+
+  if (btn) btn.disabled = true;
+  if (statusEl) {
+    statusEl.style.background = '#FFF4CC';
+    statusEl.textContent = useLocalAI
+      ? 'Запрашиваем подбор у локального агента...'
+      : 'Подбираем маскотов локально по заголовкам H2...';
+  }
+  try {
+    if (_snyusyaCatalog.length === 0) await loadSnyusyaCatalog();
+    const res = await fetch(API_BASE + '/api/snyusya/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_id: tid, markdown, use_local_ai: Boolean(useLocalAI) }),
+    }).then(r => r.json());
+    if (res.status !== 'ok') throw new Error(res.message || 'Ошибка подбора');
+    _snyusyaLastPlacements = Array.isArray(res.placements) ? res.placements : [];
+    if (statusEl) {
+      statusEl.style.background = res.meets_rule ? '#E9F8DA' : '#FCE6F0';
+      statusEl.textContent = `Источник: ${res.source} | Уникальных: ${res.count_unique} | Анимированных: ${res.count_animated} | Правило (>=3, >=1 anim): ${res.meets_rule ? 'OK' : 'НЕТ'}`;
+    }
+    if (listEl) {
+      listEl.style.display = 'flex';
+      listEl.innerHTML = _snyusyaLastPlacements.map((p, idx) => {
+        const preview = API_BASE + (p.animate && p.anim_url ? p.anim_url : (p.url || ('/assets/img/mascot/' + p.file)));
+        const tags = [
+          p.animate ? '<span style="background:#42CAD1;color:#0C0C0C;padding:1px 5px;border:1px solid #0C0C0C;font-size:10px;font-weight:700;">ANIM</span>' : '',
+          p.breakout ? '<span style="background:#F57AB0;color:#0C0C0C;padding:1px 5px;border:1px solid #0C0C0C;font-size:10px;font-weight:700;">BREAKOUT</span>' : '<span style="background:#FFFFFF;color:#0C0C0C;padding:1px 5px;border:1px solid #0C0C0C;font-size:10px;">CONTAINED</span>',
+        ].filter(Boolean).join(' ');
+        return `<div style="display:flex;gap:10px;align-items:center;background:#FFFFFF;border:1.5px solid #0C0C0C;border-radius:4px;padding:8px;">
+          <img src="${_snyusyaEsc(preview)}" alt="${_snyusyaEsc(p.file)}" style="width:60px;height:60px;object-fit:contain;flex:0 0 60px;">
+          <div style="flex:1;min-width:0;font-size:11.5px;color:#0C0C0C;">
+            <div style="font-weight:700;margin-bottom:2px;">[${_snyusyaEsc(p.slot)}] ${_snyusyaEsc(p.heading || p.file)} ${tags}</div>
+            <div style="margin-bottom:4px;">Реплика: «${_snyusyaEsc(p.bubble)}»</div>
+            <code style="display:block;background:#F5F5F1;border:1px solid #0C0C0C;padding:3px 6px;font-size:10px;word-break:break-all;">${_snyusyaEsc(p.shortcode)}</code>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button class="btn btn--xs" type="button" onclick="applySnyusyaSuggestion(${idx})" style="border:1.5px solid #0C0C0C;background:#FFC700;color:#0C0C0C;font-weight:700;">В редактор</button>
+            <button class="btn btn--xs" type="button" onclick="insertSnyusyaText(${idx})" style="border:1.5px solid #0C0C0C;background:#78D624;color:#0C0C0C;font-weight:700;">Вставить</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  } catch (e) {
+    if (statusEl) {
+      statusEl.style.background = '#FCE6F0';
+      statusEl.textContent = 'Ошибка подбора: ' + (e.message || e);
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function applySnyusyaSuggestion(idx) {
+  const p = _snyusyaLastPlacements[idx];
+  if (!p) return;
+  const sel = document.getElementById('snyusyaManualSelect');
+  const animCb = document.getElementById('snyusyaManualAnim');
+  const brCb = document.getElementById('snyusyaManualBreakout');
+  const fmtSel = document.getElementById('snyusyaManualFormat');
+  const bubbleInp = document.getElementById('snyusyaManualBubble');
+  if (sel) sel.value = p.mascot_id;
+  if (animCb) animCb.checked = Boolean(p.animate);
+  if (brCb) brCb.checked = Boolean(p.breakout);
+  if (fmtSel) fmtSel.value = p.shortcode && p.shortcode.includes('tchp_result_strip') ? 'result_strip' : 'step_split';
+  if (bubbleInp) bubbleInp.value = p.bubble || '';
+  renderSnyusyaManualPreview();
+}
+
+function _insertIntoDrawerArticle(snippet) {
+  const ta = document.getElementById('drawerArticleText');
+  if (!ta || !snippet) return;
+  const start = ta.selectionStart ?? ta.value.length;
+  const end = ta.selectionEnd ?? ta.value.length;
+  const before = ta.value.slice(0, start);
+  const after = ta.value.slice(end);
+  const padL = before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '';
+  const padR = after && !after.startsWith('\n\n') ? (after.startsWith('\n') ? '\n' : '\n\n') : '';
+  ta.value = before + padL + snippet + padR + after;
+  ta.focus();
+  if (typeof handleDrawerEditorInput === 'function') handleDrawerEditorInput();
+}
+
+function insertSnyusyaText(idx) {
+  const p = _snyusyaLastPlacements[idx];
+  if (!p || !p.shortcode) return;
+  _insertIntoDrawerArticle(p.shortcode);
+}
+
+function copySnyusyaShortcode() {
+  const out = document.getElementById('snyusyaManualShortcode');
+  if (!out || !out.value) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(out.value).catch(() => {});
+  } else {
+    out.select();
+    document.execCommand('copy');
+  }
+}
+
+function insertSnyusyaShortcodeToText() {
+  const out = document.getElementById('snyusyaManualShortcode');
+  if (!out || !out.value) return;
+  _insertIntoDrawerArticle(out.value);
+}

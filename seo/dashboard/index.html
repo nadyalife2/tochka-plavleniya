@@ -841,7 +841,7 @@
           <span class="prio-pill prio-pill--cold">0 ₽ · Edge RAG</span>
         </div>
         <div class="craftsman-desc">
-          Парсит интент радиомонтажника, формирует семантическое LSI-ядро, сверяет ГОСТ Р МЭК 61191-1 / IPC-A-610H и закладывает 4 обязательных вопроса FAQ.
+          Парсит интент радиомонтажника, формирует семантическое LSI-ядро, сверяет ГОСТ Р МЭК 61191-1 / IPC-A-610J и закладывает 4 обязательных вопроса FAQ.
         </div>
         <div class="craftsman-controls">
           <label style="font-size:10px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">МОДЕЛЬ ЭТАПА (HOT-SWAP):</label>
@@ -1928,9 +1928,9 @@
           <input type="text" id="mPassportStandard" placeholder="напр. ГОСТ 21930-76 / IPC J-STD-006C" style="width:100%;padding:6px 8px;border:1.5px solid var(--border);font-size:12px;">
           <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">
             Быстрый выбор:
-            <a href="javascript:void(0)" onclick="setStandardQuick('IPC-A-610G')" style="color:var(--ink);">IPC-A-610G</a> ·
+            <a href="javascript:void(0)" onclick="setStandardQuick('IPC-A-610J')" style="color:var(--ink);">IPC-A-610J</a> ·
             <a href="javascript:void(0)" onclick="setStandardQuick('ГОСТ 21931-76')" style="color:var(--ink);">ГОСТ 21931-76</a> ·
-            <a href="javascript:void(0)" onclick="setStandardQuick('J-STD-004B')" style="color:var(--ink);">J-STD-004B</a>
+            <a href="javascript:void(0)" onclick="setStandardQuick('J-STD-004D')" style="color:var(--ink);">J-STD-004D</a>
           </div>
         </div>
         <div>
@@ -2172,6 +2172,7 @@
             <span id="drawerModelStatusBadge" class="prio-pill" style="background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;font-size:11px;">Не проверена</span>
             <button class="btn btn--xs btn--ghost" id="btnDrawerCompareThreeVoices" type="button" onclick="generateAndCompareThreeVoices()" style="border:1px solid #CBD5E1;font-weight:600;" title="Сгенерировать 3 варианта статьи параллельно (Practico 1, Practico 2, Practico 3) и сравнить бок о бок">Битва 3-х голосов</button>
             <button class="btn btn--xs btn--ghost" id="btnDrawerToggleIllustrations" type="button" onclick="toggleDrawerIllustrationsBox()" style="border:1px solid #CBD5E1;font-weight:600;" title="Арт-директор: рассчитать сколько нужно изображений в статью и сгенерировать промпты для схем и макро">Иллюстрации</button>
+            <button class="btn btn--xs btn--ghost" id="btnDrawerToggleSnyusya" type="button" onclick="toggleDrawerSnyusyaBox()" style="border:1.5px solid #0C0C0C;background:#FFF4CC;color:#0C0C0C;font-weight:700;" title="Подобрать Снюсю через локального агента или выбрать вручную">Снюся (маскот)</button>
             <button class="btn btn--xs btn--ghost" id="btnDrawerToggleRemotion" type="button" onclick="toggleDrawerRemotionBox()" style="border:1px solid #CBD5E1;font-weight:600;" title="Сабагент remotion_scaffolder: превратить статью в раскадровку и React/TSX код для видео">Видео (Remotion)</button>
             <button class="btn btn--xs btn--ghost" id="btnDrawerExternalPrompt" type="button" onclick="toggleDrawerExternalPrompt()" style="border:1px solid #CBD5E1;font-weight:600;" title="Сформировать и скопировать полный промпт-ТЗ с правилами, голосом и SEO-ключами">Промпт для внешнего ИИ</button>
           </div>
@@ -2263,6 +2264,63 @@
         </div>
         <div id="drawerIllustrationsCardsContainer" style="display:none;flex-direction:column;gap:10px;">
           <!-- Сюда динамически рендерятся карточки запланированных изображений -->
+        </div>
+      </div>
+
+      <!-- Панель подбора и ручной вставки маскота Снюси (локальный агент + ручной выбор) -->
+      <div id="drawerSnyusyaBox" style="display:none;background:#F5F5F1;border:2px solid #0C0C0C;border-radius:6px;padding:12px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1.5px solid #0C0C0C;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;color:#0C0C0C;">Снюся в статье (локальный агент и ручной выбор)</strong>
+            <button class="btn btn--xs" id="btnSnyusyaSuggestAI" type="button" onclick="suggestSnyusyaViaAI(true)" style="border:1.5px solid #0C0C0C;background:#FFC700;color:#0C0C0C;font-weight:700;padding:5px 10px;">Подобрать через локального агента</button>
+            <button class="btn btn--xs" type="button" onclick="suggestSnyusyaViaAI(false)" style="border:1.5px solid #0C0C0C;background:#E0F6F7;color:#0C0C0C;font-weight:600;padding:5px 10px;">Быстрый подбор (офлайн)</button>
+          </div>
+          <button class="btn btn--xs" type="button" onclick="toggleDrawerSnyusyaBox()" style="border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;">Скрыть</button>
+        </div>
+
+        <div id="drawerSnyusyaStatus" style="font-size:11.5px;color:#0C0C0C;background:#E9F8DA;border:1.5px solid #0C0C0C;padding:6px 10px;margin-bottom:10px;">
+          Правило: минимум 3 разные Снюси в большой статье, минимум 1 анимированная, breakout не чаще 1 раза на тело статьи.
+        </div>
+
+        <div id="drawerSnyusyaSuggestions" style="display:none;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+
+        <div style="border-top:1.5px dashed #0C0C0C;padding-top:10px;">
+          <strong style="font-size:12px;color:#0C0C0C;display:block;margin-bottom:8px;">Ручной выбор и вставка шорткода</strong>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;">
+            <div style="background:#FFFFFF;border:1.5px solid #0C0C0C;border-radius:4px;padding:6px;text-align:center;">
+              <img id="snyusyaManualPreviewImg" src="" alt="Предпросмотр Снюси" style="width:92px;height:92px;object-fit:contain;display:block;margin:0 auto;">
+              <div id="snyusyaManualFileLabel" style="font-family:var(--mono);font-size:10px;color:#0C0C0C;margin-top:4px;word-break:break-all;">1.webp</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <label style="font-size:11.5px;color:#0C0C0C;font-weight:600;">
+                  Снюся:
+                  <select id="snyusyaManualSelect" onchange="renderSnyusyaManualPreview()" style="margin-left:4px;padding:4px 6px;border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-size:12px;"></select>
+                </label>
+                <label style="font-size:11.5px;color:#0C0C0C;font-weight:600;display:flex;align-items:center;gap:4px;">
+                  <input type="checkbox" id="snyusyaManualAnim" onchange="renderSnyusyaManualPreview()">
+                  Анимация (если есть)
+                </label>
+                <label style="font-size:11.5px;color:#0C0C0C;font-weight:600;display:flex;align-items:center;gap:4px;">
+                  <input type="checkbox" id="snyusyaManualBreakout" onchange="renderSnyusyaManualPreview()">
+                  Вылет (breakout)
+                </label>
+                <label style="font-size:11.5px;color:#0C0C0C;font-weight:600;">
+                  Формат:
+                  <select id="snyusyaManualFormat" onchange="renderSnyusyaManualPreview()" style="margin-left:4px;padding:4px 6px;border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-size:12px;">
+                    <option value="step_split">Блок шага (tchp_step_split)</option>
+                    <option value="result_strip">Итоговая полоса (tchp_result_strip)</option>
+                  </select>
+                </label>
+              </div>
+              <input type="text" id="snyusyaManualBubble" oninput="renderSnyusyaManualPreview()" maxlength="70" placeholder="Короткая инженерная реплика (до 7 слов, с цифрой или запретом)..." style="width:100%;padding:6px 8px;border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-size:12px;">
+              <textarea id="snyusyaManualShortcode" readonly rows="2" style="width:100%;padding:6px 8px;border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-family:var(--mono);font-size:11px;resize:vertical;"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn--xs" type="button" onclick="copySnyusyaShortcode()" style="border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-weight:700;">Копировать шорткод</button>
+                <button class="btn btn--xs" type="button" onclick="insertSnyusyaShortcodeToText()" style="border:1.5px solid #0C0C0C;background:#78D624;color:#0C0C0C;font-weight:700;">Вставить в текст статьи</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -19,7 +19,7 @@
         "sn_range": "59.0 – 61.0%",
         "pb_nominal": 39.0,
         "pb_range": "39.0 – 41.0%",
-        "antimony_max": 0.05,
+        "antimony_max": 0.1,
         "copper_max": 0.05,
         "bismuth_max": 0.1
       },
@@ -128,8 +128,8 @@
         "t_liquidus": 220,
         "crystal_interval": 3,
         "is_eutectic": false,
-        "t_iron_min": 260,
-        "t_iron_max": 340,
+        "t_iron_min": 310,
+        "t_iron_max": 350,
         "t_reflow_peak": 245
       },
       "physical_properties": {
@@ -239,7 +239,7 @@
     "roze": {
       "id": "roze",
       "name": "Сплав Розе",
-      "standard": "ТУ 6-09-4064-87",
+      "standard": "ТУ 6-09-4065-88",
       "type": "demount_only",
       "composition": {
         "bi_nominal": 50.0,
@@ -271,7 +271,7 @@
     "vuda": {
       "id": "vuda",
       "name": "Сплав Вуда",
-      "standard": "ТУ 6-09-4065-88",
+      "standard": "ТУ 6-09-4064-87",
       "type": "toxic_demount",
       "composition": {
         "bi_nominal": 50.0,

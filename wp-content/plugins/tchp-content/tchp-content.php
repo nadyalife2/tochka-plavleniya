@@ -362,7 +362,7 @@ add_action('init', function () {
 
     register_post_meta('post', 'tchp_standard', [
         'type'              => 'string',
-        'description'       => 'Обозначение стандарта (ГОСТ 21931, IPC-A-610G)',
+        'description'       => 'Обозначение стандарта (ГОСТ 21931-76, IPC-A-610J, J-STD-004D)',
         'single'            => true,
         'show_in_rest'      => [
             'schema' => [
@@ -1133,12 +1133,13 @@ function tchp_render_article_spec_box($post) {
 
       <div class="tchp-meta-field">
         <label for="tchp_standard">Стандарт:</label>
-        <input type="text" name="tchp_standard" id="tchp_standard" value="<?= esc_attr($standard) ?>" placeholder="напр. IPC-A-610G" list="tchp-standard-presets">
+        <input type="text" name="tchp_standard" id="tchp_standard" value="<?= esc_attr($standard) ?>" placeholder="напр. IPC-A-610J" list="tchp-standard-presets">
         <datalist id="tchp-standard-presets">
-          <option value="IPC-A-610G"></option>
-          <option value="J-STD-001"></option>
+          <option value="IPC-A-610J"></option>
+          <option value="J-STD-001J"></option>
           <option value="J-STD-020E"></option>
-          <option value="J-STD-004B"></option>
+          <option value="J-STD-004D"></option>
+          <option value="IPC-7525C"></option>
           <option value="IPC-7093"></option>
           <option value="IPC-7095D"></option>
           <option value="ГОСТ 21931-76"></option>
@@ -1445,17 +1446,35 @@ add_action('admin_enqueue_scripts', function ($hook) {
     wp_register_script('tchp-geo-admin', '', [], TCHP_CONTENT_VERSION, true);
     wp_enqueue_script('tchp-geo-admin');
 
-    $presets = [
-        'pos61'     => ['range' => '260–295 °C', 'peak' => '320 °C'],
-        'sn63pb37'  => ['range' => '260–290 °C', 'peak' => '300 °C'],
-        'pos40'     => ['range' => '280–330 °C', 'peak' => '350 °C'],
-        'sac305'    => ['range' => '310–350 °C', 'peak' => '245 °C'],
-        'sac405'    => ['range' => '310–350 °C', 'peak' => '245 °C'],
-        'sn42bi58'  => ['range' => '200–230 °C', 'peak' => '190 °C'],
-        'snbiago'   => ['range' => '200–230 °C', 'peak' => '190 °C'],
-        'roze'      => ['range' => '140–180 °C', 'peak' => ''],
-        'vuda'      => ['range' => '90–120 °C',  'peak' => ''],
-    ];
+    $presets = [];
+    $reg_path = function_exists('get_template_directory') ? get_template_directory() . '/data/materials-registry.php' : '';
+    if ($reg_path !== '' && is_readable($reg_path)) {
+        $MATERIALS_REGISTRY = null;
+        require $reg_path;
+        if (!empty($MATERIALS_REGISTRY['solders']) && is_array($MATERIALS_REGISTRY['solders'])) {
+            foreach ($MATERIALS_REGISTRY['solders'] as $sid => $s) {
+                if (isset($s['t_work_min'], $s['t_work_max'])) {
+                    $presets[$sid] = [
+                        'range' => $s['t_work_min'] . '–' . $s['t_work_max'] . ' °C',
+                        'peak'  => '',
+                    ];
+                }
+            }
+        }
+    }
+    if (empty($presets)) {
+        $presets = [
+            'pos61'     => ['range' => '240–320 °C', 'peak' => ''],
+            'sn63pb37'  => ['range' => '240–315 °C', 'peak' => ''],
+            'pos40'     => ['range' => '280–340 °C', 'peak' => ''],
+            'sac305'    => ['range' => '310–350 °C', 'peak' => ''],
+            'sac405'    => ['range' => '265–345 °C', 'peak' => ''],
+            'sn42bi58'  => ['range' => '160–200 °C', 'peak' => ''],
+            'snbiago'   => ['range' => '165–205 °C', 'peak' => ''],
+            'roze'      => ['range' => '120–150 °C', 'peak' => ''],
+            'vuda'      => ['range' => '85–110 °C',  'peak' => ''],
+        ];
+    }
     wp_add_inline_script('tchp-geo-admin', 'window.TCHP_GEO_PRESETS = ' . wp_json_encode($presets, JSON_UNESCAPED_UNICODE) . ';');
 
     $js = <<<'JS'
@@ -1768,6 +1787,11 @@ if (!function_exists('tchp_sc_resolve_mascot_url')) {
             '2-anim' => '2-anim.webp', '2-anim.webp' => '2-anim.webp',
             '3-anim' => '3-anim.webp', '3-anim.webp' => '3-anim.webp',
             '4-anim' => '4-anim.webp', '4-anim.webp' => '4-anim.webp',
+            '5-anim' => '5-anim.webp', '5-anim.webp' => '5-anim.webp',
+            '6-anim' => '6-anim.webp', '6-anim.webp' => '6-anim.webp',
+            '8-anim' => '8-anim.webp', '8-anim.webp' => '8-anim.webp',
+            'sleep-anim' => 'sleep-anim.webp', 'sleep-anim.webp' => 'sleep-anim.webp',
+            'shock-anim' => 'shock-anim.webp', 'shock-anim.webp' => 'shock-anim.webp',
         ];
 
         $lower = strtolower(ltrim($src, '/'));

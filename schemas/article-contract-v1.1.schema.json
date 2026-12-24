@@ -124,7 +124,7 @@
         "standard": {
           "type": "string",
           "minLength": 2,
-          "description": "Обозначение стандарта (ГОСТ 21931, IPC-A-610G, J-STD-004)"
+          "description": "Обозначение стандарта (ГОСТ 21931, IPC-A-610J, J-STD-004)"
         },
         "class": {
           "type": "string",

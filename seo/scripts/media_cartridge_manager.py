@@ -163,9 +163,10 @@ def generate_article_media_pack(topic_title: str, solder_alloy: str = "ПОС-61
             "recommended_model": "FLUX.1-dev / SDXL Solder-LoRA",
             "prompt_1": (
                 f"Extreme 10x macro photography of an electronic soldered joint on PCB through microscope lens. "
-                f"Textbook concave silver solder meniscus covering 80% of component through-hole pin, smooth mirror-like surface of {solder_alloy}, "
+                f"Textbook concave silver solder meniscus covering 80% of component through-hole pin, "
+                f"{'smooth matte/satin lead-free surface (normal Ag3Sn/Cu6Sn5 texture, not glossy mirror) of ' + solder_alloy if 'SAC' in solder_alloy.upper() or 'BI' in solder_alloy.upper() else 'smooth shiny mirror-like surface of ' + solder_alloy}, "
                 f"30 degree contact angle, ring of clean transparent golden rosin flux around the pad, zero cracks, zero oxidation. "
-                f"Scientific industrial macro photo, ring LED illumination, razor sharp details, textbook IPC-A-610 Class 3 acceptance standard."
+                f"Scientific industrial macro photo, ring LED illumination, razor sharp details, textbook IPC-A-610J Class 3 acceptance standard."
             ),
             "negative_prompt": "cold joint, dull grey solder, cracked pad, solder bridge, icicle spike, burned black flux, blurry microscope lens, distorted electronics",
             "seo_meta": {

@@ -575,7 +575,7 @@ $tchp_prefix_rel = static function (string $href) use ($site_root): string {
             <div class="zine-card__body font-mono text-xs space-y-1.5">
               <div class="flex justify-between py-1 border-b border-paper-border"><span>ГОСТ 21930-76</span><span class="text-ink-muted">Припои ПОС</span></div>
               <div class="flex justify-between py-1 border-b border-paper-border"><span>IPC-A-610J</span><span class="text-ink-muted">Критерии пайки</span></div>
-              <div class="flex justify-between py-1 border-b border-paper-border"><span>J-STD-004B</span><span class="text-ink-muted">Флюсы</span></div>
+              <div class="flex justify-between py-1 border-b border-paper-border"><span>J-STD-004D</span><span class="text-ink-muted">Флюсы</span></div>
               <div class="flex justify-between py-1"><span>J-STD-006C</span><span class="text-ink-muted">Сплавы</span></div>
             </div>
           </div>

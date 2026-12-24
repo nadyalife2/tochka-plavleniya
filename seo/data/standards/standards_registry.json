@@ -56,10 +56,11 @@
         "IPC J-STD-004",
         "J-STD-004",
         "IPC-J-STD-004B",
-        "IPC-J-STD-004C"
+        "IPC-J-STD-004C",
+        "IPC-J-STD-004D"
       ],
       "title": "Requirements for Soldering Fluxes",
-      "version": "Rev B / Rev C (актуальная: C, 2022)",
+      "version": "Rev B / Rev C / Rev D (актуальная: D)",
       "scope": "флюсы, классы активности, ROL0, ROL1, ROM0, ROM1, ROH0, ROH1, no-clean",
       "facts": {
         "valid_classes": [
@@ -94,14 +95,15 @@
       "aliases": [
         "IPC J-STD-001",
         "J-STD-001",
-        "IPC-J-STD-001H"
+        "IPC-J-STD-001H",
+        "IPC-J-STD-001J"
       ],
       "title": "Requirements for Soldered Electrical and Electronic Assemblies",
-      "version": "Rev H (2020) / Rev J",
+      "version": "Rev H (2020) / Rev J (актуальная)",
       "scope": "монтаж электроники, отмывка, температурные режимы, SAC305",
       "facts": {
         "SAC305_melting_c": "217–220",
-        "SAC305_iron_tip_c": "340–370",
+        "SAC305_iron_tip_c": "310–350",
         "no_clean_rule": "Допускается не смывать для обычной электроники, но требуется отмывка при высокой влажности, высоком напряжении или высокоомных цепях."
       }
     },
@@ -188,9 +190,9 @@
     },
     "SAC305": {
       "melting_c": "217–220",
-      "iron_tip_c": "260–340",
+      "iron_tip_c": "310–350",
       "note": "Уставка жала — цеховая практика по materials-registry.php (SSOT); тяжёлые полигоны — с нижним подогревом.",
-      "standard": "IPC J-STD-006C / IPC J-STD-001H"
+      "standard": "IPC J-STD-006C / IPC J-STD-001J"
     }
   }
 }

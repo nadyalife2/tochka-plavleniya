@@ -96,7 +96,7 @@ def build_author_brief(topic_id: int | str) -> dict:
     if "флюс" in low_title or "канифол" in low_title:
         standards = [
             "ГОСТ 19250-73 (Флюсы паяльные. Классификация)",
-            "IPC J-STD-004B (Requirements for Soldering Fluxes: ROL0, RMA, RA)",
+            "IPC J-STD-004D (Requirements for Soldering Fluxes: ROL0, ROM1, ORH1)",
         ]
         alloy = "universal / пос-61"
     elif "припой" in low_title or "пос" in low_title:
@@ -109,13 +109,13 @@ def build_author_brief(topic_id: int | str) -> dict:
     elif "провод" in low_title:
         standards = [
             "ГОСТ 23587-79 (Монтаж электрический радиоэлектронной аппаратуры. Разделка проводов)",
-            "IPC-A-610H (Критерии качества монтажа проводных соединений)",
+            "IPC-A-610J (Критерии качества монтажа проводных соединений)",
         ]
         alloy = "pos61"
     else:
         standards = [
             "ГОСТ 21931-76 (Припои оловянно-свинцовые с канифолью)",
-            "IPC-A-610H (Критерии приёмки электронных сборок)",
+            "IPC-A-610J (Критерии приёмки электронных сборок)",
         ]
         alloy = "pos61 / universal"
 

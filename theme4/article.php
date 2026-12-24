@@ -186,7 +186,7 @@ include __DIR__ . '/includes/header.php';
               <span class="passport-value"><?= esc_html($article['solder'] ?? 'ПОС-61 (SMD)') ?></span>
             </div>
             <div class="passport-col">
-              <span class="passport-label">ВРЕМЯ КОНТАКТА (TAL)</span>
+              <span class="passport-label">ВРЕМЯ КОНТАКТА ЖАЛА</span>
               <span class="passport-value"><?= esc_html($article['tal'] ?? '< 2.5 сек') ?></span>
             </div>
             <div class="passport-col">

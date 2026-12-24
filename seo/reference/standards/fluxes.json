@@ -4,7 +4,7 @@
   "updated_at": "2026-10-31",
   "standards": [
     "ГОСТ 19250-73 (Флюсы паяльные. Классификация)",
-    "IPC J-STD-004B (Requirements for Soldering Fluxes)"
+    "IPC J-STD-004D (Requirements for Soldering Fluxes)"
   ],
   "ipc_classes": {
     "ROL0": {

@@ -2,8 +2,8 @@
 """Барсук-Иллюстратор (05-illustrator): Генератор визуальных инженерных материалов.
 
 Создает:
-1. Векторные SVG-схемы термопрофилей пайки и диаграммы сплавов (0 токенов, Karpathy-style).
-2. Спецификации и промпты для Hero-обложек (OLED dark, #FFC700, кибердек-стиль).
+1. Векторные SVG-схемы термопрофилей пайки и диаграммы сплавов (0 токенов, стиль инженерного блокнота #F5F5F1 / #111111).
+2. Спецификации и промпты для Hero-обложек (светлая миллиметровка #F5F5F1, чёткий чертёжный контур, матовый акцент #FFC700, без неона и киберпанка).
 3. Интегрирует media в контракт статьи по схеме v1.2 / v1.1.
 """
 from __future__ import annotations
@@ -21,62 +21,58 @@ IMAGES_DIR = ROOT / "media" / "articles"
 
 
 def generate_alloy_reflow_svg(alloy_key: str, title: str, melt_temp: int, peak_temp: int) -> str:
-    """Генерирует чистый, высокоточный SVG график термопрофиля пайки."""
+    """Генерирует чистый SVG-график термопрофиля в стиле инженерного блокнота (#F5F5F1 / #111111, без glow и неона)."""
     label = canonical.alloy_label(alloy_key)
     return f"""<svg viewBox="0 0 720 340" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Термопрофиль пайки для {label}">
   <title>Технологический термопрофиль пайки: {label}</title>
   <defs>
-    <linearGradient id="curveGrad_{alloy_key}" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#FFC700" stop-opacity="0.05"/>
-      <stop offset="70%" stop-color="#FFC700" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="#FF4500" stop-opacity="0.8"/>
-    </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
+    <pattern id="mmGrid_{alloy_key}" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E2E2DC" stroke-width="0.8"/>
+    </pattern>
   </defs>
 
-  <!-- Фон и сетка -->
-  <rect width="720" height="340" fill="#121214" rx="8"/>
-  <rect x="60" y="30" width="620" height="250" fill="#18181B" stroke="#27272A" stroke-width="1" rx="4"/>
-  
+  <!-- Бумажная миллиметровая подложка без теней и неона -->
+  <rect width="720" height="340" fill="#F5F5F1" stroke="#111111" stroke-width="2" rx="6"/>
+  <rect x="60" y="34" width="620" height="246" fill="url(#mmGrid_{alloy_key})" stroke="#111111" stroke-width="1.5" rx="2"/>
+
   <!-- Горизонтальные линии температур -->
-  <line x1="60" y1="230" x2="680" y2="230" stroke="#3F3F46" stroke-dasharray="3 3"/>
-  <text x="50" y="234" fill="#71717A" font-size="11" font-family="monospace" text-anchor="end">100°C</text>
-  
-  <line x1="60" y1="160" x2="680" y2="160" stroke="#3F3F46" stroke-dasharray="3 3"/>
-  <text x="50" y="164" fill="#71717A" font-size="11" font-family="monospace" text-anchor="end">150°C</text>
-  
+  <line x1="60" y1="230" x2="680" y2="230" stroke="#A3A39B" stroke-dasharray="4 4"/>
+  <text x="52" y="234" fill="#3F3F3A" font-size="11" font-family="monospace" text-anchor="end">100°C</text>
+
+  <line x1="60" y1="160" x2="680" y2="160" stroke="#A3A39B" stroke-dasharray="4 4"/>
+  <text x="52" y="164" fill="#3F3F3A" font-size="11" font-family="monospace" text-anchor="end">150°C</text>
+
   <!-- Линия ликвидуса сплава -->
-  <line x1="60" y1="105" x2="680" y2="105" stroke="#E11D48" stroke-dasharray="4 2" stroke-width="1.2"/>
-  <text x="50" y="109" fill="#FB7185" font-size="11" font-family="monospace" text-anchor="end">{melt_temp}°C</text>
-  <text x="670" y="100" fill="#FB7185" font-size="10" font-family="sans-serif" text-anchor="end">Ликвидус {label} ({melt_temp}°C)</text>
+  <line x1="60" y1="105" x2="680" y2="105" stroke="#E85492" stroke-dasharray="5 3" stroke-width="1.5"/>
+  <text x="52" y="109" fill="#0C0C0C" font-size="11" font-family="monospace" font-weight="bold" text-anchor="end">{melt_temp}°C</text>
+  <rect x="500" y="83" width="174" height="18" rx="3" fill="#FCE6F0" stroke="#111111" stroke-width="1"/>
+  <text x="587" y="96" fill="#0C0C0C" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">Ликвидус {label}: {melt_temp}°C</text>
 
   <!-- Зоны профиля -->
-  <line x1="180" y1="30" x2="180" y2="280" stroke="#27272A" stroke-width="1"/>
-  <line x1="360" y1="30" x2="360" y2="280" stroke="#27272A" stroke-width="1"/>
-  <line x1="520" y1="30" x2="520" y2="280" stroke="#27272A" stroke-width="1"/>
-  
-  <text x="120" y="50" fill="#A1A1AA" font-size="11" font-family="sans-serif" text-anchor="middle">1. Нагрев (1–3°C/c)</text>
-  <text x="270" y="50" fill="#A1A1AA" font-size="11" font-family="sans-serif" text-anchor="middle">2. Активация флюса</text>
-  <text x="440" y="50" fill="#FFC700" font-size="11" font-family="sans-serif" text-anchor="middle" font-weight="bold">3. Оплавление (TAL)</text>
-  <text x="600" y="50" fill="#A1A1AA" font-size="11" font-family="sans-serif" text-anchor="middle">4. Охлаждение</text>
+  <line x1="180" y1="34" x2="180" y2="280" stroke="#C4C4BC" stroke-width="1"/>
+  <line x1="360" y1="34" x2="360" y2="280" stroke="#C4C4BC" stroke-width="1"/>
+  <line x1="520" y1="34" x2="520" y2="280" stroke="#C4C4BC" stroke-width="1"/>
 
-  <!-- Кривая профиля -->
+  <text x="120" y="54" fill="#111111" font-size="11" font-family="sans-serif" text-anchor="middle">1. Нагрев (1–3°C/c)</text>
+  <text x="270" y="54" fill="#111111" font-size="11" font-family="sans-serif" text-anchor="middle">2. Активация флюса</text>
+  <rect x="372" y="40" width="136" height="19" rx="3" fill="#FFF4CC" stroke="#111111" stroke-width="1"/>
+  <text x="440" y="53" fill="#0C0C0C" font-size="11" font-family="sans-serif" font-weight="bold" text-anchor="middle">3. Оплавление (TAL)</text>
+  <text x="600" y="54" fill="#111111" font-size="11" font-family="sans-serif" text-anchor="middle">4. Охлаждение</text>
+
+  <!-- Кривая профиля (матовый принт, без glow) -->
+  <path d="M 60 270 Q 120 200, 180 160 T 360 140 Q 420 120, 440 60 Q 460 60, 520 130 T 660 270 L 660 280 L 60 280 Z"
+        fill="#FFF4CC" opacity="0.65"/>
   <path d="M 60 270 Q 120 200, 180 160 T 360 140 Q 420 120, 440 60 Q 460 60, 520 130 T 660 270"
-        fill="url(#curveGrad_{alloy_key})" opacity="0.6"/>
-  <path d="M 60 270 Q 120 200, 180 160 T 360 140 Q 420 120, 440 60 Q 460 60, 520 130 T 660 270"
-        stroke="#FFC700" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+        stroke="#111111" stroke-width="3" stroke-linecap="round"/>
 
   <!-- Пиковая точка -->
-  <circle cx="450" cy="60" r="5" fill="#FF4500" stroke="#FFF" stroke-width="1.5"/>
-  <rect x="400" y="15" width="100" height="22" rx="4" fill="#27272A" stroke="#FF4500" stroke-width="1"/>
-  <text x="450" y="30" fill="#FFC700" font-size="11" font-family="monospace" font-weight="bold" text-anchor="middle">ПИК: {peak_temp}°C</text>
+  <circle cx="445" cy="61" r="5" fill="#FFC700" stroke="#111111" stroke-width="1.8"/>
+  <rect x="394" y="10" width="112" height="22" rx="3" fill="#FFC700" stroke="#111111" stroke-width="1.5"/>
+  <text x="450" y="25" fill="#0C0C0C" font-size="11" font-family="monospace" font-weight="bold" text-anchor="middle">ПИК: {peak_temp}°C</text>
 
   <!-- Подписи осей -->
-  <text x="370" y="315" fill="#71717A" font-size="11" font-family="sans-serif" text-anchor="middle">Время технологического цикла (секунды по стандарту IPC/JEDEC J-STD-020)</text>
-  <text x="60" y="330" fill="#A1A1AA" font-size="10" font-family="monospace">Точка Плавления · Барсук-Иллюстратор v1.2</text>
+  <text x="370" y="308" fill="#111111" font-size="11" font-family="sans-serif" text-anchor="middle">Время цикла оплавления (рефлоу-профиль, ориентир IPC/JEDEC J-STD-020)</text>
+  <text x="60" y="328" fill="#4A4A44" font-size="10" font-family="monospace">Точка Плавления · инженерная схема (светлый блокнот)</text>
 </svg>"""
 
 
@@ -110,11 +106,11 @@ def design_visual_package_for_topic(topic_id: int) -> dict:
 
     # 3. Формируем спецификацию для Hero-баннера
     hero_prompt = (
-        f"Macro professional photography of a modern high-end soldering station workbench, "
-        f"focused on soldering iron tip with molten {canonical.alloy_label(alloy_key)} solder joint, "
-        f"clean dark PCB board with gold contacts, subtle amber smoke rising (#FFC700), "
-        f"oscilloscope and multimeter out-of-focus in dark cyberpunk background (#121214), "
-        f"clean studio lighting, 8k resolution, technical editorial style, no humans, cinematic look."
+        f"Bright clean editorial macro photography of a modern soldering workbench matching the notebook-zine style. "
+        f"Off-white millimeter grid mat (#F5F5F1), soldering iron tip with molten {canonical.alloy_label(alloy_key)} solder joint, "
+        f"clean green PCB with crisp copper pads, translucent amber pine rosin (#FFC700), subtle matte fume wisp, "
+        f"even 5000K diffuse daylight softbox, sharp focus, zero neon glow, zero dark cyberpunk background, "
+        f"technical editorial print clarity, no humans, no cartoon."
     )
     hero_url = f"/assets/images/hero-{slug}.webp"
 

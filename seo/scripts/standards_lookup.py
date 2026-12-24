@@ -142,7 +142,7 @@ def main():
         if fpath.exists():
             text = fpath.read_text(encoding="utf-8")
             if as_json:
-                print(json.dumps({"status": "ok", "type": "quality", "standard": "IPC-A-610G / ГОСТ Р 56427-2015", "content": text}, ensure_ascii=False, indent=2))
+                print(json.dumps({"status": "ok", "type": "quality", "standard": "IPC-A-610J / ГОСТ Р 56427-2015", "content": text}, ensure_ascii=False, indent=2))
             else:
                 print(text.strip())
         return

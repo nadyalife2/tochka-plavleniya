@@ -1,9 +1,36 @@
 name: tochka-plavleniya
 
 services:
+  dsh:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tochka-dsh
+    restart: unless-stopped
+    ports:
+      - "${DSH_PORT:-8765}:8765"
+    environment:
+      - DSH_HOST=0.0.0.0
+      - DSH_PORT=8765
+      - OMNIROUTE_URL=${OMNIROUTE_URL:-http://host.docker.internal:20128}
+      - TRIAD_OMNI_URL=${TRIAD_OMNI_URL:-http://192.168.31.48:8000}
+      - BACKUP_WEBDAV_USER=${BACKUP_WEBDAV_USER:-}
+      - BACKUP_WEBDAV_PASS=${BACKUP_WEBDAV_PASS:-}
+      - BACKUP_WEBHOOK_TOKEN=${BACKUP_WEBHOOK_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./seo/data:/app/seo/data
+      - ./сами статьи:/app/сами статьи
+      - ./articles:/app/articles
+      - ./config:/app/config
+      - ./backups:/app/backups
+      - ./theme4/assets/img/mascot:/app/theme4/assets/img/mascot:ro
+
   wordpress-db:
     image: mysql:8.0.36
     container_name: wordpress-db
+    profiles: ["wp"]
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-dev_root_secure_pass_9182}
@@ -16,6 +43,7 @@ services:
   wordpress:
     image: wordpress:6.5-php8.2-apache
     container_name: wordpress-app
+    profiles: ["wp"]
     restart: always
     ports:
       - "${WORDPRESS_PORT:-8040}:80"
@@ -29,6 +57,15 @@ services:
       - ./php.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
     depends_on:
       - wordpress-db
+
+  qa:
+    image: php:8.2-cli-alpine
+    container_name: tochka-qa
+    profiles: ["qa"]
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: ["php", "-v"]
 
 volumes:
   db_data:

@@ -5,8 +5,8 @@ seo/scripts/snyusya_director.py
 Локальный ИИ-режиссёр расстановки маскотов Снюси в статьях «Точка Плавления».
 
 Правило портала:
-- В каждой большой статье должно быть >= 3 РАЗНЫХ Снюсь (1..10.webp).
-- Минимум 1 из них — анимированная (1-anim.webp, 2-anim.webp, 3-anim.webp, 4-anim.webp).
+- В каждой большой статье должно быть >= 3 РАЗНЫХ Снюсь (из 1..10.webp + sleep-anim.webp / shock-anim.webp).
+- Минимум 1 из них — анимированная (1/2/3/4/5/6/8-anim.webp, sleep-anim.webp, shock-anim.webp).
 - Приоритет выбора: локальная модель на смартфоне (Mi 10T, http://192.168.31.161:8080).
   Если узел недоступен — срабатывает детерминированный семантический подбор по H2-заголовкам,
   чтобы конвейер никогда не зависал.
@@ -29,8 +29,7 @@ SMARTPHONE_ENDPOINT = "http://192.168.31.161:8080"
 # Прямой LAN-opener в обход системного HTTP_PROXY (иначе на LAN приходит HTTP 400)
 _LAN_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-# Каталог всех 10 доступных маскотов (theme4/assets/img/mascot/)
-# Используются ТОЛЬКО проверенные старые маскоты (1..10.webp, 1-anim..4-anim.webp)
+# Каталог всех одобренных маскотов (theme4/assets/img/mascot/)
 TASTE_POLICY: dict[str, Any] = {
     "max_breakout_per_bento_page": 2,
     "allow_adjacent_breakout": False,
@@ -39,26 +38,50 @@ TASTE_POLICY: dict[str, Any] = {
     "never_breakout_opaque": True,
     "never_overlap": ["[ОТК-2026]", "штамп ОТК", "речевой пузырь", "CTA-кнопки", "заголовки", "паспорт температур"],
     "accent_roles": {
-        "portal_green": "#8cff1a (норма, онлайн-статус, активный фильтр)",
-        "portal_pink": "#ff6db6 (Rick & Morty pink: брак, риск, open-source бейдж, практика)",
+        "portal_green": "#6fc81f / #78d624 (норма, онлайн-статус, активный фильтр)",
+        "rick_cyan": "#2fb7be / #42cad1 (подсказки, измерения, чертежи)",
+        "portal_pink": "#e85492 / #f57ab0 (брак, риск, предупреждение, open-source бейдж)",
         "amber": "#ffc700 (главное действие, температура, выделение)",
     },
 }
 
 MASCOT_CATALOG: list[dict[str, Any]] = [
-    {"id": "1", "file": "1.webp", "anim": "1-anim.webp", "mood": "приветствие / норма / одобрение / базовый старт", "keywords": ["старт", "основы", "принцип", "норма", "приёмка", "подготовка", "как работает", "введение"]},
-    {"id": "2", "file": "2.webp", "anim": "2-anim.webp", "mood": "ошибка / брак / рука-лицо / перегрев / пожар", "keywords": ["ошибк", "брак", "нельзя", "перегрев", "вред", "дым", "астм", "пожар", "опасн", "ловушк", "миф", "проблем"]},
-    {"id": "3", "file": "3.webp", "anim": "3-anim.webp", "mood": "безопасность / защитные очки и респиратор / ТБ", "keywords": ["безопасн", "вытяжк", "защит", "перчатк", "сиз", "респиратор", "220", "ток", "итог", "чеклист", "чек-лист"]},
-    {"id": "4", "file": "4.webp", "anim": "4-anim.webp", "mood": "диагностика / осмотр / сравнение / лупа / контроль", "keywords": ["сравн", "выбор", "покупн", "таблиц", "контроль", "диагност", "осмотр", "провер", "smd", "термопрофил"]},
-    {"id": "5", "file": "5.webp", "anim": "", "mood": "замер / формулы / химия / расчёт", "keywords": ["состав", "хими", "формул", "пропорц", "расчёт", "расчет", "замер", "рецепт", "температур"]},
-    {"id": "6", "file": "6.webp", "anim": "", "mood": "пошаговая практика / работа с инструментом", "keywords": ["как ", "намеша", "приготов", "пошагов", "инструмент", "жало", "монтаж", "лужен"]},
+    {"id": "1", "file": "1.webp", "anim": "1-anim.webp", "mood": "приветствие / норма / одобрение / старт", "keywords": ["старт", "основы", "принцип", "норма", "приёмка", "подготовка", "как работает", "введение"]},
+    {"id": "2", "file": "2.webp", "anim": "2-anim.webp", "mood": "ошибка / брак / перегрев / пожар", "keywords": ["ошибк", "брак", "нельзя", "перегрев", "пожар", "ловушк", "миф", "проблем", "дым", "астм"]},
+    {"id": "3", "file": "3.webp", "anim": "3-anim.webp", "mood": "безопасность / очки и ТБ / вытяжка", "keywords": ["безопасн", "вытяжк", "защит", "перчатк", "сиз", "респиратор", "вред", "чеклист", "чек-лист", "дыхалк", "яд", "кадм", "токсич"]},
+    {"id": "4", "file": "4.webp", "anim": "4-anim.webp", "mood": "диагностика / лупа / сравнение / ОТК", "keywords": ["сравн", "выбор", "покупн", "таблиц", "контроль", "диагност", "осмотр", "провер", "smd", "термопрофил"]},
+    {"id": "5", "file": "5.webp", "anim": "5-anim.webp", "mood": "замер / формулы / химия / расчёт", "keywords": ["состав", "хими", "формул", "пропорц", "расчёт", "расчет", "замер", "рецепт", "температур", "внутри"]},
+    {"id": "6", "file": "6.webp", "anim": "6-anim.webp", "mood": "практика с паяльником / монтаж", "keywords": ["как ", "намеша", "приготов", "пошагов", "инструмент", "жало", "монтаж", "лужен", "пайк"]},
     {"id": "7", "file": "7.webp", "anim": "", "mood": "нюанс / подсказка / стикер-заметка", "keywords": ["нюанс", "совет", "заметк", "почему", "особенност", "услов"]},
-    {"id": "8", "file": "8.webp", "anim": "", "mood": "отмывка / чистка / финал операции", "keywords": ["смыв", "отмыв", "чист", "спирт", "остатк"]},
+    {"id": "8", "file": "8.webp", "anim": "8-anim.webp", "mood": "отмывка / чистка / финал операции", "keywords": ["смыв", "отмыв", "чист", "спирт", "остатк", "изопропанол"]},
     {"id": "9", "file": "9.webp", "anim": "", "mood": "документация / стандарты / ГОСТ / IPC", "keywords": ["источник", "гост", "ipc", "стандарт", "норматив", "faq"]},
     {"id": "10", "file": "10.webp", "anim": "", "mood": "финальный вывод / готова к работе", "keywords": ["вывод", "запуст", "готов", "итого", "результат"]},
+    {"id": "shock", "file": "shock-anim.webp", "anim": "shock-anim.webp", "mood": "шок / ток / ESD / КЗ / искра", "keywords": ["ток", "220", "esd", "статик", "разряд", "замыкан", "шок", "искра"]},
+    {"id": "sleep", "file": "sleep-anim.webp", "anim": "sleep-anim.webp", "mood": "сон / автовыключение / простой / остывание", "keywords": ["сон", "выключ", "простой", "остыв", "пауз", "хранен", "перерыв"]},
 ]
 
 CATALOG_BY_ID = {m["id"]: m for m in MASCOT_CATALOG}
+
+_FLUFF_BUBBLES = (
+    "поехали", "начнём", "начнем", "вперёд", "вперед", "мелочь, а решает всё",
+    "классная статья", "читай дальше", "реплика", "фраза", "короткая фраза",
+    "совет", "текст", "комментарий", "подпись", "bubble",
+)
+
+_PRACTICAL_BUBBLES: dict[str, str] = {
+    "1": "Сначала проверь сплав и Т плавления.",
+    "2": "Выше 260 °C канифоль горит!",
+    "3": "Вытяжка 10–15 см от жала.",
+    "4": "Сверь мениск по IPC-A-610J.",
+    "5": "Держи пропорции 20–30% по массе.",
+    "6": "Грей площадку, потом подавай припой.",
+    "7": "Без TDS класс флюса не доказан.",
+    "8": "Активный флюс смывай изопропанолом.",
+    "9": "Сверяй ГОСТ 21931 и J-STD-004D.",
+    "10": "Перед работой проверь чек-лист.",
+    "shock": "Обесточь плату и разряди ёмкости!",
+    "sleep": "Не оставляй станцию без сна.",
+}
 
 
 def extract_sections(md_text: str) -> list[dict[str, str]]:
@@ -71,37 +94,124 @@ def extract_sections(md_text: str) -> list[dict[str, str]]:
     return sections
 
 
-def _try_local_ai(title: str, sections: list[dict[str, str]]) -> list[dict[str, Any]] | None:
+def _extract_json_array(raw: str) -> list[dict[str, Any]] | None:
+    text = raw.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I | re.S).strip()
+    candidate = text if text.startswith("[") else "[" + text
+    candidate = candidate.rstrip().rstrip(",")
+    if not candidate.endswith("]"):
+        candidate += "]"
+    for attempt in (candidate,):
+        try:
+            obj = json.loads(attempt)
+            if isinstance(obj, list):
+                return [x for x in obj if isinstance(x, dict)]
+        except Exception:
+            pass
+    # Fallback: recover individual {...} JSON objects even if truncated
+    objs = re.findall(r"\{[^{}]*\}", text)
+    parsed = []
+    for o in objs:
+        try:
+            d = json.loads(o)
+            if isinstance(d, dict) and (d.get("mascot_id") or d.get("id")):
+                parsed.append(d)
+        except Exception:
+            continue
+    return parsed if len(parsed) >= 3 else None
+
+
+def _normalize_ai_item(item: dict[str, Any]) -> dict[str, Any]:
+    """Приводит компактные ключи (s/id/a/b/t) от локальной модели к полному контракту."""
+    raw_slot = str(item.get("slot") or item.get("s") or "").strip()
+    slot_map = {"h": "hero", "s1": "section_1", "s2": "section_2", "s3": "section_3", "s4": "section_4", "r": "result_strip"}
+    slot = slot_map.get(raw_slot, raw_slot or "section_1")
+    mid = str(item.get("mascot_id") or item.get("id") or "1").strip().lower()
+    raw_a = item.get("animate") if "animate" in item else item.get("a", False)
+    raw_b = item.get("breakout") if "breakout" in item else item.get("b", False)
+    bubble = str(item.get("bubble") if "bubble" in item else item.get("t", "")).strip()
+    return {
+        "slot": slot,
+        "heading": str(item.get("heading") or ""),
+        "mascot_id": mid,
+        "animate": bool(raw_a),
+        "breakout": bool(raw_b),
+        "bubble": bubble,
+    }
+
+
+def _is_valid_bubble(text: str) -> bool:
+    t = text.strip().lower().strip("«»\"'.,!?:;—- ")
+    if len(t) < 8 or len(t) > 75:
+        return False
+    if t in _FLUFF_BUBBLES or t.startswith("<") or t.endswith(">"):
+        return False
+    return not any(fl in t for fl in ("поехали", "начнём", "начнем", "вперёд", "вперед", "мелочь, а решает всё", "классная статья", "читай дальше"))
+
+
+def _parse_pipe_lines(raw: str) -> list[dict[str, Any]] | None:
+    """Парсит компактный строчный формат: slot|id|a|b|bubble (устойчив к малым моделям без JSON-сбоев)."""
+    slot_map = {"h": "hero", "s1": "section_1", "s2": "section_2", "s3": "section_3", "s4": "section_4", "r": "result_strip"}
+    items: list[dict[str, Any]] = []
+    for line in raw.splitlines():
+        line = line.strip().strip("`").lstrip("-•* ").strip()
+        if not line or "|" not in line:
+            continue
+        parts = [p.strip() for p in line.split("|", 4)]
+        if len(parts) < 5:
+            continue
+        raw_slot, mid, anim_s, br_s, bubble = parts
+        mid = mid.lower().replace("id=", "").strip()
+        if mid not in CATALOG_BY_ID:
+            continue
+        items.append({
+            "slot": slot_map.get(raw_slot.lower(), raw_slot.lower()),
+            "heading": "",
+            "mascot_id": mid,
+            "animate": anim_s in ("1", "true", "yes", "да", "a"),
+            "breakout": br_s in ("1", "true", "yes", "да", "b"),
+            "bubble": bubble.strip("«»\"'"),
+        })
+    return items if len(items) >= 3 else None
+
+
+def _try_local_ai(title: str, sections: list[dict[str, str]]) -> tuple[list[dict[str, Any]] | None, str]:
     try:
         with _LAN_OPENER.open(f"{SMARTPHONE_ENDPOINT}/health", timeout=2.5) as r:
             if r.status != 200:
-                return None
+                return None, "offline"
     except Exception:
-        return None
+        return None, "offline"
 
-    sec_lines = "\n".join(f"- {s['slot']}: {s['heading']}" for s in sections[:6])
-    cat_lines = "\n".join(f"{m['id']}: {m['mood']} (anim={'yes' if m['anim'] else 'no'})" for m in MASCOT_CATALOG)
+    # Строчный формат slot|id|a|b|фраза (~190 ток. промпта, ~65 ток. выхода -> ~30–40 сек на Mi 10T)
+    # Исключает баг малых моделей с копированием 1-элементного JSON-примера и обрезкой на ']'.
+    short_slots = [("h", sections[0]["heading"])] + [
+        (f"s{i}", s["heading"]) for i, s in enumerate(sections[1:4], 1)
+    ]
+    sec_lines = "\n".join(f"{code}: {hdr[:48]}" for code, hdr in short_slots)
+    cat_compact = (
+        "1:старт/норма 2:ошибка/перегрев 3:ТБ/вытяжка/дым 4:осмотр/сравнение "
+        "5:химия/пропорции 6:практика/приготовление 7:нюанс 8:отмывка 9:ГОСТ/IPC "
+        "10:вывод shock:ток/ESD sleep:остыв"
+    )
     prompt = (
         "<|im_start|>system\n"
-        "Ты арт-директор блога «Точка Плавления» с хорошим вкусом и чувством меры. "
-        "Подбери 3-4 РАЗНЫХ маскота Снюси (id 1..10) под разделы статьи. Минимум 1 должен иметь anim=yes (id 1,2,3,4). "
-        "ПРАВИЛА ВКУСА И УМЕРЕННОСТИ:\n"
-        "1) НЕ каждый маскот должен выходить за рамку (breakout=true максимум у 1 блока в теле статьи, "
-        "предпочтительно у итогового result_strip или одного ключевого предупреждения, и НИКОГДА в двух блоках подряд).\n"
-        "2) Непрозрачные фото, схемы и графики НИКОГДА не выходят за рамку (они всегда внутри рамки 1.5px).\n"
-        "3) Маскот не перекрывает [ОТК-2026], штамп ОТК, речевой пузырь, заголовки, паспорт температур и CTA-кнопки.\n"
-        "4) Цвета акцентов: #8cff1a (норма/статус), #ff6db6 (портальный розовый Рика и Морти: брак/предупреждение/open-source), #ffc700 (главное действие).\n"
-        "Ответь ТОЛЬКО валидным JSON-массивом объектов: "
-        '[{"slot":"hero","mascot_id":"1","animate":false,"breakout":false,"bubble":"короткая инженерная реплика <=7 слов"}].<|im_end|>\n'
+        "Ты арт-директор «Точка Плавления». Выдай 4 строки, по одной на каждый раздел (h, s1, s2, s3).\n"
+        "Формат полей через |: код|id|аним|вылет|текст_подсказки\n"
+        "Правила: все 4 id РАЗНЫЕ и подходят по смыслу; аним=1 только у 1–2 строк (id не 7/9/10); "
+        "вылет=1 только у 1 строки (не h); текст_подсказки — 3–6 слов по теме раздела с цифрой или запретом.\n"
+        "Выведи ТОЛЬКО 4 строки без пояснений.<|im_end|>\n"
         "<|im_start|>user\n"
-        f"Статья: «{title}»\nРазделы:\n{sec_lines}\n\nМаскоты:\n{cat_lines}<|im_end|>\n"
-        "<|im_start|>assistant\n<think>\n</think>\n["
+        f"Статья: {title[:55]}\n{sec_lines}\nКаталог: {cat_compact}<|im_end|>\n"
+        "<|im_start|>assistant\n<think>\n</think>\n"
     )
     body = {
         "prompt": prompt,
-        "n_predict": 220,
-        "temperature": 0.15,
-        "stop": ["<|im_end|>", "]"],
+        "n_predict": 160,
+        "temperature": 0.2,
+        "cache_prompt": True,
+        "stop": ["<|im_end|>"],
     }
     req = urllib.request.Request(
         f"{SMARTPHONE_ENDPOINT}/completion",
@@ -109,32 +219,22 @@ def _try_local_ai(title: str, sections: list[dict[str, str]]) -> list[dict[str, 
         headers={"Content-Type": "application/json"},
     )
     try:
-        with _LAN_OPENER.open(req, timeout=90.0) as r:
-            raw = json.loads(r.read().decode("utf-8"))["content"]
-            parsed = json.loads("[" + raw.strip().rstrip(",") + "]")
-            if isinstance(parsed, list) and len(parsed) >= 3:
-                return parsed
-    except Exception:
-        return None
-    return None
+        with _LAN_OPENER.open(req, timeout=110.0) as r:
+            raw = json.loads(r.read().decode("utf-8")).get("content", "")
+        parsed = _parse_pipe_lines(raw)
+        if parsed and len(parsed) >= 3:
+            return parsed, "ok"
+        parsed_json = _extract_json_array(raw)
+        if parsed_json and len(parsed_json) >= 3:
+            return [_normalize_ai_item(x) for x in parsed_json], "ok_json"
+        return None, f"unparsed:{raw[:160]!r}"
+    except Exception as exc:
+        return None, f"error:{exc}"
 
 
 def _heuristic_pick(sections: list[dict[str, str]]) -> list[dict[str, Any]]:
     chosen: list[dict[str, Any]] = []
     used_ids: set[str] = set()
-
-    bubble_map = {
-        "1": "Сначала разберём физику!",
-        "2": "Тут легко спалить плату!",
-        "3": "Вытяжка 10–15 см от жала!",
-        "4": "Сверяй по IPC-A-610!",
-        "5": "Считаем пропорции точно.",
-        "6": "Греем площадку, не припой.",
-        "7": "Мелочь, а решает всё.",
-        "8": "Активный флюс смываем сразу!",
-        "9": "Нормы по ГОСТ и IPC.",
-        "10": "Готово к проверке ОТК.",
-    }
 
     for sec in sections:
         heading_l = sec["heading"].lower()
@@ -142,16 +242,16 @@ def _heuristic_pick(sections: list[dict[str, str]]) -> list[dict[str, Any]]:
             best = "1"
         else:
             scored = []
-            for m in MASCOT_CATALOG:
+            for idx, m in enumerate(MASCOT_CATALOG):
                 if m["id"] in used_ids:
                     continue
                 score = sum(1 for kw in m["keywords"] if kw in heading_l)
                 if m["anim"]:
                     score += 0.2
-                scored.append((score, int(m["id"]), m["id"]))
+                scored.append((score, -idx, m["id"]))
             if not scored:
                 break
-            scored.sort(key=lambda x: (-x[0], x[1]))
+            scored.sort(key=lambda x: (-x[0], -x[1]))
             best = scored[0][2]
 
         used_ids.add(best)
@@ -160,7 +260,7 @@ def _heuristic_pick(sections: list[dict[str, str]]) -> list[dict[str, Any]]:
             "heading": sec["heading"],
             "mascot_id": best,
             "animate": False,
-            "bubble": bubble_map.get(best, "Проверь перед пайкой!"),
+            "bubble": _PRACTICAL_BUBBLES.get(best, "Проверь перед пайкой!"),
         })
         if len(chosen) >= 4:
             break
@@ -172,20 +272,19 @@ def _heuristic_pick(sections: list[dict[str, str]]) -> list[dict[str, Any]]:
         if fallback_id not in used_ids:
             used_ids.add(fallback_id)
             chosen.append({
-                "slot": f"result_strip",
+                "slot": "result_strip",
                 "heading": "Итоговая проверка",
                 "mascot_id": fallback_id,
                 "animate": False,
-                "bubble": bubble_map[fallback_id],
+                "bubble": _PRACTICAL_BUBBLES[fallback_id],
             })
 
-    # Гарантируем минимум 1 анимированную Снюсю (1..4)
+    # Гарантируем минимум 1 анимированную Снюсю
     anim_candidates = [c for c in chosen if CATALOG_BY_ID.get(str(c["mascot_id"]), {}).get("anim")]
     if not anim_candidates:
         chosen[-1]["mascot_id"] = "3" if "3" not in used_ids else "4"
         chosen[-1]["animate"] = True
     else:
-        # Анимируем последний (итоговый / предупредительный) слот, либо первый доступный
         anim_candidates[-1]["animate"] = True
 
     return chosen
@@ -193,10 +292,14 @@ def _heuristic_pick(sections: list[dict[str, str]]) -> list[dict[str, Any]]:
 
 def plan_snyusya_placements(md_text: str, use_local_ai: bool = True) -> dict[str, Any]:
     sections = extract_sections(md_text)
+    heading_by_slot = {s["slot"]: s["heading"] for s in sections}
     title = sections[0]["heading"] if sections else "Статья"
 
     source = "heuristic_fallback"
-    raw_picks = _try_local_ai(title, sections) if use_local_ai else None
+    ai_note = "disabled"
+    raw_picks = None
+    if use_local_ai:
+        raw_picks, ai_note = _try_local_ai(title, sections)
     if raw_picks:
         source = f"local_ai ({SMARTPHONE_ENDPOINT})"
     else:
@@ -207,28 +310,31 @@ def plan_snyusya_placements(md_text: str, use_local_ai: bool = True) -> dict[str
     seen_ids: set[str] = set()
     breakout_used = 0
     prev_breakout = False
-    for p in raw_picks:
-        mid = str(p.get("mascot_id", "1")).strip()
+    for idx, p in enumerate(raw_picks):
+        mid = str(p.get("mascot_id", "1")).strip().lower()
         if mid not in CATALOG_BY_ID or mid in seen_ids:
             continue
         seen_ids.add(mid)
         meta = CATALOG_BY_ID[mid]
+        slot = str(p.get("slot") or f"section_{idx}")
+        heading = str(p.get("heading") or heading_by_slot.get(slot) or "")
         anim = bool(p.get("animate")) and bool(meta["anim"])
-        is_result_slot = p.get("slot") == "result_strip" or (anim and len(normalized) >= 2)
-        wants_breakout = bool(p.get("breakout")) or is_result_slot
+        is_result_slot = slot == "result_strip"
+        wants_breakout = bool(p.get("breakout")) or is_result_slot or (idx == len(raw_picks) - 1 and len(raw_picks) >= 3)
         allow_breakout = (
             wants_breakout
             and breakout_used < TASTE_POLICY["max_breakout_in_article_body"]
             and not prev_breakout
-            and p.get("slot") != "hero"
+            and slot != "hero"
         )
         if allow_breakout:
             breakout_used += 1
         prev_breakout = allow_breakout
-        bubble_txt = str(p.get("bubble", "")).strip()[:70]
+        raw_bubble = str(p.get("bubble", "")).strip()[:70]
+        bubble_txt = raw_bubble if _is_valid_bubble(raw_bubble) else _PRACTICAL_BUBBLES.get(mid, "Проверь перед пайкой!")
         normalized.append({
-            "slot": str(p.get("slot", "section")),
-            "heading": str(p.get("heading", "")),
+            "slot": slot,
+            "heading": heading,
             "mascot_id": mid,
             "file": meta["file"],
             "anim_file": meta["anim"] if anim else "",
@@ -243,29 +349,41 @@ def plan_snyusya_placements(md_text: str, use_local_ai: bool = True) -> dict[str
                 + f'cta_text="Открыть верстак" cta_url="/interactive.php" breakout="{"1" if allow_breakout else "0"}"]'
                 f'{bubble_txt}[/tchp_result_strip]'
                 if is_result_slot
-                else f'[tchp_step_split title="{str(p.get("heading", ""))[:60]}" image="{meta["file"]}"'
+                else f'[tchp_step_split title="{heading[:60]}" image="{meta["file"]}"'
                      + (f' anim_image="{meta["anim"]}"' if anim else "")
                      + f' bubble="{bubble_txt}" media_position="{"right" if len(normalized) % 2 else "left"}"]...[/tchp_step_split]'
             ),
         })
 
     # Финальная гарантия >= 3 уникальных и >= 1 anim
-    for fid in ("1", "2", "3", "4"):
+    for fid in ("1", "2", "3", "4", "shock"):
         if len(normalized) >= 3:
             break
         if fid not in seen_ids:
             seen_ids.add(fid)
             meta = CATALOG_BY_ID[fid]
+            btxt = _PRACTICAL_BUBBLES.get(fid, "Проверь перед пайкой!")
+            allow_br = breakout_used < TASTE_POLICY["max_breakout_in_article_body"] and not prev_breakout
+            if allow_br:
+                breakout_used += 1
+            prev_breakout = allow_br
             normalized.append({
                 "slot": "result_strip",
                 "heading": "Итоговая проверка",
                 "mascot_id": fid,
                 "file": meta["file"],
                 "anim_file": meta["anim"],
-                "animate": True,
+                "animate": bool(meta["anim"]),
+                "breakout": allow_br,
+                "frame_style": "cutout_transparent",
                 "mood": meta["mood"],
-                "bubble": "Проверь результат перед работой!",
-                "shortcode": f'[tchp_result_strip title="Итоговая проверка" mascot="{meta["file"]}" anim_mascot="{meta["anim"]}" breakout="1"]Проверь результат перед работой![/tchp_result_strip]',
+                "bubble": btxt,
+                "shortcode": (
+                    f'[tchp_result_strip title="Итоговая проверка" mascot="{meta["file"]}" '
+                    + (f'anim_mascot="{meta["anim"]}" ' if meta["anim"] else "")
+                    + f'cta_text="Открыть верстак" cta_url="/interactive.php" breakout="{"1" if allow_br else "0"}"]'
+                    f'{btxt}[/tchp_result_strip]'
+                ),
             })
 
     if not any(item["animate"] for item in normalized):
@@ -275,10 +393,26 @@ def plan_snyusya_placements(md_text: str, use_local_ai: bool = True) -> dict[str
                 item["animate"] = True
                 item["anim_file"] = meta["anim"]
                 break
+    # Умеренность анимации: не более 2 анимированных Снюсь на статью (приоритет — breakout и не-hero слоты).
+    anim_items = [it for it in normalized if it["animate"]]
+    if len(anim_items) > 2:
+        keep = sorted(
+            anim_items,
+            key=lambda it: (0 if it.get("breakout") else 1, 1 if it.get("slot") == "hero" else 0),
+        )[:2]
+        keep_ids = {it["mascot_id"] for it in keep}
+        for it in normalized:
+            if it["animate"] and it["mascot_id"] not in keep_ids:
+                it["animate"] = False
+                it["anim_file"] = ""
+                it["shortcode"] = re.sub(r'\s+(?:anim_image|anim_mascot)="[^"]*"', "", it["shortcode"])
 
+    bubble_fallbacks_used = sum(1 for it in normalized if it["bubble"] == _PRACTICAL_BUBBLES.get(it["mascot_id"]))
     return {
         "title": title,
         "source": source,
+        "ai_status": ai_note,
+        "bubble_fallbacks_used": bubble_fallbacks_used,
         "count_unique": len({i["mascot_id"] for i in normalized}),
         "count_animated": sum(1 for i in normalized if i["animate"]),
         "meets_rule": len({i["mascot_id"] for i in normalized}) >= 3 and any(i["animate"] for i in normalized),

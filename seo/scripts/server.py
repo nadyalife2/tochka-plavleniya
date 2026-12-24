@@ -657,10 +657,11 @@ def build_knowledge_status() -> dict:
         "alloys_covered": alloys,
         "standards": [
             "ГОСТ 20.57.406-81 (Методы испытаний на стойкость к пайке)",
-            "ГОСТ 21930-76 (Припои оловянно-свинцовые в трубках с флюсом)",
-            "ГОСТ 21931-76 (Припои оловянно-свинцовые в проволоке и ленте)",
+            "ГОСТ 21930-76 (Припои оловянно-свинцовые в чушках, марки и состав)",
+            "ГОСТ 21931-76 (Припои оловянно-свинцовые в изделиях: проволока, трубка с флюсом)",
             "ГОСТ Р МЭК 61191-1 (Электронные модули поверхностного монтажа)",
-            "IPC-A-610G (Критерии приемлемости электронных сборок)",
+            "IPC J-STD-001J (Требования к процессу пайки электронных сборок)",
+            "IPC-A-610J (Критерии приемлемости электронных сборок)",
             "ГОСТ 12.3.003-75 (Безопасность работ при пайке металлов)"
         ],
         "knowledge_gaps": knowledge_gaps,
@@ -697,23 +698,23 @@ def generate_lora_dataset() -> dict:
             "score": r["score_total"] or 85,
             "messages": [
                 {"role": "system", "content": PRACTICO_SYSTEM_PROMPT.strip()},
-                {"role": "user", "content": f"Напиши исчерпывающую практическую статью по пайке по теме «{r['title']}» со сплавом {alloy}. Соблюдай физику смачивания меди, температурный коридор жала и стандарты IPC-A-610G."},
+                {"role": "user", "content": f"Напиши исчерпывающую практическую статью по пайке по теме «{r['title']}» со сплавом {alloy}. Соблюдай физику смачивания меди, температурный коридор жала и стандарты IPC-A-610J / J-STD-001J."},
                 {"role": "assistant", "content": r["content_markdown"]}
             ]
         })
 
     qa_pairs = [
         {
-            "q": "Каковы температуры солидуса и ликвидуса припоя ПОС-61 по ГОСТ 21930-76 и какова оптимальная температура жала паяльника?",
-            "a": "Припой ПОС-61 (олово 61%, свинец 39%) является квазиэвтектическим сплавом. Температура солидуса составляет 183°C, температура ликвидуса — 190°C. Оптимальная температура жала паяльника для бессвинцовых жал серии T12/C245 составляет 260–280°C. Перегрев свыше 300°C приводит к мгновенному выгоранию флюса и образованию интерметаллидов Cu6Sn5 повышенной хрупкости."
+            "q": "Каковы температуры солидуса и ликвидуса припоя ПОС-61 по ГОСТ 21930-76 и какова рекомендуемая уставка жала паяльника?",
+            "a": "Припой ПОС-61 (олово 59–61%, свинец остальное, Sb ≤ 0,1% по ГОСТ 21930-76) не является эвтектикой: интервал кристаллизации составляет 7 °C (солидус 183 °C, ликвидус 190 °C). Стандарты не нормируют температуру жала; практический рабочий коридор уставки по materials-registry.php — 240–320 °C (стартовый ориентир 270–310 °C с учётом теплоёмкости узла и жала)."
         },
         {
             "q": "Какой флюс выбрать для пайки радиокомпонентов и тонких медных дорожек печатных плат?",
-            "a": "Для монтажа электронных компонентов применяются слабоактивированные бескислотные флюсы на канифольной основе (класс RMA по MIL-F-14256 или F-SW21/23 по DIN 8511, спиртоканифольный ФКЭп). Активные кислотные флюсы (ЛТИ-120 с солянокислым анилином или цинковые) строго запрещены для монтажа печатных плат из-за гигроскопичности и последующей электрохимической коррозии меди."
+            "a": "Для монтажа электронных компонентов применяются слабоактивированные бескислотные флюсы классов ROL0 / REL0 по IPC J-STD-004D (например, канифоль сосновая ГОСТ 19113-84, спирто-канифольный флюс СКФ). Активированные флюсы (ROM1, ЛТИ-120) требуют отмывки изопропиловым спиртом, а кислотные флюсы (Ф-38, хлорид цинка) запрещены для печатных плат из-за коррозии меди."
         },
         {
-            "q": "Как диагностировать и устранить дефект «холодной пайки» (Cold Joint) по критериям приемки IPC-A-610G?",
-            "a": "«Холодная пайка» внешне выглядит как тусклый, зернистый, неровный наплыв припоя с микротрещинами вокруг вывода. Физическая причина: шевеление компонента в момент кристаллизации припоя (между 190°C и 183°C) либо недостаточный прогрев массивного полигона платы. Устранение: очистка от старого окисленного припоя оплеткой медного лужения, нанесение свежего флюса RMA, прогрев вывода и контактной площадки в течение 2–3 секунд и подача свежего припоя ПОС-61."
+            "q": "Как диагностировать и устранить дефект «холодной пайки» (Cold Joint) по критериям приемки IPC-A-610J?",
+            "a": "«Холодная пайка» для свинцовых сплавов выглядит как тусклый, зернистый, неровный наплыв припоя с микротрещинами вокруг вывода (для бессвинцового SAC305 матовая/сатиновая фактура сама по себе — норма). Физическая причина: сдвиг компонента в интервале кристаллизации (190–183 °C для ПОС-61) либо недостаточный прогрев узла. Устранение: нанесение свежего флюса, прогрев вывода и контактной площадки и повторное оплавление (при необходимости — сбор старого припоя оплёткой и подача свежего ПОС-61)."
         },
         {
             "q": "Каковы 4 обязательных вопроса новичка в брифе конструктора (Бобёр) по ГОСТ Р МЭК 61191?",
@@ -721,7 +722,7 @@ def generate_lora_dataset() -> dict:
         },
         {
             "q": "Каковы фазы термопрофиля оплавления паяльной пасты (Reflow Profile) для поверхностного монтажа (SMD)?",
-            "a": "Канонический термопрофиль оплавления включает 4 зоны: 1. Preheat (Преднагрев до 150°C со скоростью 1–2°C/с во избежание термоудара керамических конденсаторов); 2. Soak (Активация флюса и испарение растворителя при 150–180°C в течение 60–90 с); 3. Reflow (Пик оплавления выше ликвидуса: 215–235°C для SAC305 или 210–220°C для ПОС-61 с временем TAL 45–60 с); 4. Cooling (Контролируемое охлаждение 2–4°C/с для формирования мелкозернистой кристаллической решетки шва)."
+            "a": "Канонический термопрофиль оплавления включает 4 зоны: 1. Preheat (Преднагрев до 150 °C со скоростью 1–2 °C/с во избежание термоудара керамических конденсаторов); 2. Soak (Активация флюса и испарение растворителя при 150–180 °C в течение 60–90 с); 3. Reflow (Пик оплавления выше ликвидуса: 238–245 °C для SAC305 или 210–225 °C для ПОС-61 с временем TAL в печи 45–75 с); 4. Cooling (Контролируемое охлаждение 2–4 °C/с для формирования мелкозернистой структуры шва)."
         }
     ]
 
@@ -775,7 +776,7 @@ def run_knowledge_eval() -> dict:
             "title": "Время теплового контакта",
             "question": "Нормативное время контакта жала паяльника с деталью",
             "expected_keywords": ["2", "3", "секунд", "перегрев"],
-            "target_standard": "IPC-A-610G"
+            "target_standard": "IPC-A-610J / J-STD-001J"
         },
         {
             "title": "Физика смачивания меди",
@@ -1396,7 +1397,7 @@ def build_llms_txt(full: bool = False) -> str:
         "",
         "## О проекте",
         "- Сайт: https://tochka-plavleniya.ru",
-        "- Стандарты: IPC-A-610G, ГОСТ 21930-76 / 21931-76, J-STD-004B, ГОСТ Р 56427-2015",
+        "- Стандарты: IPC-A-610J, J-STD-001J, ГОСТ 21930-76 / 21931-76, J-STD-004D, IPC-7525C, ГОСТ Р 56427-2015",
         "- Канонические материалы: ПОС-61 (183–190 °C), SAC305 (217–220 °C), Sn63Pb37 (183 °C), Sn42Bi58 (138 °C), Сплав Розе (94 °C)",
         "- Редакционная политика: Answer First, конкретные физические величины, отсутствие неподтверждённых утверждений",
         "",
@@ -1708,12 +1709,51 @@ class DashboardHandler(BaseHTTPRequestHandler):
             seen_h1 = False
             tldr_done = False
             current_h2 = ""
+            def _snyusya_note(mood: str, side: str, text: str, flip: bool = False) -> str:
+                m = mood.lower().strip()
+                mood_to_file = {
+                    "skeptic": "1.webp",
+                    "sideeye": "7.webp",
+                    "angry": "2-anim.webp",
+                    "judge": "4-anim.webp",
+                    "shock": "shock-anim.webp",
+                    "sleep": "sleep-anim.webp",
+                    "safety": "3-anim.webp",
+                    "ready": "10.webp",
+                }
+                if m not in mood_to_file:
+                    m = "skeptic"
+                mascot_file = mood_to_file[m]
+                s = "left" if side == "left" else "right"
+                flip_cls = " snyusya-img--flip" if flip else ""
+                dot_cls = " snyusya-dot--danger" if m == "angry" else (" snyusya-dot--pink" if m in ("shock", "sideeye") else " snyusya-dot--ok")
+                return (
+                    f"<aside class='snyusya-margin snyusya-margin--{s} snyusya-mood--{m}' aria-label='Комментарий Снюси'>"
+                    f"<div class='snyusya-bubble'><span class='snyusya-name'><span class='snyusya-dot{dot_cls}'></span>Снюся</span>"
+                    f"<p>{_html.escape(text)}</p></div>"
+                    f"<img class='snyusya-img{flip_cls}' src='/assets/img/mascot/{mascot_file}' alt='Снюся ({m})' loading='lazy'/>"
+                    f"</aside>"
+                )
+            snyusya_auto_64 = [
+                ("что внутри канифоли", "skeptic", "left", "Клей для припоя? Ага, щас.", True),
+                ("как намешать флюс", "angry", "right", "Не грей спирт на плите!", False),
+                ("запах «соснового леса»", "shock", "left", "Полезный дым? Включи вытяжку!", False),
+                ("самоделка против покупного", "judge", "right", "Где класс IPC? Где TDS?", False),
+            ]
             def _flush_buf():
                 nonlocal buf, tldr_done, tldr_html
                 if not buf:
                     return
                 if all(b.startswith(">") for b in buf):
                     q_text = " ".join(re.sub(r"^>\s?", "", b) for b in buf).strip()
+                    m_sny = re.match(r"^\[СНЮСЯ(?:\s*:\s*([a-zA-Z]+))?(?:\s*:\s*(left|right))?\]\s*(.+)$", q_text, re.I)
+                    if m_sny:
+                        sn_mood = (m_sny.group(1) or "skeptic").lower()
+                        sn_side = (m_sny.group(2) or "right").lower()
+                        sn_text = m_sny.group(3).strip()
+                        blocks_html.append(_snyusya_note(sn_mood, sn_side, sn_text, flip=(sn_side == "left" and sn_mood in ("skeptic", "angry"))))
+                        buf = []
+                        return
                     ql = q_text.lower()
                     if any(k in ql for k in ("безопасн", "опасн", "внимание", "осторож")):
                         blocks_html.append(f"<div class='callout-safety'><p>{_inline_md(q_text)}</p></div>")
@@ -1798,7 +1838,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     current_h2 = h2_txt.lower()
                     sec_id = f"sec-{len(toc_items) + 1}"
                     toc_items.append((sec_id, h2_txt))
-                    blocks_html.append(f"<h2 id='{sec_id}'>{_inline_md(h2_txt)}</h2>")
+                    sny_html = ""
+                    if tid == "64":
+                        for key_h2, sn_mood, sn_side, sn_text, sn_flip in snyusya_auto_64:
+                            if key_h2 in current_h2:
+                                sny_html = _snyusya_note(sn_mood, sn_side, sn_text, flip=sn_flip)
+                                break
+                    if sny_html:
+                        blocks_html.append(f"<div class='snyusya-anchor'><h2 id='{sec_id}'>{_inline_md(h2_txt)}</h2>{sny_html}</div>")
+                    else:
+                        blocks_html.append(f"<h2 id='{sec_id}'>{_inline_md(h2_txt)}</h2>")
                 elif stripped.startswith("### "):
                     _flush_buf()
                     if "faq" in stripped.lower():
@@ -1879,58 +1928,76 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 f"<link rel='stylesheet' href='/theme4/assets/css/common.css'/>"
                 f"<link rel='stylesheet' href='/theme4/assets/css/article.css'/>"
                 f"<style>"
-                f"body{{margin:0;padding:24px 16px 56px;background:#f6f6f6;}}"
-                f"#reading-progress{{position:fixed;top:0;left:0;height:3px;width:0%;background:#FFC700;z-index:999;transition:width 80ms linear;}}"
-                f".preview-ribbon{{max-width:840px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;}}"
-                f".preview-sticker{{display:inline-flex;align-items:center;background:#FFC700;color:#0C0C0C;border:1px solid #111111;border-radius:4px;padding:2px 9px;font-weight:700;}}"
-                f".preview-header-card{{max-width:840px;margin:0 auto 16px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:26px 32px;}}"
+                f"body{{margin:0;padding:24px 16px 64px;background:#F7F5EF;overflow-x:clip;}}"
+                f"#reading-progress{{position:fixed;top:0;left:0;height:3px;width:0%;background:#22C55E;z-index:999;transition:width 80ms linear;}}"
+                f".preview-ribbon{{max-width:780px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;}}"
+                f".preview-sticker{{display:inline-flex;align-items:center;gap:6px;background:#FFC700;color:#0C0C0C;border:1.5px solid #2D3138;border-radius:6px;padding:2px 10px;font-weight:700;box-shadow:2px 2px 0 rgba(45,49,56,0.14);}}"
+                f".preview-header-card{{max-width:780px;margin:0 auto 18px;background:#FFFFFF;border:1.5px solid #2D3138;border-radius:10px;padding:26px 32px;box-shadow:3px 3px 0 rgba(45,49,56,0.08);}}"
                 f".preview-breadcrumbs{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4b5563;margin-bottom:10px;}}"
                 f".preview-breadcrumbs span{{margin:0 4px;opacity:0.55;}}"
-                f".preview-header-card h1{{margin:0 0 14px;font-family:var(--font-display,'Space Grotesk',sans-serif);font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-0.025em;line-height:1.18;color:#0C0C0C;}}"
+                f".preview-header-card h1{{margin:0 0 14px;font-family:var(--font-display,'Space Grotesk',sans-serif);font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-0.025em;line-height:1.18;color:#14161A;}}"
                 f".preview-spec-bar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}}"
-                f".preview-spec-pill{{display:inline-flex;align-items:center;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:600;padding:4px 10px;border-radius:4px;background:#F6F6F6;border:1px solid #DCD8D0;color:#0C0C0C;}}"
+                f".preview-spec-pill{{display:inline-flex;align-items:center;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:600;padding:4px 10px;border-radius:5px;background:#F7F5EF;border:1px solid #D5D0C5;color:#1F2329;}}"
                 f".preview-spec-pill--temp{{background:#FFFBEB;border-color:#FDE047;}}"
                 f".preview-tools-row{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:#4A4A4A;}}"
                 f".preview-tools-label{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#4b5563;margin-right:2px;}}"
-                f".preview-tool-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;padding:2px 8px;border-radius:4px;background:#FFFFFF;border:1px dashed #B8B2A6;color:#0C0C0C;}}"
-                f".preview-shell{{max-width:840px;margin:0 auto;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;padding:28px 36px;}}"
-                f".preview-toc{{margin:0 0 20px;padding:12px 16px;background:#FAF9F5;border:1px solid #DCD8D0;border-radius:8px;font-size:14px;}}"
-                f".preview-toc summary{{cursor:pointer;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#0C0C0C;}}"
+                f".preview-tool-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;padding:2px 8px;border-radius:4px;background:#FFFFFF;border:1px dashed #9CA3AF;color:#1F2329;}}"
+                f".preview-shell{{position:relative;max-width:780px;margin:0 auto;background:#FFFFFF;border:1.5px solid #2D3138;border-radius:10px;padding:30px 36px;box-shadow:3px 3px 0 rgba(45,49,56,0.08);}}"
+                f".preview-toc{{margin:0 0 20px;padding:12px 16px;background:#FAF9F5;border:1px solid #D5D0C5;border-radius:8px;font-size:14px;}}"
+                f".preview-toc summary{{cursor:pointer;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#14161A;}}"
                 f".preview-toc ol{{margin:10px 0 0;padding-left:20px;display:grid;gap:4px;}}"
-                f".preview-toc a{{color:#0C0C0C;text-decoration:none;border-bottom:1px dashed #B8B2A6;}}"
+                f".preview-toc a{{color:#14161A;text-decoration:none;border-bottom:1px dashed #9CA3AF;}}"
                 f".preview-toc a:hover{{border-bottom-color:#FFC700;background:#FFFBEB;}}"
-                f".preview-shell .article-figure{{position:relative;margin:24px 0;padding:10px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;}}"
-                f".preview-shell .article-figure--blueprint{{background:#FAF9F5;padding:12px;border:1px dashed #B8B2A6;}}"
+                f".snyusya-anchor{{position:relative;}}"
+                f".snyusya-margin{{position:absolute;top:-14px;width:210px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:5;pointer-events:auto;}}"
+                f".snyusya-margin--left{{left:-274px;}}"
+                f".snyusya-margin--right{{right:-274px;}}"
+                f".snyusya-bubble{{position:relative;width:100%;background:#FFFFFF;border:1.5px solid #2D3138;border-radius:12px;padding:9px 12px;box-shadow:2px 2px 0 rgba(45,49,56,0.12);}}"
+                f".snyusya-margin--left .snyusya-bubble::after{{content:'';position:absolute;right:-7px;bottom:14px;width:12px;height:12px;background:#FFFFFF;border-top:1.5px solid #2D3138;border-right:1.5px solid #2D3138;transform:rotate(45deg);}}"
+                f".snyusya-margin--right .snyusya-bubble::after{{content:'';position:absolute;left:-7px;bottom:14px;width:12px;height:12px;background:#FFFFFF;border-bottom:1.5px solid #2D3138;border-left:1.5px solid #2D3138;transform:rotate(45deg);}}"
+                f".snyusya-name{{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#4b5563;margin-bottom:2px;}}"
+                f".snyusya-dot{{width:8px;height:8px;border-radius:999px;border:1px solid #2D3138;display:inline-block;}}"
+                f".snyusya-dot--ok{{background:#34D399;}}"
+                f".snyusya-dot--pink{{background:#F2C2C9;}}"
+                f".snyusya-dot--danger{{background:#EF4444;}}"
+                f".snyusya-bubble p{{margin:0 !important;font-family:var(--font-hand,'Caveat',cursive) !important;font-size:21px !important;font-weight:700 !important;line-height:1.18 !important;color:#1F2329 !important;max-width:none !important;}}"
+                f".snyusya-img{{width:138px;height:auto;max-height:165px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(45,49,56,0.12));transition:transform 180ms ease;}}"
+                f".snyusya-img--flip{{transform:scaleX(-1);}}"
+                f".snyusya-margin:hover .snyusya-img{{transform:translateY(-3px) rotate(-1.5deg);}}"
+                f".snyusya-margin:hover .snyusya-img--flip{{transform:scaleX(-1) translateY(-3px) rotate(1.5deg);}}"
+                f".preview-shell .article-figure{{position:relative;margin:24px 0;padding:10px;background:#FFFFFF;border:1.5px solid #2D3138;border-radius:10px;}}"
+                f".preview-shell .article-figure--blueprint{{background:#FAF9F5;padding:12px;border:1.5px dashed #8B929E;}}"
                 f".preview-shell .article-figure.is-style-washi{{display:block;}}"
                 f".preview-shell .article-figure img{{display:block;width:100%;height:auto;border-radius:4px;}}"
                 f".preview-shell .article-figure figcaption{{margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;line-height:1.45;color:#4A4A4A;}}"
-                f".preview-bp-tag{{flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:0.05em;padding:2px 7px;border-radius:4px;background:#FFFFFF;border:1px solid #DCD8D0;color:#0C0C0C;}}"
+                f".preview-bp-tag{{flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:0.05em;padding:2px 7px;border-radius:4px;background:#FFFFFF;border:1px solid #2D3138;color:#14161A;}}"
                 f".preview-shell .callout-tldr,.preview-shell .callout-aside,.preview-shell .callout-safety,.preview-shell .callout-pro,.preview-shell .callout-ipc{{max-width:100% !important;}}"
                 f".preview-shell .callout-safety ul{{margin:8px 0 0;padding-left:20px;}}"
                 f".preview-shell .callout-safety li{{margin:5px 0;font-size:15px;line-height:1.55;}}"
                 f".preview-steps{{display:flex;flex-direction:column;gap:10px;margin:18px 0;}}"
-                f".preview-step-card{{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#FAF9F5;border:1px solid #DCD8D0;border-radius:8px;}}"
-                f".preview-step-num{{flex-shrink:0;width:28px;height:28px;border-radius:4px;background:#FFC700;border:1px solid #111111;color:#0C0C0C;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}}"
-                f".preview-step-body{{font-size:15px;line-height:1.55;color:#0C0C0C;padding-top:2px;}}"
+                f".preview-step-card{{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#FAF9F5;border:1px solid #D5D0C5;border-radius:8px;}}"
+                f".preview-step-num{{flex-shrink:0;width:28px;height:28px;border-radius:5px;background:#FFC700;border:1.5px solid #2D3138;color:#0C0C0C;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}}"
+                f".preview-step-body{{font-size:15px;line-height:1.55;color:#14161A;padding-top:2px;}}"
                 f".preview-sources{{display:flex;flex-direction:column;gap:8px;margin:14px 0 22px;}}"
-                f".preview-source-row{{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#FFFFFF;border:1px solid #DCD8D0;border-radius:8px;font-size:14px;}}"
-                f".preview-std-badge{{flex-shrink:0;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:rgba(13,148,136,0.08);border:1px solid rgba(13,148,136,0.28);color:#0f766e;}}"
-                f".preview-tags-row{{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid #DCD8D0;}}"
-                f".preview-tag-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4A4A4A;background:#F6F6F6;border:1px solid #DCD8D0;border-radius:4px;padding:3px 9px;}}"
+                f".preview-source-row{{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#FFFFFF;border:1px solid #D5D0C5;border-radius:8px;font-size:14px;}}"
+                f".preview-std-badge{{flex-shrink:0;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:rgba(21,128,61,0.08);border:1px solid rgba(21,128,61,0.32);color:#15803D;}}"
+                f".preview-tags-row{{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid #D5D0C5;}}"
+                f".preview-tag-chip{{font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:12px;color:#4A4A4A;background:#F7F5EF;border:1px solid #D5D0C5;border-radius:4px;padding:3px 9px;}}"
                 f".table-responsive{{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;}}"
-                f".preview-shell table{{width:100%;border-collapse:collapse;margin:0;border:1px solid #DCD8D0;}}"
-                f".preview-shell th,.preview-shell td{{border:1px solid #DCD8D0;padding:9px 12px;text-align:left;font-size:14px;}}"
-                f".preview-shell th{{background:#F6F6F6;font-weight:700;}}"
+                f".preview-shell table{{width:100%;border-collapse:collapse;margin:0;border:1.5px solid #2D3138;}}"
+                f".preview-shell th,.preview-shell td{{border:1px solid #D5D0C5;padding:9px 12px;text-align:left;font-size:14px;}}"
+                f".preview-shell th{{background:#F7F5EF;font-weight:700;}}"
                 f".preview-faq{{display:flex;flex-direction:column;gap:8px;margin-top:12px;}}"
-                f".preview-faq__item{{border:1px solid #DCD8D0;border-radius:8px;background:#FFFFFF;padding:12px 16px;}}"
-                f".preview-faq__item summary{{cursor:pointer;font-weight:700;color:#0C0C0C;list-style:none;display:flex;align-items:baseline;gap:8px;}}"
-                f".preview-faq__item summary::before{{content:'?';flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:#FFC700;border:1px solid #111111;border-radius:3px;color:#0C0C0C;font-family:var(--font-mono,monospace);font-size:12px;font-weight:800;}}"
+                f".preview-faq__item{{border:1px solid #D5D0C5;border-radius:8px;background:#FFFFFF;padding:12px 16px;}}"
+                f".preview-faq__item summary{{cursor:pointer;font-weight:700;color:#14161A;list-style:none;display:flex;align-items:baseline;gap:8px;}}"
+                f".preview-faq__item summary::before{{content:'?';flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:#FFC700;border:1.5px solid #2D3138;border-radius:4px;color:#0C0C0C;font-family:var(--font-mono,monospace);font-size:12px;font-weight:800;}}"
                 f".preview-faq__item p{{margin:8px 0 0;color:#4A4A4A;line-height:1.6;}}"
+                f"@media(max-width:1280px){{.snyusya-margin{{position:static;width:100%;flex-direction:row;align-items:center;gap:12px;margin:12px 0 16px;padding:10px 14px;background:#F7F5EF;border:1px dashed #9CA3AF;border-radius:10px;}}.snyusya-margin--left .snyusya-bubble::after,.snyusya-margin--right .snyusya-bubble::after{{display:none;}}.snyusya-img{{width:72px;height:72px;order:-1;flex-shrink:0;}}.snyusya-bubble{{flex:1;box-shadow:none;}}.snyusya-bubble p{{font-size:19px !important;}}}}"
                 f"@media(max-width:640px){{body{{padding:14px 10px 40px;}}.preview-header-card,.preview-shell{{padding:18px 16px;}}}}"
                 f"</style>"
                 f"</head><body>"
                 f"<div id='reading-progress'></div>"
-                f"<div class='preview-ribbon'><span class='preview-sticker'>ПРЕВЬЮ THEME4 · #{_html.escape(tid)}</span><span>Бумага #FFFFFF на #f6f6f6 · паспорт + стикеры theme4</span></div>"
+                f"<div class='preview-ribbon'><span class='preview-sticker'>ПРЕВЬЮ · СНЮСЯ · #{_html.escape(tid)}</span><span>Бумага #FFFFFF на #F7F5EF · графит #2D3138 · Caveat</span></div>"
                 f"{header_card}"
                 f"<main class='preview-shell'><div class='article-content'>{tldr_html}{toc_html}" + "\n".join(blocks_html) + f"{tags_html}</div></main>"
                 f"<script>window.addEventListener('scroll',function(){{var d=document.documentElement;var p=document.getElementById('reading-progress');if(!p)return;var h=d.scrollHeight-d.clientHeight;p.style.width=(h>0?Math.min(100,(d.scrollTop/h)*100):0)+'%';}});</script>"
@@ -1943,6 +2010,60 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
+            return
+
+        if path.startswith("/assets/img/mascot/"):
+            fname = path[len("/assets/img/mascot/"):]
+            base_mascot = (ROOT / "theme4" / "assets" / "img" / "mascot").resolve()
+            target = (base_mascot / fname).resolve()
+            if "/" not in fname and "\\" not in fname and str(target).startswith(str(base_mascot)) and target.is_file():
+                ext = target.suffix.lower()
+                ctype = {
+                    ".webp": "image/webp",
+                    ".png": "image/png",
+                    ".gif": "image/gif",
+                    ".jpg": "image/jpeg",
+                    ".svg": "image/svg+xml; charset=utf-8",
+                }.get(ext, "application/octet-stream")
+                data = target.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.send_header("Access-Control-Allow-Origin", self._allowed_origin())
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            self.send_json({"status": "error", "message": "Маскот не найден"}, 404)
+            return
+
+        if path == "/api/snyusya/catalog":
+            try:
+                import snyusya_director
+                mascot_dir = ROOT / "theme4" / "assets" / "img" / "mascot"
+                items = []
+                for m in snyusya_director.MASCOT_CATALOG:
+                    f_exists = (mascot_dir / m["file"]).is_file()
+                    a_file = m.get("anim") or ""
+                    a_exists = bool(a_file) and (mascot_dir / a_file).is_file()
+                    items.append({
+                        "id": m["id"],
+                        "file": m["file"],
+                        "url": f"/assets/img/mascot/{m['file']}" if f_exists else "",
+                        "anim": a_file if a_exists else "",
+                        "anim_url": f"/assets/img/mascot/{a_file}" if a_exists else "",
+                        "mood": m["mood"],
+                        "keywords": m["keywords"],
+                        "available": f_exists,
+                    })
+                self.send_json({
+                    "status": "ok",
+                    "endpoint": snyusya_director.SMARTPHONE_ENDPOINT,
+                    "taste_policy": snyusya_director.TASTE_POLICY,
+                    "catalog": items,
+                })
+            except Exception as e:
+                self.send_json({"status": "error", "message": str(e)}, 500)
             return
 
         if path.startswith("/public/images/"):
@@ -4382,7 +4503,7 @@ export const ArticleVideo: React.FC = () => (
                     f'"D:\\claude code\\tchp-video-create.bat" "Создай 3D-анимацию печатной платы в projects/03-pcb-3d/ по статье #{tid} «{title}». '
                     f'Сформируй camera_timeline.json ({video_format}) на 15 секунд (450 кадров): '
                     'начальный кинематографичный облёт платы FR-4, плавный макро-наезд камеры на чип/зону пайки, добавь ThermalHUD и OTKStampCard '
-                    'по ГОСТ 21931-76 / IPC-A-610H и сделай контрольный стоп-кадр still PCB3DVideo --frame=60."'
+                    'по ГОСТ 21931-76 / IPC-A-610J и сделай контрольный стоп-кадр still PCB3DVideo --frame=60."'
                 )
             else:
                 prompt_out = (
@@ -4394,6 +4515,32 @@ export const ArticleVideo: React.FC = () => (
                 "target_studio": studio_target,
                 "prompt": prompt_out,
             })
+            return
+
+        # 1.8.4c. Рекомендации расстановки Снюси (локальный агент + эвристика)
+        if path == "/api/snyusya/suggest":
+            try:
+                import snyusya_director
+                tid = int(payload.get("topic_id") or 0)
+                md_text = str(payload.get("markdown") or "").strip()
+                use_ai = bool(payload.get("use_local_ai", True))
+                if not md_text and tid:
+                    with get_connection() as conn:
+                        r = conn.execute("SELECT title, content_markdown FROM topics WHERE id = ?", (tid,)).fetchone()
+                        if r:
+                            md_text = r["content_markdown"] or f"# {r['title']}\n"
+                if not md_text:
+                    self.send_json({"status": "error", "message": "Нет текста статьи для анализа"}, 400)
+                    return
+                plan = snyusya_director.plan_snyusya_placements(md_text, use_local_ai=use_ai)
+                for p_item in plan.get("placements", []):
+                    p_item["url"] = f"/assets/img/mascot/{p_item['file']}"
+                    p_item["anim_url"] = f"/assets/img/mascot/{p_item['anim_file']}" if p_item.get("anim_file") else ""
+                plan["status"] = "ok"
+                plan["taste_policy"] = snyusya_director.TASTE_POLICY
+                self.send_json(plan)
+            except Exception as e:
+                self.send_json({"status": "error", "message": str(e)}, 500)
             return
 
         # 1.8.4b. Оценка и планирование иллюстраций арт-директором (illustration_planner)
