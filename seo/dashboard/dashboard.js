@@ -3471,13 +3471,32 @@ async function refreshClusterTelemetry(btnTrigger) {
       }
 
       if (o.status === 'online') {
-        if (omni) { omni.className = 'telemetry-node-badge online'; omni.innerHTML = `<span class="pulse-dot"></span> OmniRoute :20128 · ${o.models_count || 1865} Моделей`; }
-        if (cardOmni) { cardOmni.className = 'telemetry-node-badge online'; cardOmni.textContent = '🟢 :20128 АКТИВЕН'; cardOmni.style = 'font-size:10.5px;padding:2px 8px;'; }
-        if (diagOmniText) { diagOmniText.textContent = `OmniRoute Cloud (:20128) · ${o.models_count || 1865} моделей · Каскад активен`; }
+        if (omni) {
+          omni.className = 'telemetry-node-badge online';
+          omni.style = '';
+          omni.title = `OmniRoute запущен на порту 20128 (${o.models_count || 1865} моделей)`;
+          omni.innerHTML = `<span class="pulse-dot"></span> OmniRoute :20128 · запущен (${o.models_count || 1865})`;
+        }
+        if (cardOmni) {
+          cardOmni.className = 'telemetry-node-badge online';
+          cardOmni.textContent = ':20128 ЗАПУЩЕН';
+          cardOmni.style = 'font-size:10.5px;padding:2px 8px;background:#78D624;color:#0C0C0C;border:1.5px solid #0C0C0C;font-weight:700;';
+        }
+        if (diagOmniText) { diagOmniText.textContent = `OmniRoute (:20128) запущен · ${o.models_count || 1865} моделей · готов к работе`; }
       } else {
-        if (omni) { omni.className = 'telemetry-node-badge standby'; omni.innerHTML = `<span class="pulse-dot"></span> OmniRoute · Резерв (${o.models_count || 754})`; }
-        if (cardOmni) { cardOmni.className = 'telemetry-node-badge standby'; cardOmni.textContent = '⚪ :20128 РЕЗЕРВ'; cardOmni.style = 'font-size:10.5px;padding:2px 8px;background:#F1F5F9;color:#475569;'; }
-        if (diagOmniText) { diagOmniText.textContent = `OmniRoute Cloud (:20128) · Резерв (стендбай)`; }
+        const hintPath = o.path ? ` (${o.path})` : '';
+        if (omni) {
+          omni.className = 'telemetry-node-badge offline';
+          omni.style = 'background:#FCE6F0;color:#0C0C0C;border:1.5px solid #0C0C0C;font-weight:700;';
+          omni.title = `OmniRoute на порту 20128 не отвечает — запусти вручную${hintPath}`;
+          omni.innerHTML = '<span class="pulse-dot" style="background:#E85492;"></span> OmniRoute :20128 · не запущен (запусти вручную)';
+        }
+        if (cardOmni) {
+          cardOmni.className = 'telemetry-node-badge offline';
+          cardOmni.textContent = ':20128 НЕ ЗАПУЩЕН';
+          cardOmni.style = 'font-size:10.5px;padding:2px 8px;background:#FCE6F0;color:#0C0C0C;border:1.5px solid #0C0C0C;font-weight:700;';
+        }
+        if (diagOmniText) { diagOmniText.textContent = `OmniRoute (:20128) не запущен — запусти вручную${hintPath}`; }
       }
 
       ['diagCardNode1', 'diagCardNode2', 'diagCardNode3'].forEach(id => {
