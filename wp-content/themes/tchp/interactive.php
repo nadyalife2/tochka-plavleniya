@@ -687,13 +687,13 @@ include __DIR__ . '/includes/header.php';
           <div>
             <div class="flex items-center gap-3">
               <span class="sketch-pill-yellow text-ink font-mono text-xs font-bold">03 // ЧЕК-ЛИСТ ПАЙКИ</span>
-              <span class="text-xs font-mono text-ink-muted hidden sm:inline-block">IPC-A-610 / ESD SAFE</span>
+              <span class="text-xs font-mono text-ink-muted hidden sm:inline-block">J-STD-001 · J-STD-004 · IEC 61340-5-1</span>
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-ink mt-2 font-serif">Чек-лист подготовки рабочего места и жала</h2>
-            <p class="text-sm text-ink-muted mt-1.5 leading-relaxed">Пройдите шаги безопасности до старта и обязательно залудите жало сразу в момент первого разогрева.</p>
+            <p class="text-sm text-ink-muted mt-1.5 leading-relaxed">Пройдите шаги безопасности до старта и залудите жало сразу при первом разогреве.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0 font-mono text-xs">
-            <span id="checklist-progress" class="px-2.5 py-1 rounded font-bold whitespace-nowrap" style="background:#78d624; color:#0c0c0c; border:1.5px solid #111111;" aria-live="polite">0 / 5 выполнено</span>
+            <span id="checklist-progress" class="px-2.5 py-1 rounded font-bold whitespace-nowrap" style="background:#f5f5f7; color:#0c0c0c; border:1.5px solid #111111;" aria-live="polite">0 / 5 выполнено</span>
             <button type="button" id="checklist-reset-btn" class="btn btn-secondary text-xs px-2.5 py-1 cursor-pointer whitespace-nowrap" style="min-height:36px;">Сбросить</button>
           </div>
         </div>
@@ -701,24 +701,28 @@ include __DIR__ . '/includes/header.php';
         <div class="space-y-3 font-mono text-xs" id="checklist-items">
           <label class="flex items-start gap-3 p-3.5 rounded border border-paper-border bg-paper cursor-pointer hover:border-accent transition-colors">
             <input type="checkbox" class="mt-0.5 accent-[#FF6B2B] w-4 h-4 cursor-pointer">
-            <span><strong>1. Антистатика (ESD):</strong> Антистатический коврик подключен к заземлению, снята синтетическая одежда.</span>
+            <span><strong>1. Антистатика (ESD):</strong> Надет ESD-браслет, коврик подключён к заземлению <strong>через резистор 1&nbsp;МОм</strong>, жало станции заземлено.</span>
           </label>
           <label class="flex items-start gap-3 p-3.5 rounded border border-paper-border bg-paper cursor-pointer hover:border-accent transition-colors">
             <input type="checkbox" class="mt-0.5 accent-[#FF6B2B] w-4 h-4 cursor-pointer">
-            <span><strong>2. Вентиляция:</strong> Включена вытяжка или дымоуловитель (пары канифоли и аэрозоли флюса вредны при вдохе).</span>
+            <span><strong>2. Вентиляция и глаза:</strong> Включена вытяжка (пары канифоли вредны при вдыхании); при демонтаже и обрезке выводов надеты защитные очки.</span>
           </label>
           <label class="flex items-start gap-3 p-3.5 rounded border border-paper-border bg-paper cursor-pointer hover:border-accent transition-colors">
             <input type="checkbox" class="mt-0.5 accent-[#FF6B2B] w-4 h-4 cursor-pointer">
-            <span><strong>3. Безопасность питания:</strong> Плата полностью обесточена от сети 220V, высоковольтные конденсаторы разряжены.</span>
+            <span><strong>3. Безопасность питания:</strong> Плата обесточена (сеть 230&nbsp;В, ЛБП, USB, АКБ отключены), конденсаторы разряжены и проверены мультиметром (0&nbsp;В).</span>
           </label>
           <label class="flex items-start gap-3 p-3.5 rounded border border-paper-border bg-paper cursor-pointer hover:border-accent transition-colors">
             <input type="checkbox" class="mt-0.5 accent-[#FF6B2B] w-4 h-4 cursor-pointer">
-            <span><strong>4. Выбор флюса:</strong> Проверено отсутствие кислоты (только нейтральный флюс-гель No-Clean / ROL0 или чистая канифоль).</span>
+            <span><strong>4. Выбор флюса:</strong> Нейтральный флюс (ROL0 / REL0 по J-STD-004 или No-Clean); кислотные флюсы запрещены, канифоль смыть ИПС.</span>
           </label>
           <label class="flex items-start gap-3 p-3.5 rounded border border-paper-border bg-paper cursor-pointer hover:border-accent transition-colors">
             <input type="checkbox" class="mt-0.5 accent-[#FF6B2B] w-4 h-4 cursor-pointer">
-            <span><strong>5. Защита и лужение жала:</strong> Жало лудят горячим, когда станция уже набрала рабочую температуру, а не холодным до включения (иначе обгорит защитное покрытие). Свежий припой покрывает рабочую зону и защищает никель-железный слой от окисления на воздухе. Перед выключением на кончике оставляют каплю припоя.</span>
+            <span><strong>5. Подготовка жала:</strong> Рядом латунная стружка / слегка влажная губка; жало залужено при первом разогреве (~190–220&nbsp;°C), защищая железное покрытие (Fe).</span>
           </label>
+        </div>
+
+        <div class="p-3 rounded border border-paper-border wash-amber font-mono text-xs" style="color: #0c0c0c;">
+          <strong>После пайки (финал сессии):</strong> оставьте каплю припоя на кончике жала перед выключением, осмотрите швы (IPC-A-610) и вымойте руки с мылом (для ПОС-61).
         </div>
       </section>
 
