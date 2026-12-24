@@ -2936,7 +2936,7 @@ function tchp_render_modular_assembly_box($post) {
         'tchp_section_frame'  => "[tchp_section_frame title=\"Раздел регламента\" variant=\"calc\"]\nСодержимое папки\n[/tchp_section_frame]",
         'tchp_step_split'     => "[tchp_step_split step=\"01\" title=\"Подготовка платы\" image=\"3\" anim_image=\"3-anim\" bubble=\"Очки и вытяжка!\"]\n[tchp_checklist items=\"Очистить площадки|Проверить температуру\"]\n[/tchp_step_split]",
         'tchp_checklist'      => "[tchp_checklist title=\"Контроль перед стартом\" items=\"Проверить жало|Нанести флюс|Зафиксировать плату\"]",
-        'tchp_tech_table'     => "[tchp_tech_table caption=\"Режимы пайки\" headers=\"Сплав|Температура|Пик\"]\nmono:ПОС-61|270–295 °C|320 °C\nmono:SAC305|310–345 °C|360 °C\n[/tchp_tech_table]",
+        'tchp_tech_table'     => "[tchp_tech_table caption=\"Режимы пайки\" headers=\"Сплав|Температура|Пик\"]\nmono:ПОС-61|240–320 °C|320 °C\nmono:SAC305|310–350 °C|350 °C\n[/tchp_tech_table]",
         'tchp_postit'         => "[tchp_postit title=\"Памятка мастера\" tone=\"yellow\"]\nКороткое правило для рабочего места.\n[/tchp_postit]",
         'tchp_result_strip'   => "[tchp_result_strip title=\"Итог операции\" mascot=\"1\" anim_mascot=\"1-anim\" cta_text=\"Калькулятор\" cta_url=\"/interactive.php\"]\nСоединение блестящее, без перемычек.\n[/tchp_result_strip]",
         'tchp_margin_note'    => "[tchp_margin_note tilt=\"left\"]Не путай ПОС-61 и SAC305![/tchp_margin_note]",

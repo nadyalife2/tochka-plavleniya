@@ -1,6 +1,6 @@
 /**
  * flux-calc.js — Калькулятор расхода паяльной пасты и флюса
- * Физическая модель апертурного переноса (Indium Corporation / IPC-7525B Stencil Design Guide)
+ * Физическая модель апертурного переноса (Indium Corporation / IPC-7525C Stencil Design Guide)
  * 
  * Модель расчёта пасты:
  *   S_board    = площадь платы / монтажной зоны (см²)

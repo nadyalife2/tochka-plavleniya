@@ -4493,7 +4493,7 @@ export const ArticleVideo: React.FC = () => (
             bullets = _extract_deterministic_bullets(clean_md)
             b1 = bullets[0] if len(bullets) > 0 else "Медь покрыта оксидом, поэтому припой без флюса скатывается в шарик."
             b2 = bullets[1] if len(bullets) > 1 else "Канифоль работает в окне 180–250 °C, а выше 280 °C сгорает в нагар."
-            b3 = bullets[2] if len(bullets) > 2 else "Для ПОС-61 держите жало 320–350 °C и включайте вытяжку в 10–15 см."
+            b3 = bullets[2] if len(bullets) > 2 else "Для ПОС-61 держите жало 240–320 °C (ориентир 270–310 °C) и включайте вытяжку в 10–15 см."
 
             if studio_target in ("gemini_omni", "google_ai_studio", "google_veo"):
                 art_dir = ROOT / "public" / "images" / "articles" / str(tid)
@@ -4537,7 +4537,7 @@ export const ArticleVideo: React.FC = () => (
                     f"Озвучка (тот же спокойный женский голос, русский): «{b2[:130]}»\n\n"
                     "=== СЦЕНА 3 (Режим и безопасность на верстаке) ===\n"
                     f"Aspect ratio {video_format} ({width}×{height}). Hand-drawn ink sketch on #FAF6F0 grid paper: "
-                    "clean electric soldering iron (thick insulated handle, metal barrel, chisel tip marked `320–350 °C`) heating the pad "
+                    "clean electric soldering iron (thick insulated handle, metal barrel, chisel tip labeled 240–320 °C, target 270–310 °C) heating the pad "
                     "with an arrow `10–15 cm` showing fume extraction sideways and stamp `[ОТК-2026]`.\n"
                     f"Озвучка (тот же спокойный женский голос, русский): «{b3[:130]}»"
                 )
@@ -4807,7 +4807,7 @@ export const ArticleVideo: React.FC = () => (
                     f"НЕ стерильный вектор и НЕ нейросетевые карточки-коробки.\n"
                     f"Стиль: контуры от руки, карандашная штриховка, тёплая бумага блокнота #FAF6F0 с неяркой сеткой, "
                     f"рукописные подписи (Caveat) + моноширинные цифры (JetBrains Mono).\n"
-                    f"1) Сверху справа под лёгким наклоном — стикер со скотчем: «ЖАЛО ПОС-61: 260–300 °C / в точке спая: 180–250 °C».\n"
+                    f"1) Сверху справа под лёгким наклоном — стикер со скотчем: «ЖАЛО ПОС-61: 240–320 °C (ориентир 270–310 °C) / ФЛЮС: 180–250 °C».\n"
                     f"2) По центру — график активности смачивания (ось Y: «активность смачивания», ось X: 100..350 °C с шагом 50 °C): "
                     f"три мягкие зоны «1 // недогрев < 180 °C», «2 // окно 180–250 °C», «3 // пиролиз > 280 °C» и чернильно-синяя кривая с пиком 215–230 °C без наложения текста на кривую.\n"
                     f"3) Снизу — три объёмные цветные зарисовки в перспективе 10:1 (плотный бежево-охристый FR-4, медь с бликом, металл вывода, серо-стальной припой): "

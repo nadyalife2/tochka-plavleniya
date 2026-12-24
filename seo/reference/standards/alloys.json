@@ -30,7 +30,7 @@
         "is_eutectic": false,
         "t_iron_min": 240,
         "t_iron_max": 320,
-        "t_iron_heavy_polygon": 340
+        "t_iron_heavy_polygon": 320
       },
       "physical_properties": {
         "density_g_cm3": 8.5,
@@ -64,8 +64,8 @@
         "t_liquidus": 183,
         "crystal_interval": 0,
         "is_eutectic": true,
-        "t_iron_min": 250,
-        "t_iron_max": 285
+        "t_iron_min": 240,
+        "t_iron_max": 315
       },
       "physical_properties": {
         "density_g_cm3": 8.4,
@@ -96,8 +96,8 @@
         "t_liquidus": 238,
         "crystal_interval": 55,
         "is_eutectic": false,
-        "t_iron_min": 300,
-        "t_iron_max": 330
+        "t_iron_min": 280,
+        "t_iron_max": 340
       },
       "physical_properties": {
         "density_g_cm3": 9.3,
@@ -280,12 +280,12 @@
         "cd_nominal": 12.5
       },
       "temperatures": {
-        "t_solidus": 68.5,
-        "t_liquidus": 68.5,
-        "crystal_interval": 0,
-        "is_eutectic": true,
-        "t_iron_min": 110,
-        "t_iron_max": 150
+        "t_solidus": 68,
+        "t_liquidus": 72,
+        "crystal_interval": 4,
+        "is_eutectic": false,
+        "t_iron_min": 85,
+        "t_iron_max": 110
       },
       "physical_properties": {
         "density_g_cm3": 9.7

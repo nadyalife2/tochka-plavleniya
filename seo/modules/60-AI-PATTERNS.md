@@ -87,7 +87,7 @@
   "reading_time": 6,
   "difficulty": "Новичок",
   "solder_alloy": "pos61",
-  "temp_data": {"kind": "station_setpoint", "range": "260 – 295 °C"},
+  "temp_data": {"kind": "station_setpoint", "range": "240 – 320 °C"},
   "tools": [{"name": "Паяльная станция", "model": "—", "purpose": "Монтаж THT"}],
   "content_html": "<p>…</p>",
   "faq": [{"q": "…", "a": "…"}],
