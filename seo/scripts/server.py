@@ -4586,6 +4586,65 @@ export const ArticleVideo: React.FC = () => (
             })
             return
 
+        # 1.8.4c. Управление локальным шлюзом OmniRoute (:20128): включить / выключить
+        if path in ("/api/omniroute/start", "/api/omniroute/stop"):
+            import subprocess, time
+            omni_url = f"{_omniroute_url()}/v1/models"
+            if path == "/api/omniroute/start":
+                # Если уже запущен — сразу возвращаем online
+                try:
+                    with urllib.request.urlopen(omni_url, timeout=1.5) as r:
+                        if r.status == 200:
+                            raw = json.loads(r.read().decode("utf-8"))
+                            self.send_json({"status": "ok", "state": "online", "already_running": True, "models_count": len(raw.get("data") or [])})
+                            return
+                except Exception:
+                    pass
+                try:
+                    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+                    subprocess.Popen(
+                        ["cmd.exe", "/c", "omniroute --no-open --port 20128"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        stdin=subprocess.DEVNULL,
+                        creationflags=creationflags,
+                    )
+                except Exception as exc:
+                    self.send_json({"status": "error", "message": f"Не удалось запустить omniroute: {exc}"}, 500)
+                    return
+                for _ in range(15):
+                    time.sleep(1.0)
+                    try:
+                        with urllib.request.urlopen(omni_url, timeout=1.5) as r:
+                            if r.status == 200:
+                                raw = json.loads(r.read().decode("utf-8"))
+                                self.send_json({"status": "ok", "state": "online", "models_count": len(raw.get("data") or [])})
+                                return
+                    except Exception:
+                        continue
+                self.send_json({"status": "error", "state": "timeout", "message": "OmniRoute не ответил на :20128 за 15 секунд. Проверьте установку omniroute."}, 504)
+                return
+            else:
+                stopped_pids: list[int] = []
+                try:
+                    ps = subprocess.run(
+                        [
+                            "powershell", "-NoProfile", "-Command",
+                            "Get-NetTCPConnection -LocalPort 20128 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique"
+                        ],
+                        capture_output=True, text=True, timeout=5
+                    )
+                    for tok in (ps.stdout or "").split():
+                        if tok.isdigit():
+                            pid = int(tok)
+                            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True, timeout=5)
+                            stopped_pids.append(pid)
+                except Exception as exc:
+                    self.send_json({"status": "error", "message": f"Ошибка остановки :20128: {exc}"}, 500)
+                    return
+                self.send_json({"status": "ok", "state": "stopped", "stopped_pids": stopped_pids})
+                return
+
         # 1.8.4c. Рекомендации расстановки Снюси (локальный агент + эвристика)
         if path == "/api/snyusya/suggest":
             try:

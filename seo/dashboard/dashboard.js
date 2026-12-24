@@ -3470,12 +3470,20 @@ async function refreshClusterTelemetry(btnTrigger) {
         if (todayClusterText) todayClusterText.textContent = 'Шлюз NODE-3 (:8000) оффлайн · Резервный шлюз готов';
       }
 
+      const omniBtn = document.getElementById('btnToggleOmniRoute');
       if (o.status === 'online') {
         if (omni) {
           omni.className = 'telemetry-node-badge online';
           omni.style = '';
           omni.title = `OmniRoute запущен на порту 20128 (${o.models_count || 1865} моделей)`;
           omni.innerHTML = `<span class="pulse-dot"></span> OmniRoute :20128 · запущен (${o.models_count || 1865})`;
+        }
+        if (omniBtn) {
+          omniBtn.dataset.running = '1';
+          omniBtn.disabled = false;
+          omniBtn.textContent = 'Выключить OmniRoute';
+          omniBtn.style.background = '#FCE6F0';
+          omniBtn.style.color = '#0C0C0C';
         }
         if (cardOmni) {
           cardOmni.className = 'telemetry-node-badge online';
@@ -3488,15 +3496,22 @@ async function refreshClusterTelemetry(btnTrigger) {
         if (omni) {
           omni.className = 'telemetry-node-badge offline';
           omni.style = 'background:#FCE6F0;color:#0C0C0C;border:1.5px solid #0C0C0C;font-weight:700;';
-          omni.title = `OmniRoute на порту 20128 не отвечает — запусти вручную${hintPath}`;
-          omni.innerHTML = '<span class="pulse-dot" style="background:#E85492;"></span> OmniRoute :20128 · не запущен (запусти вручную)';
+          omni.title = `OmniRoute на порту 20128 не отвечает — нажми «Включить OmniRoute» или запусти вручную${hintPath}`;
+          omni.innerHTML = '<span class="pulse-dot" style="background:#E85492;"></span> OmniRoute :20128 · не запущен';
+        }
+        if (omniBtn) {
+          omniBtn.dataset.running = '0';
+          omniBtn.disabled = false;
+          omniBtn.textContent = 'Включить OmniRoute';
+          omniBtn.style.background = '#FFC700';
+          omniBtn.style.color = '#0C0C0C';
         }
         if (cardOmni) {
           cardOmni.className = 'telemetry-node-badge offline';
           cardOmni.textContent = ':20128 НЕ ЗАПУЩЕН';
           cardOmni.style = 'font-size:10.5px;padding:2px 8px;background:#FCE6F0;color:#0C0C0C;border:1.5px solid #0C0C0C;font-weight:700;';
         }
-        if (diagOmniText) { diagOmniText.textContent = `OmniRoute (:20128) не запущен — запусти вручную${hintPath}`; }
+        if (diagOmniText) { diagOmniText.textContent = `OmniRoute (:20128) не запущен — нажми «Включить OmniRoute» или запусти вручную${hintPath}`; }
       }
 
       ['diagCardNode1', 'diagCardNode2', 'diagCardNode3'].forEach(id => {
@@ -3562,6 +3577,35 @@ function updateCraftsmanModel(craftsmanId, modelValue) {
       b.innerText = labels[modelValue] || modelValue;
     }
     setGlobalProvider(modelValue);
+  }
+}
+
+async function toggleOmniRoute() {
+  const btn = document.getElementById('btnToggleOmniRoute');
+  const isRunning = btn && btn.dataset.running === '1';
+  const endpoint = isRunning ? '/api/omniroute/stop' : '/api/omniroute/start';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = isRunning ? 'Остановка...' : 'Запуск...';
+  }
+  try {
+    const res = await fetch(API_BASE + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    }).then(r => r.json());
+    if (res.status !== 'ok') {
+      throw new Error(res.message || 'Не удалось переключить OmniRoute');
+    }
+    if (typeof showToast === 'function') {
+      showToast(isRunning ? 'OmniRoute (:20128) остановлен' : 'OmniRoute (:20128) запущен');
+    }
+  } catch (e) {
+    if (typeof showToast === 'function') {
+      showToast('Ошибка OmniRoute: ' + (e.message || e));
+    }
+  } finally {
+    await refreshClusterTelemetry();
   }
 }
 
