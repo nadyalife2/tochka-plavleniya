@@ -2319,6 +2319,14 @@ html.dark .snyusya-shell input::placeholder {
   }
 }
 
+/* Арт-директорская полировка: воздух в таблице «08 // Реестр сплавов» */
+#table table th,
+#table table td {
+  padding: 12px 14px;
+  line-height: 1.5;
+  vertical-align: top;
+}
+
 /* 4-пунктовый нижний таббар с янтарным «штампом» активного раздела (только мобильные!) */
 @media (max-width: 767px) {
   html {
