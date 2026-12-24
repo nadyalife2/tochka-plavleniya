@@ -8744,6 +8744,18 @@ async function loadSnyusyaCatalog() {
         `<option value="${_snyusyaEsc(m.id)}">${_snyusyaEsc(m.id)} — ${_snyusyaEsc(m.mood.split('/')[0].trim())}${m.anim ? ' [аним.]' : ''}</option>`
       ).join('');
     }
+    const modelSel = document.getElementById('snyusyaModelSelect');
+    if (modelSel && Array.isArray(res.models) && res.models.length > 0) {
+      const prev = modelSel.value;
+      modelSel.innerHTML = res.models.map(m =>
+        `<option value="${_snyusyaEsc(m.id)}">${_snyusyaEsc(m.label)}</option>`
+      ).join('');
+      if (prev && res.models.some(m => m.id === prev)) {
+        modelSel.value = prev;
+      } else {
+        modelSel.value = 'local_ai';
+      }
+    }
     renderSnyusyaManualPreview();
   } catch (e) {
     if (statusEl) {
@@ -8810,25 +8822,31 @@ async function suggestSnyusyaViaAI(useLocalAI) {
   const tid = (typeof CURRENT_DRAWER_TOPIC_ID !== 'undefined' && CURRENT_DRAWER_TOPIC_ID) || (typeof CURRENT_TOPIC_ID !== 'undefined' && CURRENT_TOPIC_ID) || 0;
   const markdown = ta ? ta.value : '';
 
+  const modelSel = document.getElementById('snyusyaModelSelect');
+  const chosenModel = useLocalAI ? ((modelSel && modelSel.value) || 'local_ai') : 'heuristic';
+
   if (btn) btn.disabled = true;
   if (statusEl) {
     statusEl.style.background = '#FFF4CC';
-    statusEl.textContent = useLocalAI
-      ? 'Запрашиваем подбор у локального агента...'
-      : 'Подбираем маскотов локально по заголовкам H2...';
+    statusEl.textContent = chosenModel === 'heuristic'
+      ? 'Подбираем маскотов локально по заголовкам H2...'
+      : `Запрашиваем подбор (${chosenModel})...`;
   }
   try {
     if (_snyusyaCatalog.length === 0) await loadSnyusyaCatalog();
     const res = await fetch(API_BASE + '/api/snyusya/suggest', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic_id: tid, markdown, use_local_ai: Boolean(useLocalAI) }),
+      body: JSON.stringify({ topic_id: tid, markdown, model: chosenModel, use_local_ai: chosenModel !== 'heuristic' }),
     }).then(r => r.json());
     if (res.status !== 'ok') throw new Error(res.message || 'Ошибка подбора');
     _snyusyaLastPlacements = Array.isArray(res.placements) ? res.placements : [];
     if (statusEl) {
       statusEl.style.background = res.meets_rule ? '#E9F8DA' : '#FCE6F0';
-      statusEl.textContent = `Источник: ${res.source} | Уникальных: ${res.count_unique} | Анимированных: ${res.count_animated} | Правило (>=3, >=1 anim): ${res.meets_rule ? 'OK' : 'НЕТ'}`;
+      const aiTag = res.ai_status && res.ai_status !== 'ok' && res.ai_status !== 'ok_json' && res.ai_status !== 'offline_selected'
+        ? ` (${res.ai_status})`
+        : '';
+      statusEl.textContent = `Источник: ${res.source}${aiTag} | Уникальных: ${res.count_unique} | Анимированных: ${res.count_animated} | Правило (>=3, >=1 anim): ${res.meets_rule ? 'OK' : 'НЕТ'}`;
     }
     if (listEl) {
       listEl.style.display = 'flex';

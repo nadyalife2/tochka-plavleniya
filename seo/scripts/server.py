@@ -2059,6 +2059,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({
                     "status": "ok",
                     "endpoint": snyusya_director.SMARTPHONE_ENDPOINT,
+                    "models": snyusya_director.SNYUSYA_MODELS,
                     "taste_policy": snyusya_director.TASTE_POLICY,
                     "catalog": items,
                 })
@@ -4524,6 +4525,7 @@ export const ArticleVideo: React.FC = () => (
                 tid = int(payload.get("topic_id") or 0)
                 md_text = str(payload.get("markdown") or "").strip()
                 use_ai = bool(payload.get("use_local_ai", True))
+                model = str(payload.get("model") or "").strip() or None
                 if not md_text and tid:
                     with get_connection() as conn:
                         r = conn.execute("SELECT title, content_markdown FROM topics WHERE id = ?", (tid,)).fetchone()
@@ -4532,7 +4534,7 @@ export const ArticleVideo: React.FC = () => (
                 if not md_text:
                     self.send_json({"status": "error", "message": "Нет текста статьи для анализа"}, 400)
                     return
-                plan = snyusya_director.plan_snyusya_placements(md_text, use_local_ai=use_ai)
+                plan = snyusya_director.plan_snyusya_placements(md_text, use_local_ai=use_ai, model=model)
                 for p_item in plan.get("placements", []):
                     p_item["url"] = f"/assets/img/mascot/{p_item['file']}"
                     p_item["anim_url"] = f"/assets/img/mascot/{p_item['anim_file']}" if p_item.get("anim_file") else ""

@@ -2271,9 +2271,18 @@
       <div id="drawerSnyusyaBox" style="display:none;background:#F5F5F1;border:2px solid #0C0C0C;border-radius:6px;padding:12px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:1.5px solid #0C0C0C;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:13px;color:#0C0C0C;">Снюся в статье (локальный агент и ручной выбор)</strong>
-            <button class="btn btn--xs" id="btnSnyusyaSuggestAI" type="button" onclick="suggestSnyusyaViaAI(true)" style="border:1.5px solid #0C0C0C;background:#FFC700;color:#0C0C0C;font-weight:700;padding:5px 10px;">Подобрать через локального агента</button>
-            <button class="btn btn--xs" type="button" onclick="suggestSnyusyaViaAI(false)" style="border:1.5px solid #0C0C0C;background:#E0F6F7;color:#0C0C0C;font-weight:600;padding:5px 10px;">Быстрый подбор (офлайн)</button>
+            <strong style="font-size:13px;color:#0C0C0C;">Снюся в статье (агент и ручной выбор)</strong>
+            <select id="snyusyaModelSelect" aria-label="Модель подбора Снюси" style="padding:4px 6px;border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;font-size:11.5px;font-weight:600;">
+              <option value="heuristic">Быстрый подбор (офлайн, 0 сек)</option>
+              <option value="local_ai" selected>Локальный Mi 10T (brain.gguf, 0 ₽)</option>
+              <option value="omniroute:auto/thinking">OmniRoute Auto (:20128)</option>
+              <option value="omniroute:deepseek-chat">OmniRoute: DeepSeek Chat (:20128)</option>
+              <option value="omniroute:antigravity/claude-sonnet-4-6">OmniRoute: Claude Sonnet 4.6 (:20128)</option>
+              <option value="omniroute:gemini/gemini-3.8-flash-high">OmniRoute: Gemini 3.8 Flash (:20128)</option>
+              <option value="deepseek">DeepSeek API (без VPN, нужен ключ)</option>
+            </select>
+            <button class="btn btn--xs" id="btnSnyusyaSuggestAI" type="button" onclick="suggestSnyusyaViaAI(true)" style="border:1.5px solid #0C0C0C;background:#FFC700;color:#0C0C0C;font-weight:700;padding:5px 10px;">Подобрать Снюсю</button>
+            <button class="btn btn--xs" type="button" onclick="suggestSnyusyaViaAI(false)" style="border:1.5px solid #0C0C0C;background:#E0F6F7;color:#0C0C0C;font-weight:600;padding:5px 10px;">Быстро (офлайн)</button>
           </div>
           <button class="btn btn--xs" type="button" onclick="toggleDrawerSnyusyaBox()" style="border:1.5px solid #0C0C0C;background:#FFFFFF;color:#0C0C0C;">Скрыть</button>
         </div>

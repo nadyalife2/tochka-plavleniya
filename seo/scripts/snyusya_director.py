@@ -176,6 +176,48 @@ def _parse_pipe_lines(raw: str) -> list[dict[str, Any]] | None:
     return items if len(items) >= 3 else None
 
 
+SNYUSYA_MODELS: list[dict[str, str]] = [
+    {"id": "heuristic", "label": "Быстрый подбор (офлайн, 0 сек)"},
+    {"id": "local_ai", "label": "Локальный Mi 10T (brain.gguf, 0 ₽)"},
+    {"id": "omniroute:auto/thinking", "label": "OmniRoute Auto (:20128)"},
+    {"id": "omniroute:deepseek-chat", "label": "OmniRoute: DeepSeek Chat (:20128)"},
+    {"id": "omniroute:antigravity/claude-sonnet-4-6", "label": "OmniRoute: Claude Sonnet 4.6 (:20128)"},
+    {"id": "omniroute:gemini/gemini-3.8-flash-high", "label": "OmniRoute: Gemini 3.8 Flash (:20128)"},
+    {"id": "deepseek", "label": "DeepSeek API (без VPN, нужен ключ)"},
+]
+
+
+def _build_director_prompts(title: str, sections: list[dict[str, str]]) -> tuple[str, str]:
+    short_slots = [("h", sections[0]["heading"])] + [
+        (f"s{i}", s["heading"]) for i, s in enumerate(sections[1:4], 1)
+    ]
+    sec_lines = "\n".join(f"{code}: {hdr[:64]}" for code, hdr in short_slots)
+    cat_compact = (
+        "1:старт/норма 2:ошибка/перегрев 3:ТБ/вытяжка/дым 4:осмотр/сравнение "
+        "5:химия/пропорции 6:практика/приготовление 7:нюанс 8:отмывка 9:ГОСТ/IPC "
+        "10:вывод shock:ток/ESD sleep:остыв"
+    )
+    sys_msg = (
+        "Ты арт-директор «Точка Плавления». Выдай 4 строки, по одной на каждый раздел (h, s1, s2, s3).\n"
+        "Формат полей через |: код|id|аним|вылет|текст_подсказки\n"
+        "Правила: все 4 id РАЗНЫЕ и подходят по смыслу; аним=1 только у 1–2 строк (id не 7/9/10); "
+        "вылет=1 только у 1 строки (не h); текст_подсказки — 3–6 слов по теме раздела с цифрой или запретом.\n"
+        "Выведи ТОЛЬКО 4 строки без пояснений."
+    )
+    user_msg = f"Статья: {title[:64]}\n{sec_lines}\nКаталог: {cat_compact}"
+    return sys_msg, user_msg
+
+
+def _parse_model_output(raw: str) -> tuple[list[dict[str, Any]] | None, str]:
+    parsed = _parse_pipe_lines(raw)
+    if parsed and len(parsed) >= 3:
+        return parsed, "ok"
+    parsed_json = _extract_json_array(raw)
+    if parsed_json and len(parsed_json) >= 3:
+        return [_normalize_ai_item(x) for x in parsed_json], "ok_json"
+    return None, f"unparsed:{raw[:160]!r}"
+
+
 def _try_local_ai(title: str, sections: list[dict[str, str]]) -> tuple[list[dict[str, Any]] | None, str]:
     try:
         with _LAN_OPENER.open(f"{SMARTPHONE_ENDPOINT}/health", timeout=2.5) as r:
@@ -184,26 +226,10 @@ def _try_local_ai(title: str, sections: list[dict[str, str]]) -> tuple[list[dict
     except Exception:
         return None, "offline"
 
-    # Строчный формат slot|id|a|b|фраза (~190 ток. промпта, ~65 ток. выхода -> ~30–40 сек на Mi 10T)
-    # Исключает баг малых моделей с копированием 1-элементного JSON-примера и обрезкой на ']'.
-    short_slots = [("h", sections[0]["heading"])] + [
-        (f"s{i}", s["heading"]) for i, s in enumerate(sections[1:4], 1)
-    ]
-    sec_lines = "\n".join(f"{code}: {hdr[:48]}" for code, hdr in short_slots)
-    cat_compact = (
-        "1:старт/норма 2:ошибка/перегрев 3:ТБ/вытяжка/дым 4:осмотр/сравнение "
-        "5:химия/пропорции 6:практика/приготовление 7:нюанс 8:отмывка 9:ГОСТ/IPC "
-        "10:вывод shock:ток/ESD sleep:остыв"
-    )
+    sys_msg, user_msg = _build_director_prompts(title, sections)
     prompt = (
-        "<|im_start|>system\n"
-        "Ты арт-директор «Точка Плавления». Выдай 4 строки, по одной на каждый раздел (h, s1, s2, s3).\n"
-        "Формат полей через |: код|id|аним|вылет|текст_подсказки\n"
-        "Правила: все 4 id РАЗНЫЕ и подходят по смыслу; аним=1 только у 1–2 строк (id не 7/9/10); "
-        "вылет=1 только у 1 строки (не h); текст_подсказки — 3–6 слов по теме раздела с цифрой или запретом.\n"
-        "Выведи ТОЛЬКО 4 строки без пояснений.<|im_end|>\n"
-        "<|im_start|>user\n"
-        f"Статья: {title[:55]}\n{sec_lines}\nКаталог: {cat_compact}<|im_end|>\n"
+        f"<|im_start|>system\n{sys_msg}<|im_end|>\n"
+        f"<|im_start|>user\n{user_msg}<|im_end|>\n"
         "<|im_start|>assistant\n<think>\n</think>\n"
     )
     body = {
@@ -221,15 +247,46 @@ def _try_local_ai(title: str, sections: list[dict[str, str]]) -> tuple[list[dict
     try:
         with _LAN_OPENER.open(req, timeout=110.0) as r:
             raw = json.loads(r.read().decode("utf-8")).get("content", "")
-        parsed = _parse_pipe_lines(raw)
-        if parsed and len(parsed) >= 3:
-            return parsed, "ok"
-        parsed_json = _extract_json_array(raw)
-        if parsed_json and len(parsed_json) >= 3:
-            return [_normalize_ai_item(x) for x in parsed_json], "ok_json"
-        return None, f"unparsed:{raw[:160]!r}"
+        return _parse_model_output(raw)
     except Exception as exc:
         return None, f"error:{exc}"
+
+
+def _try_external_model(model_spec: str, title: str, sections: list[dict[str, str]]) -> tuple[list[dict[str, Any]] | None, str]:
+    sys_msg, user_msg = _build_director_prompts(title, sections)
+    try:
+        import writer_practico as wp
+    except Exception as exc:
+        return None, f"import_error:{exc}"
+
+    raw: str | None = None
+    try:
+        if model_spec.startswith("omniroute:"):
+            m_id = model_spec.split(":", 1)[1].strip() or "auto/thinking"
+            # Быстрая проверка доступности OmniRoute (:20128), чтобы UI не висел зря
+            try:
+                with _LAN_OPENER.open("http://127.0.0.1:20128/v1/models", timeout=2.0) as r:
+                    if r.status >= 400:
+                        return None, "offline_omniroute"
+            except Exception:
+                return None, "offline_omniroute"
+            raw = wp.call_omniroute(user_msg, sys_msg, model=m_id, min_chars=25)
+        elif model_spec == "deepseek":
+            try:
+                from keys import get_key
+                if not get_key("DEEPSEEK_API_KEY"):
+                    return None, "no_deepseek_key"
+            except Exception:
+                return None, "no_deepseek_key"
+            raw = wp.call_deepseek(user_msg, sys_msg)
+        else:
+            return None, f"unknown_model:{model_spec}"
+    except Exception as exc:
+        return None, f"error:{exc}"
+
+    if not raw:
+        return None, "empty_or_offline"
+    return _parse_model_output(raw)
 
 
 def _heuristic_pick(sections: list[dict[str, str]]) -> list[dict[str, Any]]:
@@ -290,19 +347,26 @@ def _heuristic_pick(sections: list[dict[str, str]]) -> list[dict[str, Any]]:
     return chosen
 
 
-def plan_snyusya_placements(md_text: str, use_local_ai: bool = True) -> dict[str, Any]:
+def plan_snyusya_placements(md_text: str, use_local_ai: bool = True, model: str | None = None) -> dict[str, Any]:
     sections = extract_sections(md_text)
     heading_by_slot = {s["slot"]: s["heading"] for s in sections}
     title = sections[0]["heading"] if sections else "Статья"
 
+    selected_model = (model or ("local_ai" if use_local_ai else "heuristic")).strip()
     source = "heuristic_fallback"
     ai_note = "disabled"
     raw_picks = None
-    if use_local_ai:
+    if selected_model == "heuristic" or (model is None and not use_local_ai):
+        ai_note = "offline_selected"
+    elif selected_model == "local_ai":
         raw_picks, ai_note = _try_local_ai(title, sections)
-    if raw_picks:
-        source = f"local_ai ({SMARTPHONE_ENDPOINT})"
+        if raw_picks:
+            source = f"local_ai ({SMARTPHONE_ENDPOINT})"
     else:
+        raw_picks, ai_note = _try_external_model(selected_model, title, sections)
+        if raw_picks:
+            source = selected_model
+    if not raw_picks:
         raw_picks = _heuristic_pick(sections)
 
     # Нормализация и строгий контракт: >=3 уникальных, >=1 anim, <=1 breakout (никогда подряд)
@@ -489,6 +553,7 @@ def main() -> None:
     parser.add_argument("--file", help="Path to markdown article")
     parser.add_argument("--check-preview", help="Check whether a preview image may break out of a card frame")
     parser.add_argument("--offline", action="store_true", help="Skip smartphone HTTP probe")
+    parser.add_argument("--model", help="Model id: heuristic, local_ai, omniroute:<id>, deepseek")
     parser.add_argument("--json", action="store_true", help="Output JSON only")
     args = parser.parse_args()
 
@@ -501,7 +566,7 @@ def main() -> None:
         parser.error("укажи --file <article.md> или --check-preview <image>")
 
     text = Path(args.file).read_text(encoding="utf-8")
-    plan = plan_snyusya_placements(text, use_local_ai=not args.offline)
+    plan = plan_snyusya_placements(text, use_local_ai=not args.offline, model=args.model)
     plan["taste_policy"] = TASTE_POLICY
     if args.json:
         print(json.dumps(plan, ensure_ascii=False, indent=2))
