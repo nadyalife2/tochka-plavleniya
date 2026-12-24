@@ -2321,6 +2321,12 @@ html.dark .snyusya-shell input::placeholder {
 
 /* 4-пунктовый нижний таббар с янтарным «штампом» активного раздела (только мобильные!) */
 @media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: 84px;
+  }
+  body {
+    padding-bottom: 84px;
+  }
   .mobile-quick-bar {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr));
