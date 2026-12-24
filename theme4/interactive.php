@@ -781,21 +781,21 @@ include __DIR__ . '/includes/header.php';
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded text-xs font-mono bg-paper-subtle border border-paper-border text-ink-muted">IPC-7525B / Indium Corp Model</span>
+            <span class="px-2.5 py-1 rounded text-xs font-mono bg-paper-subtle border border-paper-border text-ink-muted whitespace-nowrap">IPC-7525C · Indium Greely</span>
           </div>
         </div>
 
         <!-- Presets bar -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-semibold text-ink-muted uppercase">Быстрые пресеты плат:</span>
-            <span class="text-xs font-mono text-ink-faint">Кликните для авто-подстановки</span>
+            <span class="text-xs font-mono font-semibold text-ink-muted uppercase">Быстрые пресеты зон монтажа:</span>
+            <span class="text-xs font-mono text-ink-faint">Нажмите, чтобы подставить</span>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="preset-btn px-3 py-1.5 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs" data-area="9">Arduino Nano (9 см²)</button>
-            <button type="button" class="preset-btn px-3 py-1.5 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs" data-area="18">ESP32-WROOM (18 см²)</button>
+            <button type="button" class="preset-btn px-3 py-1.5 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs" data-area="18">ESP32 DevKit (18 см²)</button>
             <button type="button" class="preset-btn active px-3 py-1.5 rounded text-xs font-mono border border-accent bg-paper font-bold text-accent transition-colors shadow-2xs" data-area="35">GPU VRAM (35 см²)</button>
-            <button type="button" class="preset-btn px-3 py-1.5 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs" data-area="120">ATX Motherboard (120 см²)</button>
+            <button type="button" class="preset-btn px-3 py-1.5 rounded text-xs font-mono border border-paper-border bg-paper hover:border-accent text-ink transition-colors shadow-2xs" data-area="120">ATX зона VRM/SMD (120 см²)</button>
           </div>
         </div>
 

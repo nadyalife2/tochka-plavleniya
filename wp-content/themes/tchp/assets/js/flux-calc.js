@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
       washText = isLead 
         ? 'Отмывка: зависит от флюса в пасте (RMA — IPA 99.7%, No-Clean — по требованиям изделия)' 
         : 'Отмывка: зависит от классификации флюса в пасте (ROL0 / REL0 обычно не требуют смыва)';
-      resultDesc = `Расчёт по модели Indium Corp для ${currentArea} см²: трафарет ${currentStencilH} мкм, апертурное покрытие 18%, перенос пасты η = 80%, тех. отход на ракеле +20%. Паста: ${alloyName}.`;
+      resultDesc = `Оценка (Indium Greely) для ${currentArea} см²: трафарет ${currentStencilH} мкм, открытие 18%, перенос η = 80%, запас +20%. Паста: ${alloyName}. Чистый расход на плату — для трафарета нужен стартовый валик 15–30 г.`;
     } else if (currentType === 'bga_nc') {
       const volMl = calculateFluxVolume(currentArea, 0.006, currentBatch);
       resultValueStr = volMl < 0.1 ? volMl.toFixed(3) : volMl.toFixed(2);
