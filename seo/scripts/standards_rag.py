@@ -345,10 +345,11 @@ def auto_fetch_and_register_missing_standards(
             txt = re.sub(r"<think>.*$", "", txt, flags=re.DOTALL)
             return re.sub(r"\[SKILL:[^\]]+\]", "", txt).strip()
 
+        omni_base = (os.getenv("OMNIROUTE_URL") or "http://127.0.0.1:20128").strip().rstrip("/")
         txt = ""
         for ep_url, m_id in [
             (f"{gateway_url.rstrip('/')}/v1/chat/completions", "lfm2.5-8b-a1b-q4_0"),
-            ("http://127.0.0.1:20128/v1/chat/completions", "gemini/gemini-4-argon"),
+            (f"{omni_base}/v1/chat/completions", "gemini/gemini-4-argon"),
         ]:
             try:
                 cand = _query_endpoint(ep_url, m_id)

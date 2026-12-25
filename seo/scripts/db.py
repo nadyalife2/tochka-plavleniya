@@ -359,8 +359,29 @@ def migrate_schema_v7() -> None:
         conn.commit()
 
 
+def migrate_schema_v8() -> None:
+    """Миграция v8: расширение таблицы backups для ZIP-архивов, SHA-256 и облачной синхронизации."""
+    with get_connection() as conn:
+        cols = [c[1] for c in conn.execute("PRAGMA table_info(backups)").fetchall()]
+        additions = {
+            "format": "TEXT DEFAULT 'db'",
+            "sha256": "TEXT DEFAULT ''",
+            "mode": "TEXT DEFAULT 'manual'",
+            "includes_json": "TEXT DEFAULT '[]'",
+            "contains_secrets": "INTEGER DEFAULT 0",
+            "status": "TEXT DEFAULT 'ready'",
+            "cloud_status": "TEXT DEFAULT 'local'",
+            "cloud_url": "TEXT DEFAULT ''",
+            "error_text": "TEXT DEFAULT ''",
+        }
+        for column, decl in additions.items():
+            if column not in cols:
+                conn.execute(f"ALTER TABLE backups ADD COLUMN {column} {decl};")
+        conn.commit()
+
+
 def run_all_migrations() -> None:
-    """Последовательно выполняет все миграции схемы БД (от v2 до v7) с фиксацией версий."""
+    """Последовательно выполняет все миграции схемы БД (от v2 до v8) с фиксацией версий."""
     init_db()
     with get_connection() as conn:
         conn.execute(
@@ -380,6 +401,7 @@ def run_all_migrations() -> None:
         ("v5", migrate_schema_v5),
         ("v6", migrate_schema_v6),
         ("v7", migrate_schema_v7),
+        ("v8", migrate_schema_v8),
     ]
 
     for ver, mig in migrations:

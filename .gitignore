@@ -47,6 +47,7 @@ tchp-content-fixed/
 ~$*
 # SEO database temporary files and backups
 seo/data/_backup/
+backups/
 seo/data/tmp/
 seo/data/suggestions_*.json
 # articles/
