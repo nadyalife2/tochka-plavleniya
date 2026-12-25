@@ -153,7 +153,7 @@ if (function_exists('have_posts') && have_posts()) {
                 <div class="zine-card__body space-y-4">
                   <span class="otk-stamp" aria-label="Штамп ОТК">ОТК</span>
 
-                  <div class="article-meta-row pr-16">
+                  <div class="article-meta-row pr-24">
                     <span><?= esc_html(get_the_author()) ?></span>
                     <span>~<?= esc_html($reading_time) ?> мин чтения</span>
                     <span>Уровень: <?= esc_html($difficulty) ?></span>
@@ -167,16 +167,12 @@ if (function_exists('have_posts') && have_posts()) {
 
                   <h1 class="article-title"><?= esc_html(get_the_title()) ?></h1>
 
-                  <?php if (has_excerpt()): ?>
-                    <p class="hero-lead"><?= esc_html(get_the_excerpt()) ?></p>
-                  <?php endif; ?>
-
                   <div class="quick-spec-passport p-3.5 rounded bg-paper-subtle space-y-2 text-xs font-mono" style="border: 1.5px solid var(--snyusya-border, #111111);">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-paper-border">
                       <span class="font-bold uppercase">ПАСПОРТ ТЕХПРОЦЕССА</span>
                       <time datetime="<?= esc_attr(get_the_date('c')) ?>"><?= esc_html(get_the_date('j F Y')) ?></time>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div><span class="text-ink-muted block">Время:</span><strong>~<?= esc_html($reading_time) ?> мин</strong></div>
                       <div><span class="text-ink-muted block">Стандарт:</span><strong><?= esc_html($standard ?: 'IPC-A-610J') ?></strong></div>
                       <div><span class="text-ink-muted block">Сплав:</span><strong><?= esc_html($solder_alloy && $solder_alloy !== 'universal' ? safe_strtoupper($solder_alloy) : 'Универсальный') ?></strong></div>
@@ -503,7 +499,13 @@ if (function_exists('have_posts') && have_posts()) {
                 <div class="zine-card" id="table-of-contents">
                   <div class="zine-card__bar">
                     <span>ОГЛАВЛЕНИЕ РЕГЛАМЕНТА</span>
-                    <span><?= count($article_toc) ?> ЭТАПА</span>
+                    <?php
+                    $toc_cnt = count($article_toc);
+                    $toc_mod100 = $toc_cnt % 100;
+                    $toc_mod10 = $toc_cnt % 10;
+                    $toc_word = ($toc_mod100 >= 11 && $toc_mod100 <= 14) ? 'ЭТАПОВ' : ($toc_mod10 === 1 ? 'ЭТАП' : ($toc_mod10 >= 2 && $toc_mod10 <= 4 ? 'ЭТАПА' : 'ЭТАПОВ'));
+                    ?>
+                    <span><?= $toc_cnt ?> <?= $toc_word ?></span>
                   </div>
                   <div class="zine-card__body">
                     <nav class="space-y-1 text-xs font-mono">
@@ -539,12 +541,12 @@ if (function_exists('have_posts') && have_posts()) {
                   </div>
                   <div class="zine-card__body">
                     <nav class="space-y-1 text-xs font-mono max-h-[360px] overflow-y-auto pr-1">
-                      <a href="<?= esc_url(get_permalink($post_id)) ?>" class="block px-2.5 py-2 rounded bg-ink text-paper font-bold">
+                      <div class="block px-2.5 py-2 rounded bg-ink text-paper font-bold" aria-current="page">
                         <div class="flex items-center justify-between gap-2">
                           <span class="truncate">→ <?= esc_html(get_the_title()) ?></span>
                           <span class="shrink-0"><?= esc_html($reading_time) ?>м</span>
                         </div>
-                      </a>
+                      </div>
                       <?php foreach ($series_posts as $idx => $sp): ?>
                         <a href="<?= esc_url(get_permalink($sp)) ?>"
                            class="block px-2.5 py-2 rounded text-ink-muted hover:text-ink hover:bg-paper-subtle">

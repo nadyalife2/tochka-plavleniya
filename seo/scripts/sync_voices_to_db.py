@@ -5,7 +5,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "seo" / "scripts"))
 
-from writer_practico import PRACTICO_SYSTEM_PROMPT, PRACTICO2_SYSTEM_PROMPT, PRACTICO3_SYSTEM_PROMPT
+from writer_practico import (
+    PRACTICO_SYSTEM_PROMPT,
+    PRACTICO2_SYSTEM_PROMPT,
+    PRACTICO3_SYSTEM_PROMPT,
+    PRACTICO4_SYSTEM_PROMPT,
+)
 
 DB_PATH = ROOT / "seo" / "data" / "seo.db"
 
@@ -13,6 +18,7 @@ VOICES = [
     ("practico",  PRACTICO_SYSTEM_PROMPT,  "Practico 1 — инженер"),
     ("practico2", PRACTICO2_SYSTEM_PROMPT, "Practico 2 — голос мастера"),
     ("practico3", PRACTICO3_SYSTEM_PROMPT, "Practico 3 — объяснялка в голосе автора"),
+    ("practico4", PRACTICO4_SYSTEM_PROMPT, "Practico 4 — живая инженерная энциклопедия (+SEO/GEO/ГОСТ)"),
 ]
 
 conn = sqlite3.connect(str(DB_PATH))
